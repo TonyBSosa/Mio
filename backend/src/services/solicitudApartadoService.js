@@ -36,7 +36,7 @@ const crear = async (datos, usuario) => {
   if (producto.estado !== 'activo' || producto.reservaSolicitudId) throw error(409, 'El producto ya no está disponible.');
   const vendedor = await repository.buscarVendedor(producto.vendedorId);
   if (!vendedor || vendedor.deletedAt || require('../config/verificacionConfig').pendienteNueva(vendedor)) throw error(404, 'La tienda ya no está disponible.');
-  if (!vendedor.emailVerifiedAt && require('../config/verificacionConfig').modoHistorico() === 'sensitive') {
+  if (require('./verificacionPolicy').requiereVerificacion(vendedor)) {
     throw error(409, 'La tienda debe confirmar su correo antes de recibir nuevas solicitudes.');
   }
   const perfil = await repository.buscarPerfil(producto.vendedorId);
@@ -58,17 +58,38 @@ const crear = async (datos, usuario) => {
   }
 };
 
+const adjuntarEntregaPedidos = async lista => {
+  if (!Array.isArray(lista) || !lista.length || typeof repository.buscarPedidosPorIds !== 'function') return lista;
+  const ids = lista.map(s => s?.pedidoId).filter(Boolean);
+  if (!ids.length) return lista;
+  const pedidos = await repository.buscarPedidosPorIds(ids);
+  if (!Array.isArray(pedidos) || !pedidos.length) return lista;
+  const mapa = new Map(pedidos.map(p => [String(p._id), p]));
+  return lista.map(s => {
+    const p = s?.pedidoId ? mapa.get(String(s.pedidoId)) : null;
+    if (!p) return s;
+    const base = s?.toObject ? s.toObject() : s;
+    return {
+      ...base,
+      estadoEntrega: p.estadoEntrega,
+      ...(p.planEntrega ? { planEntrega: p.planEntrega } : {}),
+    };
+  });
+};
+
 const listar = async usuario => {
   const filtro = filtroPropio(usuario);
   await expiracion.procesar(filtro);
-  return (await repository.listar(filtro)).map(presentar);
+  const solicitudes = await adjuntarEntregaPedidos(await repository.listar(filtro));
+  return solicitudes.map(presentar);
 };
 const obtener = async (id, usuario) => {
   validarId(id);
   await expiracion.procesar(filtroPropio(usuario));
   const solicitud = await repository.buscarPropia({ _id: id, ...filtroPropio(usuario) });
   if (!solicitud) throw error(404, 'Solicitud no encontrada.');
-  return presentar(solicitud);
+  const [enriquecida] = await adjuntarEntregaPedidos([solicitud]);
+  return presentar(enriquecida);
 };
 
 const configuracion = async usuario => {
@@ -83,6 +104,45 @@ const guardarConfiguracion = async (datos, usuario) => {
   await repository.guardarPlazo(usuario._id, datos.plazoReservaDias);
   return configuracion(usuario);
 };
+// Releer y decidir dentro de cada intento de la transacción: nunca usar el
+// snapshot preliminar para autorizar una escritura después de un retry.
+const confirmarReserva = async (filtro, plazoReservaDias) => {
+  await repository.asegurarIndices();
+  return repository.transaccion(async session => {
+    const solicitud = await repository.buscarEnTransaccion(filtro, session);
+    if (!solicitud || solicitud.estado !== 'pendiente') throw error(409, 'La solicitud ya no está pendiente.');
+    if (await repository.tienePedido(solicitud.productoId, solicitud.vendedorId, session)) {
+      throw error(409, 'La pieza ya está vinculada a un pedido.');
+    }
+    const producto = await repository.apartarProducto(solicitud, session);
+    if (!producto) throw error(409, 'El producto ya no está disponible.');
+    const confirmadoEn = reloj.ahora();
+    const actualizada = await repository.guardarConfirmacion(filtro, {
+      estado: 'confirmada', confirmadoEn, plazoReservaDias,
+      venceEn: new Date(confirmadoEn.getTime() + plazoReservaDias * 86400000),
+      precioConfirmado: producto.precio, esPrueba: true,
+    }, session);
+    if (!actualizada) throw error(409, 'La solicitud ya no está pendiente.');
+    return actualizada;
+  });
+};
+const cancelarReservaConfirmada = filtro => repository.transaccion(async session => {
+  const solicitud = await repository.buscarEnTransaccion(filtro, session);
+  if (!solicitud || solicitud.estado !== 'confirmada' || solicitud.comprobanteRecibidoEn || solicitud.comprobanteActualId || solicitud.pedidoId) {
+    throw error(409, 'El apartado cambió o tiene un comprobante. Actualizá la lista antes de cancelar.');
+  }
+  if (await repository.tienePedido(solicitud.productoId, solicitud.vendedorId, session) ||
+      await repository.tieneComprobante(solicitud._id, session)) {
+    throw error(409, 'No se puede cancelar un apartado con pago o comprobante recibido.');
+  }
+  if (!await repository.liberarProducto(solicitud, session)) {
+    throw error(409, 'La pieza ya no mantiene este apartado. Consultá con la tienda.');
+  }
+  const eliminada = await repository.eliminarConfirmada(filtro, session);
+  if (!eliminada) throw error(409, 'El apartado cambió durante la cancelación.');
+  return eliminada;
+});
+
 const resolver = async (id, accion, usuario) => {
   if (usuario.rol !== 'vendedor') throw error(403, 'Solo el vendedor puede gestionar solicitudes.');
   validarId(id);
@@ -103,7 +163,7 @@ const resolver = async (id, accion, usuario) => {
   const permiso = await policy(usuario._id);
   if (!permiso.habilitada) throw error(503, permiso.motivo);
   const perfil = await repository.buscarConfiguracion(usuario._id);
-  try { return presentar(await repository.confirmar(filtro, perfil?.plazoReservaDias || 3)); }
+  try { return presentar(await confirmarReserva(filtro, perfil?.plazoReservaDias || 3)); }
   catch (causa) {
     if (causa.code === 20 || causa.code === 303) throw error(503, 'Se necesitan transacciones para confirmar de forma segura.');
     throw causa;
@@ -122,7 +182,7 @@ const cancelar = async (id, usuario) => {
       throw error(409, 'Solo podés cancelar solicitudes pendientes o reservas sin comprobantes ni pagos.');
     }
     if (!policy.esEntornoPruebasAislado()) throw error(503, 'La cancelación de una reserva confirmada necesita el entorno de pruebas con transacciones.');
-    eliminada = await repository.cancelarConfirmada(filtro);
+    eliminada = await cancelarReservaConfirmada(filtro);
   }
   return { _id: eliminada._id, estado: 'cancelada', eliminada: true };
 };

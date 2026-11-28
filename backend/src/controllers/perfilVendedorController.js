@@ -11,8 +11,7 @@ const obtenerMiPerfil = async (req, res) => {
     res.json(perfil);
   } catch (error) {
     res.status(500).json({
-      mensaje: "Error al obtener perfil del vendedor",
-      error: error.message
+      mensaje: "Error al obtener perfil del vendedor"
     });
   }
 };
@@ -27,8 +26,7 @@ const guardarMiPerfil = async (req, res) => {
     res.json(perfil);
   } catch (error) {
     res.status(500).json({
-      mensaje: "Error al guardar perfil del vendedor",
-      error: error.message
+      mensaje: "Error al guardar perfil del vendedor"
     });
   }
 };

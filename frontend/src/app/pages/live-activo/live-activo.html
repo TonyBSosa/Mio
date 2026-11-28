@@ -218,7 +218,7 @@
                 <option value="">Seleccione un cliente...</option>
                 @for (cliente of clientes; track cliente._id) {
                   <option [value]="cliente._id">
-                    {{ cliente.nombre }} — {{ cliente.telefono }}
+                    {{ cliente.nombre }}{{ cliente.telefono ? ' — ' + cliente.telefono : '' }}
                   </option>
                 }
               </select>
@@ -227,37 +227,29 @@
 
           @if (modoCliente === 'nuevo') {
             <div class="quick-client-fields">
-              <div class="form-group">
-                <label for="live-cliente-nombre">Nombre del cliente *</label>
-                <input
-                  id="live-cliente-nombre"
-                  type="text"
-                  placeholder="Ej. Sofía Hernández"
-                  [(ngModel)]="clienteRapido.nombre"
-                  name="nombreClienteRapido"
-                  required
-                />
-              </div>
               <div class="cabin-grid-2">
+                <div class="form-group">
+                  <label for="live-cliente-nombre">Nombre del cliente *</label>
+                  <input
+                    id="live-cliente-nombre"
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Ej. Sofía Hernández"
+                    [(ngModel)]="clienteRapido.nombre"
+                    name="nombreClienteRapido"
+                    required
+                  />
+                </div>
                 <div class="form-group">
                   <label for="live-cliente-tel">Teléfono / WhatsApp</label>
                   <input
                     id="live-cliente-tel"
                     type="tel"
                     inputmode="tel"
+                    autocomplete="off"
                     placeholder="Ej. 9988-7766"
                     [(ngModel)]="clienteRapido.telefono"
                     name="telefonoClienteRapido"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="live-cliente-dir">Dirección / Ciudad</label>
-                  <input
-                    id="live-cliente-dir"
-                    type="text"
-                    placeholder="Ej. Tegucigalpa"
-                    [(ngModel)]="clienteRapido.direccion"
-                    name="direccionClienteRapido"
                   />
                 </div>
               </div>
@@ -549,9 +541,10 @@
                               <button
                                 type="button"
                                 class="live-popover-item"
+                                [disabled]="!!item.reservaSolicitudId"
                                 (click)="marcarPendientePago(item, 'live-ped-menu-' + item._id)"
                               >
-                                Marcar pago pendiente
+                                ↺ Revertir cobro (pendiente)
                               </button>
                             } @else {
                               <button

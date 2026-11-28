@@ -7,7 +7,7 @@ import {
   inject,
 } from '@angular/core';
 
-import { ToastService } from '../../../services/toast.service';
+import { ToastItem, ToastService } from '../../../services/toast.service';
 
 @Component({
   selector: 'mio-toast-host',
@@ -50,6 +50,16 @@ import { ToastService } from '../../../services/toast.service';
           </span>
 
           <span class="mio-toast__text">{{ toast.texto }}</span>
+
+          @if (toast.accion) {
+            <button
+              type="button"
+              class="mio-toast__action"
+              (click)="ejecutarAccion(toast)"
+            >
+              {{ toast.accion.etiqueta }}
+            </button>
+          }
 
           <button
             type="button"
@@ -162,6 +172,31 @@ import { ToastService } from '../../../services/toast.service';
       padding-block-start: 2px;
     }
 
+    .mio-toast__action {
+      flex-shrink: 0;
+      align-self: center;
+      min-block-size: 28px;
+      padding: 0 0.65rem;
+      margin: 0;
+      border-radius: var(--radius-xs);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--duration-fast) var(--ease-out),
+                  border-color var(--duration-fast) var(--ease-out),
+                  color var(--duration-fast) var(--ease-out);
+    }
+
+    .mio-toast__action:hover {
+      background: rgba(52, 211, 153, 0.26);
+      border-color: rgba(110, 231, 183, 0.65);
+      color: #ffffff;
+    }
+
     .mio-toast__close {
       display: inline-flex;
       align-items: center;
@@ -235,6 +270,14 @@ export class ToastHostComponent {
       return;
     }
     this.toastService.reanudar(id);
+  }
+
+  ejecutarAccion(toast: ToastItem) {
+    const fn = toast.accion?.callback;
+    this.toastService.cerrar(toast.id);
+    if (fn) {
+      fn();
+    }
   }
 
   cerrarConFoco(event: Event, id: number, idx: number) {

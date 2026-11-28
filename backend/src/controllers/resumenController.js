@@ -10,8 +10,7 @@ const responderError = (res, error, mensajeDefault) => {
   }
 
   return res.status(500).json({
-    mensaje: mensajeDefault,
-    error: error.message
+    mensaje: mensajeDefault
   });
 };
 
@@ -32,5 +31,9 @@ const obtenerResumenPorLive = async (req, res) => {
 };
 
 module.exports = {
+  obtenerIndicadores: async (req, res) => {
+    try { res.set('Cache-Control', 'no-store'); res.json(await resumenService.obtenerIndicadores(obtenerVendedorId(req), req.query.finDia)); }
+    catch (error) { responderError(res, error, 'No se pudieron consultar los indicadores'); }
+  },
   obtenerResumenPorLive
 };

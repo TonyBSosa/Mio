@@ -12,6 +12,8 @@ import { PaginationComponent, paginarLista } from '../../shared/ui/pagination/pa
 
 const CODIGO_PAIS_DEFAULT = '504';
 
+export type FiltroContactoClientes = '' | 'con-whatsapp' | 'pendiente';
+
 @Component({
   selector: 'app-clientes',
   standalone: true,
@@ -30,6 +32,7 @@ export class Clientes implements OnInit {
   clientes: any[] = [];
   clientesFiltrados: any[] = [];
   filtroBusqueda = '';
+  filtroContacto: FiltroContactoClientes = '';
   orden: 'reciente' | 'asc' | 'desc' = 'reciente';
   paginaActual = 1;
   elementosPorPagina = 10;
@@ -37,7 +40,6 @@ export class Clientes implements OnInit {
   cliente = {
     nombre: '',
     telefono: '',
-    direccion: '',
   };
 
   usuario: any = null;
@@ -96,14 +98,18 @@ export class Clientes implements OnInit {
     const qDigitos = q.replace(/\D/g, '');
 
     let lista = this.clientes.filter((c) => {
+      if (this.filtroContacto === 'con-whatsapp' && !this.whatsappUrl(c.telefono)) {
+        return false;
+      }
+      if (this.filtroContacto === 'pendiente' && Boolean(this.whatsappUrl(c.telefono))) {
+        return false;
+      }
       if (!q) return true;
       const nom = this.normalizar(String(c.nombre || ''));
-      const dir = this.normalizar(String(c.direccion || ''));
       const telNorm = this.normalizar(String(c.telefono || ''));
       const telDigitos = this.soloDigitos(c.telefono);
       return (
         nom.includes(q) ||
-        dir.includes(q) ||
         telNorm.includes(q) ||
         (qDigitos.length > 0 && telDigitos.includes(qDigitos))
       );
@@ -111,11 +117,12 @@ export class Clientes implements OnInit {
 
     if (this.orden !== 'reciente') {
       const dir = this.orden === 'asc' ? 1 : -1;
-      lista = [...lista].sort((a, b) =>
-        dir *
-        String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', {
-          sensitivity: 'base',
-        }),
+      lista = [...lista].sort(
+        (a, b) =>
+          dir *
+          String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', {
+            sensitivity: 'base',
+          }),
       );
     }
 
@@ -127,6 +134,12 @@ export class Clientes implements OnInit {
     if (this.paginaActual > totalPaginas) {
       this.paginaActual = totalPaginas;
     }
+  }
+
+  seleccionarFiltroContacto(filtro: FiltroContactoClientes) {
+    this.filtroContacto = this.filtroContacto === filtro ? '' : filtro;
+    this.paginaActual = 1;
+    this.filtrarClientes();
   }
 
   get clientesPaginados(): any[] {
@@ -165,32 +178,30 @@ export class Clientes implements OnInit {
     this.cargando = true;
 
     if (this.editando) {
-      this.clienteService
-        .actualizarCliente(this.clienteEditandoId, this.cliente)
-        .subscribe({
-          next: (clienteActualizado: any) => {
-            const index = this.clientes.findIndex(
-              (clienteItem) => clienteItem._id === this.clienteEditandoId,
-            );
+      this.clienteService.actualizarCliente(this.clienteEditandoId, this.cliente).subscribe({
+        next: (clienteActualizado: any) => {
+          const index = this.clientes.findIndex(
+            (clienteItem) => clienteItem._id === this.clienteEditandoId,
+          );
 
-            if (index !== -1) {
-              this.clientes[index] = clienteActualizado;
-              this.clientes = [...this.clientes];
-              this.filtrarClientes();
-            }
+          if (index !== -1) {
+            this.clientes[index] = clienteActualizado;
+            this.clientes = [...this.clientes];
+            this.filtrarClientes();
+          }
 
-            this.cerrarFormulario();
-            this.mensaje = 'Cliente actualizado correctamente';
-            this.cargando = false;
-            this.detectorCambios.detectChanges();
-          },
-          error: (error) => {
-            console.error('Error al actualizar cliente', error);
-            this.error = error.error?.mensaje || 'Error al actualizar cliente';
-            this.cargando = false;
-            this.detectorCambios.detectChanges();
-          },
-        });
+          this.cerrarFormulario();
+          this.mensaje = 'Cliente actualizado correctamente';
+          this.cargando = false;
+          this.detectorCambios.detectChanges();
+        },
+        error: (error) => {
+          console.error('Error al actualizar cliente', error);
+          this.error = error.error?.mensaje || 'Error al actualizar cliente';
+          this.cargando = false;
+          this.detectorCambios.detectChanges();
+        },
+      });
     } else {
       this.clienteService.crearCliente(this.cliente).subscribe({
         next: (clienteCreado: any) => {
@@ -211,12 +222,23 @@ export class Clientes implements OnInit {
     }
   }
 
-  get totalConTelefono(): number {
-    return this.clientes.filter((c) => Boolean(String(c.telefono || '').trim())).length;
+  get totalConWhatsappValido(): number {
+    return this.clientes.filter((c) => Boolean(this.whatsappUrl(c.telefono))).length;
   }
 
-  get totalConDireccion(): number {
-    return this.clientes.filter((c) => Boolean(String(c.direccion || '').trim())).length;
+  get totalContactoPendiente(): number {
+    return this.clientes.length - this.totalConWhatsappValido;
+  }
+
+  get tieneFiltrosActivos(): boolean {
+    return Boolean(this.filtroBusqueda.trim() || this.filtroContacto);
+  }
+
+  fechaRegistroCorta(fecha?: string): string {
+    if (!fecha) return '';
+    const d = new Date(fecha);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('es-HN', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
   alternarFormulario() {
@@ -241,6 +263,8 @@ export class Clientes implements OnInit {
 
   limpiarBusqueda() {
     this.filtroBusqueda = '';
+    this.filtroContacto = '';
+    this.paginaActual = 1;
     this.filtrarClientes();
   }
 
@@ -274,7 +298,7 @@ export class Clientes implements OnInit {
     return null;
   }
 
-  editarCliente(cliente: any) {
+  editarCliente(cliente: any, enfocarTelefono = false) {
     this.editando = true;
     this.formularioExpandido = true;
     this.confirmandoEliminarId = '';
@@ -282,11 +306,16 @@ export class Clientes implements OnInit {
     this.cliente = {
       nombre: cliente.nombre || '',
       telefono: cliente.telefono || '',
-      direccion: cliente.direccion || '',
     };
     this.mensaje = '';
     this.error = '';
     this.detectorCambios.detectChanges();
+    if (enfocarTelefono && typeof document !== 'undefined') {
+      setTimeout(() => {
+        const inputTel = document.getElementById('telefono') as HTMLInputElement | null;
+        inputTel?.focus();
+      }, 30);
+    }
   }
 
   cancelarEdicion() {
@@ -321,7 +350,6 @@ export class Clientes implements OnInit {
     this.cliente = {
       nombre: '',
       telefono: '',
-      direccion: '',
     };
   }
 
@@ -330,7 +358,7 @@ export class Clientes implements OnInit {
   }
 
   private soloDigitos(valor?: string | null): string {
-    return String(valor ?? '').replace(/\D/g, '');
+    return String(valor || '').replace(/\D/g, '');
   }
 
   private normalizar(valor: string): string {

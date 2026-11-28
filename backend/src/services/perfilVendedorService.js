@@ -1,5 +1,65 @@
 const perfilVendedorRepository = require("../repositories/perfilVendedorRepository");
 
+const crearModalidadesVacias = () => ({
+  local: {
+    activo: false,
+    direccion: "",
+    googleMapsUrl: "",
+    fotoUrl: "",
+    horario: "",
+    referencia: ""
+  },
+  encomienda: {
+    activo: false,
+    empresas: "",
+    costoReferencia: 0,
+    notas: ""
+  },
+  puntoComun: {
+    activo: false,
+    zonasFrecuentes: "",
+    notas: ""
+  }
+});
+
+const limpiarTexto = (valor, max = 500) => {
+  return typeof valor === "string" ? valor.trim().slice(0, max) : "";
+};
+
+const normalizarModalidadesEntrega = (modalidades) => {
+  const base = crearModalidadesVacias();
+  if (!modalidades || typeof modalidades !== "object") {
+    return base;
+  }
+
+  const local = modalidades.local && typeof modalidades.local === "object" ? modalidades.local : {};
+  const encomienda = modalidades.encomienda && typeof modalidades.encomienda === "object" ? modalidades.encomienda : {};
+  const puntoComun = modalidades.puntoComun && typeof modalidades.puntoComun === "object" ? modalidades.puntoComun : {};
+  const costo = Number(encomienda.costoReferencia);
+
+  return {
+    local: {
+      activo: Boolean(local.activo),
+      direccion: limpiarTexto(local.direccion, 200),
+      googleMapsUrl: limpiarTexto(local.googleMapsUrl, 500),
+      fotoUrl: limpiarTexto(local.fotoUrl, 500),
+      horario: limpiarTexto(local.horario, 120),
+      referencia: limpiarTexto(local.referencia, 250)
+    },
+    encomienda: {
+      activo: Boolean(encomienda.activo),
+      empresas: limpiarTexto(encomienda.empresas, 200),
+      costoReferencia: Number.isFinite(costo) && costo >= 0 ? costo : 0,
+      notas: limpiarTexto(encomienda.notas, 250)
+    },
+    puntoComun: {
+      activo: Boolean(puntoComun.activo),
+      zonasFrecuentes: limpiarTexto(puntoComun.zonasFrecuentes, 200),
+      notas: limpiarTexto(puntoComun.notas, 250)
+    }
+  };
+};
+
 const crearPerfilVacio = (vendedorId) => {
   return perfilVendedorRepository.crearPerfil({
     vendedorId,
@@ -10,6 +70,7 @@ const crearPerfilVacio = (vendedorId) => {
     tiktok: "",
     whatsapp: "",
     enlaceLive: "",
+    modalidadesEntrega: crearModalidadesVacias(),
     activo: true
   });
 };
@@ -24,10 +85,6 @@ const obtenerMiPerfil = async (vendedorId) => {
   return crearPerfilVacio(vendedorId);
 };
 
-const limpiarTexto = (valor) => {
-  return typeof valor === "string" ? valor.trim() : "";
-};
-
 const guardarMiPerfil = (vendedorId, data = {}) => {
   const {
     nombrePublico,
@@ -36,23 +93,31 @@ const guardarMiPerfil = (vendedorId, data = {}) => {
     instagram,
     tiktok,
     whatsapp,
-    enlaceLive
+    enlaceLive,
+    modalidadesEntrega
   } = data;
 
-  return perfilVendedorRepository.actualizarPorVendedor(vendedorId, {
+  const actualizacion = {
     vendedorId,
-    nombrePublico: limpiarTexto(nombrePublico),
-    descripcion: limpiarTexto(descripcion),
-    facebook: limpiarTexto(facebook),
-    instagram: limpiarTexto(instagram),
-    tiktok: limpiarTexto(tiktok),
-    whatsapp: limpiarTexto(whatsapp),
-    enlaceLive: limpiarTexto(enlaceLive),
+    nombrePublico: limpiarTexto(nombrePublico, 150),
+    descripcion: limpiarTexto(descripcion, 500),
+    facebook: limpiarTexto(facebook, 300),
+    instagram: limpiarTexto(instagram, 300),
+    tiktok: limpiarTexto(tiktok, 300),
+    whatsapp: limpiarTexto(whatsapp, 120),
+    enlaceLive: limpiarTexto(enlaceLive, 300),
     activo: true
-  });
+  };
+
+  if (modalidadesEntrega !== undefined) {
+    actualizacion.modalidadesEntrega = normalizarModalidadesEntrega(modalidadesEntrega);
+  }
+
+  return perfilVendedorRepository.actualizarPorVendedor(vendedorId, actualizacion);
 };
 
 module.exports = {
   obtenerMiPerfil,
-  guardarMiPerfil
+  guardarMiPerfil,
+  normalizarModalidadesEntrega
 };

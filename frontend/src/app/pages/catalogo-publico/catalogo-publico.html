@@ -97,6 +97,95 @@
       }
     </header>
 
+    <!-- FRANJA COMPACTA DE MODALIDADES DE ENTREGA DE LA TIENDA -->
+    @if (tieneModalidadesEntrega()) {
+      <section class="catalogo-entregas" aria-label="Formas de entrega disponibles">
+        <span class="catalogo-entregas__kicker">Entregas</span>
+
+        <div class="catalogo-entregas__items">
+          @if (perfil.modalidadesEntrega?.local?.activo) {
+            <div class="entrega-strip-item">
+              @if (obtenerFotoLocal()) {
+                <img
+                  class="entrega-strip-item__photo"
+                  [src]="obtenerFotoLocal()"
+                  alt="Fachada del local de la tienda"
+                  width="48"
+                  height="48"
+                  loading="lazy"
+                  (error)="fotoLocalError = true"
+                />
+              }
+              <div class="entrega-strip-item__body">
+                <div class="entrega-strip-item__head">
+                  <mio-status-badge tone="brand">Local propio</mio-status-badge>
+                  @if (perfil.modalidadesEntrega.local.direccion) {
+                    <strong>{{ perfil.modalidadesEntrega.local.direccion }}</strong>
+                  }
+                </div>
+                <div class="entrega-strip-item__meta">
+                  @if (perfil.modalidadesEntrega.local.horario) {
+                    <span>{{ perfil.modalidadesEntrega.local.horario }}</span>
+                  }
+                  @if (perfil.modalidadesEntrega.local.referencia) {
+                    <span>· {{ perfil.modalidadesEntrega.local.referencia }}</span>
+                  }
+                  @if (perfil.modalidadesEntrega.local.googleMapsUrl || perfil.modalidadesEntrega.local.direccion) {
+                    <a
+                      class="entrega-maps-link"
+                      [href]="obtenerEnlaceGoogleMaps(perfil.modalidadesEntrega.local.googleMapsUrl || perfil.modalidadesEntrega.local.direccion)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Ver en Maps ↗
+                    </a>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (perfil.modalidadesEntrega?.puntoComun?.activo) {
+            <div class="entrega-strip-item">
+              <div class="entrega-strip-item__body">
+                <div class="entrega-strip-item__head">
+                  <mio-status-badge tone="success">Punto en común</mio-status-badge>
+                  <strong>Jornadas por lote</strong>
+                </div>
+                <div class="entrega-strip-item__meta">
+                  @if (perfil.modalidadesEntrega.puntoComun.zonasFrecuentes) {
+                    <span>{{ perfil.modalidadesEntrega.puntoComun.zonasFrecuentes }}</span>
+                  }
+                  @if (perfil.modalidadesEntrega.puntoComun.notas) {
+                    <span>· {{ perfil.modalidadesEntrega.puntoComun.notas }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (perfil.modalidadesEntrega?.encomienda?.activo) {
+            <div class="entrega-strip-item">
+              <div class="entrega-strip-item__body">
+                <div class="entrega-strip-item__head">
+                  <mio-status-badge tone="neutral">Encomienda</mio-status-badge>
+                  <strong>{{ perfil.modalidadesEntrega.encomienda.empresas || 'Envío individual' }}</strong>
+                </div>
+                <div class="entrega-strip-item__meta">
+                  @if (perfil.modalidadesEntrega.encomienda.costoReferencia > 0) {
+                    <span>Desde L {{ perfil.modalidadesEntrega.encomienda.costoReferencia }}</span>
+                  }
+                  @if (perfil.modalidadesEntrega.encomienda.notas) {
+                    <span>· {{ perfil.modalidadesEntrega.encomienda.notas }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
     <!-- FRANJA COMPACTA DE LIVE ACTIVO Y LIVES PROGRAMADOS -->
     @if (liveActivo || livesProgramados.length > 0) {
       <div class="events-strip">

@@ -1,45 +1,111 @@
-import { Verificacion } from './pages/verificacion/verificacion';
-import { accesoRol } from './acceso-rol';
-import { Recuperar } from './pages/login/recuperar';
 import { Routes } from '@angular/router';
-
-import { UsuariosAdmin } from './pages/admin/usuarios/usuarios';
+import { accesoRol } from './acceso-rol';
 import { Bienvenida } from './pages/bienvenida/bienvenida';
-import { CatalogoPublico } from './pages/catalogo-publico/catalogo-publico';
-import { InicioCliente } from './pages/cliente/inicio-cliente/inicio-cliente';
-import { PerfilCliente } from './pages/cliente/perfil-cliente/perfil-cliente';
-import { Clientes } from './pages/clientes/clientes';
-import { Dashboard } from './pages/dashboard/dashboard';
-import { LiveActivo } from './pages/live-activo/live-activo';
-import { Lives } from './pages/lives/lives';
 import { Login } from './pages/login/login';
-import { Pedidos } from './pages/pedidos/pedidos';
-import { PerfilVendedor } from './pages/perfil-vendedor/perfil-vendedor';
-import { Productos } from './pages/productos/productos';
-import { Register } from './pages/register/register';
-import { Resumen } from './pages/resumen/resumen';
 
 export const routes: Routes = [
-  { path: 'verificar-correo', component: Verificacion },
-  { path: 'registro-pendiente', component: Verificacion },
-  { path: 'recuperar', component: Recuperar },
+  {
+    path: 'verificar-correo',
+    loadComponent: () => import('./pages/verificacion/verificacion').then((m) => m.Verificacion),
+  },
+  {
+    path: 'registro-pendiente',
+    loadComponent: () => import('./pages/verificacion/verificacion').then((m) => m.Verificacion),
+  },
+  {
+    path: 'recuperar',
+    loadComponent: () => import('./pages/login/recuperar').then((m) => m.Recuperar),
+  },
   { path: 'bienvenida', component: Bienvenida },
   { path: 'login', component: Login },
-  { path: 'register', component: Register },
-  { path: 'register-vendedor', component: Register },
-  { path: 'register-cliente', component: Register },
-  { path: 'cliente/inicio', component: InicioCliente, canActivate: [accesoRol], data: { roles: ['cliente'] } },
-  { path: 'cliente/perfil', component: PerfilCliente, canActivate: [accesoRol], data: { roles: ['cliente'] }, title: 'Mi perfil | MIO' },
-  { path: 'dashboard', component: Dashboard, canActivate: [accesoRol], data: { roles: ['vendedor'] } },
-  { path: 'live-activo', component: LiveActivo, canActivate: [accesoRol], data: { roles: ['vendedor'] } },
-  { path: 'perfil-vendedor', component: PerfilVendedor, canActivate: [accesoRol], data: { roles: ['vendedor'] } },
-  { path: 'clientes', component: Clientes, canActivate: [accesoRol], data: { roles: ['vendedor'] } },
-  { path: 'lives', component: Lives, canActivate: [accesoRol], data: { roles: ['vendedor'] } },
-  { path: 'productos', component: Productos, canActivate: [accesoRol], data: { roles: ['vendedor'] } },
-  { path: 'pedidos', component: Pedidos, canActivate: [accesoRol], data: { roles: ['vendedor'] } },
-  { path: 'resumen', component: Resumen, canActivate: [accesoRol], data: { roles: ['vendedor'] } },
-  { path: 'admin/usuarios', component: UsuariosAdmin, canActivate: [accesoRol], data: { roles: ['admin'] } },
-  { path: 'catalogo/:vendedorId', component: CatalogoPublico },
+  {
+    path: 'register',
+    loadComponent: () => import('./pages/register/register').then((m) => m.Register),
+  },
+  {
+    path: 'register-vendedor',
+    loadComponent: () => import('./pages/register/register').then((m) => m.Register),
+  },
+  {
+    path: 'register-cliente',
+    loadComponent: () => import('./pages/register/register').then((m) => m.Register),
+  },
+  {
+    path: 'cliente/inicio',
+    loadComponent: () =>
+      import('./pages/cliente/inicio-cliente/inicio-cliente').then((m) => m.InicioCliente),
+    canActivate: [accesoRol],
+    data: { roles: ['cliente'] },
+  },
+  {
+    path: 'cliente/perfil',
+    loadComponent: () =>
+      import('./pages/cliente/perfil-cliente/perfil-cliente').then((m) => m.PerfilCliente),
+    canActivate: [accesoRol],
+    data: { roles: ['cliente'] },
+    title: 'Mi perfil | MIO',
+  },
+  {
+    path: 'dashboard',
+    loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+    canActivate: [accesoRol],
+    data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'live-activo',
+    loadComponent: () => import('./pages/live-activo/live-activo').then((m) => m.LiveActivo),
+    canActivate: [accesoRol],
+    data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'perfil-vendedor',
+    loadComponent: () =>
+      import('./pages/perfil-vendedor/perfil-vendedor').then((m) => m.PerfilVendedor),
+    canActivate: [accesoRol],
+    data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'clientes',
+    loadComponent: () => import('./pages/clientes/clientes').then((m) => m.Clientes),
+    canActivate: [accesoRol],
+    data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'lives',
+    loadComponent: () => import('./pages/lives/lives').then((m) => m.Lives),
+    canActivate: [accesoRol],
+    data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'productos',
+    loadComponent: () => import('./pages/productos/productos').then((m) => m.Productos),
+    canActivate: [accesoRol],
+    data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'pedidos',
+    loadComponent: () => import('./pages/pedidos/pedidos').then((m) => m.Pedidos),
+    canActivate: [accesoRol],
+    data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'resumen',
+    loadComponent: () => import('./pages/resumen/resumen').then((m) => m.Resumen),
+    canActivate: [accesoRol],
+    data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'admin/usuarios',
+    loadComponent: () =>
+      import('./pages/admin/usuarios/usuarios').then((m) => m.UsuariosAdmin),
+    canActivate: [accesoRol],
+    data: { roles: ['admin'] },
+  },
+  {
+    path: 'catalogo/:vendedorId',
+    loadComponent: () =>
+      import('./pages/catalogo-publico/catalogo-publico').then((m) => m.CatalogoPublico),
+  },
   { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
   { path: '**', redirectTo: 'bienvenida' },
 ];

@@ -30,12 +30,8 @@ const actualizarPorIdYVendedor = (id, vendedorId, data) => {
   );
 };
 
-const eliminarPorIdYVendedor = (id, vendedorId) => {
-  return Cliente.findOneAndDelete({
-    _id: id,
-    vendedorId
-  });
-};
+const eliminarPorIdYVendedor = (id, vendedorId) =>
+  require('./relacionesPedido').eliminarSinPedidos(Cliente, 'clienteId', id, vendedorId, {});
 
 const tienePedidosAsociados = async (clienteId, vendedorId) => {
   if (mongoose.connection.readyState !== 1) { throw Object.assign(new Error("MongoDB no esta conectado"), { status: 503 }); }

@@ -5,7 +5,6 @@ import { Subscription } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { LiveService } from '../../services/live.service';
-import { PedidoService } from '../../services/pedido.service';
 import { ResumenService } from '../../services/resumen.service';
 import { ToastService } from '../../services/toast.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
@@ -27,6 +26,32 @@ export interface FilaComparativaLive {
   porcentajeCobrado: number;
 }
 
+export interface SegmentoDonut {
+  clave: string;
+  etiqueta: string;
+  valor: number;
+  porcentaje: number;
+  textoValor: string;
+  detalle: string;
+  color: string;
+  dashArray: string;
+  dashOffset: number;
+  filtroRuta?: string;
+  accionTexto?: string;
+}
+
+export interface EtapaEmbudoResumen {
+  paso: string;
+  titulo: string;
+  subtitulo: string;
+  cantidadTexto: string;
+  porcentaje: number;
+  tono: 'neutral' | 'brand' | 'success';
+}
+
+const DONUT_RADIO = 48;
+const DONUT_CIRC = 2 * Math.PI * DONUT_RADIO;
+
 @Component({
   selector: 'app-resumen',
   imports: [
@@ -41,12 +66,14 @@ export interface FilaComparativaLive {
 })
 export class Resumen implements OnInit, OnDestroy {
   lives: any[] = [];
-  pedidos: any[] = [];
   liveId = 'todos';
   resumen: any = null;
   mensaje = '';
   error = '';
   cargando = false;
+
+  segmentoFinanzasHover: string | null = null;
+  segmentoEntregasHover: string | null = null;
 
   busquedaLive = '';
   filtroEstadoLive = 'todos';
@@ -59,68 +86,236 @@ export class Resumen implements OnInit, OnDestroy {
   private routeSub?: Subscription;
   private fragmentSub?: Subscription;
 
+  indicadores: any = null;
+
   get porcentajeCobrado(): number {
-    const vendido = Number(this.resumen?.totalVendido) || 0;
-    const pagado = Number(this.resumen?.totalPagado) || 0;
-    if (vendido <= 0) return 0;
-    return Math.min(100, Math.max(0, Math.round((pagado / vendido) * 100)));
+    return this.resumen?.porcentajeCobrado ?? 0;
   }
 
   get porcentajeEntregado(): number {
-    const total = Number(this.resumen?.totalPedidos) || 0;
-    const entregados = Number(this.resumen?.totalEntregados) || 0;
-    if (total <= 0) return 0;
-    return Math.min(100, Math.max(0, Math.round((entregados / total) * 100)));
+    return this.resumen?.porcentajeEntregado ?? 0;
   }
 
   get ticketPromedio(): number {
-    const total = Number(this.resumen?.totalPedidos) || 0;
-    const vendido = Number(this.resumen?.totalVendido) || 0;
-    if (total <= 0) return 0;
-    return Math.round(vendido / total);
+    return this.resumen?.ticketPromedio ?? 0;
+  }
+
+  private armarArcosDonut(
+    crudos: Omit<SegmentoDonut, 'porcentaje' | 'dashArray' | 'dashOffset'>[],
+    totalBase: number,
+  ): SegmentoDonut[] {
+    if (totalBase <= 0) return [];
+    let acumulado = 0;
+    return crudos
+      .filter((s) => s.valor > 0)
+      .map((s) => {
+        const fraccion = s.valor / totalBase;
+        const longitud = fraccion * DONUT_CIRC;
+        const offset = -acumulado;
+        acumulado += longitud;
+        return {
+          ...s,
+          porcentaje: Math.round(fraccion * 100),
+          dashArray: `${longitud.toFixed(2)} ${Math.max(0, DONUT_CIRC - longitud).toFixed(2)}`,
+          dashOffset: Number(offset.toFixed(2)),
+        };
+      });
+  }
+
+  get segmentosFinanzas(): SegmentoDonut[] {
+    if (!this.resumen) return [];
+    const vendido = Number(this.resumen.totalVendido) || 0;
+    const pagado = Number(this.resumen.totalPagado) || 0;
+    const pendiente = Number(this.resumen.totalPendientePago) || 0;
+    const totalPedidos = Number(this.resumen.totalPedidos) || 0;
+    const pendPedidos = Number(this.resumen.pedidosPendientesPago) || 0;
+    const pagadosPedidos = this.resumen.pedidosPagados ?? Math.max(0, totalPedidos - pendPedidos);
+
+    return this.armarArcosDonut(
+      [
+        {
+          clave: 'pagado',
+          etiqueta: 'Cobrado',
+          valor: pagado,
+          textoValor: `L ${this.formatearMonto(pagado)}`,
+          detalle: `${pagadosPedidos} ${pagadosPedidos === 1 ? 'pedido' : 'pedidos'}`,
+          color: '#157347',
+        },
+        {
+          clave: 'pendiente',
+          etiqueta: 'Por cobrar',
+          valor: pendiente,
+          textoValor: `L ${this.formatearMonto(pendiente)}`,
+          detalle: `${pendPedidos} ${pendPedidos === 1 ? 'pedido' : 'pedidos'}`,
+          color: '#c96a1b',
+          filtroRuta: 'por-cobrar',
+          accionTexto: 'Cobrar →',
+        },
+      ],
+      vendido,
+    );
+  }
+
+  get centroDonutFinanzas(): { valor: string; etiqueta: string } {
+    if (this.segmentoFinanzasHover) {
+      const activo = this.segmentosFinanzas.find((s) => s.clave === this.segmentoFinanzasHover);
+      if (activo) {
+        return { valor: `${activo.porcentaje}%`, etiqueta: activo.etiqueta };
+      }
+    }
+    return { valor: `${this.porcentajeCobrado}%`, etiqueta: 'Cobrado' };
+  }
+
+  get segmentosEntregas(): SegmentoDonut[] {
+    if (!this.resumen) return [];
+    const total = Number(this.resumen.totalPedidos) || 0;
+    const m = this.resumen.modalidadesEntrega || {
+      entregados: Number(this.resumen.totalEntregados) || 0,
+      local: 0,
+      puntoComun: 0,
+      encomienda: 0,
+      sinProgramar: Number(this.resumen.totalPendienteEntrega) || 0,
+    };
+
+    return this.armarArcosDonut(
+      [
+        {
+          clave: 'entregados',
+          etiqueta: 'Entregados',
+          valor: Number(m.entregados) || 0,
+          textoValor: `${m.entregados}`,
+          detalle: 'Ciclo completado',
+          color: '#157347',
+        },
+        {
+          clave: 'local',
+          etiqueta: 'Local propio',
+          valor: Number(m.local) || 0,
+          textoValor: `${m.local}`,
+          detalle: 'Listos para retiro',
+          color: '#0d6b53',
+          filtroRuta: 'por-entregar',
+        },
+        {
+          clave: 'puntoComun',
+          etiqueta: 'Punto en común',
+          valor: Number(m.puntoComun) || 0,
+          textoValor: `${m.puntoComun}`,
+          detalle: 'En jornada grupal',
+          color: '#25638a',
+          filtroRuta: 'por-entregar',
+        },
+        {
+          clave: 'encomienda',
+          etiqueta: 'Encomienda',
+          valor: Number(m.encomienda) || 0,
+          textoValor: `${m.encomienda}`,
+          detalle: 'Envío individual',
+          color: '#6d597a',
+          filtroRuta: 'por-entregar',
+        },
+        {
+          clave: 'sinProgramar',
+          etiqueta: 'Sin programar',
+          valor: Number(m.sinProgramar) || 0,
+          textoValor: `${m.sinProgramar}`,
+          detalle: 'Falta asignar entrega',
+          color: '#c96a1b',
+          filtroRuta: 'por-entregar',
+          accionTexto: 'Programar →',
+        },
+      ],
+      total,
+    );
+  }
+
+  get centroDonutEntregas(): { valor: string; etiqueta: string } {
+    if (this.segmentoEntregasHover) {
+      const activo = this.segmentosEntregas.find((s) => s.clave === this.segmentoEntregasHover);
+      if (activo) {
+        return { valor: `${activo.valor}`, etiqueta: activo.etiqueta };
+      }
+    }
+    return { valor: `${this.porcentajeEntregado}%`, etiqueta: 'Entregado' };
+  }
+
+  get etapasEmbudo(): EtapaEmbudoResumen[] {
+    if (!this.resumen) return [];
+    const total = Number(this.resumen.totalPedidos) || 0;
+    const base = Math.max(1, total);
+    const programados =
+      this.resumen.entregasProgramadas ?? Number(this.resumen.totalEntregados || 0);
+    const pagados =
+      this.resumen.pedidosPagados ??
+      Math.max(0, total - Number(this.resumen.pedidosPendientesPago || 0));
+    const cerrados =
+      this.resumen.matrizOperativa?.cerrados?.pedidos ??
+      Math.min(pagados, Number(this.resumen.totalEntregados || 0));
+
+    return [
+      {
+        paso: '01',
+        titulo: 'Pedidos capturados',
+        subtitulo: `L ${this.formatearMonto(this.resumen.totalVendido)} en total`,
+        cantidadTexto: `${total}`,
+        porcentaje: total > 0 ? 100 : 0,
+        tono: 'neutral',
+      },
+      {
+        paso: '02',
+        titulo: 'Entrega coordinada',
+        subtitulo: 'Con modalidad lista o ya entregados',
+        cantidadTexto: `${programados} de ${total}`,
+        porcentaje: total > 0 ? Math.round((programados / base) * 100) : 0,
+        tono: 'brand',
+      },
+      {
+        paso: '03',
+        titulo: 'Pago confirmado',
+        subtitulo: `L ${this.formatearMonto(this.resumen.totalPagado)} asegurados`,
+        cantidadTexto: `${pagados} de ${total}`,
+        porcentaje: total > 0 ? Math.round((pagados / base) * 100) : 0,
+        tono: 'brand',
+      },
+      {
+        paso: '04',
+        titulo: 'Ciclo completado',
+        subtitulo: 'Pagados y entregados al cliente',
+        cantidadTexto: `${cerrados} de ${total}`,
+        porcentaje: total > 0 ? Math.round((cerrados / base) * 100) : 0,
+        tono: 'success',
+      },
+    ];
+  }
+
+  get matrizTarjetas() {
+    const m = this.resumen?.matrizOperativa || {
+      cerrados: { pedidos: 0, monto: 0 },
+      pagadosPorEntregar: { pedidos: 0, monto: 0 },
+      porCobrarYEntregar: { pedidos: 0, monto: 0 },
+      entregadosPorCobrar: { pedidos: 0, monto: 0 },
+    };
+    return {
+      cerrados: m.cerrados,
+      pagadosPorEntregar: m.pagadosPorEntregar,
+      porCobrarYEntregar: m.porCobrarYEntregar,
+      entregadosPorCobrar: m.entregadosPorCobrar,
+    };
   }
 
   get comparativaLivesBase(): FilaComparativaLive[] {
-    const acum = new Map<string, { pedidos: number; vendido: number; pagado: number; pendiente: number }>();
-
-    for (const p of this.pedidos) {
-      const id = this.obtenerId(p.liveId);
-      if (!id) continue;
-      const total = (Number(p?.cantidad) || 0) * (Number(p?.precio) || 0);
-      const actual = acum.get(id) || { pedidos: 0, vendido: 0, pagado: 0, pendiente: 0 };
-      actual.pedidos += 1;
-      actual.vendido += total;
-      if (p.estadoPago === 'pagado') {
-        actual.pagado += total;
-      } else if (p.estadoPago === 'pendiente') {
-        actual.pendiente += total;
-      }
-      acum.set(id, actual);
-    }
-
-    return this.lives.map((live) => {
-      const id = String(live._id || '');
-      const datos = acum.get(id) || { pedidos: 0, vendido: 0, pagado: 0, pendiente: 0 };
-      const porcentaje =
-        datos.vendido > 0
-          ? Math.min(100, Math.max(0, Math.round((datos.pagado / datos.vendido) * 100)))
-          : 0;
-      const fechaRaw = live.fecha || live.createdAt;
-      const ts = fechaRaw ? new Date(fechaRaw).getTime() : 0;
-
-      return {
-        id,
-        nombre: live.nombre || 'Transmisión',
-        estado: live.estado || 'programado',
-        fechaTexto: this.formatearFechaCorta(fechaRaw),
-        ts: Number.isNaN(ts) ? 0 : ts,
-        pedidos: datos.pedidos,
-        totalVendido: datos.vendido,
-        totalPagado: datos.pagado,
-        pendientePago: datos.pendiente,
-        porcentajeCobrado: porcentaje,
-      };
-    });
+    return (this.indicadores?.comparativa || []).map((fila: any) => ({
+      id: fila.id,
+      nombre: fila.nombre || 'Transmisión',
+      estado: fila.estado,
+      fechaTexto: this.formatearFechaCorta(fila.fecha),
+      ts: +new Date(fila.fecha || 0) || 0,
+      pedidos: fila.totalPedidos,
+      totalVendido: fila.totalVendido,
+      totalPagado: fila.totalPagado,
+      pendientePago: fila.totalPendientePago,
+      porcentajeCobrado: fila.porcentajeCobrado,
+    }));
   }
 
   get maxVentaComparativa(): number {
@@ -224,7 +419,7 @@ export class Resumen implements OnInit, OnDestroy {
 
   formatearMonto(valor: number): string {
     const numero = Number(valor) || 0;
-    return numero.toLocaleString('en-US', {
+    return numero.toLocaleString('es-HN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
@@ -233,7 +428,6 @@ export class Resumen implements OnInit, OnDestroy {
   constructor(
     private authService: AuthService,
     private liveService: LiveService,
-    private pedidoService: PedidoService,
     private resumenService: ResumenService,
     private route: ActivatedRoute,
     private router: Router,
@@ -242,7 +436,6 @@ export class Resumen implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.listarLives();
-    this.listarPedidos();
 
     this.routeSub = this.route.queryParamMap.subscribe((params) => {
       const liveParam = params.get('liveId');
@@ -280,14 +473,16 @@ export class Resumen implements OnInit, OnDestroy {
     });
   }
 
-  listarPedidos() {
-    this.pedidoService.listarPedidos().subscribe({
-      next: (respuesta: any) => {
-        this.pedidos = Array.isArray(respuesta) ? respuesta : [];
+  cargarComparativa() {
+    this.resumenService.obtenerIndicadores().subscribe({
+      next: (respuesta) => {
+        this.indicadores = respuesta;
         this.detectorCambios.detectChanges();
       },
       error: (error) => {
-        console.error('Error al listar pedidos para comparativa', error);
+        this.indicadores = null;
+        this.error = error.error?.mensaje || 'No se pudo consultar la comparativa';
+        this.detectorCambios.detectChanges();
       },
     });
   }
@@ -296,6 +491,8 @@ export class Resumen implements OnInit, OnDestroy {
     this.mensaje = '';
     this.error = '';
     this.resumen = null;
+    this.segmentoFinanzasHover = null;
+    this.segmentoEntregasHover = null;
 
     if (!this.liveId) {
       this.error = 'Debe seleccionar una modalidad o Live';
@@ -303,6 +500,7 @@ export class Resumen implements OnInit, OnDestroy {
     }
 
     this.cargando = true;
+    this.cargarComparativa();
 
     this.resumenService.obtenerResumenPorLive(this.liveId).subscribe({
       next: (respuesta: any) => {
@@ -331,11 +529,6 @@ export class Resumen implements OnInit, OnDestroy {
 
   cerrarSesion() {
     this.authService.logout();
-  }
-
-  private obtenerId(valor: any): string {
-    if (!valor) return '';
-    return String(valor._id || valor);
   }
 
   private formatearFechaCorta(fecha: any): string {

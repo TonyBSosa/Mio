@@ -4,7 +4,13 @@ const Live = require("../models/lives");
 const Pedido = require("../models/pedidos");
 const Producto = require("../models/productos");
 
+const relaciones = require('./relacionesPedido');
+const bloquearRelaciones = async (data, vendedorId, session) => {
+  if (data.clienteId) await relaciones.bloquearReferencia(Cliente, data.clienteId, vendedorId, session);
+  if (data.liveId) await relaciones.bloquearReferencia(Live, data.liveId, vendedorId, session);
+};
 const crearPedido = async (data, session) => {
+  if (session) await bloquearRelaciones(data, data.vendedorId, session);
   return session ? (await Pedido.create([data], { session }))[0] : Pedido.create(data);
 };
 
@@ -21,7 +27,11 @@ const buscarPorIdYVendedor = (id, vendedorId) => {
   });
 };
 
-const actualizarPorIdYVendedor = (id, vendedorId, data, session) => {
+const actualizarPorIdYVendedor = async (id, vendedorId, data, session) => {
+  if (!session && (data.clienteId !== undefined || data.liveId !== undefined)) {
+    return relaciones.transaccion(sesion => actualizarPorIdYVendedor(id, vendedorId, data, sesion));
+  }
+  if (session) await bloquearRelaciones(data, vendedorId, session);
   const tocaFinanzas = ['clienteId', 'liveId', 'producto', 'cantidad', 'precio', 'estadoPago'].some(campo => data[campo] !== undefined);
   return Pedido.findOneAndUpdate(
     {

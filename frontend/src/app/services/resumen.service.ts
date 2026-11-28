@@ -25,6 +25,12 @@ export class ResumenService {
     };
   }
 
+  obtenerIndicadores() {
+    const fin = new Date();
+    fin.setHours(24, 0, 0, 0);
+    return this.http.get<any>(`${this.apiUrl}/indicadores`, { ...this.getHeaders(), params: { finDia: fin.toISOString() } });
+  }
+
   obtenerResumenPorLive(liveId: string) {
     return this.http.get(`${this.apiUrl}/live/${liveId}`, this.getHeaders());
   }

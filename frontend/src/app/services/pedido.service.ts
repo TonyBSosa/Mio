@@ -53,8 +53,28 @@ export class PedidoService {
     );
   }
 
-  programarEntrega(id: string, planEntrega: { tipo: string; lugar: string; fecha: string }) {
-    return this.http.patch(`${this.apiUrl}/${id}/entrega`, { planEntrega }, this.getHeaders());
+  programarEntrega(id: string, planEntrega: any, notificadoCliente = false) {
+    const body: any = { planEntrega };
+    if (notificadoCliente) body.notificadoCliente = true;
+    return this.http.patch(`${this.apiUrl}/${id}/entrega`, body, this.getHeaders());
+  }
+
+  programarEntregaLote(
+    pedidoIds: string[],
+    planEntrega?: any,
+    notificadoCliente = false,
+    opciones?: { estadoEntrega?: string; notificarPedidoIds?: string[] },
+  ) {
+    const body: any = { pedidoIds };
+    if (planEntrega !== undefined) body.planEntrega = planEntrega;
+    if (notificadoCliente) body.notificadoCliente = true;
+    if (opciones?.estadoEntrega !== undefined) body.estadoEntrega = opciones.estadoEntrega;
+    if (opciones?.notificarPedidoIds?.length) body.notificarPedidoIds = opciones.notificarPedidoIds;
+    return this.http.patch<any[]>(`${this.apiUrl}/entrega-lote`, body, this.getHeaders());
+  }
+
+  marcarNotificadoEntrega(id: string) {
+    return this.http.patch(`${this.apiUrl}/${id}/entrega`, { notificadoCliente: true }, this.getHeaders());
   }
 
   eliminarPedido(id: string) {

@@ -228,7 +228,7 @@ const actualizarPedido = async (id, data, vendedorId) => {
     throw crearError(404, "Pedido no encontrado");
   }
   if (estadoEntrega === 'entregado' && pedidoActual.estadoEntrega !== 'entregado') {
-    validarPlanEntrega(pedidoActual.planEntrega);
+    validarPlanEntrega(pedidoActual.planEntrega, { exigirCompleto: true });
   }
   if (pedidoActual.reservaSolicitudId && ['clienteId', 'liveId', 'producto', 'cantidad', 'precio', 'estadoPago'].some(campo => data[campo] !== undefined)) {
     throw crearError(409, 'El pago aprobado por comprobante y sus importes no se pueden modificar desde pedidos');
@@ -303,9 +303,10 @@ const actualizarPagoPedido = async (id, estadoPago, vendedorId) => {
   return pedido;
 };
 
-const actualizarEntregaPedido = async (id, estadoEntrega, vendedorId, planEntrega) => {
+const actualizarEntregaPedido = async (id, estadoEntrega, vendedorId, planEntrega, opciones = {}) => {
   validarIdPedido(id);
-  if (estadoEntrega === undefined && planEntrega === undefined) {
+  const { notificadoCliente } = opciones || {};
+  if (estadoEntrega === undefined && planEntrega === undefined && !notificadoCliente) {
     throw crearError(400, 'Indicá el estado o la programación de entrega');
   }
   if (estadoEntrega !== undefined) validarEstadoEntrega(estadoEntrega);
@@ -317,7 +318,21 @@ const actualizarEntregaPedido = async (id, estadoEntrega, vendedorId, planEntreg
     }
     cambios.planEntrega = validarPlanEntrega(planEntrega);
   }
-  if (estadoEntrega === 'entregado') validarPlanEntrega(cambios.planEntrega || actual.planEntrega);
+  if (notificadoCliente) {
+    if (actual.estadoEntrega === 'entregado') {
+      throw crearError(409, 'El pedido ya fue entregado');
+    }
+    if (!actual.clienteId) {
+      throw crearError(400, 'El pedido debe tener un cliente asociado para notificar la entrega');
+    }
+    const basePlan = cambios.planEntrega || (actual.planEntrega?.toObject ? actual.planEntrega.toObject() : actual.planEntrega);
+    const planValidado = validarPlanEntrega(basePlan, { exigirCompleto: true });
+    cambios.planEntrega = {
+      ...planValidado,
+      notificadoEn: new Date().toISOString()
+    };
+  }
+  if (estadoEntrega === 'entregado') validarPlanEntrega(cambios.planEntrega || actual.planEntrega, { exigirCompleto: true });
   if (estadoEntrega !== undefined) cambios.estadoEntrega = estadoEntrega;
   const pedido = await pedidoRepository.actualizarPorIdYVendedor(
     id,
@@ -330,6 +345,39 @@ const actualizarEntregaPedido = async (id, estadoEntrega, vendedorId, planEntreg
   }
 
   return pedido;
+};
+
+const programarEntregaLote = async (pedidoIds, planEntrega, vendedorId, opciones = {}) => {
+  if (!Array.isArray(pedidoIds) || pedidoIds.length === 0 || pedidoIds.length > 100) {
+    throw crearError(400, 'Seleccioná entre 1 y 100 pedidos para gestionar la entrega');
+  }
+  const { estadoEntrega, notificadoCliente, notificarPedidoIds } = opciones || {};
+  if (planEntrega === undefined && estadoEntrega === undefined && !notificadoCliente) {
+    throw crearError(400, 'Indicá el estado o la programación de entrega para el lote');
+  }
+  if (estadoEntrega !== undefined) validarEstadoEntrega(estadoEntrega);
+  const idsUnicos = [...new Set(pedidoIds.map(id => String(id || '').trim()))];
+  for (const id of idsUnicos) {
+    validarIdPedido(id);
+  }
+  const planValidado = planEntrega !== undefined ? validarPlanEntrega(planEntrega) : undefined;
+  const setNotificar = Array.isArray(notificarPedidoIds)
+    ? new Set(notificarPedidoIds.map(id => String(id || '').trim()))
+    : null;
+
+  const actualizados = [];
+  for (const id of idsUnicos) {
+    const debeNotificar = setNotificar ? setNotificar.has(id) : Boolean(notificadoCliente);
+    const actualizado = await actualizarEntregaPedido(
+      id,
+      estadoEntrega,
+      vendedorId,
+      planValidado,
+      debeNotificar ? { notificadoCliente: true } : undefined
+    );
+    actualizados.push(actualizado);
+  }
+  return actualizados;
 };
 
 const eliminarPedido = async (id, vendedorId) => {
@@ -363,5 +411,6 @@ module.exports = {
   actualizarPedido,
   actualizarPagoPedido,
   actualizarEntregaPedido,
+  programarEntregaLote,
   eliminarPedido
 };

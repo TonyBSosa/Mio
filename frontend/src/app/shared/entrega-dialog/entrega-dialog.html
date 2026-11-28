@@ -1,46 +1,615 @@
-<mio-modal [open]="open" [title]="confirmando ? 'Confirmar entrega' : 'Programar entrega'"
+<mio-modal
+  [open]="open"
+  [title]="confirmando ? (articulosConfirmando.length > 1 ? 'Confirmar entrega de bolsa' : 'Confirmar entrega realizada') : 'Programar entrega'"
   [subtitle]="subtitle"
-  size="sm" [error]="error" [closeDisabled]="guardando" (closed)="closed.emit()">
+  [size]="confirmando ? 'md' : 'lg'"
+  [error]="error"
+  [closeDisabled]="guardando"
+  (closed)="closed.emit()"
+>
   @if (open) {
     @if (confirmando) {
       <div class="delivery-confirm">
-        <p>¿El cliente ya recibió este pedido?</p>
-        <dl>
-          <div><dt>Modalidad</dt><dd>{{ plan.tipo === 'local' ? 'Local específico' : 'Zona común' }}</dd></div>
-          <div><dt>Lugar</dt><dd>{{ plan.lugar }}</dd></div>
-          <div><dt>Fecha acordada</dt><dd>{{ fechaEntrega(plan.fecha) }}</dd></div>
+        <p class="delivery-confirm__lead">
+          @if (articulosConfirmando.length > 1) {
+            ¿Confirmas que <strong>{{ clienteActual?.nombre || 'el cliente' }}</strong> ya recibió los <strong>{{ articulosConfirmando.length }} artículos</strong> de esta bolsa?
+          } @else {
+            ¿Confirmas que el cliente ya recibió este artículo?
+          }
+        </p>
+
+        <dl class="confirm-summary-grid">
+          <div>
+            <dt>Modalidad</dt>
+            <dd>{{ etiquetaModalidad(plan.tipo) }}</dd>
+          </div>
+          <div>
+            <dt>{{ plan.tipo === 'encomienda' ? 'Destino' : 'Lugar de entrega' }}</dt>
+            <dd>{{ plan.lugar }}</dd>
+          </div>
+          <div>
+            <dt>{{ plan.fecha ? 'Fecha acordada' : 'Horario de atención' }}</dt>
+            <dd>
+              @if (plan.fecha) {
+                {{ fechaEntrega(plan.fecha) }}{{ plan.horario ? ' · ' + plan.horario : '' }}
+              } @else {
+                {{ plan.horario || 'Horario habitual del local' }}
+              }
+            </dd>
+          </div>
+          @if (plan.empresaEnvio) {
+            <div>
+              <dt>Encomienda</dt>
+              <dd>
+                {{ plan.empresaEnvio }}
+                @if (plan.numeroGuia) { · Guía {{ plan.numeroGuia }} }
+              </dd>
+            </div>
+          }
         </dl>
-        <p class="field-hint">El estado de pago se mantiene por separado.</p>
+
+        @if (articulosConfirmando.length > 1) {
+          <div class="confirm-bag-items">
+            <span class="confirm-bag-items__label">Artículos incluidos ({{ articulosConfirmando.length }})</span>
+            <ul>
+              @for (art of articulosConfirmando; track art._id) {
+                <li>
+                  <span>{{ art.producto }}{{ art.cantidad > 1 ? ' ×' + art.cantidad : '' }}</span>
+                  <mio-status-badge [tone]="art.estadoPago === 'pagado' ? 'success' : 'warning'">
+                    {{ art.estadoPago === 'pagado' ? 'Pagado' : 'Por cobrar' }}
+                  </mio-status-badge>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        @if (montoPendienteConfirmacion > 0) {
+          <label class="confirm-cod-box" for="confirm-cobrar-check">
+            <input
+              id="confirm-cobrar-check"
+              type="checkbox"
+              name="cobrarAlConfirmar"
+              [(ngModel)]="cobrarAlConfirmar"
+              [disabled]="guardando"
+            />
+            <div class="confirm-cod-box__text">
+              <strong>Registrar cobro pendiente al entregar (L {{ formatearMonto(montoPendienteConfirmacion) }})</strong>
+              <span>Marca esta casilla si el cliente está pagando su saldo en este momento.</span>
+            </div>
+          </label>
+        }
+
+        <p class="field-hint">
+          El registro pasará a la pestaña <strong>Entregados</strong> para mantener despejada tu operación activa.
+        </p>
+
         <div class="delivery-actions">
-          <button type="button" class="btn-secondary" (click)="closed.emit()" [disabled]="guardando">Cancelar</button>
-          <button type="button" class="btn-primary" (click)="guardar.emit()" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Sí, confirmar entrega' }}</button>
+          <button
+            type="button"
+            class="btn-secondary"
+            autofocus
+            (click)="closed.emit()"
+            [disabled]="guardando"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn-primary"
+            (click)="ejecutarConfirmacion()"
+            [disabled]="guardando"
+          >
+            {{ guardando ? 'Guardando…' : articulosConfirmando.length > 1 ? 'Confirmar bolsa entregada' : 'Confirmar entrega' }}
+          </button>
         </div>
       </div>
     } @else {
-      <form class="delivery-form" (ngSubmit)="guardar.emit()">
-        <p class="field-hint">Guardá dónde y cuándo acordaste entregar el pedido.</p>
-        <div class="field">
-          <label for="entrega-tipo">Modalidad de entrega</label>
-          <select id="entrega-tipo" name="entregaTipo" [(ngModel)]="plan.tipo" required [disabled]="guardando">
-            <option value="local">Local específico</option>
-            <option value="zona_comun">Zona común</option>
-          </select>
+      <form class="delivery-form" (ngSubmit)="ejecutarGuardadoPrincipal()">
+        <!-- BARRA DE PESTAÑAS DE MODALIDAD (1 SOLO PASO, PRIORIZANDO MODALIDADES ACTIVAS DE LA TIENDA) -->
+        <div class="modality-tabs-wrap">
+          <div class="modality-tablist" role="tablist" aria-label="Modalidad de entrega">
+            @for (op of opcionesModalidad; track op.tipo; let idx = $index) {
+              <button
+                type="button"
+                role="tab"
+                class="seg-btn modality-tab"
+                [id]="'entrega-tab-' + op.tipo"
+                [attr.aria-selected]="tipoNormalizado === op.tipo"
+                [attr.tabindex]="tipoNormalizado === op.tipo ? 0 : -1"
+                [attr.autofocus]="tipoNormalizado === op.tipo ? '' : null"
+                (click)="cambiarTipo(op.tipo)"
+                (keydown)="onTabKeydown($event, idx)"
+                [disabled]="guardando"
+              >
+                <span class="modality-tab__top">
+                  <span class="modality-tab__label">{{ op.etiqueta }}</span>
+                  @if (hayModalidadesConfiguradasEnTienda) {
+                    @if (op.activaEnTienda) {
+                      <span class="modality-tab__pill modality-tab__pill--active">Activa</span>
+                    } @else {
+                      <span class="modality-tab__pill">Opcional</span>
+                    }
+                  }
+                </span>
+                <span class="modality-tab__sub">{{ op.resumen }}</span>
+              </button>
+            }
+          </div>
         </div>
-        <div class="field">
-          <label for="entrega-lugar">{{ plan.tipo === 'local' ? 'Nombre y dirección del local' : 'Lugar y punto de encuentro' }}</label>
-          <input id="entrega-lugar" name="entregaLugar" [(ngModel)]="plan.lugar" required maxlength="200"
-            [placeholder]="plan.tipo === 'local' ? 'Ej. Local del centro, frente al parque' : 'Ej. Entrada principal del centro comercial'"
-            aria-describedby="entrega-lugar-ayuda" [disabled]="guardando" />
-          <small id="entrega-lugar-ayuda" class="field-hint">Incluí una referencia que ayude a encontrar el lugar.</small>
+
+        <!-- PANEL UNIFICADO SEGÚN MODALIDAD -->
+        <div
+          class="modality-panel"
+          role="tabpanel"
+          [attr.aria-labelledby]="'entrega-tab-' + tipoNormalizado"
+        >
+          @if (tipoNormalizado === 'local') {
+            @if (!tieneLocalConfigurado) {
+              <div class="local-unconfigured-card" role="status">
+                <strong>Aún no tienes configurado tu local propio</strong>
+                <p>
+                  Guarda la dirección, horario, enlace de Google Maps y foto de tu local en Perfil público una sola vez para aplicarlo en un clic a tus entregas.
+                </p>
+                <button
+                  type="button"
+                  class="btn-primary btn-small"
+                  (click)="irConfigurarLocal.emit()"
+                  [disabled]="guardando"
+                >
+                  Configurar mi local en Perfil público →
+                </button>
+              </div>
+            } @else {
+              <div class="delivery-section">
+                <div class="local-preconfigured-card">
+                  @if (obtenerFotoLocal()) {
+                    <img
+                      class="local-preconfigured-card__img"
+                      [src]="obtenerFotoLocal()"
+                      alt="Fachada del local"
+                      width="88"
+                      height="64"
+                      loading="lazy"
+                      (error)="fotoError = true"
+                    />
+                  }
+                  <div class="local-preconfigured-card__info">
+                    <div class="local-preconfigured-card__badges">
+                      <mio-status-badge tone="brand">Local propio</mio-status-badge>
+                      @if (localTiendaConfig?.horario) {
+                        <span class="local-preconfigured-card__schedule">{{ localTiendaConfig.horario }}</span>
+                      }
+                    </div>
+                    <strong>{{ localTiendaConfig?.direccion }}</strong>
+                    @if (localTiendaConfig?.referencia) {
+                      <span>{{ localTiendaConfig.referencia }}</span>
+                    }
+                    @if (localTiendaConfig?.googleMapsUrl) {
+                      <a
+                        class="maps-test-link"
+                        [href]="obtenerEnlaceMaps(localTiendaConfig.googleMapsUrl)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Ver ubicación en Google Maps ↗
+                      </a>
+                    }
+                  </div>
+                </div>
+
+                <div class="delivery-grid-2">
+                  <div class="field">
+                    <label for="local-fecha-opcional">Fecha acordada de retiro (opcional)</label>
+                    <div class="date-clear-row">
+                      <input
+                        id="local-fecha-opcional"
+                        type="date"
+                        name="localFecha"
+                        [(ngModel)]="plan.fecha"
+                        min="2000-01-01"
+                        max="2100-12-31"
+                        [disabled]="guardando"
+                      />
+                      @if (plan.fecha) {
+                        <button
+                          type="button"
+                          class="btn-ghost btn-small"
+                          (click)="limpiarFechaLocal()"
+                          [disabled]="guardando"
+                        >
+                          Sin fecha fija
+                        </button>
+                      }
+                    </div>
+                    <small class="field-helper">
+                      Déjalo vacío si el cliente puede pasar en cualquier día dentro de tu horario de atención.
+                    </small>
+                  </div>
+
+                  <div class="field">
+                    <label for="local-instrucciones">Nota adicional para este retiro (opcional)</label>
+                    <input
+                      id="local-instrucciones"
+                      type="text"
+                      name="localInstrucciones"
+                      [(ngModel)]="plan.instrucciones"
+                      maxlength="300"
+                      placeholder="Ej. Preguntar por Sofía en recepción"
+                      [disabled]="guardando"
+                    />
+                  </div>
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="delivery-section">
+              <!-- ATAJOS DE PUNTOS EN COMÚN -->
+              @if (tipoNormalizado === 'punto_comun' && puntosSugeridos.length > 0) {
+                <div class="quick-points-bar">
+                  <span class="quick-points-bar__label">Puntos frecuentes o ya programados:</span>
+                  <div class="quick-points-bar__list">
+                    @for (sug of puntosSugeridos; track sug.etiqueta) {
+                      <button
+                        type="button"
+                        class="seg-btn quick-point-chip"
+                        (click)="aplicarPuntoSugerido.emit(sug)"
+                        [disabled]="guardando"
+                      >
+                        {{ sug.etiqueta }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+
+              <!-- CAMPOS EXCLUSIVOS DE ENCOMIENDA -->
+              @if (tipoNormalizado === 'encomienda') {
+                @if (empresasSugeridas.length > 1) {
+                  <div class="quick-points-bar">
+                    <span class="quick-points-bar__label">Empresas habituales de tu tienda:</span>
+                    <div class="quick-points-bar__list">
+                      @for (emp of empresasSugeridas; track emp) {
+                        <button
+                          type="button"
+                          class="seg-btn quick-point-chip"
+                          [class.quick-point-chip--active]="plan.empresaEnvio === emp"
+                          (click)="seleccionarEmpresaSugerida(emp)"
+                          [disabled]="guardando"
+                        >
+                          {{ emp }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+
+                <div class="delivery-grid-2">
+                  <div class="field">
+                    <label for="entrega-empresa">Empresa o servicio de envío *</label>
+                    <input
+                      id="entrega-empresa"
+                      type="text"
+                      name="empresaEnvio"
+                      [(ngModel)]="plan.empresaEnvio"
+                      maxlength="120"
+                      required
+                      placeholder="Ej. Cargo Expreso, CAEX, Mandadito..."
+                      [disabled]="guardando"
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label for="entrega-guia">Número de guía / rastreo (opcional)</label>
+                    <input
+                      id="entrega-guia"
+                      type="text"
+                      name="numeroGuia"
+                      [(ngModel)]="plan.numeroGuia"
+                      maxlength="100"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      placeholder="Ej. CE-482910"
+                      [disabled]="guardando"
+                    />
+                  </div>
+                </div>
+
+                <div class="delivery-grid-2">
+                  <div class="field">
+                    <label for="entrega-costo">Costo de envío (L)</label>
+                    <input
+                      id="entrega-costo"
+                      type="number"
+                      name="costoEnvio"
+                      min="0"
+                      step="0.01"
+                      [(ngModel)]="plan.costoEnvio"
+                      placeholder="Ej. 90.00"
+                      [disabled]="guardando"
+                    />
+                  </div>
+
+                  <div class="field">
+                    <label for="entrega-cobro-envio">Cobro del envío</label>
+                    <select
+                      id="entrega-cobro-envio"
+                      name="estadoCobroEnvio"
+                      [(ngModel)]="plan.estadoCobroEnvio"
+                      [disabled]="guardando"
+                    >
+                      <option value="por_cobrar">Por cobrar al recibir</option>
+                      <option value="pagado">Envío ya pagado / incluido</option>
+                    </select>
+                  </div>
+                </div>
+              }
+
+              <!-- LUGAR / DIRECCIÓN -->
+              <div class="field">
+                <label for="entrega-lugar">
+                  {{ tipoNormalizado === 'encomienda' ? 'Ciudad o sucursal destino del envío *' : 'Punto de encuentro *' }}
+                </label>
+                <input
+                  id="entrega-lugar"
+                  type="text"
+                  name="entregaLugar"
+                  [(ngModel)]="plan.lugar"
+                  required
+                  maxlength="200"
+                  autocomplete="off"
+                  [placeholder]="tipoNormalizado === 'encomienda' ? 'Ej. San Pedro Sula, agencia Cargo Expreso Guamilito' : 'Ej. Parque Las Mercedes, frente al kiosco central'"
+                  [disabled]="guardando"
+                />
+              </div>
+
+              <!-- FECHA + HORARIO -->
+              <div class="delivery-grid-2">
+                <div class="field">
+                  <label for="entrega-fecha">
+                    {{ tipoNormalizado === 'encomienda' ? 'Fecha de envío o entrega *' : 'Fecha de la jornada *' }}
+                  </label>
+                  <input
+                    id="entrega-fecha"
+                    type="date"
+                    name="entregaFecha"
+                    [(ngModel)]="plan.fecha"
+                    required
+                    min="2000-01-01"
+                    max="2100-12-31"
+                    [disabled]="guardando"
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="entrega-horario">Horario acordado (opcional)</label>
+                  <input
+                    id="entrega-horario"
+                    type="text"
+                    name="horario"
+                    [(ngModel)]="plan.horario"
+                    maxlength="120"
+                    placeholder="Ej. 1:00 PM a 4:00 PM"
+                    [disabled]="guardando"
+                  />
+                </div>
+              </div>
+
+              <!-- MAPS + INSTRUCCIONES -->
+              <div class="delivery-grid-2">
+                <div class="field">
+                  <label for="entrega-maps">Ubicación en Google Maps (opcional)</label>
+                  <input
+                    id="entrega-maps"
+                    type="text"
+                    name="googleMapsUrl"
+                    [(ngModel)]="plan.googleMapsUrl"
+                    maxlength="500"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="https://maps.app.goo.gl/... o referencia"
+                    [disabled]="guardando"
+                  />
+                  @if (plan.googleMapsUrl?.trim()) {
+                    <a
+                      class="maps-test-link"
+                      [href]="obtenerEnlaceMaps(plan.googleMapsUrl)"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Probar enlace en Google Maps ↗
+                    </a>
+                  }
+                </div>
+
+                <div class="field">
+                  <label for="entrega-instrucciones">Indicaciones adicionales (opcional)</label>
+                  <input
+                    id="entrega-instrucciones"
+                    type="text"
+                    name="instrucciones"
+                    [(ngModel)]="plan.instrucciones"
+                    maxlength="300"
+                    [placeholder]="tipoNormalizado === 'encomienda' ? 'Ej. Llamar al llegar' : 'Ej. Vehículo gris frente a la entrada'"
+                    [disabled]="guardando"
+                  />
+                </div>
+              </div>
+
+              @if (tipoNormalizado === 'punto_comun' && plan.fecha && conteoPuntoComunEnFecha > 0) {
+                <div class="batch-counter-preview" role="status">
+                  <mio-status-badge tone="brand">Jornada activa · {{ fechaEntrega(plan.fecha) }}</mio-status-badge>
+                  <small>
+                    Ya tienes <strong>{{ conteoPuntoComunEnFecha }}</strong> artículo(s) programados en punto común para esta fecha.
+                  </small>
+                </div>
+              }
+            </div>
+          }
         </div>
-        <div class="field">
-          <label for="entrega-fecha">Fecha acordada</label>
-          <input id="entrega-fecha" type="date" name="entregaFecha" [(ngModel)]="plan.fecha" required min="2000-01-01" max="2100-12-31" [disabled]="guardando" />
-        </div>
-        <p class="field-hint">Programar mantiene el pedido pendiente. Confirmá la entrega cuando el cliente lo reciba.</p>
-        <div class="delivery-actions">
-          <button type="button" class="btn-secondary" (click)="closed.emit()" [disabled]="guardando">Cancelar</button>
-          <button type="submit" class="btn-primary" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar programación' }}</button>
+
+        <!-- AGRUPACIÓN DE BOLSA DEL CLIENTE Y JORNADA (DISPONIBLE EN LAS 3 MODALIDADES) -->
+        @if ((tipoNormalizado !== 'local' || tieneLocalConfigurado) && (pedidosMismoCliente.length > 0 || (tipoNormalizado === 'punto_comun' && otrosPedidosPendientes.length > 0))) {
+          <div class="delivery-section batch-section">
+            @if (pedidosMismoCliente.length > 0) {
+              <div class="batch-group">
+                <div class="batch-group__head">
+                  <div>
+                    <span class="delivery-section__title">Armar bolsa de {{ clienteActual?.nombre || 'este cliente' }}</span>
+                    <small class="batch-group__sub">Incluye sus otros artículos pendientes en esta misma entrega</small>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn-ghost btn-small"
+                    (click)="seleccionarTodosCliente.emit()"
+                    [disabled]="guardando"
+                  >
+                    Marcar todos
+                  </button>
+                </div>
+                <div class="batch-items-list">
+                  @for (extra of pedidosMismoCliente; track extra._id) {
+                    <label class="batch-item-check" [for]="'lote-item-' + extra._id">
+                      <input
+                        [id]="'lote-item-' + extra._id"
+                        type="checkbox"
+                        [name]="'lote_' + extra._id"
+                        [checked]="estaSeleccionadoLote(extra._id)"
+                        (change)="togglePedidoLote.emit(extra._id)"
+                        [disabled]="guardando"
+                      />
+                      <span class="batch-item-check__title">{{ extra.producto }}{{ extra.cantidad > 1 ? ' ×' + extra.cantidad : '' }}</span>
+                      <mio-status-badge [tone]="extra.estadoPago === 'pagado' ? 'success' : 'warning'">
+                        {{ extra.estadoPago === 'pagado' ? 'Pagado' : 'Por cobrar' }}
+                      </mio-status-badge>
+                    </label>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (tipoNormalizado === 'punto_comun' && otrosPedidosPendientes.length > 0) {
+              <details class="batch-others-details" [open]="mostrarOtrosClientesLote">
+                <summary>
+                  <span>Sumar pedidos de otros clientes a esta misma jornada ({{ otrosPedidosPendientes.length }} disponibles)</span>
+                </summary>
+                <div class="batch-items-list batch-items-list--others">
+                  @for (otro of otrosPedidosPendientes; track otro._id) {
+                    <label class="batch-item-check" [for]="'lote-otro-' + otro._id">
+                      <input
+                        [id]="'lote-otro-' + otro._id"
+                        type="checkbox"
+                        [name]="'lote_otro_' + otro._id"
+                        [checked]="estaSeleccionadoLote(otro._id)"
+                        (change)="togglePedidoLote.emit(otro._id)"
+                        [disabled]="guardando"
+                      />
+                      <span class="batch-item-check__title">
+                        <strong>{{ otro.clienteNombre }}</strong> · {{ otro.producto }}
+                      </span>
+                      <mio-status-badge [tone]="otro.estadoPago === 'pagado' ? 'success' : 'warning'">
+                        {{ otro.estadoPago === 'pagado' ? 'Pagado' : 'Por cobrar' }}
+                      </mio-status-badge>
+                    </label>
+                  }
+                </div>
+              </details>
+            }
+          </div>
+        }
+
+        <!-- AVISO POR WHATSAPP INTEGRADO (SOPORTA PAGO PENDIENTE Y UNIFICA EL CTA) -->
+        @if (tipoNormalizado !== 'local' || tieneLocalConfigurado) {
+          <div class="delivery-section notify-section">
+            @if (tieneClienteAsociado && (!clienteActual?.telefono || !clienteActual.telefono.trim())) {
+              <div class="inline-phone-box">
+                <label for="cliente-telefono-rapido">
+                  Agrega el WhatsApp de <strong>{{ clienteActual?.nombre || 'el cliente' }}</strong> para enviarle los datos de entrega:
+                </label>
+                <div class="inline-phone-box__row">
+                  <input
+                    id="cliente-telefono-rapido"
+                    type="tel"
+                    name="telefonoRapido"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder="Ej. +504 9988-7766"
+                    [(ngModel)]="telefonoEdicion"
+                    [disabled]="guardandoTelefono || guardando"
+                  />
+                  <button
+                    type="button"
+                    class="btn-secondary btn-small"
+                    (click)="guardarTelefonoCliente.emit(telefonoEdicion)"
+                    [disabled]="guardandoTelefono || !telefonoEdicion.trim()"
+                  >
+                    {{ guardandoTelefono ? 'Guardando…' : 'Guardar teléfono' }}
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (!puedeNotificarWhatsApp) {
+              <p class="notify-rule-alert" role="status">{{ motivoBloqueoWhatsApp }}</p>
+            } @else {
+              <div class="notify-toggle-row">
+                <label class="notify-check-label" for="enviar-wa-check">
+                  <input
+                    id="enviar-wa-check"
+                    type="checkbox"
+                    name="enviarWhatsAppAlGuardar"
+                    [(ngModel)]="enviarWhatsAppAlGuardar"
+                    [disabled]="guardando"
+                  />
+                  <div class="notify-check-label__text">
+                    <strong>Abrir WhatsApp con el aviso de entrega al guardar</strong>
+                    <span>
+                      Destinatario: {{ clienteActual?.nombre }} ({{ clienteActual?.telefono }})
+                      @if (tieneSaldoPendienteAviso) { · Incluirá monto pendiente a cobrar al entregar }
+                    </span>
+                  </div>
+                </label>
+                @if (plan.notificadoEn) {
+                  <mio-status-badge tone="success">Ya avisado</mio-status-badge>
+                }
+              </div>
+
+              <details class="notify-preview-details">
+                <summary>Ver vista previa del mensaje de WhatsApp</summary>
+                <pre class="notify-preview-box__text">{{ mensajePreview }}</pre>
+              </details>
+            }
+          </div>
+        }
+
+        <!-- ACCIONES CLARAS Y SIN BOTONES DUPLICADOS -->
+        <div class="delivery-actions delivery-actions--split">
+          <div class="delivery-actions__start">
+            @if (tipoNormalizado !== 'local') {
+              <button
+                type="button"
+                class="btn-ghost btn-small"
+                (click)="guardarSoloModalidad.emit()"
+                [disabled]="guardando"
+                title="Guarda que será por esta modalidad para terminar de coordinar fecha y lugar más adelante"
+              >
+                Dejar solo modalidad por ahora
+              </button>
+            }
+          </div>
+
+          <div class="delivery-actions__end">
+            <button type="button" class="btn-secondary" (click)="closed.emit()" [disabled]="guardando">
+              Cancelar
+            </button>
+            @if (tipoNormalizado !== 'local' || tieneLocalConfigurado) {
+              <button type="submit" class="btn-primary" [disabled]="guardando">
+                {{ etiquetaBotonGuardar }}
+              </button>
+            }
+          </div>
         </div>
       </form>
     }

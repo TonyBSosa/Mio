@@ -99,6 +99,28 @@ export class SolicitudesApartado implements OnInit {
   estadoTexto(estado: SolicitudApartado['estado']) {
     return { pendiente: 'Pendiente de revisión', confirmada: 'Reserva confirmada', rechazada: 'Rechazada', expirada: 'Reserva expirada', comprobante_en_revision: 'Comprobante en revisión', comprobante_rechazado: 'Comprobante rechazado: corrección pendiente', pagada: 'Pagada', cancelada: 'Cancelada' }[estado];
   }
+
+  etiquetaTipoEntrega(tipo?: string): string {
+    if (tipo === 'local') return 'Local propio';
+    if (tipo === 'encomienda') return 'Encomienda';
+    return 'Punto en común';
+  }
+
+  fechaCalendario(fecha?: string): string {
+    if (!fecha) return '';
+    const partes = fecha.split('-');
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : fecha;
+  }
+
+  enlaceMaps(valor?: string): string {
+    const limpio = String(valor || '').trim();
+    if (!limpio) return '';
+    if (limpio.startsWith('http://') || limpio.startsWith('https://')) return limpio;
+    if (limpio.includes('maps.google') || limpio.includes('goo.gl/maps') || limpio.includes('maps.app.goo.gl')) {
+      return `https://${limpio}`;
+    }
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(limpio)}`;
+  }
   prepararCancelacion(solicitud: SolicitudApartado) {
     if (this.vista !== 'cliente' || this.guardando() || !['pendiente', 'confirmada'].includes(solicitud.estado)) return;
     this.gestionError.set(''); this.mensaje.set(''); this.cancelacion.set(solicitud._id);

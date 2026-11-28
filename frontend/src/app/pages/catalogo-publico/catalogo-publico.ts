@@ -47,6 +47,7 @@ export class CatalogoPublico implements OnInit {
   guardandoSolicitud = false;
   errorSolicitud = '';
   solicitudesEnviadas = new Set<string>();
+  fotoLocalError = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -288,6 +289,40 @@ export class CatalogoPublico implements OnInit {
         this.perfil.tiktok ||
         this.perfil.enlaceLive,
     );
+  }
+
+  tieneModalidadesEntrega(): boolean {
+    const m = this.perfil?.modalidadesEntrega;
+    if (!m) return false;
+    return Boolean(m.local?.activo || m.encomienda?.activo || m.puntoComun?.activo);
+  }
+
+  obtenerFotoLocal(): string {
+    const foto = String(this.perfil?.modalidadesEntrega?.local?.fotoUrl || '').trim();
+    if (!foto || this.fotoLocalError) return '';
+    if (
+      foto.startsWith('http://') ||
+      foto.startsWith('https://') ||
+      foto.startsWith('/') ||
+      foto.startsWith('data:')
+    ) {
+      return foto;
+    }
+    return `https://${foto}`;
+  }
+
+  obtenerEnlaceGoogleMaps(valor: string): string {
+    const limpio = String(valor || '').trim();
+    if (!limpio) return '';
+    if (limpio.startsWith('http://') || limpio.startsWith('https://')) return limpio;
+    if (
+      limpio.includes('maps.google') ||
+      limpio.includes('goo.gl/maps') ||
+      limpio.includes('maps.app.goo.gl')
+    ) {
+      return `https://${limpio}`;
+    }
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(limpio)}`;
   }
 
   mostrarFecha(fecha: any) {

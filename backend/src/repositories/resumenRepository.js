@@ -32,6 +32,7 @@ const listarTodosPedidosPorVendedor = (vendedorId) => {
 };
 
 module.exports = {
+  listarLivesPorVendedor: vendedorId => Live.find({ vendedorId }).sort({ createdAt: -1 }),
   buscarLivePorIdYVendedor,
   listarPedidosPorLiveYVendedor,
   listarPedidosDirectosPorVendedor,

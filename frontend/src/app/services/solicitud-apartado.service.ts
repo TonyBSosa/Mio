@@ -25,6 +25,22 @@ export interface SolicitudApartado {
   tiempoRestanteSegundos?: number | null;
   corregirHasta?: string;
   pagadoEn?: string;
+  estadoEntrega?: 'pendiente' | 'entregado';
+  planEntrega?: {
+    tipo: 'local' | 'zona_comun' | 'punto_comun' | 'encomienda';
+    soloModalidad?: boolean;
+    lugar?: string;
+    fecha?: string;
+    googleMapsUrl?: string;
+    fotoLocalUrl?: string;
+    horario?: string;
+    instrucciones?: string;
+    empresaEnvio?: string;
+    costoEnvio?: number;
+    estadoCobroEnvio?: 'por_cobrar' | 'pagado';
+    numeroGuia?: string;
+    notificadoEn?: string;
+  };
   createdAt: string;
 }
 

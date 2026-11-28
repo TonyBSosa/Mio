@@ -80,7 +80,240 @@
         </div>
       </div>
 
-      <!-- GRUPO 3: REDES SOCIALES (SECCIÓN PLEGABLE) -->
+      <!-- GRUPO 3: MODALIDADES DE ENTREGA Y LOCAL -->
+      <fieldset class="form-section delivery-modes-fieldset">
+        <legend class="form-section__legend">Modalidades de entrega y local</legend>
+        <p class="section-helper">
+          Activa las formas de entrega que manejas. Se mostrarán a tus clientes en el catálogo público y servirán como plantilla al programar entregas en Pedidos.
+        </p>
+
+        <!-- 1. LOCAL PROPIO -->
+        <div class="delivery-mode-card" [class.delivery-mode-card--active]="perfil.modalidadesEntrega.local.activo">
+          <div class="delivery-mode-card__check">
+            <input
+              id="modo-local-activo"
+              name="modoLocalActivo"
+              type="checkbox"
+              [(ngModel)]="perfil.modalidadesEntrega.local.activo"
+              [disabled]="cargando"
+            />
+            <label for="modo-local-activo">
+              <strong>Local propio</strong>
+              <span>Tus clientes pueden pasar a tu local a recoger sus pedidos dentro de tu horario de atención.</span>
+            </label>
+          </div>
+
+          @if (perfil.modalidadesEntrega.local.activo) {
+            <div class="delivery-mode-card__body">
+              <div class="form-group">
+                <label for="local-direccion">Dirección del local *</label>
+                <input
+                  id="local-direccion"
+                  name="localDireccion"
+                  type="text"
+                  maxlength="200"
+                  autocomplete="street-address"
+                  placeholder="Ej. Col. Palmira, Ave. República de Argentina, edificio 2, local 4"
+                  [(ngModel)]="perfil.modalidadesEntrega.local.direccion"
+                  [disabled]="cargando"
+                />
+              </div>
+
+              <div class="fields-grid-2">
+                <div class="form-group">
+                  <label for="local-maps">Enlace o ubicación de Google Maps</label>
+                  <input
+                    id="local-maps"
+                    name="localMaps"
+                    type="text"
+                    maxlength="500"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="https://maps.app.goo.gl/... o coordenadas"
+                    [(ngModel)]="perfil.modalidadesEntrega.local.googleMapsUrl"
+                    [disabled]="cargando"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="local-horario">Horario de entrega en local</label>
+                  <input
+                    id="local-horario"
+                    name="localHorario"
+                    type="text"
+                    maxlength="120"
+                    placeholder="Ej. Lunes a sábado, 9:00 AM a 5:30 PM"
+                    [(ngModel)]="perfil.modalidadesEntrega.local.horario"
+                    [disabled]="cargando"
+                  />
+                </div>
+              </div>
+
+              <div class="fields-grid-2">
+                <div class="form-group">
+                  <label for="local-foto">Foto de referencia del local (URL)</label>
+                  <input
+                    id="local-foto"
+                    name="localFoto"
+                    type="url"
+                    maxlength="500"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="https://.../fachada-local.jpg"
+                    [(ngModel)]="perfil.modalidadesEntrega.local.fotoUrl"
+                    (input)="fotoLocalConError = false"
+                    [disabled]="cargando"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="local-referencia">Referencia para ubicar el local</label>
+                  <input
+                    id="local-referencia"
+                    name="localReferencia"
+                    type="text"
+                    maxlength="250"
+                    placeholder="Ej. Portón negro frente a farmacia, tocar timbre 2"
+                    [(ngModel)]="perfil.modalidadesEntrega.local.referencia"
+                    [disabled]="cargando"
+                  />
+                </div>
+              </div>
+
+              @if (obtenerFotoLocalUrl() && !fotoLocalConError) {
+                <div class="local-photo-preview">
+                  <img
+                    [src]="obtenerFotoLocalUrl()"
+                    alt="Vista previa de la fachada del local"
+                    width="120"
+                    height="80"
+                    loading="lazy"
+                    (error)="fotoLocalConError = true"
+                  />
+                  <div class="local-photo-preview__meta">
+                    <strong>Foto del local lista</strong>
+                    <span>Se mostrará a tus clientes en el catálogo público y al programar entregas.</span>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- 2. ENTREGAS INDIVIDUALES / ENCOMIENDA -->
+        <div class="delivery-mode-card" [class.delivery-mode-card--active]="perfil.modalidadesEntrega.encomienda.activo">
+          <div class="delivery-mode-card__check">
+            <input
+              id="modo-encomienda-activo"
+              name="modoEncomiendaActivo"
+              type="checkbox"
+              [(ngModel)]="perfil.modalidadesEntrega.encomienda.activo"
+              [disabled]="cargando"
+            />
+            <label for="modo-encomienda-activo">
+              <strong>Encomienda</strong>
+              <span>Envío individual por servicio de mensajería o transporte con tarifa de referencia.</span>
+            </label>
+          </div>
+
+          @if (perfil.modalidadesEntrega.encomienda.activo) {
+            <div class="delivery-mode-card__body">
+              <div class="fields-grid-2">
+                <div class="form-group">
+                  <label for="encomienda-empresas">Servicios o empresas de entrega</label>
+                  <input
+                    id="encomienda-empresas"
+                    name="encomiendaEmpresas"
+                    type="text"
+                    maxlength="200"
+                    placeholder="Ej. Cargo Expreso, CAEX, Mandadito local"
+                    [(ngModel)]="perfil.modalidadesEntrega.encomienda.empresas"
+                    [disabled]="cargando"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="encomienda-costo">Costo de envío de referencia (L)</label>
+                  <input
+                    id="encomienda-costo"
+                    name="encomiendaCosto"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Ej. 90"
+                    [(ngModel)]="perfil.modalidadesEntrega.encomienda.costoReferencia"
+                    [disabled]="cargando"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="encomienda-notas">Condiciones del servicio de envío</label>
+                <input
+                  id="encomienda-notas"
+                  name="encomiendaNotas"
+                  type="text"
+                  maxlength="250"
+                  placeholder="Ej. El envío se cobra al cliente según tarifa y zona del servicio de entrega"
+                  [(ngModel)]="perfil.modalidadesEntrega.encomienda.notas"
+                  [disabled]="cargando"
+                />
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- 3. PUNTO EN COMÚN / LOTES -->
+        <div class="delivery-mode-card" [class.delivery-mode-card--active]="perfil.modalidadesEntrega.puntoComun.activo">
+          <div class="delivery-mode-card__check">
+            <input
+              id="modo-punto-activo"
+              name="modoPuntoActivo"
+              type="checkbox"
+              [(ngModel)]="perfil.modalidadesEntrega.puntoComun.activo"
+              [disabled]="cargando"
+            />
+            <label for="modo-punto-activo">
+              <strong>Punto en común</strong>
+              <span>Jornadas por lotes citando a tus clientes en una fecha, hora y lugar acordado.</span>
+            </label>
+          </div>
+
+          @if (perfil.modalidadesEntrega.puntoComun.activo) {
+            <div class="delivery-mode-card__body">
+              <div class="form-group">
+                <label for="punto-zonas">Puntos o zonas frecuentes de encuentro</label>
+                <input
+                  id="punto-zonas"
+                  name="puntoZonas"
+                  type="text"
+                  maxlength="200"
+                  placeholder="Ej. Mall Multiplaza, City Mall, Parque Central"
+                  [(ngModel)]="perfil.modalidadesEntrega.puntoComun.zonasFrecuentes"
+                  [disabled]="cargando"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="punto-notas">Dinámica para los clientes</label>
+                <input
+                  id="punto-notas"
+                  name="puntoNotas"
+                  type="text"
+                  maxlength="250"
+                  placeholder="Ej. Programamos día y hora después del Live y te avisamos directo a tu WhatsApp"
+                  [(ngModel)]="perfil.modalidadesEntrega.puntoComun.notas"
+                  [disabled]="cargando"
+                />
+              </div>
+            </div>
+          }
+        </div>
+      </fieldset>
+
+      <!-- GRUPO 4: REDES SOCIALES (SECCIÓN PLEGABLE) -->
       <details class="form-collapsible" [open]="redesAbiertas">
         <summary class="form-collapsible__summary">
           <span>Redes sociales</span>
@@ -171,6 +404,31 @@
             }
             @if (perfil.tiktok) {
               <span class="channel-chip">TikTok</span>
+            }
+          </div>
+        }
+
+        @if (contarModalidadesActivas() > 0) {
+          <div class="storefront-mini__deliveries">
+            <span class="share-label">Formas de entrega activas</span>
+            <div class="storefront-mini__channels">
+              @if (perfil.modalidadesEntrega.local.activo) {
+                <span class="channel-chip">Local propio</span>
+              }
+              @if (perfil.modalidadesEntrega.encomienda.activo) {
+                <span class="channel-chip">Encomienda individual</span>
+              }
+              @if (perfil.modalidadesEntrega.puntoComun.activo) {
+                <span class="channel-chip">Punto en común</span>
+              }
+            </div>
+            @if (perfil.modalidadesEntrega.local.activo && perfil.modalidadesEntrega.local.direccion) {
+              <p class="storefront-mini__desc">
+                <strong>Local:</strong> {{ perfil.modalidadesEntrega.local.direccion }}
+                @if (perfil.modalidadesEntrega.local.googleMapsUrl) {
+                  · <a [href]="obtenerEnlaceMaps(perfil.modalidadesEntrega.local.googleMapsUrl)" target="_blank" rel="noopener noreferrer">Google Maps</a>
+                }
+              </p>
             }
           </div>
         }

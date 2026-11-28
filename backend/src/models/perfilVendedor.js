@@ -45,6 +45,28 @@ const perfilVendedorSchema = new mongoose.Schema(
       trim: true
     },
 
+    modalidadesEntrega: {
+      local: {
+        activo: { type: Boolean, default: false },
+        direccion: { type: String, trim: true, maxlength: 200, default: "" },
+        googleMapsUrl: { type: String, trim: true, maxlength: 500, default: "" },
+        fotoUrl: { type: String, trim: true, maxlength: 500, default: "" },
+        horario: { type: String, trim: true, maxlength: 120, default: "" },
+        referencia: { type: String, trim: true, maxlength: 250, default: "" }
+      },
+      encomienda: {
+        activo: { type: Boolean, default: false },
+        empresas: { type: String, trim: true, maxlength: 200, default: "" },
+        costoReferencia: { type: Number, min: 0, default: 0 },
+        notas: { type: String, trim: true, maxlength: 250, default: "" }
+      },
+      puntoComun: {
+        activo: { type: Boolean, default: false },
+        zonasFrecuentes: { type: String, trim: true, maxlength: 200, default: "" },
+        notas: { type: String, trim: true, maxlength: 250, default: "" }
+      }
+    },
+
     activo: {
       type: Boolean,
       default: true

@@ -16,6 +16,8 @@ const validarVendedorId = (vendedorId) => {
   }
 };
 
+const { normalizarModalidadesEntrega } = require("./perfilVendedorService");
+
 const formatearPerfil = (perfil, vendedor) => {
   return {
     nombrePublico: perfil?.nombrePublico || vendedor?.nombre || "",
@@ -24,7 +26,8 @@ const formatearPerfil = (perfil, vendedor) => {
     instagram: perfil?.instagram || "",
     tiktok: perfil?.tiktok || "",
     whatsapp: perfil?.whatsapp || "",
-    enlaceLive: perfil?.enlaceLive || ""
+    enlaceLive: perfil?.enlaceLive || "",
+    modalidadesEntrega: normalizarModalidadesEntrega(perfil?.modalidadesEntrega)
   };
 };
 

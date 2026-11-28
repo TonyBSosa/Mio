@@ -8,6 +8,7 @@ import { ClienteService } from '../../services/cliente.service';
 import { LiveService } from '../../services/live.service';
 import { PedidoService } from '../../services/pedido.service';
 import { ProductoService } from '../../services/producto.service';
+import { ResumenService } from '../../services/resumen.service';
 import { ToastService } from '../../services/toast.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
@@ -24,13 +25,6 @@ export interface PuntoSerieLive {
   ts: number;
 }
 
-const DIA_MS = 86_400_000;
-const DIAS_PERIODO: Record<PeriodoBalance, number | null> = {
-  hoy: 1,
-  semana: 7,
-  mes: 30,
-  todo: null,
-};
 const HORAS_URGENTE = 48;
 const HORAS_LIVE_SOSPECHOSO = 12;
 const CODIGO_PAIS = '504';
@@ -92,6 +86,9 @@ export class Dashboard implements OnInit {
   resolviendoPedidoId = '';
 
   private cargasPendientes = 0;
+  indicadores: any = null;
+  private consultaIndicadores = 0;
+  private readonly resumenService = inject(ResumenService);
 
   constructor(
     private authService: AuthService,
@@ -226,63 +223,40 @@ export class Dashboard implements OnInit {
 
     if (this.cargasPendientes === 0) {
       this.calcularMetricas();
-      this.cargando = false;
       this.detectorCambios.detectChanges();
     }
   }
 
   calcularMetricas() {
-    const ventasPorLive: Record<string, number> = {};
-    const pedidosPorLive: Record<string, number> = {};
-    const ventasPorArticulo: Record<string, number> = {};
-    const pedidosPorCliente: Record<string, number> = {};
-
     this.totalClientes = this.clientes.length;
     this.totalLives = this.lives.length;
     this.totalProductos = this.productos.length;
-    this.totalPedidos = this.pedidos.length;
-    this.totalVendido = 0;
-    this.totalPagado = 0;
-    this.totalPendientePago = 0;
-    this.totalPendienteEntrega = 0;
-    this.topLive = '';
-    this.topArticulo = '';
-    this.topCliente = '';
-
-    for (const pedido of this.pedidos) {
-      const cantidad = Number(pedido.cantidad) || 0;
-      const totalPedido = this.totalPedido(pedido);
-      const liveId = this.obtenerId(pedido.liveId);
-      const clienteId = this.obtenerId(pedido.clienteId);
-      const producto = pedido.producto || 'Sin producto';
-
-      this.totalVendido += totalPedido;
-
-      if (pedido.estadoPago === 'pagado') {
-        this.totalPagado += totalPedido;
-      }
-
-      if (pedido.estadoPago === 'pendiente') {
-        this.totalPendientePago += totalPedido;
-      }
-
-      if (pedido.estadoEntrega === 'pendiente') {
-        this.totalPendienteEntrega += 1;
-      }
-
-      if (liveId) {
-        ventasPorLive[liveId] = (ventasPorLive[liveId] || 0) + totalPedido;
-        pedidosPorLive[liveId] = (pedidosPorLive[liveId] || 0) + 1;
-      }
-      ventasPorArticulo[producto] = (ventasPorArticulo[producto] || 0) + cantidad;
-      if (clienteId) {
-        pedidosPorCliente[clienteId] = (pedidosPorCliente[clienteId] || 0) + 1;
-      }
-    }
-
-    this.topLive = this.obtenerTopLive(ventasPorLive, pedidosPorLive);
-    this.topArticulo = this.obtenerTopArticulo(ventasPorArticulo);
-    this.topCliente = this.obtenerTopCliente(pedidosPorCliente);
+    const consulta = ++this.consultaIndicadores;
+    this.resumenService.obtenerIndicadores().subscribe({
+      next: datos => {
+        if (consulta !== this.consultaIndicadores) return;
+        this.indicadores = datos;
+        this.cargando = false;
+        this.totalPedidos = datos.resumen.totalPedidos;
+        this.totalVendido = datos.resumen.totalVendido;
+        this.totalPagado = datos.resumen.totalPagado;
+        this.totalPendientePago = datos.resumen.totalPendientePago;
+        this.totalPendienteEntrega = datos.resumen.totalPendienteEntrega;
+        this.topLive = datos.topLiveId ? this.obtenerNombreLive(datos.topLiveId) : 'Sin datos';
+        this.topArticulo = datos.topArticulo || 'Sin datos';
+        this.topCliente = datos.topClienteId ? this.obtenerNombreCliente(datos.topClienteId) : 'Sin datos';
+        this.detectorCambios.detectChanges();
+      },
+      error: error => {
+        if (consulta !== this.consultaIndicadores) return;
+        this.totalPedidos = this.totalVendido = this.totalPagado = this.totalPendientePago = this.totalPendienteEntrega = 0;
+        this.topLive = this.topArticulo = this.topCliente = 'Sin datos';
+        this.indicadores = null;
+        this.cargando = false;
+        this.error = error.error?.mensaje || 'No se pudieron actualizar los indicadores';
+        this.detectorCambios.detectChanges();
+      },
+    });
   }
 
   get pendientesCobro(): any[] {
@@ -306,7 +280,7 @@ export class Dashboard implements OnInit {
   }
 
   get montoPorCobrar(): number {
-    return this.pendientesCobro.reduce((acc, p) => acc + this.totalPedido(p), 0);
+    return this.indicadores?.resumen.totalPendientePago ?? 0;
   }
 
   get siguientePaso(): { tipo: 'cobro' | 'entrega'; texto: string; cta: string; filtro: string } | null {
@@ -334,50 +308,8 @@ export class Dashboard implements OnInit {
   }
 
   get balance() {
-    const dias = DIAS_PERIODO[this.periodo];
-    let actuales = this.pedidos;
-    let previos: any[] | null = null;
-
-    if (dias !== null) {
-      const inicioHoy = new Date();
-      inicioHoy.setHours(0, 0, 0, 0);
-      const fin = inicioHoy.getTime() + DIA_MS;
-      const inicio = fin - dias * DIA_MS;
-
-      actuales = this.pedidos.filter((p) => {
-        const ts = this.tiempoPedido(p);
-        return ts > 0 && ts >= inicio && ts < fin;
-      });
-      previos = this.pedidos.filter((p) => {
-        const ts = this.tiempoPedido(p);
-        return ts > 0 && ts >= inicio - dias * DIA_MS && ts < inicio;
-      });
-    }
-
-    const total = actuales.reduce((acc, p) => acc + this.totalPedido(p), 0);
-    const cobrado = actuales
-      .filter((p) => p.estadoPago === 'pagado')
-      .reduce((acc, p) => acc + this.totalPedido(p), 0);
-    const porCobrar = Math.max(0, total - cobrado);
-    const porcentaje = total > 0 ? Math.round((cobrado / total) * 100) : 0;
-
-    let variacion: number | null = null;
-    if (previos) {
-      const anterior = previos.reduce((acc, p) => acc + this.totalPedido(p), 0);
-      if (anterior > 0) {
-        variacion = ((total - anterior) / anterior) * 100;
-      }
-    }
-
-    return {
-      total,
-      cobrado,
-      porCobrar,
-      porcentaje,
-      variacion,
-      variacionAbs: variacion === null ? 0 : Math.round(Math.abs(variacion)),
-      cantidad: actuales.length,
-    };
+    return this.indicadores?.balances[this.periodo] || { total: 0, cobrado: 0, porCobrar: 0,
+      porcentaje: 0, variacion: null, variacionAbs: 0, cantidad: 0 };
   }
 
   get etiquetaPeriodo(): string {
@@ -396,13 +328,13 @@ export class Dashboard implements OnInit {
   get estadisticasLiveActivo(): { ventas: number; pedidos: number; horasAbierto: number; sospechoso: boolean } | null {
     if (!this.liveActivo) return null;
     const liveId = this.obtenerId(this.liveActivo);
-    const pedidosLive = this.pedidos.filter((p) => this.obtenerId(p.liveId) === liveId);
-    const ventas = pedidosLive.reduce((acc, p) => acc + this.totalPedido(p), 0);
+    const datos = this.indicadores?.comparativa.find((fila: any) => fila.id === liveId);
+    const ventas = datos?.totalVendido ?? 0;
     const inicioTs = this.parsearTiempo(this.liveActivo.updatedAt || this.liveActivo.fecha || this.liveActivo.createdAt);
     const horasAbierto = inicioTs > 0 ? Math.max(0, Math.floor((Date.now() - inicioTs) / 3_600_000)) : 0;
     return {
       ventas,
-      pedidos: pedidosLive.length,
+      pedidos: datos?.totalPedidos ?? 0,
       horasAbierto,
       sospechoso: horasAbierto >= HORAS_LIVE_SOSPECHOSO,
     };
@@ -415,29 +347,10 @@ export class Dashboard implements OnInit {
   }
 
   get serieLivesCompleta(): PuntoSerieLive[] {
-    const acumulado = new Map<string, { monto: number; pedidos: number }>();
-    for (const p of this.pedidos) {
-      const id = this.obtenerId(p.liveId);
-      if (!id) continue;
-      const actual = acumulado.get(id) || { monto: 0, pedidos: 0 };
-      actual.monto += this.totalPedido(p);
-      actual.pedidos += 1;
-      acumulado.set(id, actual);
-    }
-
-    const puntos: PuntoSerieLive[] = Array.from(acumulado.entries())
-      .map(([id, datos]) => {
-        const live = this.lives.find((l) => l._id === id);
-        const ts = this.parsearTiempo(live?.fecha || live?.createdAt);
-        return {
-          id,
-          etiqueta: this.obtenerNombreLive(id),
-          monto: datos.monto,
-          pedidos: datos.pedidos,
-          ts,
-        };
-      })
-      .filter((pt) => pt.monto > 0);
+    const puntos: PuntoSerieLive[] = (this.indicadores?.comparativa || [])
+      .filter((fila: any) => fila.totalVendido > 0)
+      .map((fila: any) => ({ id: fila.id, etiqueta: fila.nombre, monto: fila.totalVendido,
+        pedidos: fila.totalPedidos, ts: this.parsearTiempo(fila.fecha) }));
 
     if (this.modoSerieLives === 'top') {
       return puntos.sort((a, b) => b.monto - a.monto || b.ts - a.ts);
@@ -577,53 +490,6 @@ export class Dashboard implements OnInit {
     }
   }
 
-  obtenerTopLive(ventasPorLive: Record<string, number>, pedidosPorLive: Record<string, number>) {
-    let mejorLiveId = '';
-    let mayorVenta = 0;
-    let mayorPedidos = 0;
-
-    for (const liveId in ventasPorLive) {
-      if (
-        ventasPorLive[liveId] > mayorVenta ||
-        (ventasPorLive[liveId] === mayorVenta && pedidosPorLive[liveId] > mayorPedidos)
-      ) {
-        mejorLiveId = liveId;
-        mayorVenta = ventasPorLive[liveId];
-        mayorPedidos = pedidosPorLive[liveId];
-      }
-    }
-
-    return mejorLiveId ? this.obtenerNombreLive(mejorLiveId) : 'Sin datos';
-  }
-
-  obtenerTopArticulo(ventasPorArticulo: Record<string, number>) {
-    let mejorArticulo = '';
-    let mayorCantidad = 0;
-
-    for (const articulo in ventasPorArticulo) {
-      if (ventasPorArticulo[articulo] > mayorCantidad) {
-        mejorArticulo = articulo;
-        mayorCantidad = ventasPorArticulo[articulo];
-      }
-    }
-
-    return mejorArticulo || 'Sin datos';
-  }
-
-  obtenerTopCliente(pedidosPorCliente: Record<string, number>) {
-    let mejorClienteId = '';
-    let mayorPedidos = 0;
-
-    for (const clienteId in pedidosPorCliente) {
-      if (pedidosPorCliente[clienteId] > mayorPedidos) {
-        mejorClienteId = clienteId;
-        mayorPedidos = pedidosPorCliente[clienteId];
-      }
-    }
-
-    return mejorClienteId ? this.obtenerNombreCliente(mejorClienteId) : 'Sin datos';
-  }
-
   obtenerNombreCliente(clienteId: any): string {
     if (clienteId && typeof clienteId === 'object' && clienteId.nombre) {
       return clienteId.nombre;
@@ -676,9 +542,7 @@ export class Dashboard implements OnInit {
   }
 
   totalPedido(pedido: any): number {
-    const cantidad = Number(pedido?.cantidad) || 0;
-    const precio = Number(pedido?.precio) || 0;
-    return cantidad * precio;
+    return Number(pedido?.totalImporte) || 0;
   }
 
   iniciales(nombre: string): string {

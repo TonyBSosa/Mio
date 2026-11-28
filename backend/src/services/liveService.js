@@ -179,7 +179,8 @@ const actualizarLive = async (id, data, vendedorId) => {
   const live = await liveRepository.actualizarPorIdYVendedor(
     id,
     vendedorId,
-    datosActualizar
+    datosActualizar,
+    liveActual.estado
   );
 
   if (!live) {
@@ -215,7 +216,8 @@ const actualizarEstadoLive = async (id, estado, vendedorId) => {
   const live = await liveRepository.actualizarPorIdYVendedor(
     id,
     vendedorId,
-    { estado: estadoNormalizado }
+    { estado: estadoNormalizado },
+    liveActual.estado
   );
 
   if (!live) {

@@ -1,3 +1,4 @@
+const { presentarPedido } = require('../services/metricasPolicy');
 const pedidoService = require("../services/pedidoService");
 
 const obtenerVendedorId = (req) => req.usuario._id || req.usuario.id;
@@ -10,8 +11,7 @@ const responderError = (res, error, mensajeDefault) => {
   }
 
   return res.status(500).json({
-    mensaje: mensajeDefault,
-    error: error.message
+    mensaje: mensajeDefault
   });
 };
 
@@ -22,7 +22,7 @@ const crearPedido = async (req, res) => {
       obtenerVendedorId(req)
     );
 
-    res.status(201).json(pedido);
+    res.status(201).json(presentarPedido(pedido));
   } catch (error) {
     responderError(res, error, "Error al crear pedido");
   }
@@ -32,7 +32,7 @@ const obtenerPedidos = async (req, res) => {
   try {
     const pedidos = await pedidoService.listarPedidos(obtenerVendedorId(req));
 
-    res.json(pedidos);
+    res.json(pedidos.map(presentarPedido));
   } catch (error) {
     responderError(res, error, "Error al obtener pedidos");
   }
@@ -45,7 +45,7 @@ const obtenerPedidoPorId = async (req, res) => {
       obtenerVendedorId(req)
     );
 
-    res.json(pedido);
+    res.json(presentarPedido(pedido));
   } catch (error) {
     responderError(res, error, "Error al obtener pedido");
   }
@@ -59,7 +59,7 @@ const actualizarPedido = async (req, res) => {
       obtenerVendedorId(req)
     );
 
-    res.json(pedido);
+    res.json(presentarPedido(pedido));
   } catch (error) {
     responderError(res, error, "Error al actualizar pedido");
   }
@@ -74,7 +74,7 @@ const actualizarPagoPedido = async (req, res) => {
       obtenerVendedorId(req)
     );
 
-    res.json(pedido);
+    res.json(presentarPedido(pedido));
   } catch (error) {
     responderError(res, error, "Error al actualizar pago del pedido");
   }
@@ -82,17 +82,39 @@ const actualizarPagoPedido = async (req, res) => {
 
 const actualizarEntregaPedido = async (req, res) => {
   try {
-    const { estadoEntrega, planEntrega } = req.body;
+    const { estadoEntrega, planEntrega, notificadoCliente } = req.body;
     const pedido = await pedidoService.actualizarEntregaPedido(
       req.params.id,
       estadoEntrega,
       obtenerVendedorId(req),
-      planEntrega
+      planEntrega,
+      notificadoCliente ? { notificadoCliente: true } : undefined
     );
 
-    res.json(pedido);
+    res.json(presentarPedido(pedido));
   } catch (error) {
     responderError(res, error, "Error al actualizar entrega del pedido");
+  }
+};
+
+const actualizarEntregaLote = async (req, res) => {
+  try {
+    const { pedidoIds, planEntrega, estadoEntrega, notificadoCliente, notificarPedidoIds } = req.body;
+    const opciones = {};
+    if (estadoEntrega !== undefined) opciones.estadoEntrega = estadoEntrega;
+    if (notificadoCliente) opciones.notificadoCliente = true;
+    if (Array.isArray(notificarPedidoIds)) opciones.notificarPedidoIds = notificarPedidoIds;
+
+    const pedidos = await pedidoService.programarEntregaLote(
+      pedidoIds,
+      planEntrega,
+      obtenerVendedorId(req),
+      opciones
+    );
+
+    res.json(pedidos.map(presentarPedido));
+  } catch (error) {
+    responderError(res, error, "Error al gestionar entrega por lote");
   }
 };
 
@@ -116,5 +138,6 @@ module.exports = {
   actualizarPedido,
   actualizarPagoPedido,
   actualizarEntregaPedido,
+  actualizarEntregaLote,
   eliminarPedido
 };

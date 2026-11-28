@@ -1,8 +1,5 @@
 const service = require('../services/verificacionService');
-exports.estado = (req, res) => res.json({ verified: !!req.usuario.emailVerifiedAt,
-  legacy: req.usuario.emailVerificationRequired !== true,
-  registrationExpired: !!req.usuario.registrationPendingUntil && req.usuario.registrationPendingUntil <= new Date(),
-  mensaje: req.usuario.emailVerifiedAt ? 'Correo verificado.' : 'Verifica tu correo para proteger tu cuenta.' });
+exports.estado = (req, res) => res.json(require('../services/verificacionPolicy').estado(req.usuario));
 exports.reenviar = (req, res) => {
   service.encolar(req.usuario.email);
   return res.json({ mensaje: 'Si corresponde, recibirás un nuevo enlace. Revisa también el correo no deseado.' });

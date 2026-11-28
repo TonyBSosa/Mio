@@ -83,3 +83,124 @@ Angular agrupa pantallas por funcionalidad; el backend conserva carpetas por tip
 - [ADR 001: interfaz y API separadas](decisiones/001-interfaz-api-separadas.md).
 - [ADR 002: imágenes privadas fuera de MongoDB](decisiones/002-comprobantes-privados.md).
 - [ADR 003: programación, entrega y pago separados](decisiones/003-programacion-entregas.md).
+
+## Revisión de capas del 22 de noviembre de 2026 — primera parte
+
+Los casos de uso de registro, login, emisión y cierre de sesiones y restablecimiento
+de contraseña se extrajeron de `authController.js` a `services/authService.js`.
+El controlador conserva la traducción HTTP y las respuestas públicas. El servicio
+mantiene la comprobación de versión de credenciales, el vínculo de la sesión con
+la contraseña verificada y el consumo de enlaces mediante actualización condicional.
+Todavía usa modelos directamente: esta extracción no completa la separación de datos.
+
+`services/verificacionPolicy.js` centraliza la decisión de exigir verificación en
+operaciones sensibles, la clasificación de campos sensibles de pedidos y el estado
+público de verificación. El middleware aplica esa decisión. Las reglas de identidad
+y visibilidad pública conservan otras comprobaciones que deberán revisarse por separado.
+
+Los controladores comerciales dejaron de devolver `error.message` en errores
+inesperados. Los menús de lives, en escritorio y móvil, ya no ofrecen finalizar un
+evento programado, de acuerdo con las transiciones permitidas por el servidor.
+
+Validación local: backend 35 pruebas aprobadas y 8 omitidas por requerir configuración
+de MongoDB aislado; frontend 73 pruebas aprobadas. No acredita despliegue ni pruebas
+reales con usuarios. Se añadieron casos de campos sensibles vacíos, compatibilidad
+histórica, configuración inválida, vencimiento y errores sin detalles privados.
+
+Pendientes de la revisión: proteger unicidad de live activo y eliminaciones frente a
+concurrencia; separar políticas de reservas de sus transacciones; centralizar las
+decisiones de revocación de credenciales y los indicadores comerciales; extraer el
+acceso a modelos de los servicios que todavía mezclan negocio y persistencia.
+
+### Segunda parte — concurrencia
+
+Se añadió el índice único parcial `live_activo_unico_por_vendedor`: un vendedor
+puede tener varios lives, pero solo uno con estado activo. El repositorio espera
+la construcción del índice antes de activar y devuelve conflicto ante una carrera.
+Si datos históricos impiden construirlo, se bloquean activaciones con un error
+controlado; no se pausa ni elimina ningún live automáticamente. Antes de publicar
+hay que comprobar los duplicados y acordar su corrección si existen.
+
+Los cambios de live incluyen el estado leído por el servicio en el filtro de
+escritura. Una transición que usa un estado anterior no sobrescribe la actual.
+
+Las eliminaciones de clientes, productos y lives bloquean el documento relacionado,
+consultan sus pedidos y eliminan dentro de una transacción. La creación y el cambio
+de referencias de pedidos escriben esos mismos documentos dentro de su transacción,
+evitando la carrera entre comprobar la existencia y guardar el pedido. La aprobación
+de comprobantes también escribe el cliente cuando crea su pedido. Se conserva el
+bloqueo de productos con reserva y de lives activos. Estas operaciones necesitan
+MongoDB con transacciones (replica set o topología compatible); fallan cerradas si
+no están disponibles. Las escrituras directas ajenas a estos casos de uso no quedan
+protegidas por este protocolo: MongoDB sigue sin imponer claves foráneas.
+
+Validación: `backend/test/concurrencia-relaciones-mongo.test.js` inicia un replica set
+temporal exclusivo en `127.0.0.1:27197`, verifica su ruta antes de operar y lo elimina
+al terminar. Se ejecuta definiendo `MIO_CONCURRENCIA_MONGOD` con la ruta al ejecutable
+mongod. Comprueba duplicados históricos, activaciones simultáneas, estado anterior y
+carreras de eliminación contra creación/edición. No usa la base productiva.
+
+Siguen pendientes la separación de reservas, revocación de credenciales e indicadores
+comerciales descrita en la primera parte. Estas mejoras locales no acreditan despliegue.
+
+### Tercera parte — reglas de reservas y vencimiento
+
+`solicitudApartadoService` coordina la confirmación y cancelación de reservas dentro
+de transacciones. Relee la solicitud en cada intento, comprueba estados, pedidos y
+comprobantes, define el precio confirmado y calcula el vencimiento. El repositorio
+expone operaciones de persistencia y conserva filtros condicionales y sesiones;
+ya no llama al servicio de expiración ni calcula fechas de negocio.
+
+`expiracionReservasService` conserva las decisiones sobre cuándo expirar y si se
+puede liberar inventario; las consultas y escrituras están en
+`expiracionReservasRepository`. Se mantienen los filtros de referencia, estado y
+recepción de comprobantes, el reloj de pruebas y las restricciones a entornos aislados.
+No se habilitan reservas ni comprobantes reales en producción con este cambio.
+
+La prueba `reservas-aisladas.test.js`, activada mediante `MIO_RESERVAS_MONGOD`, inicia
+un replica set temporal exclusivo en `127.0.0.1:27182` y comprueba su ruta antes de
+operar. Ejecuta secuencialmente las suites existentes de reservas, vencimientos,
+comprobantes y consistencia: 25 pruebas de integración aprobadas, sin omitidas.
+El almacenamiento externo permanece simulado. Esta evidencia no certifica proveedores
+reales ni despliegue. La prueba de rollback de confirmación ahora usa el servicio
+público del caso de uso en lugar de invocar negocio desde un repositorio.
+
+Quedan pendientes la unificación de indicadores comerciales y la separación de las
+decisiones de revocación de credenciales señaladas en la revisión.
+
+### Cuarta parte — indicadores comerciales
+
+`services/metricasPolicy.js` define el importe de un pedido, totales de venta,
+cobrado y pendiente, conteos de pago/entrega, porcentajes y ticket promedio. No
+persiste resultados derivados ni cambia la representación monetaria existente.
+Los pedidos cancelados se excluyen de los indicadores. Los endpoints de pedidos
+añaden `totalImporte` calculado por el servidor a las respuestas de lectura y escritura;
+ese valor enviado por un cliente nunca sustituye el cálculo del servidor.
+
+`GET /api/resumen/indicadores?finDia=<ISO>` devuelve resumen general, comparativa por
+live, balances de hoy/7/30 días/acumulado y rankings. Solo admite vendedores con
+sesión; la tienda se obtiene de su identidad, no del query. `finDia` es el límite
+exclusivo de mañana a medianoche en la zona del navegador, enviado como instante ISO.
+Así se conserva el criterio de día local previo; ventanas de 7 y 30 días incluyen
+el día actual. La variación compara con la ventana anterior de igual duración.
+Se conservan el redondeo de porcentajes y ticket y el cálculo por fecha de creación
+del pedido: no son movimientos contables ni cobros por fecha de recepción.
+
+Dashboard y comparativa de resúmenes consumen esos indicadores; los resúmenes por
+live reutilizan la misma política. Las filas de pedidos y live activo muestran
+`totalImporte`. La interfaz conserva formato, orden, filtros y sumas de importes
+del servidor sobre filas filtradas. Los formularios sin guardar conservan una
+previsualización cantidad × precio; la API recalcula al guardar.
+
+Validación local de esta parte: frontend 75 pruebas aprobadas y build de producción
+correcto con advertencias de tamaño existentes. Backend 46 pruebas aprobadas,
+7 omitidas por configuración y 25 adicionales aprobadas en el runner de reservas
+aisladas. Se verificaron importes, cancelados, venta directa, límites de día,
+rankings, permisos, aislamiento, filtros de comparativa y respuesta ante fallos.
+No se realizó verificación de estas pantallas en un navegador ni publicación.
+
+Para desplegar, publicar primero la API compatible y después la interfaz que consume
+`totalImporte` y `/resumen/indicadores`. Continúan pendientes la separación de las
+decisiones de revocación de credenciales y la centralización completa de visibilidad
+pública e identidad descritas en la revisión. No se declara inversión completa de
+dependencias ni validación real con usuarios.

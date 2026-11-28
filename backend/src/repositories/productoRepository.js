@@ -29,13 +29,8 @@ const actualizarPorIdYVendedor = async (id, vendedorId, data) => {
  }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });
 };
 
-const eliminarPorIdYVendedor = (id, vendedorId) => {
-  return Producto.findOneAndDelete({
-    _id: id,
-    vendedorId,
-    reservaSolicitudId: null
-  });
-};
+const eliminarPorIdYVendedor = (id, vendedorId) =>
+  require('./relacionesPedido').eliminarSinPedidos(Producto, 'productoId', id, vendedorId, { reservaSolicitudId: null });
 
 const tienePedidosAsociados = async (productoId, vendedorId) => {
   if (mongoose.connection.readyState !== 1) { throw Object.assign(new Error("MongoDB no esta conectado"), { status: 503 }); }

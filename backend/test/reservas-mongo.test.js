@@ -10,7 +10,7 @@ const Perfil = require('../src/models/perfilVendedor');
 const Cliente = require('../src/models/clientes');
 const Pedido = require('../src/models/pedidos');
 const pedidoRepository = require('../src/repositories/pedidoRepository');
-const solicitudRepository = require('../src/repositories/solicitudApartadoRepository');
+const solicitudService = require('../src/services/solicitudApartadoService');
 const productoRepository = require('../src/repositories/productoRepository');
 const app = require('../src/expressApp');
 
@@ -109,7 +109,7 @@ test('MongoDB real aislado: persistencia, roles, rechazo, transacciones y concur
   const pendiente = await Solicitud.create({ compradorId: a._id, vendedorId: vendedor._id, productoId: libre._id, compradorNombre: 'Prueba', productoNombre: libre.nombre, tiendaNombre: 'Prueba' });
   // Fallo real dentro de la transacción después de escribir el producto: debe revertir ambas escrituras.
   const fallo = t.mock.method(Solicitud, 'findOneAndUpdate', async () => { throw Error('fallo de prueba antes de guardar solicitud'); });
-  await assert.rejects(solicitudRepository.confirmar({ _id: pendiente._id, vendedorId: vendedor._id }, 3), /fallo de prueba/);
+  await assert.rejects(solicitudService.resolver(String(pendiente._id), 'confirmar', vendedor), /fallo de prueba/);
   fallo.mock.restore();
   assert.equal((await Producto.findById(libre._id)).estado, 'activo');
   assert.equal((await Producto.findById(libre._id)).reservaSolicitudId, undefined);

@@ -1,3 +1,6 @@
+import { vi } from 'vitest';
+import { of } from 'rxjs';
+import { ResumenService } from './services/resumen.service';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, Router } from '@angular/router';
@@ -199,6 +202,7 @@ describe('App', () => {
     const perfilFixture = TestBed.createComponent(PerfilVendedor);
     const perfilComp = perfilFixture.componentInstance;
     perfilComp.perfil = {
+      ...perfilComp.perfil,
       nombrePublico: 'Estudio Lumina',
       descripcion: 'Artículos de hogar y oficina',
       whatsapp: '+504 9988-7766',
@@ -280,11 +284,14 @@ describe('App', () => {
     const comp = fixture.componentInstance;
 
     comp.clientes = [
-      { _id: 'c1', nombre: 'RAMIRO', telefono: '', direccion: '' },
-      { _id: 'c2', nombre: 'José López', telefono: '99887766', direccion: 'Bloque C, casa 12' },
-      { _id: 'c3', nombre: 'bryan', telefono: '022622', direccion: 'Colonia 2' },
+      { _id: 'c1', nombre: 'RAMIRO', telefono: '' },
+      { _id: 'c2', nombre: 'José López', telefono: '99887766' },
+      { _id: 'c3', nombre: 'bryan', telefono: '022622' },
     ];
     comp.filtrarClientes();
+
+    expect(comp.totalConWhatsappValido).toBe(1);
+    expect(comp.totalContactoPendiente).toBe(2);
 
     expect(comp.telefonoFormateado('99887766')).toBe('9988-7766');
     expect(comp.whatsappUrl('99887766')).toBe('https://wa.me/50499887766');
@@ -336,7 +343,7 @@ describe('App', () => {
     expect(comp.esClienteSinRegistro('6a2f64c88b2995288647ee1c')).toBe(true);
 
     comp.paginaActual = 2;
-    expect(comp.pedidosPaginados.length).toBe(4);
+    expect(comp.pedidosPaginados.length).toBe(3);
 
     // Filtering resets to page 1
     comp.seleccionarKpiOperativo('por-cobrar');
@@ -345,7 +352,7 @@ describe('App', () => {
     expect(comp.pedidosPaginados.length).toBe(10);
   });
 
-  it('should compute period balance, actionable pending queues, WhatsApp links, and Live sales series in Dashboard', () => {
+  it('should display server balances and Live series while preserving pending queues and WhatsApp links', () => {
     const fixture = TestBed.createComponent(Dashboard);
     const comp = fixture.componentInstance;
 
@@ -368,7 +375,22 @@ describe('App', () => {
       { _id: 'p2', clienteId: 'c2', liveId: 'l1', producto: 'Sabanas', cantidad: 1, precio: 600, estadoPago: 'pagado', estadoEntrega: 'pendiente', createdAt: hace1Hora },
       { _id: 'p3', clienteId: '6a2f64c88b2995288647ee1c', liveId: 'l2', producto: 'Bolsa', cantidad: 1, precio: 500, estadoPago: 'pagado', estadoEntrega: 'entregado', createdAt: hace40Dias },
     ];
+    comp.pedidos.forEach(p => p.totalImporte = p.precio);
+    const indicadores = {
+      resumen: { totalPedidos: 3, totalVendido: 1500, totalPagado: 1100, totalPendientePago: 400, totalPendienteEntrega: 2 },
+      balances: {
+        todo: { total: 1500, cobrado: 1100, porCobrar: 400, porcentaje: 73, cantidad: 3 },
+        semana: { total: 1000, cantidad: 2 },
+      },
+      comparativa: [
+        { id: 'l1', nombre: 'Feria juniana', totalVendido: 600, totalPedidos: 1, fecha: hace1Hora },
+        { id: 'l2', nombre: 'Domingo 21', totalVendido: 900, totalPedidos: 2, fecha: hace3Dias },
+      ], topLiveId: 'l2', topArticulo: 'Sabanas', topClienteId: 'c1',
+    };
+    const consulta = vi.spyOn(TestBed.inject(ResumenService), 'obtenerIndicadores').mockReturnValue(of(indicadores));
     comp.calcularMetricas();
+    expect(consulta).toHaveBeenCalledOnce();
+    consulta.mockRestore();
 
     // All-time balance
     expect(comp.balance.total).toBe(1500);

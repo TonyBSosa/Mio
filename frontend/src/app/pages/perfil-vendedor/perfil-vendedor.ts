@@ -22,7 +22,30 @@ export class PerfilVendedor implements OnInit {
     tiktok: '',
     whatsapp: '',
     enlaceLive: '',
+    modalidadesEntrega: {
+      local: {
+        activo: false,
+        direccion: '',
+        googleMapsUrl: '',
+        fotoUrl: '',
+        horario: '',
+        referencia: '',
+      },
+      encomienda: {
+        activo: false,
+        empresas: '',
+        costoReferencia: 0,
+        notas: '',
+      },
+      puntoComun: {
+        activo: false,
+        zonasFrecuentes: '',
+        notas: '',
+      },
+    },
   };
+
+  fotoLocalConError = false;
 
   private readonly toast = inject(ToastService);
   private _mensaje = '';
@@ -56,12 +79,40 @@ export class PerfilVendedor implements OnInit {
     this.cargarPerfil();
   }
 
+  private mapearModalidades(raw: any) {
+    const local = raw?.local || {};
+    const encomienda = raw?.encomienda || {};
+    const puntoComun = raw?.puntoComun || {};
+    return {
+      local: {
+        activo: Boolean(local.activo),
+        direccion: local.direccion || '',
+        googleMapsUrl: local.googleMapsUrl || '',
+        fotoUrl: local.fotoUrl || '',
+        horario: local.horario || '',
+        referencia: local.referencia || '',
+      },
+      encomienda: {
+        activo: Boolean(encomienda.activo),
+        empresas: encomienda.empresas || '',
+        costoReferencia: Number(encomienda.costoReferencia) || 0,
+        notas: encomienda.notas || '',
+      },
+      puntoComun: {
+        activo: Boolean(puntoComun.activo),
+        zonasFrecuentes: puntoComun.zonasFrecuentes || '',
+        notas: puntoComun.notas || '',
+      },
+    };
+  }
+
   cargarPerfil() {
     this.cargando = true;
     this.error = '';
 
     this.perfilVendedorService.obtenerMiPerfil().subscribe({
       next: (respuesta: any) => {
+        this.fotoLocalConError = false;
         this.perfil = {
           nombrePublico: respuesta.nombrePublico || '',
           descripcion: respuesta.descripcion || '',
@@ -70,6 +121,7 @@ export class PerfilVendedor implements OnInit {
           tiktok: respuesta.tiktok || '',
           whatsapp: respuesta.whatsapp || '',
           enlaceLive: respuesta.enlaceLive || '',
+          modalidadesEntrega: this.mapearModalidades(respuesta.modalidadesEntrega),
         };
         this.cargando = false;
         this.detectorCambios.detectChanges();
@@ -90,6 +142,7 @@ export class PerfilVendedor implements OnInit {
 
     this.perfilVendedorService.guardarMiPerfil(this.perfil).subscribe({
       next: (respuesta: any) => {
+        this.fotoLocalConError = false;
         this.perfil = {
           nombrePublico: respuesta.nombrePublico || '',
           descripcion: respuesta.descripcion || '',
@@ -98,6 +151,7 @@ export class PerfilVendedor implements OnInit {
           tiktok: respuesta.tiktok || '',
           whatsapp: respuesta.whatsapp || '',
           enlaceLive: respuesta.enlaceLive || '',
+          modalidadesEntrega: this.mapearModalidades(respuesta.modalidadesEntrega),
         };
         this.mensaje = 'Perfil publico guardado correctamente';
         this.cargando = false;
@@ -110,6 +164,30 @@ export class PerfilVendedor implements OnInit {
         this.detectorCambios.detectChanges();
       },
     });
+  }
+
+  contarModalidadesActivas(): number {
+    const m = this.perfil.modalidadesEntrega;
+    return [m.local.activo, m.encomienda.activo, m.puntoComun.activo].filter(Boolean).length;
+  }
+
+  obtenerFotoLocalUrl(): string {
+    const raw = (this.perfil.modalidadesEntrega.local.fotoUrl || '').trim();
+    if (!raw) return '';
+    if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/') || raw.startsWith('data:')) {
+      return raw;
+    }
+    return `https://${raw}`;
+  }
+
+  obtenerEnlaceMaps(valor: string): string {
+    const limpio = (valor || '').trim();
+    if (!limpio) return '';
+    if (limpio.startsWith('http://') || limpio.startsWith('https://')) return limpio;
+    if (limpio.includes('maps.google') || limpio.includes('goo.gl/maps') || limpio.includes('maps.app.goo.gl')) {
+      return `https://${limpio}`;
+    }
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(limpio)}`;
   }
 
   obtenerInicialesTienda(): string {

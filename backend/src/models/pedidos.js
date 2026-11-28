@@ -59,9 +59,19 @@ const pedidoSchema = new mongoose.Schema(
 
     planEntrega: {
       type: new mongoose.Schema({
-        tipo: { type: String, enum: ['local', 'zona_comun'], required: true },
-        lugar: { type: String, trim: true, maxlength: 200, required: true },
-        fecha: { type: String, required: true }
+        tipo: { type: String, enum: ['local', 'zona_comun', 'punto_comun', 'encomienda'], required: true },
+        soloModalidad: { type: Boolean, default: undefined },
+        lugar: { type: String, trim: true, maxlength: 200, default: undefined },
+        fecha: { type: String, default: undefined },
+        googleMapsUrl: { type: String, trim: true, maxlength: 500, default: undefined },
+        fotoLocalUrl: { type: String, trim: true, maxlength: 500, default: undefined },
+        horario: { type: String, trim: true, maxlength: 120, default: undefined },
+        instrucciones: { type: String, trim: true, maxlength: 300, default: undefined },
+        empresaEnvio: { type: String, trim: true, maxlength: 120, default: undefined },
+        costoEnvio: { type: Number, min: 0, default: undefined },
+        estadoCobroEnvio: { type: String, enum: ['por_cobrar', 'pagado'], default: undefined },
+        numeroGuia: { type: String, trim: true, maxlength: 100, default: undefined },
+        notificadoEn: { type: String, trim: true, maxlength: 60, default: undefined }
       }, { _id: false }),
       default: undefined
     },

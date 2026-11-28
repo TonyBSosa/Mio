@@ -57,7 +57,6 @@ export class LiveActivo implements OnInit {
   clienteRapido = {
     nombre: '',
     telefono: '',
-    direccion: '',
   };
 
   productoSeleccionadoId = '';
@@ -395,11 +394,11 @@ export class LiveActivo implements OnInit {
   }
 
   get totalPorCobrarLive(): number {
-    return this.pedidosDelLive.filter((p) => p.estadoPago === 'pendiente').length;
+    return this.resumen?.pedidosPendientesPago ?? 0;
   }
 
   get totalPorEntregarLive(): number {
-    return this.pedidosDelLive.filter((p) => p.estadoEntrega === 'pendiente').length;
+    return this.resumen?.totalPendienteEntrega ?? 0;
   }
 
   get pedidosDelLiveFiltrados(): any[] {
@@ -573,12 +572,25 @@ export class LiveActivo implements OnInit {
     this.actualizarEntrega(pedido, 'pendiente');
   }
 
-  actualizarPago(pedido: any, estadoPago: string) {
+  actualizarPago(pedido: any, estadoPago: string, desdeDeshacer = false) {
     this.pedidoService.marcarPago(pedido._id, estadoPago).subscribe({
       next: (pedidoActualizado: any) => {
         this.reemplazarPedido(pedidoActualizado);
         this.consultarResumen();
-        this.mensaje = 'Estado de pago actualizado';
+        const texto =
+          estadoPago === 'pagado' ? 'Cobro registrado' : 'Cobro revertido a pendiente';
+        this._mensaje = texto;
+        if (desdeDeshacer) {
+          this.toast.exito(texto);
+        } else if (!pedidoActualizado?.reservaSolicitudId) {
+          const estadoOpuesto = estadoPago === 'pagado' ? 'pendiente' : 'pagado';
+          this.toast.exito(texto, 6200, {
+            etiqueta: 'Deshacer',
+            callback: () => this.actualizarPago(pedidoActualizado, estadoOpuesto, true),
+          });
+        } else {
+          this.toast.exito(texto);
+        }
         this.detectorCambios.detectChanges();
       },
       error: (error) => {
@@ -740,7 +752,9 @@ export class LiveActivo implements OnInit {
   }
 
   calcularTotal(pedido: any) {
-    return pedido.cantidad * pedido.precio;
+    // Importe preliminar del formulario; el servidor recalcula al guardar.
+    if (!pedido?._id && pedido?.totalImporte === undefined) return (Number(pedido?.cantidad) || 0) * (Number(pedido?.precio) || 0);
+    return Number(pedido?.totalImporte) || 0;
   }
 
   mostrarFecha(fecha: any) {
@@ -785,7 +799,6 @@ export class LiveActivo implements OnInit {
     this.clienteRapido = {
       nombre: '',
       telefono: '',
-      direccion: '',
     };
   }
 

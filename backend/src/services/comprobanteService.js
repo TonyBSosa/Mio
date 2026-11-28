@@ -156,7 +156,7 @@ const revisar = async (id, comprobanteId, usuario, accion, motivo) => {
         if (await Pedido.exists({ canceladoEn: null, productoId: reserva.productoId, vendedorId: usuario._id }).session(session)) throw error(409, 'El artículo ya tiene un pedido asociado.');
         const cliente = await Cliente.findOneAndUpdate({ vendedorId: usuario._id, usuarioId: reserva.compradorId }, { $setOnInsert: {
           nombre: reserva.compradorNombre, vendedorId: usuario._id, usuarioId: reserva.compradorId,
-        } }, { session, upsert: true, returnDocument: 'after', runValidators: true });
+        }, $inc: { __v: 1 } }, { session, upsert: true, returnDocument: 'after', runValidators: true });
         const [pedido] = await Pedido.create([{
           clienteId: cliente._id, vendedorId: usuario._id, productoId: reserva.productoId,
           reservaSolicitudId: reserva._id, comprobanteId: comprobante._id,

@@ -2,12 +2,12 @@
   <mio-page-header
     kicker="Resultados comerciales"
     title="Resumen de ventas, pagos y entregas"
-    subtitle="Consulta el monto vendido, pagos registrados y estado de entregas de forma general, directa o por evento Live."
+    subtitle="Analiza la cobranza, el avance logístico por modalidad y el estado real de tus pedidos."
   >
-    <a headerActions routerLink="/pedidos" class="btn-secondary">
+    <a headerActions routerLink="/pedidos" class="btn-secondary btn-small">
       Gestionar pedidos
     </a>
-    <a headerActions routerLink="/lives" class="btn-secondary">
+    <a headerActions routerLink="/lives" class="btn-ghost btn-small">
       Eventos Live
     </a>
   </mio-page-header>
@@ -19,26 +19,27 @@
     </div>
   }
 
+  <!-- SELECTOR DE ALCANCE COMPACTO -->
   <search class="filtros-box resumen-filter-panel" aria-label="Filtrar alcance del resumen comercial">
     <form class="resumen-filter-form" (ngSubmit)="consultarResumen()">
       <div class="filter-scope-head">
         <div>
-          <span class="section-kicker">Alcance de la consulta</span>
-          <h2 class="section-title">Selecciona modalidad o evento Live</h2>
+          <span class="section-kicker">Alcance analizado</span>
+          <h2 class="section-title">Modalidad o evento Live</h2>
         </div>
 
         <div class="quick-scope-pills" role="group" aria-label="Accesos rápidos de modalidad">
           <button
             type="button"
-            class="scope-pill"
+            class="seg-btn scope-pill"
             [class.active]="liveId === 'todos'"
             (click)="seleccionarModalidadRapida('todos')"
           >
-            Resumen general
+            Toda la tienda
           </button>
           <button
             type="button"
-            class="scope-pill"
+            class="seg-btn scope-pill"
             [class.active]="liveId === 'directa'"
             (click)="seleccionarModalidadRapida('directa')"
           >
@@ -61,11 +62,11 @@
 
         <div class="filter-actions-group">
           <button type="submit" class="btn-primary" [disabled]="cargando">
-            {{ cargando ? 'Consultando…' : 'Actualizar resumen' }}
+            {{ cargando ? 'Consultando…' : 'Actualizar' }}
           </button>
           @if (liveId !== 'todos') {
             <button type="button" class="btn-secondary" (click)="limpiarResumen()">
-              Ver resumen general
+              Ver general
             </button>
           }
         </div>
@@ -74,19 +75,19 @@
   </search>
 
   @if (cargando) {
-    <div class="empty-state" role="status" aria-live="polite">
-      <p class="empty-state-title">Consultando resumen comercial…</p>
-      <p class="empty-state-desc">Calculando ventas, pagos y entregas de la modalidad seleccionada.</p>
+    <div class="empty-state-box" role="status" aria-live="polite">
+      <strong>Consultando métricas comerciales…</strong>
+      <p>Calculando ingresos, cobranza y distribución de entregas.</p>
     </div>
   }
 
   @if (!cargando && resumen) {
     <section class="resumen-workspace" aria-label="Resultados comerciales del alcance seleccionado">
-      <!-- Encabezado del alcance consultado -->
+      <!-- BANNER EJECUTIVO DE CABECERA -->
       <header class="corte-banner">
-        <div class="corte-banner-main">
+        <div class="corte-banner__main">
           <div class="corte-badge-row">
-            <span class="corte-kicker">Modalidad consultada</span>
+            <span class="section-kicker">Vista activa</span>
             <mio-status-badge
               [tone]="liveId === 'todos' ? 'brand' : liveId === 'directa' ? 'neutral' : 'live'"
               [dot]="true"
@@ -97,212 +98,312 @@
           <h2 class="corte-title">{{ resumen.nombreLive }}</h2>
         </div>
 
-        <div class="corte-ticket-summary">
-          <span class="ticket-label">Promedio por pedido</span>
-          <strong class="ticket-amount tabular-nums">L {{ ticketPromedio }}</strong>
-          <span class="ticket-sub">
-            {{ resumen.totalPedidos }} {{ resumen.totalPedidos === 1 ? 'pedido registrado' : 'pedidos registrados' }}
-          </span>
+        <div class="corte-kpis-inline">
+          <div class="corte-kpi-stat corte-kpi-stat--dark">
+            <span>Total vendido</span>
+            <strong class="tabular-nums">L {{ formatearMonto(resumen.totalVendido) }}</strong>
+          </div>
+          <div class="corte-kpi-stat">
+            <span>Ticket promedio</span>
+            <strong class="tabular-nums">L {{ formatearMonto(ticketPromedio) }}</strong>
+          </div>
+          <div class="corte-kpi-stat">
+            <span>Volumen</span>
+            <strong class="tabular-nums">
+              {{ resumen.totalPedidos }} {{ resumen.totalPedidos === 1 ? 'pedido' : 'pedidos' }}
+            </strong>
+          </div>
         </div>
       </header>
 
-      <!-- Dos bloques analíticos primarios: Ventas/Pagos vs. Pedidos/Entregas -->
+      <!-- FILA 1: GRÁFICOS DE ANILLO INTERACTIVOS (COBRANZA VS. MODALIDADES DE ENTREGA) -->
       <div class="analytics-grid">
-        <!-- Bloque 1: Ventas, pagos recibidos y pendiente de pago -->
-        <article class="analytics-card finance-card">
-          <div class="analytics-card-head">
+        <!-- DONUT 1: COMPOSICIÓN FINANCIERA Y COBRANZA -->
+        <article class="analytics-card">
+          <div class="analytics-card__head">
             <div>
-              <span class="analytics-kicker">Ventas y pagos</span>
-              <h3 class="analytics-title">Importe vendido y estado de pago</h3>
+              <span class="section-kicker">Flujo de caja</span>
+              <h3 class="analytics-title">Composición de cobros</h3>
             </div>
-            <mio-status-badge [tone]="resumen.totalPendientePago > 0 ? 'warning' : 'success'">
-              {{ porcentajeCobrado }}% pagado
-            </mio-status-badge>
+            <span
+              class="pay-state"
+              [class.pay-state--paid]="resumen.totalPendientePago === 0"
+              [class.pay-state--pending]="resumen.totalPendientePago > 0"
+            >
+              <i class="pay-state__dot" aria-hidden="true"></i>
+              {{ resumen.totalPendientePago > 0 ? 'Saldos activos' : '100% liquidado' }}
+            </span>
           </div>
 
-          <div class="primary-figure-block">
-            <span class="figure-caption">Total vendido en pedidos</span>
-            <strong class="figure-hero tabular-nums">L {{ resumen.totalVendido }}</strong>
-          </div>
-
-          <div
-            class="composition-bar"
-            role="img"
-            [attr.aria-label]="'Proporción pagada: ' + porcentajeCobrado + ' por ciento del total vendido'"
-          >
-            <div class="composition-fill fill-success" [style.width.%]="porcentajeCobrado"></div>
-          </div>
-
-          <dl class="split-metrics">
-            <div class="split-metric-box ok">
-              <dt>Total pagado</dt>
-              <dd class="tabular-nums">L {{ resumen.totalPagado }}</dd>
-              <span class="split-note">{{ porcentajeCobrado }}% del total vendido</span>
-            </div>
-
-            <div class="split-metric-box" [class.warn]="resumen.totalPendientePago > 0">
-              <dt>Pendiente de pago</dt>
-              <dd class="tabular-nums">L {{ resumen.totalPendientePago }}</dd>
-              <span class="split-note">
-                @if (resumen.totalPendientePago > 0) {
-                  Pedidos con pago pendiente
-                } @else {
-                  Sin pagos pendientes
+          <div class="donut-studio">
+            <div class="donut-visual">
+              <svg class="donut-svg" viewBox="0 0 128 128" role="img" aria-label="Gráfico de proporción cobrada frente a pendiente">
+                <circle class="donut-track" cx="64" cy="64" r="48" />
+                @for (seg of segmentosFinanzas; track seg.clave) {
+                  <circle
+                    class="donut-arc"
+                    [class.donut-arc--active]="segmentoFinanzasHover === seg.clave"
+                    [class.donut-arc--dim]="segmentoFinanzasHover && segmentoFinanzasHover !== seg.clave"
+                    cx="64"
+                    cy="64"
+                    r="48"
+                    [attr.stroke]="seg.color"
+                    [attr.stroke-dasharray]="seg.dashArray"
+                    [attr.stroke-dashoffset]="seg.dashOffset"
+                    (mouseenter)="segmentoFinanzasHover = seg.clave"
+                    (mouseleave)="segmentoFinanzasHover = null"
+                  />
                 }
-              </span>
+              </svg>
+              <div class="donut-center">
+                <strong class="tabular-nums">{{ centroDonutFinanzas.valor }}</strong>
+                <span>{{ centroDonutFinanzas.etiqueta }}</span>
+              </div>
             </div>
-          </dl>
+
+            <div class="donut-legend">
+              @if (segmentosFinanzas.length === 0) {
+                <p class="donut-empty">Aún no hay importes registrados en este alcance.</p>
+              } @else {
+                @for (seg of segmentosFinanzas; track seg.clave) {
+                  <div
+                    class="legend-row"
+                    [class.legend-row--active]="segmentoFinanzasHover === seg.clave"
+                    (mouseenter)="segmentoFinanzasHover = seg.clave"
+                    (mouseleave)="segmentoFinanzasHover = null"
+                  >
+                    <div class="legend-row__left">
+                      <span class="legend-swatch" [style.background]="seg.color" aria-hidden="true"></span>
+                      <div class="legend-row__titles">
+                        <strong>{{ seg.etiqueta }}</strong>
+                        <small>{{ seg.detalle }} · {{ seg.porcentaje }}%</small>
+                      </div>
+                    </div>
+                    <div class="legend-row__right">
+                      <strong class="legend-amount tabular-nums">{{ seg.textoValor }}</strong>
+                      @if (seg.filtroRuta && seg.valor > 0) {
+                        <a
+                          class="legend-action-link"
+                          [routerLink]="['/pedidos']"
+                          [queryParams]="{ filtro: seg.filtroRuta }"
+                        >
+                          {{ seg.accionTexto }}
+                        </a>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          </div>
         </article>
 
-        <!-- Bloque 2: Pedidos y entregas -->
-        <article class="analytics-card fulfillment-card">
-          <div class="analytics-card-head">
+        <!-- DONUT 2: DISTRIBUCIÓN LOGÍSTICA POR MODALIDAD DE ENTREGA -->
+        <article class="analytics-card">
+          <div class="analytics-card__head">
             <div>
-              <span class="analytics-kicker">Pedidos y entregas</span>
-              <h3 class="analytics-title">Total de pedidos y estado de entrega</h3>
+              <span class="section-kicker">Logística de tienda</span>
+              <h3 class="analytics-title">Distribución de entregas</h3>
             </div>
-            <mio-status-badge [tone]="resumen.totalPendienteEntrega > 0 ? 'warning' : 'success'">
-              {{ porcentajeEntregado }}% entregado
-            </mio-status-badge>
+            <span
+              class="pay-state"
+              [class.pay-state--paid]="resumen.totalPendienteEntrega === 0"
+              [class.pay-state--pending]="resumen.totalPendienteEntrega > 0"
+            >
+              <i class="pay-state__dot" aria-hidden="true"></i>
+              {{ resumen.totalPendienteEntrega > 0 ? resumen.totalPendienteEntrega + ' por entregar' : 'Todo entregado' }}
+            </span>
           </div>
 
-          <div class="primary-figure-block">
-            <span class="figure-caption">Total pedidos registrados</span>
-            <strong class="figure-hero tabular-nums">{{ resumen.totalPedidos }}</strong>
-          </div>
-
-          <div
-            class="composition-bar"
-            role="img"
-            [attr.aria-label]="'Proporción entregada: ' + porcentajeEntregado + ' por ciento del total de pedidos'"
-          >
-            <div class="composition-fill fill-brand" [style.width.%]="porcentajeEntregado"></div>
-          </div>
-
-          <dl class="split-metrics">
-            <div class="split-metric-box ok">
-              <dt>Total entregados</dt>
-              <dd class="tabular-nums">{{ resumen.totalEntregados }}</dd>
-              <span class="split-note">{{ porcentajeEntregado }}% del total de pedidos</span>
-            </div>
-
-            <div class="split-metric-box" [class.warn]="resumen.totalPendienteEntrega > 0">
-              <dt>Pendientes de entrega</dt>
-              <dd class="tabular-nums">{{ resumen.totalPendienteEntrega }}</dd>
-              <span class="split-note">
-                @if (resumen.totalPendienteEntrega > 0) {
-                  Pedidos con entrega pendiente
-                } @else {
-                  Sin entregas pendientes
+          <div class="donut-studio">
+            <div class="donut-visual">
+              <svg class="donut-svg" viewBox="0 0 128 128" role="img" aria-label="Gráfico de pedidos según modalidad y estado de entrega">
+                <circle class="donut-track" cx="64" cy="64" r="48" />
+                @for (seg of segmentosEntregas; track seg.clave) {
+                  <circle
+                    class="donut-arc"
+                    [class.donut-arc--active]="segmentoEntregasHover === seg.clave"
+                    [class.donut-arc--dim]="segmentoEntregasHover && segmentoEntregasHover !== seg.clave"
+                    cx="64"
+                    cy="64"
+                    r="48"
+                    [attr.stroke]="seg.color"
+                    [attr.stroke-dasharray]="seg.dashArray"
+                    [attr.stroke-dashoffset]="seg.dashOffset"
+                    (mouseenter)="segmentoEntregasHover = seg.clave"
+                    (mouseleave)="segmentoEntregasHover = null"
+                  />
                 }
-              </span>
+              </svg>
+              <div class="donut-center">
+                <strong class="tabular-nums">{{ centroDonutEntregas.valor }}</strong>
+                <span>{{ centroDonutEntregas.etiqueta }}</span>
+              </div>
             </div>
-          </dl>
+
+            <div class="donut-legend">
+              @if (segmentosEntregas.length === 0) {
+                <p class="donut-empty">Sin pedidos registrados en este alcance.</p>
+              } @else {
+                @for (seg of segmentosEntregas; track seg.clave) {
+                  <div
+                    class="legend-row"
+                    [class.legend-row--active]="segmentoEntregasHover === seg.clave"
+                    (mouseenter)="segmentoEntregasHover = seg.clave"
+                    (mouseleave)="segmentoEntregasHover = null"
+                  >
+                    <div class="legend-row__left">
+                      <span class="legend-swatch" [style.background]="seg.color" aria-hidden="true"></span>
+                      <div class="legend-row__titles">
+                        <strong>{{ seg.etiqueta }}</strong>
+                        <small>{{ seg.detalle }} · {{ seg.porcentaje }}%</small>
+                      </div>
+                    </div>
+                    <div class="legend-row__right">
+                      <strong class="legend-amount tabular-nums">{{ seg.textoValor }}</strong>
+                      @if (seg.accionTexto && seg.valor > 0) {
+                        <a
+                          class="legend-action-link"
+                          [routerLink]="['/pedidos']"
+                          [queryParams]="{ filtro: seg.filtroRuta }"
+                        >
+                          {{ seg.accionTexto }}
+                        </a>
+                      }
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          </div>
         </article>
       </div>
 
-      <!-- Detalle resumido de indicadores -->
-      <article class="panel-card balance-card">
-        <div class="panel-card-header">
+      <!-- FILA 2: RADIOGRAFÍA OPERATIVA (EMBUDO DE 4 ETAPAS + MATRIZ ACCIONABLE 2X2) -->
+      <article class="ops-xray-card">
+        <header class="ops-xray-card__head">
           <div>
-            <span class="section-kicker">Desglose de indicadores</span>
-            <h3 class="section-title">Detalle de {{ resumen.nombreLive }}</h3>
+            <span class="section-kicker">Radiografía operativa</span>
+            <h3 class="section-title">Embudo de cierre y estado de {{ resumen.nombreLive }}</h3>
           </div>
-          <a routerLink="/pedidos" class="btn-secondary btn-sm">
+          <a routerLink="/pedidos" class="btn-secondary btn-small">
             Ir a pedidos →
           </a>
-        </div>
+        </header>
 
-        <div class="balance-table-wrapper">
-          <table class="balance-table">
-            <thead>
-              <tr>
-                <th scope="col">Indicador</th>
-                <th scope="col" class="col-status">Estado</th>
-                <th scope="col" class="col-num">Valor</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">
-                  <span class="balance-row-title">Total vendido</span>
-                  <span class="balance-row-sub">Importe total en pedidos registrados</span>
-                </th>
-                <td class="col-status">
-                  <mio-status-badge tone="brand">Ventas registradas</mio-status-badge>
-                </td>
-                <td class="col-num"><strong class="tabular-nums">L {{ resumen.totalVendido }}</strong></td>
-              </tr>
+        <div class="ops-xray-grid">
+          <!-- MITAD IZQUIERDA: EMBUDO PROGRESIVO DE CIERRE -->
+          <div class="funnel-col">
+            <span class="xray-subhead">Avance del ciclo comercial</span>
+            <div class="funnel-list">
+              @for (etapa of etapasEmbudo; track etapa.paso) {
+                <div class="funnel-step">
+                  <div class="funnel-step__top">
+                    <div class="funnel-step__title">
+                      <span class="funnel-step__num">{{ etapa.paso }}</span>
+                      <div>
+                        <strong>{{ etapa.titulo }}</strong>
+                        <small>{{ etapa.subtitulo }}</small>
+                      </div>
+                    </div>
+                    <div class="funnel-step__stats tabular-nums">
+                      <strong>{{ etapa.cantidadTexto }}</strong>
+                      <span>{{ etapa.porcentaje }}%</span>
+                    </div>
+                  </div>
+                  <div class="funnel-bar-track" aria-hidden="true">
+                    <div
+                      class="funnel-bar-fill"
+                      [class.funnel-bar-fill--brand]="etapa.tono === 'brand'"
+                      [class.funnel-bar-fill--success]="etapa.tono === 'success'"
+                      [style.width.%]="etapa.porcentaje"
+                    ></div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
 
-              <tr>
-                <th scope="row">
-                  <span class="balance-row-title">Total pagado</span>
-                  <span class="balance-row-sub">Monto de pedidos marcados como pagados</span>
-                </th>
-                <td class="col-status">
-                  <mio-status-badge tone="success">{{ porcentajeCobrado }}% pagado</mio-status-badge>
-                </td>
-                <td class="col-num"><strong class="tabular-nums text-ok">L {{ resumen.totalPagado }}</strong></td>
-              </tr>
+          <!-- MITAD DERECHA: MATRIZ 2X2 ACCIONABLE (PAGO × ENTREGA) -->
+          <div class="matrix-col">
+            <span class="xray-subhead">¿Dónde están tus pedidos ahora mismo?</span>
+            <div class="matrix-grid">
+              <a
+                class="matrix-tile matrix-tile--ok"
+                [routerLink]="['/pedidos']"
+                title="Ver pedidos completados"
+              >
+                <div class="matrix-tile__top">
+                  <span class="matrix-tag matrix-tag--ok">Ciclo cerrado</span>
+                  <strong class="matrix-count tabular-nums">{{ matrizTarjetas.cerrados.pedidos }}</strong>
+                </div>
+                <strong class="matrix-amount tabular-nums">
+                  L {{ formatearMonto(matrizTarjetas.cerrados.monto) }}
+                </strong>
+                <span class="matrix-caption">Pagados y ya entregados ✓</span>
+              </a>
 
-              <tr>
-                <th scope="row">
-                  <span class="balance-row-title">Total pendiente de pago</span>
-                  <span class="balance-row-sub">Monto de pedidos con pago pendiente</span>
-                </th>
-                <td class="col-status">
-                  <mio-status-badge [tone]="resumen.totalPendientePago > 0 ? 'warning' : 'success'">
-                    {{ resumen.totalPendientePago > 0 ? 'Pago pendiente' : 'Al día' }}
-                  </mio-status-badge>
-                </td>
-                <td class="col-num"><strong class="tabular-nums text-warn">L {{ resumen.totalPendientePago }}</strong></td>
-              </tr>
+              <a
+                class="matrix-tile matrix-tile--brand"
+                [routerLink]="['/pedidos']"
+                [queryParams]="{ filtro: 'por-entregar' }"
+                title="Ir a entregar pedidos ya pagados"
+              >
+                <div class="matrix-tile__top">
+                  <span class="matrix-tag matrix-tag--brand">Listos por entregar</span>
+                  <strong class="matrix-count tabular-nums">{{ matrizTarjetas.pagadosPorEntregar.pedidos }}</strong>
+                </div>
+                <strong class="matrix-amount tabular-nums">
+                  L {{ formatearMonto(matrizTarjetas.pagadosPorEntregar.monto) }}
+                </strong>
+                <span class="matrix-caption">Ya pagaron · falta entregar →</span>
+              </a>
 
-              <tr>
-                <th scope="row">
-                  <span class="balance-row-title">Total pedidos</span>
-                  <span class="balance-row-sub">Cantidad de pedidos en esta consulta</span>
-                </th>
-                <td class="col-status">
-                  <mio-status-badge tone="neutral">Promedio L {{ ticketPromedio }}</mio-status-badge>
-                </td>
-                <td class="col-num"><strong class="tabular-nums">{{ resumen.totalPedidos }}</strong></td>
-              </tr>
+              <a
+                class="matrix-tile matrix-tile--warn"
+                [routerLink]="['/pedidos']"
+                [queryParams]="{ filtro: 'por-cobrar' }"
+                title="Ir a gestionar cobros y entregas pendientes"
+              >
+                <div class="matrix-tile__top">
+                  <span class="matrix-tag matrix-tag--warn">Por cobrar y entregar</span>
+                  <strong class="matrix-count tabular-nums">{{ matrizTarjetas.porCobrarYEntregar.pedidos }}</strong>
+                </div>
+                <strong class="matrix-amount tabular-nums">
+                  L {{ formatearMonto(matrizTarjetas.porCobrarYEntregar.monto) }}
+                </strong>
+                <span class="matrix-caption">En gestión o contra entrega →</span>
+              </a>
 
-              <tr>
-                <th scope="row">
-                  <span class="balance-row-title">Total entregados</span>
-                  <span class="balance-row-sub">Pedidos marcados como entregados</span>
-                </th>
-                <td class="col-status">
-                  <mio-status-badge tone="success">{{ porcentajeEntregado }}% entregado</mio-status-badge>
-                </td>
-                <td class="col-num"><strong class="tabular-nums">{{ resumen.totalEntregados }}</strong></td>
-              </tr>
-
-              <tr>
-                <th scope="row">
-                  <span class="balance-row-title">Pedidos pendientes de entrega</span>
-                  <span class="balance-row-sub">Pedidos marcados con entrega pendiente</span>
-                </th>
-                <td class="col-status">
-                  <mio-status-badge [tone]="resumen.totalPendienteEntrega > 0 ? 'warning' : 'success'">
-                    {{ resumen.totalPendienteEntrega > 0 ? 'Entrega pendiente' : 'Al día' }}
-                  </mio-status-badge>
-                </td>
-                <td class="col-num"><strong class="tabular-nums">{{ resumen.totalPendienteEntrega }}</strong></td>
-              </tr>
-            </tbody>
-          </table>
+              <a
+                class="matrix-tile"
+                [class.matrix-tile--alert]="matrizTarjetas.entregadosPorCobrar.pedidos > 0"
+                [routerLink]="['/pedidos']"
+                [queryParams]="{ filtro: 'por-cobrar' }"
+                title="Revisar saldos pendientes"
+              >
+                <div class="matrix-tile__top">
+                  <span class="matrix-tag">Entregados sin cobro</span>
+                  <strong class="matrix-count tabular-nums">{{ matrizTarjetas.entregadosPorCobrar.pedidos }}</strong>
+                </div>
+                <strong class="matrix-amount tabular-nums">
+                  L {{ formatearMonto(matrizTarjetas.entregadosPorCobrar.monto) }}
+                </strong>
+                <span class="matrix-caption">
+                  {{ matrizTarjetas.entregadosPorCobrar.pedidos > 0 ? 'Recuperar pago pendiente →' : 'Sin saldos vencidos ✓' }}
+                </span>
+              </a>
+            </div>
+          </div>
         </div>
       </article>
     </section>
   }
 
-  <!-- Comparativa completa y paginada de transmisiones -->
+  <!-- COMPARATIVA COMPLETA Y PAGINADA DE TRANSMISIONES -->
   @if (lives.length > 0) {
-    <section id="comparativa-lives" class="panel-card comparativa-card" aria-labelledby="comparativa-lives-titulo">
-      <div class="panel-card-header comparativa-head">
+    <section id="comparativa-lives" class="ops-xray-card comparativa-card" aria-labelledby="comparativa-lives-titulo">
+      <div class="ops-xray-card__head comparativa-head">
         <div>
           <span class="section-kicker">Histórico de eventos Live</span>
           <h3 id="comparativa-lives-titulo" class="section-title">Comparativa por transmisión</h3>
@@ -373,7 +474,7 @@
         <div class="comparativa-empty">
           <p>No hay transmisiones que coincidan con los filtros seleccionados.</p>
           @if (hayFiltrosComparativa) {
-            <button type="button" class="btn-secondary btn-sm" (click)="limpiarFiltrosComparativa()">
+            <button type="button" class="btn-secondary btn-small" (click)="limpiarFiltrosComparativa()">
               Limpiar filtros
             </button>
           }
@@ -445,7 +546,7 @@
                   <td class="col-num comparativa-action-cell">
                     <button
                       type="button"
-                      class="btn-secondary btn-sm"
+                      class="btn-secondary btn-small"
                       [disabled]="fila.id === liveId"
                       (click)="seleccionarDesdeComparativa(fila.id)"
                     >

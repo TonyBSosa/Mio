@@ -8,8 +8,7 @@ const responderError = (res, error, mensajeDefault) => {
   }
 
   return res.status(500).json({
-    mensaje: mensajeDefault,
-    error: error.message
+    mensaje: mensajeDefault
   });
 };
 

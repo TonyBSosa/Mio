@@ -7,6 +7,7 @@ const {
   actualizarPedido,
   actualizarPagoPedido,
   actualizarEntregaPedido,
+  actualizarEntregaLote,
   eliminarPedido
 } = require("../controllers/pedidoController");
 const protegerRuta = require("../middlewares/authMiddleware");
@@ -20,9 +21,9 @@ router.use(require('../middlewares/expirarReservasMiddleware'));
 
 router.post("/", require('../middlewares/verificacionMiddleware').sensible, crearPedido);
 router.get("/", obtenerPedidos);
+router.patch("/entrega-lote", actualizarEntregaLote);
 router.get("/:id", obtenerPedidoPorId);
-router.put("/:id", (req, res, next) => ['clienteId','liveId','producto','productoId','cantidad','precio'].some(campo => req.body?.[campo] !== undefined)
-  ? require('../middlewares/verificacionMiddleware').sensible(req, res, next) : next(), actualizarPedido);
+router.put("/:id", require('../middlewares/verificacionMiddleware').pedidoSensible, actualizarPedido);
 router.patch("/:id/pago", actualizarPagoPedido);
 router.patch("/:id/entrega", actualizarEntregaPedido);
 router.delete("/:id", eliminarPedido);

@@ -2,7 +2,7 @@
   <mio-page-header
     kicker="Relación comercial"
     title="Directorio de clientes"
-    subtitle="Consulta datos de contacto y entrega de tus clientes para pedidos en vivo y ventas directas."
+    subtitle="Administra el contacto de WhatsApp de tus compradores para vincular apartados y enviar avisos de cobro y entrega."
   >
     <button
       type="button"
@@ -18,27 +18,57 @@
     <p class="mensaje error" role="alert">{{ error }}</p>
   }
 
-  <!-- RESUMEN COMPACTO DEL DIRECTORIO -->
+  <!-- RESUMEN INTERACTIVO DEL DIRECTORIO (FILTRA EN 1 CLIC QUIÉNES TIENEN WHATSAPP LISTO) -->
   <div class="directory-summary-strip" role="region" aria-label="Resumen del directorio de clientes">
-    <div class="dir-pill">
-      <span>Total clientes</span>
+    <button
+      type="button"
+      class="seg-btn dir-pill"
+      [class.dir-pill--selected]="filtroContacto === ''"
+      [attr.aria-pressed]="filtroContacto === ''"
+      (click)="seleccionarFiltroContacto('')"
+    >
+      <div class="dir-pill__meta">
+        <span>Total clientes</span>
+        <small>Directorio completo</small>
+      </div>
       <strong>{{ clientes.length }}</strong>
-    </div>
-    <div class="dir-pill dir-pill--brand">
-      <span>Con WhatsApp / teléfono</span>
-      <strong>{{ totalConTelefono }}</strong>
-    </div>
-    <div class="dir-pill">
-      <span>Con dirección registrada</span>
-      <strong>{{ totalConDireccion }}</strong>
-    </div>
+    </button>
+
+    <button
+      type="button"
+      class="seg-btn dir-pill dir-pill--brand"
+      [class.dir-pill--selected]="filtroContacto === 'con-whatsapp'"
+      [attr.aria-pressed]="filtroContacto === 'con-whatsapp'"
+      (click)="seleccionarFiltroContacto('con-whatsapp')"
+    >
+      <div class="dir-pill__meta">
+        <span>Listos para WhatsApp</span>
+        <small>Número válido registrado</small>
+      </div>
+      <strong>{{ totalConWhatsappValido }}</strong>
+    </button>
+
+    <button
+      type="button"
+      class="seg-btn dir-pill"
+      [class.dir-pill--warn]="totalContactoPendiente > 0"
+      [class.dir-pill--selected]="filtroContacto === 'pendiente'"
+      [attr.aria-pressed]="filtroContacto === 'pendiente'"
+      (click)="seleccionarFiltroContacto('pendiente')"
+    >
+      <div class="dir-pill__meta">
+        <span>Sin WhatsApp válido</span>
+        <small>{{ totalContactoPendiente > 0 ? 'Por agregar o revisar' : 'Todo al día' }}</small>
+      </div>
+      <strong>{{ totalContactoPendiente }}</strong>
+    </button>
   </div>
 
-  <!-- VENTANA FLOTANTE DE REGISTRO Y EDICIÓN -->
+  <!-- MODAL LIMPIO DE REGISTRO Y EDICIÓN (SOLO NOMBRE Y WHATSAPP) -->
   <mio-modal
     [open]="formularioExpandido || editando"
-    [title]="editando ? 'Editar datos de cliente' : 'Registrar nuevo cliente'"
-    subtitle="Guarda el nombre, teléfono y dirección o referencia de entrega para agilizar próximos pedidos."
+    [title]="editando ? 'Editar contacto de cliente' : 'Registrar nuevo cliente'"
+    subtitle="Guarda su nombre y número de WhatsApp para vincular sus pedidos y enviarle avisos en un clic."
     size="sm"
     [error]="error"
     [closeDisabled]="cargando"
@@ -53,7 +83,7 @@
               id="nombre"
               name="nombre"
               type="text"
-              autocomplete="name"
+              autocomplete="off"
               placeholder="Ej. María Fernanda López"
               [(ngModel)]="cliente.nombre"
               autofocus
@@ -68,24 +98,16 @@
               name="telefono"
               type="tel"
               inputmode="tel"
-              autocomplete="tel"
+              autocomplete="off"
               placeholder="Ej. 9988-7766"
               [(ngModel)]="cliente.telefono"
             />
           </div>
-
-          <div class="form-group client-form-grid__full">
-            <label for="direccion">Dirección o punto de entrega</label>
-            <input
-              id="direccion"
-              name="direccion"
-              type="text"
-              autocomplete="street-address"
-              placeholder="Colonia, ciudad o referencia..."
-              [(ngModel)]="cliente.direccion"
-            />
-          </div>
         </div>
+
+        <p class="client-form-hint">
+          Las modalidades de entrega (local propio, punto en común o encomienda) se eligen directamente en cada pedido o bolsa.
+        </p>
 
         <div class="form-actions">
           <button type="submit" class="btn-primary" [disabled]="cargando">
@@ -116,8 +138,8 @@
           autocorrect="off"
           autocapitalize="off"
           spellcheck="false"
-          placeholder="Buscar por nombre, teléfono o dirección..."
-          aria-label="Buscar por nombre, teléfono o dirección"
+          placeholder="Buscar por nombre o número de teléfono..."
+          aria-label="Buscar por nombre o número de teléfono"
           [(ngModel)]="filtroBusqueda"
           (input)="alCambiarBusqueda()"
         />
@@ -125,7 +147,7 @@
           <button
             type="button"
             class="seg-btn search-field__clear"
-            (click)="limpiarBusqueda()"
+            (click)="filtroBusqueda = ''; alCambiarBusqueda()"
             aria-label="Limpiar búsqueda"
           >
             ×
@@ -133,8 +155,14 @@
         }
       </div>
 
+      @if (tieneFiltrosActivos) {
+        <button type="button" class="btn-ghost btn-small" (click)="limpiarBusqueda()">
+          Ver todos
+        </button>
+      }
+
       <span id="clientes-table-heading" class="directory-counter">
-        @if (filtroBusqueda.trim()) {
+        @if (tieneFiltrosActivos) {
           {{ clientesFiltrados.length }} de {{ clientes.length }} clientes
         } @else {
           {{ clientes.length }} {{ clientes.length === 1 ? 'cliente registrado' : 'clientes registrados' }}
@@ -149,22 +177,22 @@
     @if (!cargando && clientes.length === 0) {
       <div class="empty-directory-box" role="status">
         <h4>Tu directorio aún no tiene clientes registrados</h4>
-        <p>Registra a tu primer cliente para vincular sus apartados, envíos y pedidos en vivo.</p>
+        <p>Registra a tu primer comprador para vincular sus apartados y pedidos en vivo.</p>
       </div>
     }
 
     @if (!cargando && clientes.length > 0 && clientesFiltrados.length === 0) {
       <div class="empty-directory-box" role="status">
-        <h4>Sin resultados para "{{ filtroBusqueda }}"</h4>
-        <p>Verifica la ortografía o limpia el filtro para ver todo tu directorio.</p>
+        <h4>No se encontraron clientes con el filtro actual</h4>
+        <p>Verifica la búsqueda o vuelve a mostrar todo el directorio.</p>
         <button type="button" class="btn-secondary btn-small" (click)="limpiarBusqueda()">
-          Limpiar búsqueda
+          Mostrar todos los clientes
         </button>
       </div>
     }
 
     @if (clientesFiltrados.length > 0) {
-      <!-- VISTA ESCRITORIO: TABLA SEMÁNTICA LIMPIA (>= 768px) -->
+      <!-- VISTA ESCRITORIO: TABLA BALANCEADA Y ACCIONABLE (>= 768px) -->
       <div
         tabindex="0"
         role="region"
@@ -185,7 +213,7 @@
                 </button>
               </th>
               <th>Teléfono / WhatsApp</th>
-              <th>Dirección / Punto de entrega</th>
+              <th>Estado para avisos</th>
               <th class="col-actions">Acciones</th>
             </tr>
           </thead>
@@ -197,7 +225,12 @@
                     <span class="client-avatar" aria-hidden="true">
                       {{ obtenerIniciales(clienteItem.nombre) }}
                     </span>
-                    <strong class="client-name">{{ clienteItem.nombre | titlecase }}</strong>
+                    <div class="client-identity__text">
+                      <strong class="client-name">{{ clienteItem.nombre | titlecase }}</strong>
+                      @if (fechaRegistroCorta(clienteItem.createdAt); as fAlta) {
+                        <span class="client-since">Alta {{ fAlta }}</span>
+                      }
+                    </div>
                   </div>
                 </td>
                 <td>
@@ -209,7 +242,7 @@
                         target="_blank"
                         rel="noopener noreferrer"
                         [attr.aria-label]="'Abrir WhatsApp de ' + clienteItem.nombre"
-                        title="Abrir chat en WhatsApp"
+                        title="Abrir chat directo en WhatsApp"
                       >
                         <svg viewBox="0 0 24 24" aria-hidden="true" class="tel-link__icon">
                           <path
@@ -227,23 +260,40 @@
                         <span>{{ tel }}</span>
                       </a>
                     } @else {
-                      <span
-                        class="tel-warning"
-                        title="Número incompleto o con formato inusual. Edita el cliente para corregirlo."
+                      <button
+                        type="button"
+                        class="seg-btn tel-fix-btn"
+                        (click)="editarCliente(clienteItem, true)"
+                        title="Número incompleto; clic para corregirlo"
                       >
                         <span>{{ tel }}</span>
-                        <span class="tel-warning__badge" aria-label="Formato inusual">Revisar</span>
-                      </span>
+                        <span class="tel-warning__badge">Corregir</span>
+                      </button>
                     }
                   } @else {
-                    <span class="empty-cell" aria-label="Sin teléfono">—</span>
+                    <button
+                      type="button"
+                      class="seg-btn add-phone-trigger"
+                      (click)="editarCliente(clienteItem, true)"
+                      [disabled]="cargando"
+                    >
+                      + Agregar teléfono
+                    </button>
                   }
                 </td>
                 <td>
-                  @if (clienteItem.direccion?.trim()) {
-                    <span class="client-address">{{ clienteItem.direccion }}</span>
+                  @if (whatsappUrl(clienteItem.telefono)) {
+                    <span class="pay-state pay-state--paid">
+                      <i class="pay-state__dot" aria-hidden="true"></i>
+                      WhatsApp habilitado
+                    </span>
+                  } @else if (telefonoFormateado(clienteItem.telefono)) {
+                    <span class="pay-state pay-state--pending">
+                      <i class="pay-state__dot" aria-hidden="true"></i>
+                      Formato incompleto
+                    </span>
                   } @else {
-                    <span class="empty-cell" aria-label="Sin dirección registrada">—</span>
+                    <span class="contact-empty-state">○ Sin número</span>
                   }
                 </td>
                 <td class="col-actions">
@@ -332,17 +382,11 @@
                       </span>
                     }
                   } @else {
-                    <span class="op-card__sub">Sin teléfono</span>
+                    <span class="op-card__sub">Sin teléfono registrado</span>
                   }
                 </div>
               </div>
             </div>
-
-            @if (clienteItem.direccion?.trim()) {
-              <p class="client-address-box">
-                <strong>Entrega:</strong> {{ clienteItem.direccion }}
-              </p>
-            }
 
             <div class="op-card__actions">
               @if (confirmandoEliminarId !== clienteItem._id) {

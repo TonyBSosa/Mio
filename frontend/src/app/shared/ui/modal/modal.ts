@@ -328,6 +328,10 @@ export class ModalComponent implements AfterViewInit, OnChanges, OnDestroy {
         } else {
           el.setAttribute('open', '');
         }
+        const auto = el.querySelector<HTMLElement>('[autofocus]');
+        if (auto && typeof auto.focus === 'function' && document.activeElement !== auto) {
+          auto.focus();
+        }
       });
     } else if (el.open) {
       this.cerrandoDesdeEstado = true;

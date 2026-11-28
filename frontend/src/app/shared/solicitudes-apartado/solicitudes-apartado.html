@@ -53,6 +53,38 @@
           }
           @if (solicitud.corregirHasta && solicitud.estado === 'comprobante_rechazado') { <span>Podés corregir el comprobante hasta: {{ solicitud.corregirHasta | date:'dd/MM/yyyy, HH:mm' }}.</span> }
           @if (solicitud.pagadoEn) { <span>Pago aprobado: {{ solicitud.pagadoEn | date:'dd/MM/yyyy, HH:mm' }}.</span> }
+          @if (solicitud.planEntrega; as plan) {
+            <div class="entrega-programada-box">
+              @if (plan.soloModalidad) {
+                <strong>Modalidad asignada · {{ etiquetaTipoEntrega(plan.tipo) }}</strong>
+                <span>La tienda te confirmará pronto la fecha y detalles exactos de entrega.</span>
+              } @else {
+                <strong>{{ solicitud.estadoEntrega === 'entregado' ? 'Pedido entregado' : 'Entrega programada' }} · {{ etiquetaTipoEntrega(plan.tipo) }}</strong>
+                @if (plan.fecha) {
+                  <span>Fecha: {{ fechaCalendario(plan.fecha) }}{{ plan.horario ? ' · Horario: ' + plan.horario : '' }}</span>
+                } @else if (plan.horario) {
+                  <span>Horario de atención: {{ plan.horario }}</span>
+                }
+                @if (plan.lugar) {
+                  <span>Lugar / Destino: {{ plan.lugar }}</span>
+                }
+                @if (plan.empresaEnvio) {
+                  <span>Servicio de envío: {{ plan.empresaEnvio }}{{ plan.numeroGuia ? ' · Guía: ' + plan.numeroGuia : '' }}</span>
+                }
+                @if (plan.costoEnvio !== undefined) {
+                  <span>Envío: L {{ plan.costoEnvio | number:'1.2-2' }} ({{ plan.estadoCobroEnvio === 'pagado' ? 'pagado' : 'se cobra al recibir' }})</span>
+                }
+                @if (plan.instrucciones) {
+                  <span>Indicaciones: {{ plan.instrucciones }}</span>
+                }
+                @if (plan.googleMapsUrl) {
+                  <a [href]="enlaceMaps(plan.googleMapsUrl)" target="_blank" rel="noopener noreferrer">Abrir ubicación en Google Maps →</a>
+                }
+              }
+            </div>
+          } @else if (solicitud.estado === 'pagada' && vista === 'cliente') {
+            <span>Entrega: La tienda programará la entrega en local, punto en común o encomienda.</span>
+          }
           @if (!['pendiente', 'rechazada'].includes(solicitud.estado)) {
             <details (toggle)="alternarComprobantes(solicitud._id, $event)">
               <summary>Comprobantes de pago</summary>

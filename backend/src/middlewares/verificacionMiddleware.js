@@ -3,6 +3,7 @@ const User = require('../models/users');
 const proteger = require('./authMiddleware');
 const { vigente, version } = require('../services/credentialService');
 const config = require('../config/verificacionConfig');
+const policy = require('../services/verificacionPolicy');
 async function identidad(req, res, next) {
   res.set('Cache-Control', 'no-store'); res.set('Referrer-Policy', 'no-referrer');
   try {
@@ -18,10 +19,12 @@ async function identidad(req, res, next) {
 }
 function sensible(req, res, next) {
   try {
-    if (!req.usuario.emailVerifiedAt && (config.pendienteNueva(req.usuario) || config.modoHistorico() === 'sensitive')) {
+    if (policy.requiereVerificacion(req.usuario)) {
       return res.status(403).json({ codigo: 'EMAIL_VERIFICATION_REQUIRED', mensaje: 'Verifica tu correo para continuar con esta operación.' });
     }
     return next();
   } catch { return res.status(503).json({ mensaje: 'No se pudo comprobar el acceso.' }); }
 }
-module.exports = { identidad, sensible };
+const pedidoSensible = (req, res, next) => policy.cambiaDatosSensiblesPedido(req.body)
+  ? sensible(req, res, next) : next();
+module.exports = { identidad, sensible, pedidoSensible };

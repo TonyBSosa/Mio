@@ -2,12 +2,18 @@ import { Injectable, signal } from '@angular/core';
 
 export type TipoToast = 'exito' | 'info' | 'error';
 
+export interface AccionToast {
+  etiqueta: string;
+  callback: () => void;
+}
+
 export interface ToastItem {
   id: number;
   tipo: TipoToast;
   texto: string;
   duracionMs: number;
   saliendo: boolean;
+  accion?: AccionToast;
 }
 
 const DURACION_SALIDA_MS = 220;
@@ -24,24 +30,26 @@ export class ToastService {
   readonly toasts = signal<ToastItem[]>([]);
   readonly anuncioLive = signal('');
 
-  exito(texto: string, duracionMs = 3800) {
-    this.mostrar('exito', texto, duracionMs);
+  exito(texto: string, duracionMs = 3800, accion?: AccionToast) {
+    this.mostrar('exito', texto, accion ? Math.max(duracionMs, 6200) : duracionMs, accion);
   }
 
-  info(texto: string, duracionMs = 3800) {
-    this.mostrar('info', texto, duracionMs);
+  info(texto: string, duracionMs = 3800, accion?: AccionToast) {
+    this.mostrar('info', texto, accion ? Math.max(duracionMs, 6200) : duracionMs, accion);
   }
 
   error(texto: string, duracionMs = 5500) {
     this.mostrar('error', texto, duracionMs);
   }
 
-  mostrar(tipo: TipoToast, texto: string, duracionMs = 3800) {
+  mostrar(tipo: TipoToast, texto: string, duracionMs = 3800, accion?: AccionToast) {
     const limpio = String(texto || '').trim();
     if (!limpio) return;
 
-    // Evitar duplicados exactos seguidos
-    const existente = this.toasts().find((t) => !t.saliendo && t.texto === limpio && t.tipo === tipo);
+    // Evitar duplicados exactos seguidos cuando no tienen acción nueva
+    const existente = !accion
+      ? this.toasts().find((t) => !t.saliendo && !t.accion && t.texto === limpio && t.tipo === tipo)
+      : undefined;
     if (existente) {
       this.programarAutoCierre(existente.id, duracionMs);
       this.anunciar(limpio);
@@ -55,6 +63,7 @@ export class ToastService {
       texto: limpio,
       duracionMs,
       saliendo: false,
+      accion,
     };
 
     this.toasts.update((actuales) => {
