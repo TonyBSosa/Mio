@@ -1,0 +1,48 @@
+name: Pruebas MIO
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Pruebas y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: 'true'
+      NODE_ENV: test
+    steps:
+      - name: 1. Obtener código
+        uses: actions/checkout@v4
+      - name: 2. Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: 3. Instalar dependencias reproducibles
+        run: |
+          npm --prefix backend ci
+          npm --prefix frontend ci
+      - name: 4. Ejecutar pruebas
+        run: |
+          npm --prefix backend test
+          npm --prefix frontend test -- --watch=false
+      - name: 5. Compilar producción
+        run: npm --prefix frontend run build
+      - name: Conservar compilación verificada
+        uses: actions/upload-artifact@v4
+        with:
+          name: mio-frontend
+          path: frontend/dist/
+          retention-days: 7
