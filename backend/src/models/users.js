@@ -13,6 +13,18 @@ const userSchema = new mongoose.Schema(
     recoveryRequest: {
       slot: String, windowStartedAt: Date, count: Number, nextAllowedAt: Date,
     },
+    // Sin default: cuentas existentes no se alteran y futuras versiones pueden auditarse.
+    legalAcceptance: {
+      type: new mongoose.Schema(
+        {
+          acceptedAt: Date,
+          termsVersion: { type: String, trim: true, maxlength: 48 },
+          privacyVersion: { type: String, trim: true, maxlength: 48 },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
     nombre: {
       type: String,
       required: true,

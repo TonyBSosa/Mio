@@ -1,8 +1,12 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
+import {
+  LEGAL_DOCUMENT_META,
+  construirAceptacionLegalActual,
+} from '../../legal/legal-metadata';
 
 @Component({
   selector: 'app-register',
@@ -12,20 +16,29 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './register.css',
 })
 export class Register implements OnInit {
+  @ViewChild('terminosInput') terminosInput?: ElementRef<HTMLInputElement>;
+
   nombre = '';
   email = '';
   password = '';
+  aceptaTerminos = false;
+  terminosTocado = false;
   mensaje = '';
   cargando = false;
   mostrarPassword = false;
   rolRegistro = 'vendedor';
   titulo = 'Crear cuenta de vendedor';
+  readonly versionTerminos = LEGAL_DOCUMENT_META.terminosVersion;
 
   constructor(
     private authService: AuthService,
     private router: Router,
     private detectorCambios: ChangeDetectorRef,
   ) {}
+
+  get mostrarErrorTerminos(): boolean {
+    return this.terminosTocado && !this.aceptaTerminos;
+  }
 
   ngOnInit() {
     const ruta = this.router.url;
@@ -43,10 +56,21 @@ export class Register implements OnInit {
     this.rolRegistro = rol;
     this.titulo = rol === 'cliente' ? 'Crear cuenta de cliente' : 'Crear cuenta de vendedor';
     this.mensaje = '';
+    this.terminosTocado = false;
+    this.detectorCambios.markForCheck();
   }
 
   alternarPassword() {
     this.mostrarPassword = !this.mostrarPassword;
+    this.detectorCambios.markForCheck();
+  }
+
+  alCambiarTerminos() {
+    this.terminosTocado = true;
+    if (this.aceptaTerminos && this.mensaje.includes('términos')) {
+      this.mensaje = '';
+    }
+    this.detectorCambios.markForCheck();
   }
 
   register() {
@@ -54,6 +78,16 @@ export class Register implements OnInit {
 
     if (!this.nombre || !this.email || !this.password) {
       this.mensaje = 'Nombre, email y password son obligatorios';
+      this.detectorCambios.markForCheck();
+      return;
+    }
+
+    if (!this.aceptaTerminos) {
+      this.terminosTocado = true;
+      this.mensaje =
+        'Debes aceptar los términos y condiciones y la política de privacidad para continuar';
+      this.detectorCambios.markForCheck();
+      this.terminosInput?.nativeElement.focus();
       return;
     }
 
@@ -61,7 +95,13 @@ export class Register implements OnInit {
     this.mensaje = '';
 
     this.authService
-      .register(this.nombre, this.email, this.password, this.rolRegistro)
+      .register(
+        this.nombre,
+        this.email,
+        this.password,
+        this.rolRegistro,
+        construirAceptacionLegalActual(),
+      )
       .subscribe({
         next: (respuesta) => {
           this.password = '';

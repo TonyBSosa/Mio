@@ -1,0 +1,398 @@
+<div class="legal-page">
+  <header class="legal-hero">
+    <div class="legal-hero__top">
+      <span class="legal-eyebrow">Documento legal · MIO</span>
+      <nav class="legal-switcher" aria-label="Documentos legales de MIO">
+        <a
+          routerLink="/terminos-y-condiciones"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+        >
+          Términos y condiciones
+        </a>
+        <a
+          routerLink="/politica-de-privacidad"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+        >
+          Política de privacidad
+        </a>
+      </nav>
+    </div>
+
+    <h1>Términos y condiciones de uso</h1>
+    <p class="legal-lead">
+      Reglas aplicables al uso de la plataforma web MIO por parte de vendedores, compradores y
+      visitantes que consultan vitrinas digitales o participan en dinámicas comerciales organizadas
+      por las tiendas registradas.
+    </p>
+
+    <div class="legal-meta">
+      <span>
+        <strong>Última actualización:</strong>
+        <time [attr.datetime]="meta.ultimaActualizacionIso">{{ meta.ultimaActualizacionTexto }}</time>
+      </span>
+      <span>
+        <strong>Versión:</strong>
+        <code class="legal-version-code">{{ meta.terminosVersion }}</code>
+      </span>
+      <span>
+        <strong>Estado:</strong> {{ meta.estadoDocumento }}
+      </span>
+    </div>
+  </header>
+
+  <div class="legal-draft-banner" role="note" aria-label="Estado de borrador legal">
+    <strong>Documento preliminar sujeto a revisión legal definitiva</strong>
+    <p>
+      El presente texto constituye un borrador operativo alineado con las capacidades reales del
+      sistema a la fecha indicada y requiere validación jurídica formal, así como la confirmación de
+      los datos identificativos y de contacto del titular antes de su versión comercial definitiva.
+    </p>
+  </div>
+
+  <div class="legal-layout">
+    <nav class="legal-toc" aria-label="Índice de términos y condiciones">
+      <span class="legal-toc__title">Contenido</span>
+      <ol>
+        @for (item of secciones; track item.id) {
+          <li>
+            <a [routerLink]="['/terminos-y-condiciones']" [fragment]="item.id">
+              <span class="legal-toc__num">{{ item.numero }}</span>
+              <span>{{ item.titulo }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <article class="legal-article">
+      <section id="descripcion-finalidad" class="legal-section">
+        <h2>
+          <span class="legal-section__num">01</span>
+          <span>Descripción y finalidad de MIO</span>
+        </h2>
+        <p>
+          MIO es una aplicación web diseñada para que tiendas, comercios independientes y
+          emprendedores organicen su catálogo de productos (incluyendo piezas únicas), directorio de
+          clientes, jornadas de venta en vivo, solicitudes de apartado, pedidos y programación de
+          entregas, así como para ofrecer a los compradores una vitrina pública donde consultar
+          artículos disponibles.
+        </p>
+        <p>
+          MIO actúa exclusivamente como herramienta tecnológica de organización y vitrina digital.
+          MIO no es propietaria de los artículos publicados, no fija precios, no almacena mercancía
+          física ni interviene como parte vendedora en la compraventa celebrada entre cada tienda y
+          sus compradores.
+        </p>
+        <div class="legal-callout">
+          <strong>Alcance técnico actual frente a redes sociales</strong>
+          <p>
+            En su versión operativa actual, MIO no transmite video ni audio en directo: las
+            transmisiones se realizan en las redes externas que cada tienda utilice, mientras que la
+            cabina de MIO sirve para llevar el control comercial de productos, apartados y pedidos.
+          </p>
+        </div>
+      </section>
+
+      <section id="responsabilidades" class="legal-section">
+        <h2>
+          <span class="legal-section__num">02</span>
+          <span>Responsabilidades de vendedores y compradores</span>
+        </h2>
+        <div class="legal-split">
+          <div class="legal-card">
+            <h3>Responsabilidades del vendedor</h3>
+            <ul>
+              <li>Publicar información veraz, clara y actualizada sobre sus artículos, códigos, fotografías, precios y estado de disponibilidad.</li>
+              <li>Gestionar de buena fe las solicitudes de apartado, pedidos, revisión de comprobantes y entregas acordadas con cada comprador.</li>
+              <li>Respetar la privacidad de los datos de sus clientes y utilizarlos únicamente para la atención comercial de sus pedidos.</li>
+              <li>Cumplir por cuenta propia con las obligaciones comerciales, tributarias, de facturación, garantía y protección al consumidor aplicables a su actividad.</li>
+            </ul>
+          </div>
+          <div class="legal-card">
+            <h3>Responsabilidades del comprador</h3>
+            <ul>
+              <li>Proporcionar información veraz al crear su cuenta y al coordinar pedidos o entregas con una tienda.</li>
+              <li>Revisar la descripción, el precio y las modalidades de entrega informadas por el vendedor antes de solicitar un apartado.</li>
+              <li>Cumplir los plazos de reserva establecidos por la tienda y adjuntar únicamente comprobantes de pago auténticos y legibles cuando corresponda.</li>
+              <li>Atender la recepción o retiro del artículo según la modalidad acordada con la tienda.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="cuentas" class="legal-section">
+        <h2>
+          <span class="legal-section__num">03</span>
+          <span>Creación y administración de cuentas</span>
+        </h2>
+        <p>
+          La consulta de la página de bienvenida y de los catálogos públicos de tiendas activas no
+          requiere iniciar sesión. Para operar una tienda o solicitar apartados desde la plataforma
+          es necesario registrar una cuenta eligiendo el rol correspondiente:
+          <strong>vendedor</strong> o <strong>comprador</strong> (identificado internamente como
+          <code>cliente</code>). El rol administrativo está reservado de forma exclusiva a la
+          operación interna del sistema y no puede seleccionarse mediante el registro público.
+        </p>
+        <ul>
+          <li>
+            <strong>Credenciales y seguridad:</strong> toda cuenta nueva exige una contraseña de al
+            menos 15 caracteres y un máximo de 72 bytes UTF-8, descartando claves comunes o
+            comprometidas. El usuario es responsable de resguardar la confidencialidad de su
+            contraseña.
+          </li>
+          <li>
+            <strong>Verificación de correo electrónico:</strong> los nuevos registros requieren
+            confirmar la titularidad del correo electrónico mediante un enlace de un solo uso con
+            vigencia predeterminada de 24 horas dentro de la ventana de activación del registro (7
+            días). Al confirmar el enlace, el titular define o ratifica su contraseña definitiva.
+          </li>
+          <li>
+            <strong>Sesiones y recuperación:</strong> las sesiones iniciadas expiran automáticamente
+            a los 30 minutos y se revocan en el servidor al cerrar sesión o al restablecer la
+            contraseña.
+          </li>
+        </ul>
+      </section>
+
+      <section id="productos-pedidos-reservas" class="legal-section">
+        <h2>
+          <span class="legal-section__num">04</span>
+          <span>Gestión de productos, pedidos y reservas</span>
+        </h2>
+        <p>
+          Cada vendedor administra de forma aislada su propio catálogo, eventos Live, clientes y
+          pedidos. Los artículos pueden encontrarse en estado <strong>activo</strong>,
+          <strong>apartado</strong> o <strong>inactivo</strong>, con códigos únicos dentro de cada
+          tienda para evitar asignaciones duplicadas sobre piezas únicas.
+        </p>
+        <ul>
+          <li>
+            <strong>Pedidos registrados por la tienda:</strong> el vendedor puede registrar pedidos
+            directos o vinculados a una jornada Live, asociándolos a un cliente de su directorio y
+            bloqueando la pieza correspondiente mientras el pedido permanezca vigente.
+          </li>
+          <li>
+            <strong>Solicitudes de apartado por compradores:</strong> un comprador autenticado puede
+            enviar una solicitud de apartado sobre un artículo activo disponible. El envío de una
+            solicitud en estado <em>pendiente</em> manifiesta interés de compra, pero no transfiere
+            propiedad ni aparta definitivamente el inventario hasta que la tienda la revise y
+            confirme.
+          </li>
+          <li>
+            <strong>Habilitación gradual de reservas automatizadas:</strong> determinadas funciones
+            transaccionales de confirmación de reservas y gestión de comprobantes pueden encontrarse
+            habilitadas de forma progresiva o sujetas a configuración operativa del entorno; cuando
+            no estén activas para una tienda, la plataforma informará el estado correspondiente y la
+            coordinación podrá continuarse por los canales directos publicados por el vendedor.
+          </li>
+        </ul>
+      </section>
+
+      <section id="vencimiento-cancelacion" class="legal-section">
+        <h2>
+          <span class="legal-section__num">05</span>
+          <span>Vencimiento y cancelación de reservas</span>
+        </h2>
+        <p>
+          Cada vendedor puede configurar un plazo de reserva de <strong>3 o 7 días</strong> para las
+          solicitudes confirmadas en su tienda. Una vez confirmada la reserva con el precio vigente,
+          el artículo queda apartado durante dicho plazo para que el comprador acredite el pago.
+        </p>
+        <ul>
+          <li>
+            <strong>Cancelación por el comprador:</strong> el comprador puede cancelar una solicitud
+            mientras permanezca en estado <em>pendiente</em>, o una reserva <em>confirmada</em>
+            siempre que aún no tenga comprobante recibido ni pedido o pago asociado.
+          </li>
+          <li>
+            <strong>Rechazo por el vendedor:</strong> el vendedor puede rechazar solicitudes
+            pendientes antes de su confirmación sin afectar el estado disponible del producto.
+          </li>
+          <li>
+            <strong>Vencimiento y liberación de inventario:</strong> si vence el plazo de la reserva
+            confirmada sin haberse recibido un comprobante válido, o si vence el plazo de corrección
+            tras un rechazo de comprobante, la reserva pasa a estado <em>expirada</em> y la pieza
+            puede liberarse nuevamente al inventario de la tienda salvo que ya exista un pedido
+            asociado.
+          </li>
+        </ul>
+      </section>
+
+      <section id="pagos-comprobantes" class="legal-section">
+        <h2>
+          <span class="legal-section__num">06</span>
+          <span>Pagos y comprobantes</span>
+        </h2>
+        <p>
+          MIO <strong>no es una entidad financiera ni una pasarela de pagos</strong>. La plataforma
+          no procesa cargos con tarjetas de crédito o débito, no ejecuta transferencias bancarias, no
+          cobra comisiones transaccionales automatizadas ni recibe o custodia dinero de compradores o
+          vendedores.
+        </p>
+        <ul>
+          <li>
+            Los pagos se acuerdan y efectúan directamente entre comprador y vendedor mediante los
+            medios externos que cada tienda indique (por ejemplo, transferencia bancaria o pago
+            contra entrega).
+          </li>
+          <li>
+            Dentro de MIO, los pedidos registran únicamente un estado administrativo de pago
+            (<em>pendiente</em> o <em>pagado</em>); actualmente no se gestionan abonos parciales ni
+            saldos fraccionados.
+          </li>
+          <li>
+            Cuando el módulo de comprobantes esté habilitado en una reserva, el comprador puede
+            adjuntar una imagen estática (JPG, PNG o WebP de hasta 5 MB) como respaldo de pago para
+            revisión del vendedor. Si el primer comprobante es rechazado indicando motivo, se concede
+            una única oportunidad de reenvío dentro de las <strong>24 horas</strong> siguientes; un
+            segundo rechazo vence la reserva.
+          </li>
+        </ul>
+      </section>
+
+      <section id="envios-entregas" class="legal-section">
+        <h2>
+          <span class="legal-section__num">07</span>
+          <span>Responsabilidades relacionadas con envíos y entregas</span>
+        </h2>
+        <p>
+          La preparación, despacho, transporte y entrega de los artículos son responsabilidad
+          exclusiva del vendedor y, en su caso, de la empresa de encomienda o mensajería convenida
+          entre las partes. MIO no opera flota de reparto, almacenes ni servicios logísticos.
+        </p>
+        <p>
+          La plataforma permite a las tiendas informar sus modalidades habilitadas — retiro en local,
+          entrega en punto o zona común y envío por encomienda — y registrar datos operativos del
+          plan de entrega (como dirección o enlace de mapa, horario, fecha prevista, empresa de
+          envío, costo de referencia y número de guía) únicamente para facilitar la coordinación y
+          seguimiento entre tienda y comprador.
+        </p>
+      </section>
+
+      <section id="uso-aceptable" class="legal-section">
+        <h2>
+          <span class="legal-section__num">08</span>
+          <span>Uso aceptable de la plataforma</span>
+        </h2>
+        <p>Queda estrictamente prohibido utilizar MIO para cualquiera de las siguientes conductas:</p>
+        <ul>
+          <li>Ofrecer productos cuya comercialización esté prohibida por la ley aplicable, artículos robados, falsificados o que infrinjan derechos de propiedad intelectual de terceros.</li>
+          <li>Subir comprobantes de pago falsos, manipulados o pertenecientes a transacciones ajenas, o archivos con contenido malicioso.</li>
+          <li>Suplantar la identidad de otra persona, tienda o representante, o crear cuentas con correos electrónicos ajenos sin autorización.</li>
+          <li>Intentar acceder a datos de otras tiendas o usuarios, vulnerar controles de sesión, eludir límites de peticiones (<em>rate limiting</em>) o realizar extracción automatizada no autorizada.</li>
+        </ul>
+      </section>
+
+      <section id="disponibilidad" class="legal-section">
+        <h2>
+          <span class="legal-section__num">09</span>
+          <span>Disponibilidad del servicio</span>
+        </h2>
+        <p>
+          MIO se ofrece según disponibilidad técnica y en mejora continua. Podrán presentarse
+          interrupciones temporales por tareas de mantenimiento, actualizaciones, incidencias de
+          proveedores externos de infraestructura o reactivación del servicio tras periodos de
+          inactividad en entornos de alojamiento en la nube.
+        </p>
+        <p>
+          Los plazos de sesiones, enlaces y reservas se validan tomando como referencia las marcas
+          temporales registradas en el servidor y la base de datos al procesar las operaciones, sin
+          garantizar ejecución ininterrumpida ni niveles de servicio (SLA) empresariales en esta
+          etapa.
+        </p>
+      </section>
+
+      <section id="integraciones-externas" class="legal-section">
+        <h2>
+          <span class="legal-section__num">10</span>
+          <span>Integraciones con plataformas externas</span>
+        </h2>
+        <div class="legal-callout legal-callout--brand">
+          <strong>Diferenciación entre funcionalidades actuales e integraciones futuras con TikTok</strong>
+          <p>
+            MIO distingue de manera expresa los enlaces externos hoy disponibles de las integraciones
+            oficiales mediante APIs que se habilitarán en fases posteriores.
+          </p>
+        </div>
+        <ul>
+          <li>
+            <strong>Funcionamiento actual:</strong> los vendedores pueden publicar manualmente en su
+            perfil enlaces hacia sus canales externos (WhatsApp, Instagram, Facebook, TikTok y
+            ubicaciones en Google Maps). Al abrir cualquiera de esos enlaces, el usuario abandona MIO
+            y queda sujeto a los términos y políticas de la plataforma externa correspondiente.
+          </li>
+          <li>
+            <strong>Futuras integraciones oficiales con TikTok:</strong> MIO prevé incorporar
+            integraciones opcionales con servicios oficiales de TikTok (incluyendo autenticación o
+            vinculación de cuenta mediante <em>TikTok Login Kit / OAuth</em> y herramientas de apoyo
+            a eventos <em>TikTok LIVE</em>). Dichas integraciones aún no se encuentran activas en la
+            aplicación pública principal; cuando se habiliten, requerirán autorización expresa del
+            usuario en TikTok, respetarán las políticas de desarrolladores de TikTok y podrán
+            desvincularse por el titular de la cuenta. MIO es un servicio independiente y no está
+            patrocinado ni respaldado por TikTok.
+          </li>
+        </ul>
+      </section>
+
+      <section id="suspension-eliminacion" class="legal-section">
+        <h2>
+          <span class="legal-section__num">11</span>
+          <span>Suspensión y eliminación de cuentas</span>
+        </h2>
+        <p>
+          La administración de MIO podrá inactivar temporalmente o dar de baja cuentas que incumplan
+          estos Términos, presenten actividad fraudulenta o comprometan la seguridad del servicio.
+          Cuando una tienda pasa a estado inactivo o se da de baja, su perfil público y catálogo
+          dejan de mostrarse a visitantes y todas sus sesiones activas quedan revocadas.
+        </p>
+        <p>
+          Para preservar la integridad comercial de las operaciones ya realizadas, la baja de una
+          cuenta aplica un mecanismo de baja lógica que impide nuevos accesos y conserva el historial
+          interno asociado a pedidos, reservas o comprobantes previos cuando sea necesario. Los
+          usuarios pueden solicitar la baja de su cuenta a través de los canales de contacto
+          indicados a continuación.
+        </p>
+      </section>
+
+      <section id="canales-contacto" class="legal-section">
+        <h2>
+          <span class="legal-section__num">12</span>
+          <span>Canales de contacto</span>
+        </h2>
+        <p>
+          Para consultas sobre disponibilidad de piezas, pagos, envíos, cambios o reclamos de una
+          compra específica, el comprador debe comunicarse directamente con la tienda responsable a
+          través de los medios publicados en su vitrina.
+        </p>
+        <p>
+          Para consultas relacionadas con el funcionamiento técnico de MIO, reportes de uso indebido
+          o asuntos relativos a estos Términos, los datos formales del responsable se encuentran en
+          proceso de confirmación previa a publicación definitiva:
+        </p>
+        <div class="legal-pending-box">
+          <strong>Datos del titular pendientes de confirmación</strong>
+          <dl>
+            <dt>Responsable / Titular de la plataforma</dt>
+            <dd>[Pendiente de confirmación por el titular — persona natural o razón social]</dd>
+            <dt>Identificación tributaria (RTN, si aplica)</dt>
+            <dd>[Pendiente de confirmación por el titular]</dd>
+            <dt>Domicilio de notificaciones</dt>
+            <dd>[Pendiente de confirmación por el titular]</dd>
+            <dt>Correo electrónico oficial de soporte y asuntos legales</dt>
+            <dd>[Pendiente de confirmación por el titular]</dd>
+          </dl>
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <div class="legal-bottom-actions">
+    <p>Consulta también cómo recopilamos, almacenamos y protegemos la información en MIO.</p>
+    <div class="legal-bottom-actions__links">
+      <a class="btn btn-secondary" routerLink="/politica-de-privacidad">Ver Política de privacidad</a>
+      <a class="btn btn-primary" routerLink="/register">Ir al registro</a>
+    </div>
+  </div>
+</div>

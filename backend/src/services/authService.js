@@ -8,6 +8,7 @@ const credenciales = require('../services/credentialService');
 const verificacion = require('../services/verificacionService');
 const { pendienteNueva } = require('../config/verificacionConfig');
 const { validoEmail } = require('../config/correoConfig');
+const { construirAceptacionLegal } = require('../config/legalConfig');
 const bcrypt = require('bcryptjs');
 const hashFicticio = bcrypt.hashSync('solo-comparacion-ficticia', 12);
 const fallo = (status, mensaje) => Object.assign(new Error(mensaje), { status, mensaje });
@@ -38,12 +39,14 @@ const registrar = async datos => {
   if (!nombreLimpio || !validoEmail(emailNormalizado) || !['vendedor', 'cliente'].includes(rol)) {
     throw fallo(400, 'Nombre, correo y rol de registro validos son obligatorios.');
   }
+  const aceptacionLegal = construirAceptacionLegal(datos);
   politica.validarPassword(password);
   if (await User.findOne({ email: emailNormalizado })) {
     throw fallo(409, 'No se pudo completar el registro con esos datos.');
   }
   const usuario = await User.create({ nombre: nombreLimpio, email: emailNormalizado,
-    password: await politica.hashPassword(password), rol, credentialVersion: credenciales.nuevaVersion(), ...verificacion.inicial() });
+    password: await politica.hashPassword(password), rol, credentialVersion: credenciales.nuevaVersion(),
+    ...(aceptacionLegal ? { legalAcceptance: aceptacionLegal } : {}), ...verificacion.inicial() });
   verificacion.encolar(usuario.email);
   return respuestaPendiente(usuario);
 };

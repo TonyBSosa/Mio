@@ -1,0 +1,385 @@
+<div class="legal-page">
+  <header class="legal-hero">
+    <div class="legal-hero__top">
+      <span class="legal-eyebrow">Privacidad y datos · MIO</span>
+      <nav class="legal-switcher" aria-label="Documentos legales de MIO">
+        <a
+          routerLink="/terminos-y-condiciones"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+        >
+          Términos y condiciones
+        </a>
+        <a
+          routerLink="/politica-de-privacidad"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+        >
+          Política de privacidad
+        </a>
+      </nav>
+    </div>
+
+    <h1>Política de privacidad</h1>
+    <p class="legal-lead">
+      Detalle transparente sobre qué datos personales recopila realmente MIO, cómo los almacena,
+      para qué finalidades los utiliza y qué diferencia existe entre las funciones actuales de la
+      plataforma y las futuras integraciones oficiales con TikTok.
+    </p>
+
+    <div class="legal-meta">
+      <span>
+        <strong>Última actualización:</strong>
+        <time [attr.datetime]="meta.ultimaActualizacionIso">{{ meta.ultimaActualizacionTexto }}</time>
+      </span>
+      <span>
+        <strong>Versión:</strong>
+        <code class="legal-version-code">{{ meta.privacidadVersion }}</code>
+      </span>
+      <span>
+        <strong>Estado:</strong> {{ meta.estadoDocumento }}
+      </span>
+    </div>
+  </header>
+
+  <div class="legal-draft-banner" role="note" aria-label="Estado de borrador legal">
+    <strong>Documento preliminar sujeto a revisión legal definitiva</strong>
+    <p>
+      Este borrador describe con exactitud el tratamiento de datos actualmente implementado en el
+      código de MIO, sin atribuir recolecciones futuras aún no activas ni certificaciones externas no
+      contratadas. Requiere revisión legal y confirmación de datos de contacto antes de publicación
+      definitiva.
+    </p>
+  </div>
+
+  <div class="legal-layout">
+    <nav class="legal-toc" aria-label="Índice de política de privacidad">
+      <span class="legal-toc__title">Contenido</span>
+      <ol>
+        @for (item of secciones; track item.id) {
+          <li>
+            <a [routerLink]="['/politica-de-privacidad']" [fragment]="item.id">
+              <span class="legal-toc__num">{{ item.numero }}</span>
+              <span>{{ item.titulo }}</span>
+            </a>
+          </li>
+        }
+      </ol>
+    </nav>
+
+    <article class="legal-article">
+      <section id="datos-recopilados" class="legal-section">
+        <h2>
+          <span class="legal-section__num">01</span>
+          <span>Datos personales recopilados</span>
+        </h2>
+        <p>
+          MIO recopila únicamente la información necesaria para crear y proteger cuentas, mostrar
+          catálogos de tiendas y operar el flujo comercial entre vendedores y compradores:
+        </p>
+        <ul>
+          <li>
+            <strong>Datos de registro y cuenta:</strong> nombre completo, dirección de correo
+            electrónico (normalizada en minúsculas), rol elegido (<code>vendedor</code> o
+            <code>cliente</code>/comprador), estado de la cuenta, fecha de verificación del correo y
+            constancia de aceptación de términos y privacidad (fecha y versión aceptada). Las
+            contraseñas nunca se guardan en texto plano: se almacena exclusivamente su resumen
+            criptográfico (hash).
+          </li>
+          <li>
+            <strong>Datos técnicos de sesión y seguridad:</strong> identificador interno de sesión
+            con fecha de expiración, versión de credenciales, resúmenes criptográficos de enlaces de
+            verificación o recuperación de contraseña y control temporal de cuotas de envío. Además,
+            el servidor evalúa la dirección IP de las solicitudes para aplicar límites contra abuso
+            automatizado (<em>rate limiting</em>) en rutas de autenticación.
+          </li>
+          <li>
+            <strong>Datos comerciales y de operación:</strong> información de perfil público de la
+            tienda, directorio de clientes ingresado por cada vendedor, productos, jornadas Live,
+            solicitudes de apartado, pedidos, planes de entrega y metadatos e imágenes de
+            comprobantes de pago cuando dicha función se utiliza.
+          </li>
+        </ul>
+        <p>
+          MIO <strong>no recopila</strong> números de tarjetas bancarias, códigos CVV, credenciales
+          de banca en línea, datos biométricos, contactos de la agenda del teléfono ni ubicación GPS
+          en segundo plano.
+        </p>
+      </section>
+
+      <section id="finalidad-tratamiento" class="legal-section">
+        <h2>
+          <span class="legal-section__num">02</span>
+          <span>Finalidad del tratamiento de datos</span>
+        </h2>
+        <p>Los datos recopilados se utilizan exclusivamente para las siguientes finalidades operativas:</p>
+        <ul>
+          <li>Crear, verificar y autenticar cuentas de usuarios, controlar permisos por rol y mantener aislada la información de cada tienda.</li>
+          <li>Enviar correos electrónicos estrictamente transaccionales para confirmar la dirección de correo en nuevos registros y restablecer contraseñas cuando el usuario lo solicite.</li>
+          <li>Publicar las vitrinas, catálogos de artículos disponibles y canales de contacto que los vendedores activos decidan hacer visibles.</li>
+          <li>Registrar y dar seguimiento a solicitudes de apartado, vencimientos de reservas, validación de comprobantes, pedidos, entregas y métricas comerciales internas de cada tienda.</li>
+          <li>Prevenir accesos no autorizados, uso abusivo de formularios públicos y suplantación de sesiones.</li>
+        </ul>
+        <p>
+          MIO <strong>no vende ni alquila datos personales</strong> a terceros, ni utiliza la
+          información de compradores o tiendas para elaborar perfiles publicitarios de terceros.
+        </p>
+      </section>
+
+      <section id="compradores-vendedores" class="legal-section">
+        <h2>
+          <span class="legal-section__num">03</span>
+          <span>Información de compradores y vendedores</span>
+        </h2>
+        <div class="legal-split">
+          <div class="legal-card">
+            <h3>Datos de vendedores y tiendas</h3>
+            <p>
+              Además de sus datos de acceso, el vendedor puede configurar voluntariamente un perfil
+              de tienda con nombre público, descripción, enlaces a Facebook, Instagram, TikTok,
+              WhatsApp y transmisión en vivo, plazo de reserva y modalidades de entrega (dirección
+              del local, enlace de Google Maps, foto del local, horario, referencias, empresas de
+              encomienda o zonas frecuentes). Estos datos se muestran públicamente en su catálogo
+              mientras la cuenta esté activa.
+            </p>
+            <p>
+              Asimismo, cada vendedor administra bajo su propia responsabilidad su directorio privado
+              de clientes (nombre, teléfono y dirección) para gestionar ventas directas o en vivo.
+            </p>
+          </div>
+          <div class="legal-card">
+            <h3>Datos de compradores</h3>
+            <p>
+              Los compradores registrados mantienen su nombre y correo electrónico en su perfil
+              privado. Cuando un comprador solicita un apartado ante una tienda, el vendedor de esa
+              tienda recibe el nombre del comprador y los datos asociados a la solicitud o reserva
+              sobre su artículo.
+            </p>
+            <p>
+              Si se aprueba un comprobante y se genera el pedido correspondiente, se vincula una
+              ficha de cliente dentro del directorio exclusivo de esa tienda para coordinar el cobro
+              y la entrega. Ningún vendedor tiene acceso a las solicitudes o pedidos de otras
+              tiendas.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="pedidos-comprobantes" class="legal-section">
+        <h2>
+          <span class="legal-section__num">04</span>
+          <span>Información de pedidos y comprobantes</span>
+        </h2>
+        <p>
+          En cada pedido se almacenan el artículo asociado, cantidad, precio, estado de pago, estado
+          de entrega, observaciones operativas y, cuando se programa la entrega, los datos de
+          modalidad, lugar, fecha, instrucciones, empresa de envío, costo de envío o número de guía.
+        </p>
+        <p>
+          Cuando la carga privada de comprobantes está habilitada para una reserva:
+        </p>
+        <ul>
+          <li>El comprador puede subir una imagen estática en formato JPG, PNG o WebP de hasta 5 MB.</li>
+          <li>El servidor verifica la estructura real de la imagen y la recodifica automáticamente a formato <strong>WebP</strong>, eliminando metadatos incrustados (como datos EXIF de cámara o ubicación) y descartando el nombre original del archivo.</li>
+          <li>El archivo se guarda en un contenedor privado (nunca público) y solo el comprador titular de la reserva y el vendedor de la tienda correspondiente pueden visualizarlo mediante enlaces firmados temporales con vigencia de <strong>60 segundos</strong>.</li>
+          <li>Se recomienda a los compradores cubrir u omitir datos bancarios sensibles que no sean necesarios para que la tienda verifique el pago.</li>
+        </ul>
+      </section>
+
+      <section id="autenticacion-externa" class="legal-section">
+        <h2>
+          <span class="legal-section__num">05</span>
+          <span>Autenticación mediante proveedores externos e integraciones con TikTok</span>
+        </h2>
+        <div class="legal-callout legal-callout--brand">
+          <strong>Estado actual vs. futuras integraciones con TikTok</strong>
+          <p>
+            En la versión actual de MIO no existe recolección automática de datos desde TikTok ni
+            inicio de sesión mediante proveedores externos; toda integración oficial futura será
+            opcional y requerirá autorización explícita del usuario.
+          </p>
+        </div>
+        <h3>5.1 Funcionamiento actual</h3>
+        <p>
+          Hoy el registro e inicio de sesión en MIO se realizan exclusivamente con correo
+          electrónico y contraseña propia administrada por MIO. La plataforma <strong>no recibe
+          tokens OAuth, identificadores internos de redes sociales, listas de seguidores ni
+          comentarios automáticos</strong> de TikTok, Meta, Google u otros proveedores. El campo de
+          TikTok disponible en el perfil del vendedor almacena únicamente la URL pública que el
+          propio vendedor escribe de forma manual para enlazar su vitrina.
+        </p>
+        <h3>5.2 Futuras integraciones oficiales con TikTok</h3>
+        <p>
+          MIO prepara la incorporación futura de integraciones oficiales con TikTok, tales como la
+          autenticación o vinculación voluntaria de cuentas mediante <strong>TikTok Login Kit
+          (OAuth 2.0)</strong> y funcionalidades orientadas a la gestión de solicitudes originadas en
+          transmisiones <strong>TikTok LIVE</strong>. Cuando dichas funciones se activen en
+          producción:
+        </p>
+        <ul>
+          <li>Solo se accederá a la información de TikTok si el usuario decide vincular o iniciar sesión voluntariamente y otorga su consentimiento en la pantalla oficial de autorización de TikTok.</li>
+          <li>Se solicitarán únicamente los permisos (<em>scopes</em>) mínimos aprobados para la función respectiva, tales como el identificador de cuenta específico para la aplicación (<code>open_id</code> / <code>union_id</code>) y datos básicos del perfil público autorizados (como nombre visible, avatar o nombre de usuario público según los permisos concedidos).</li>
+          <li>MIO nunca tendrá acceso a la contraseña de TikTok del usuario y permitirá desvincular la integración desde la cuenta o revocar el acceso desde la configuración de seguridad de TikTok.</li>
+          <li>Antes de habilitar cualquier tratamiento nuevo de datos provenientes de TikTok en producción, esta Política se actualizará indicando la versión vigente y el detalle específico de los datos tratados.</li>
+        </ul>
+      </section>
+
+      <section id="cookies-almacenamiento" class="legal-section">
+        <h2>
+          <span class="legal-section__num">06</span>
+          <span>Uso de cookies y almacenamiento local</span>
+        </h2>
+        <p>
+          MIO <strong>no utiliza cookies propias de seguimiento, cookies publicitarias ni herramientas
+          externas de analítica comercial</strong> (como píxeles publicitarios o rastreadores entre
+          sitios).
+        </p>
+        <ul>
+          <li>
+            <strong>Almacenamiento local esencial (<code>localStorage</code>):</strong> cuando un
+            usuario inicia sesión con correo verificado, la aplicación web guarda en el
+            <code>localStorage</code> de su navegador únicamente dos elementos necesarios para
+            mantener su sesión activa: <code>token</code> (credencial JWT con vencimiento de 30
+            minutos) y <code>usuario</code> (identificador, nombre, correo, rol y estado de
+            verificación). Ambos registros se eliminan automáticamente al cerrar sesión o al
+            detectarse la expiración del token.
+          </li>
+          <li>
+            <strong>Enlaces de verificación y recuperación:</strong> los tokens de un solo uso se
+            leen desde el fragmento de la dirección URL (<code>#token=...</code>), se retiran de la
+            barra de direcciones del navegador al abrir la vista y se mantienen únicamente en memoria
+            temporal mientras se completa la acción, sin escribirse en almacenamiento persistente.
+          </li>
+        </ul>
+      </section>
+
+      <section id="conservacion-eliminacion" class="legal-section">
+        <h2>
+          <span class="legal-section__num">07</span>
+          <span>Conservación y eliminación de datos</span>
+        </h2>
+        <ul>
+          <li>
+            <strong>Sesiones y enlaces de recuperación:</strong> vencen a los 30 minutos (o el plazo
+            configurado de recuperación) y cuentan con mecanismos automáticos de expiración y
+            eliminación en base de datos.
+          </li>
+          <li>
+            <strong>Registros pendientes de verificación:</strong> cuentan con una ventana de
+            confirmación de 7 días; los enlaces individuales de verificación vencen de forma
+            predeterminada en 24 horas.
+          </li>
+          <li>
+            <strong>Comprobantes fallidos:</strong> los intentos de carga interrumpidos o vencidos se
+            marcan como fallidos para eliminar el objeto almacenado en procesos de mantenimiento.
+          </li>
+          <li>
+            <strong>Cuentas y registros comerciales:</strong> los datos de perfil, catálogo,
+            clientes, reservas y pedidos se conservan mientras la cuenta permanezca activa. Al darse
+            de baja una cuenta, se aplica baja lógica (<code>deletedAt</code> e inactivación) y se
+            revocan sus sesiones de inmediato, conservándose el historial asociado a pedidos,
+            solicitudes de apartado o comprobantes previos cuando resulte necesario para resguardar
+            la trazabilidad de las transacciones entre comprador y tienda, sin perjuicio de atender
+            solicitudes procedentes de eliminación o supresión de datos personales.
+          </li>
+        </ul>
+      </section>
+
+      <section id="seguridad-informacion" class="legal-section">
+        <h2>
+          <span class="legal-section__num">08</span>
+          <span>Seguridad de la información</span>
+        </h2>
+        <p>
+          MIO aplica controles técnicos concretos implementados en su arquitectura para reducir
+          riesgos de acceso no autorizado o exposición accidental:
+        </p>
+        <ul>
+          <li>Comunicación cifrada en tránsito mediante HTTPS/TLS en los entornos desplegados y conexión autenticada con TLS/STARTTLS obligatorio hacia el servidor de correo saliente.</li>
+          <li>Almacenamiento de contraseñas mediante <code>bcrypt</code> (factor de costo 12) y exigencia de al menos 15 caracteres para contraseñas nuevas, bloqueando contraseñas filtradas o triviales conocidas.</li>
+          <li>Almacenamiento exclusivo de hashes <code>SHA-256</code> (nunca el valor en claro) para enlaces de verificación de correo y restablecimiento de contraseña, con invalidación de versiones de credencial al cambiar clave, correo, rol o estado.</li>
+          <li>Verificación de sesión activa, rol vigente y pertenencia a la tienda en el servidor en cada petición protegida, además de límites de tasa en endpoints de autenticación.</li>
+          <li>Cabecera y metadato <code>no-referrer</code> en el navegador para evitar filtrar rutas internas al abrir enlaces externos, y recodificación sin metadatos de imágenes de comprobantes con enlaces firmados de corta duración.</li>
+        </ul>
+        <p>
+          <strong>Transparencia sobre alcance de seguridad:</strong> ningún sistema conectado a
+          Internet puede garantizar invulnerabilidad absoluta. A la fecha de este borrador, MIO no
+          cuenta con certificaciones formales de auditoría externa (como ISO/IEC 27001 o SOC 2).
+        </p>
+      </section>
+
+      <section id="servicios-externos" class="legal-section">
+        <h2>
+          <span class="legal-section__num">09</span>
+          <span>Servicios externos utilizados</span>
+        </h2>
+        <p>
+          Para operar la plataforma se utilizan proveedores tecnológicos de infraestructura que
+          procesan datos únicamente en la medida necesaria para prestar su función técnica:
+        </p>
+        <ul>
+          <li><strong>Render:</strong> alojamiento y ejecución del sitio web estático (frontend) y del servicio de API (backend).</li>
+          <li><strong>MongoDB Atlas:</strong> servicio de base de datos en la nube donde se almacena la información operativa de MIO.</li>
+          <li><strong>Proveedor SMTP configurado:</strong> transporte cifrado de correos electrónicos transaccionales de verificación de cuenta y recuperación de contraseña.</li>
+          <li><strong>Supabase Storage:</strong> almacenamiento privado de objetos para archivos WebP de comprobantes de pago en los entornos donde dicho módulo esté configurado y habilitado.</li>
+          <li><strong>Google Fonts:</strong> suministro de las fuentes tipográficas de la interfaz visual al cargar la aplicación en el navegador.</li>
+        </ul>
+        <p>
+          Cuando un usuario pulsa voluntariamente enlaces hacia WhatsApp, Instagram, Facebook, TikTok
+          o Google Maps publicados por una tienda, el navegador se dirige directamente al servicio
+          externo correspondiente bajo sus propias políticas de privacidad.
+        </p>
+      </section>
+
+      <section id="derechos-solicitudes" class="legal-section">
+        <h2>
+          <span class="legal-section__num">10</span>
+          <span>Solicitudes de acceso, rectificación y eliminación de datos</span>
+        </h2>
+        <p>
+          Los titulares de datos personales registrados en MIO pueden consultar la información básica
+          de su cuenta iniciando sesión en su perfil, y los vendedores pueden actualizar o retirar en
+          cualquier momento los datos publicados en su perfil público y catálogo.
+        </p>
+        <p>
+          Adicionalmente, cualquier usuario o cliente registrado en el directorio de una tienda puede
+          solicitar el <strong>acceso, rectificación, actualización o eliminación</strong> de sus
+          datos personales escribiendo al canal oficial de contacto indicado en la sección siguiente,
+          detallando el correo electrónico asociado a su cuenta (o la tienda con la que interactuó) y
+          el alcance de su solicitud para verificar su identidad y responder de forma oportuna.
+        </p>
+      </section>
+
+      <section id="canales-contacto" class="legal-section">
+        <h2>
+          <span class="legal-section__num">11</span>
+          <span>Canales de contacto</span>
+        </h2>
+        <p>
+          Los datos formales del responsable del tratamiento y el correo electrónico oficial para
+          solicitudes de privacidad se completarán tras la confirmación del titular antes de la
+          publicación definitiva de esta Política:
+        </p>
+        <div class="legal-pending-box">
+          <strong>Datos de contacto de privacidad pendientes de confirmación</strong>
+          <dl>
+            <dt>Responsable del tratamiento</dt>
+            <dd>[Pendiente de confirmación por el titular — nombre completo o razón social]</dd>
+            <dt>Domicilio</dt>
+            <dd>[Pendiente de confirmación por el titular]</dd>
+            <dt>Correo electrónico para solicitudes de datos personales y privacidad</dt>
+            <dd>[Pendiente de confirmación por el titular]</dd>
+          </dl>
+        </div>
+      </section>
+    </article>
+  </div>
+
+  <div class="legal-bottom-actions">
+    <p>Revisa también las condiciones operativas aplicables a tiendas, compradores y reservas.</p>
+    <div class="legal-bottom-actions__links">
+      <a class="btn btn-secondary" routerLink="/terminos-y-condiciones">Ver Términos y condiciones</a>
+      <a class="btn btn-primary" routerLink="/register">Ir al registro</a>
+    </div>
+  </div>
+</div>

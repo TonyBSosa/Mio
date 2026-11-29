@@ -19,7 +19,11 @@ describe('Login', () => {
     await fixture.whenStable();
   });
 
-  it('should create', () => {
+  it('should create and display visible links to terms and privacy policy', () => {
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
     expect(component).toBeTruthy();
+    expect(el.querySelector('a[href="/terminos-y-condiciones"]')).toBeTruthy();
+    expect(el.querySelector('a[href="/politica-de-privacidad"]')).toBeTruthy();
   });
 });
