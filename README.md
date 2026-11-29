@@ -4,6 +4,17 @@ Aplicación web para organizar clientes, piezas únicas y pedidos de tiendas que
 
 Token de propiedad del curso: `LEARN-CAP-D03DECFA`
 
+## Módulo 7 — Pruebas e integración continua
+
+- [Estrategia por riesgo, comandos y límites de cobertura](docs/pruebas.md).
+- [Bitácora de la semana 7](docs/bitacora/semana-7.md).
+- [Workflow de pruebas y compilación](.github/workflows/pruebas.yml).
+
+Rama: `codex/semana-7-pruebas-ci`. CI ejecuta backend, pruebas Angular y build
+en cada push y PR. El cierre completo requiere además E2E real, integraciones
+MongoDB, protección de main y verificación del tercer flujo en producción;
+consultar la estrategia para el estado y alcance de esta entrega.
+
 ## Entrega de la semana 1
 
 - Aplicación: https://mio-web.onrender.com
