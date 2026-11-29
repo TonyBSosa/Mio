@@ -31,6 +31,18 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/register/register').then((m) => m.Register),
   },
   {
+    path: 'terminos-y-condiciones',
+    loadComponent: () =>
+      import('./pages/legal/terminos-y-condiciones').then((m) => m.TerminosYCondiciones),
+    title: 'Términos y condiciones | MIO',
+  },
+  {
+    path: 'politica-de-privacidad',
+    loadComponent: () =>
+      import('./pages/legal/politica-de-privacidad').then((m) => m.PoliticaDePrivacidad),
+    title: 'Política de privacidad | MIO',
+  },
+  {
     path: 'cliente/inicio',
     loadComponent: () =>
       import('./pages/cliente/inicio-cliente/inicio-cliente').then((m) => m.InicioCliente),

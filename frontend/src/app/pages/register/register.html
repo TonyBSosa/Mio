@@ -96,6 +96,38 @@
         </div>
       </div>
 
+      <div class="terms-group" [class.terms-group--error]="mostrarErrorTerminos">
+        <div class="terms-checkbox-row">
+          <input
+            #terminosInput
+            id="register-terminos"
+            type="checkbox"
+            name="aceptaTerminos"
+            [(ngModel)]="aceptaTerminos"
+            (change)="alCambiarTerminos()"
+            [disabled]="cargando"
+            [attr.aria-invalid]="mostrarErrorTerminos ? 'true' : 'false'"
+            [attr.aria-describedby]="mostrarErrorTerminos ? 'register-terminos-error' : null"
+            required
+          />
+          <label for="register-terminos" class="terms-label">
+            <span>
+              He leído y acepto los
+              <a routerLink="/terminos-y-condiciones" target="_blank" rel="noopener">Términos y condiciones</a>
+              y la
+              <a routerLink="/politica-de-privacidad" target="_blank" rel="noopener">Política de privacidad</a>
+              de MIO.
+            </span>
+          </label>
+        </div>
+        @if (mostrarErrorTerminos) {
+          <p id="register-terminos-error" class="terms-error">
+            <span aria-hidden="true">!</span>
+            Marca esta casilla para aceptar las condiciones de uso y privacidad antes de crear tu cuenta.
+          </p>
+        }
+      </div>
+
       <button type="submit" class="auth-submit-btn" [disabled]="cargando">
         @if (cargando) {
           Creando cuenta...
@@ -106,8 +138,15 @@
     </form>
 
     <footer class="auth-footer">
-      <span>¿Ya tienes una cuenta?</span>
-      <a routerLink="/login">Inicia sesión</a>
+      <div class="auth-footer__row">
+        <span>¿Ya tienes una cuenta?</span>
+        <a routerLink="/login">Inicia sesión</a>
+      </div>
+      <div class="auth-legal-links">
+        <a routerLink="/terminos-y-condiciones">Términos y condiciones</a>
+        <span aria-hidden="true">·</span>
+        <a routerLink="/politica-de-privacidad">Política de privacidad</a>
+      </div>
     </footer>
   </div>
 </section>

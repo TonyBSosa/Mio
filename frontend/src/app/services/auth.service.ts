@@ -4,6 +4,10 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 
 import { ToastService } from './toast.service';
+import {
+  AceptacionLegalPayload,
+  construirAceptacionLegalActual,
+} from '../legal/legal-metadata';
 
 export interface AuthResponse {
   token?: string;
@@ -28,6 +32,8 @@ const PREFIJOS_RUTAS_PUBLICAS = [
   '/verificar-correo',
   '/registro-pendiente',
   '/restablecer',
+  '/terminos-y-condiciones',
+  '/politica-de-privacidad',
   '/catalogo/',
 ];
 
@@ -53,12 +59,19 @@ export class AuthService {
     });
   }
 
-  register(nombre: string, email: string, password: string, rol = 'vendedor') {
+  register(
+    nombre: string,
+    email: string,
+    password: string,
+    rol = 'vendedor',
+    aceptacionLegal: AceptacionLegalPayload = construirAceptacionLegalActual(),
+  ) {
     return this.http.post<AuthResponse>(`${this.apiUrl}/register`, {
       nombre,
       email,
       password,
       rol,
+      ...aceptacionLegal,
     });
   }
 
