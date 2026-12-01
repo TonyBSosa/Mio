@@ -141,4 +141,12 @@ describe('Cabina integrada: eventos, reservas y errores', () => {
     f.destroy();
     expect(closed).toHaveBeenCalledOnce();
   });
+  it('traduce estados técnicos de conexión y diferencia modo manual y automático', () => {
+    const f = create(),
+      el = f.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Conectado');
+    expect(el.textContent).not.toContain('connected ·');
+    expect(el.textContent).toContain('Manual');
+    expect(el.textContent).toContain('Automática');
+  });
 });

@@ -1,19 +1,24 @@
-import { Component, DestroyRef, Input, OnInit, inject, signal } from '@angular/core';
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe, registerLocaleData } from '@angular/common';
+import localeEsHn from '@angular/common/locales/es-HN';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConfiguracionReserva, SolicitudApartado, SolicitudApartadoService } from '../../services/solicitud-apartado.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { ComprobantesReserva } from '../comprobantes-reserva/comprobantes-reserva';
+import { BadgeTone, StatusBadgeComponent } from '../ui/status-badge/status-badge';
+
+registerLocaleData(localeEsHn, 'es-HN');
 
 @Component({
   selector: 'mio-solicitudes-apartado',
-  imports: [DatePipe, DecimalPipe, ComprobantesReserva],
+  imports: [DatePipe, DecimalPipe, ComprobantesReserva, StatusBadgeComponent],
   templateUrl: './solicitudes-apartado.html',
   styleUrl: './solicitudes-apartado.css',
 })
 export class SolicitudesApartado implements OnInit {
   @Input() vista: 'cliente' | 'vendedor' = 'cliente';
+  @Output() cambioComercial = new EventEmitter<void>();
   private readonly service = inject(SolicitudApartadoService);
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
@@ -87,6 +92,7 @@ export class SolicitudesApartado implements OnInit {
         const msg = actualizada.estado === 'rechazada' ? 'Solicitud rechazada y eliminada.' : 'Reserva de prueba confirmada. El artículo quedó bloqueado.';
         this.mensaje.set(msg);
         this.toast.exito(msg);
+        this.cambioComercial.emit();
       },
       error: error => {
         this.guardando.set(false);
@@ -98,6 +104,32 @@ export class SolicitudesApartado implements OnInit {
 
   estadoTexto(estado: SolicitudApartado['estado']) {
     return { pendiente: 'Pendiente de revisión', confirmada: 'Reserva confirmada', rechazada: 'Rechazada', expirada: 'Reserva expirada', comprobante_en_revision: 'Comprobante en revisión', comprobante_rechazado: 'Comprobante rechazado: corrección pendiente', pagada: 'Pagada', cancelada: 'Cancelada' }[estado];
+  }
+
+  estadoTono(solicitud: SolicitudApartado): BadgeTone {
+    switch (solicitud.estado) {
+      case 'pagada':
+        return 'success';
+      case 'confirmada':
+        return solicitud.compradorConfirmadoEn ? 'brand' : 'brand';
+      case 'comprobante_en_revision':
+        return 'warning';
+      case 'comprobante_rechazado':
+      case 'cancelada':
+      case 'rechazada':
+        return 'danger';
+      case 'expirada':
+        return 'neutral';
+      default:
+        return 'warning';
+    }
+  }
+
+  etiquetaOrigen(canal?: SolicitudApartado['canalOrigen'], liveId?: string): string {
+    if (canal === 'live' || liveId) return 'Transmisión LIVE';
+    if (canal === 'vitrina') return 'Vitrina pública';
+    if (canal === 'manual') return 'Registro manual';
+    return 'Solicitud directa';
   }
 
   etiquetaTipoEntrega(tipo?: string): string {

@@ -124,4 +124,33 @@ describe('Compras verificadas por tienda', () => {
     expect(c.selected).toEqual({});
     expect(c.quote).toBeUndefined();
   });
+  it('prioriza la tienda visitada al inicio y separa reservas activas de pendientes de pago', () => {
+    api.consultar.mockReturnValueOnce(
+      of({
+        vendedores: [
+          {
+            vendedorId: 'otra-tienda',
+            tienda: 'Zafiro Boutique',
+            reservas: [{ ...line, reservaId: 'r-otra', compradorConfirmadoEn: '2026-12-01T10:00:00Z', etapa: 'pendiente_pago' }],
+            solicitudesPendientes: [],
+            historico: [],
+            totalActivoCentavos: 35000,
+          },
+          {
+            vendedorId: 's',
+            tienda: 'Tienda visitada',
+            reservas: [line],
+            solicitudesPendientes: [],
+            historico: [],
+            totalActivoCentavos: 35000,
+          },
+        ],
+      }),
+    );
+    const f = create(),
+      c = f.componentInstance;
+    expect(c.gruposOrdenados[0].vendedorId).toBe('s');
+    expect(c.totalActivasCount).toBe(1);
+    expect(c.totalPorPagarCount).toBe(1);
+  });
 });

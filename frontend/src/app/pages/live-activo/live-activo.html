@@ -86,28 +86,40 @@
         <span class="cabin-secondary-hint">
           @if (liveActivo.estado === 'activo') {
             Recibiendo pedidos en tiempo real.
+          } @else if (liveActivo.estado === 'finalizado') {
+            Transmisión finalizada. Las reservas siguen vigentes; continúa cobros y entregas en Pedidos y apartados.
           } @else {
             La captura de pedidos está detenida mientras el Live está en pausa.
           }
         </span>
 
         <div class="cabin-End-actions">
-          <button
-            type="button"
-            class="btn-finish btn-small"
-            (click)="solicitarConfirmacion('finalizar')"
-            [disabled]="cargando"
-          >
-            Finalizar Live
-          </button>
-          <button
-            type="button"
-            class="btn-danger-ghost btn-small"
-            (click)="solicitarConfirmacion('cancelar')"
-            [disabled]="cargando"
-          >
-            Cancelar Live
-          </button>
+          @if (liveActivo.estado === 'finalizado') {
+            <a
+              class="btn-primary btn-small"
+              [routerLink]="['/pedidos']"
+              [queryParams]="{ liveId: liveActivo._id }"
+            >
+              Gestionar pedidos y apartados de este Live →
+            </a>
+          } @else {
+            <button
+              type="button"
+              class="btn-finish btn-small"
+              (click)="solicitarConfirmacion('finalizar')"
+              [disabled]="cargando"
+            >
+              Finalizar Live
+            </button>
+            <button
+              type="button"
+              class="btn-danger-ghost btn-small"
+              (click)="solicitarConfirmacion('cancelar')"
+              [disabled]="cargando"
+            >
+              Cancelar Live
+            </button>
+          }
         </div>
 
         @if (accionConfirmando === 'finalizar') {
@@ -145,15 +157,15 @@
         </article>
         <article class="live-kpi live-kpi--highlight">
           <span>Vendido</span>
-          <strong>L {{ resumen.totalVendido }}</strong>
+          <strong>L {{ formatearMonto(resumen.totalVendido) }}</strong>
         </article>
         <article class="live-kpi live-kpi--success">
           <span>Cobrado</span>
-          <strong>L {{ resumen.totalPagado }}</strong>
+          <strong>L {{ formatearMonto(resumen.totalPagado) }}</strong>
         </article>
         <article class="live-kpi live-kpi--warn">
           <span>Por cobrar</span>
-          <strong>L {{ resumen.totalPendientePago }}</strong>
+          <strong>L {{ formatearMonto(resumen.totalPendientePago) }}</strong>
         </article>
         <article class="live-kpi">
           <span>Entregados</span>
@@ -179,7 +191,7 @@
             @if (pedido.precio > 0) {
               <div class="cabin-total-badge">
                 <span>Total</span>
-                <strong>L {{ calcularTotal(pedido) }}</strong>
+                <strong>L {{ formatearMonto(calcularTotal(pedido)) }}</strong>
               </div>
             }
           </div>
@@ -267,32 +279,32 @@
               (change)="seleccionarProductoPorId()"
             >
               <option value="">-- Escribir artículo manualmente --</option>
-              @for (producto of productos; track producto._id) {
-                <option [value]="producto._id">
-                  {{ producto.codigo ? '[' + producto.codigo + '] ' : '' }}{{ producto.nombre }} — L {{ producto.precio }}
-                </option>
-              }
-            </select>
-          </div>
-
-          @if (productos.length > 0) {
-            <div class="quick-pieces-tray" aria-label="Toque rápido de piezas disponibles">
-              @for (prod of productos.slice(0, 6); track prod._id) {
-                <button
-                  type="button"
-                  class="btn-sugerencia-item quick-piece-chip"
-                  [class.quick-piece-chip--selected]="productoSeleccionadoId === prod._id"
-                  (click)="seleccionarProducto(prod)"
-                >
-                  @if (prod.codigo) {
-                    <span class="chip-codigo">{{ prod.codigo }}</span>
+                  @for (producto of productos; track producto._id) {
+                    <option [value]="producto._id">
+                      {{ producto.codigo ? '[' + producto.codigo + '] ' : '' }}{{ producto.nombre }} — L {{ formatearMonto(producto.precio) }}
+                    </option>
                   }
-                  <span class="quick-piece-chip__name">{{ prod.nombre }}</span>
-                  <strong>L {{ prod.precio }}</strong>
-                </button>
+                </select>
+              </div>
+
+              @if (productos.length > 0) {
+                <div class="quick-pieces-tray" aria-label="Toque rápido de piezas disponibles">
+                  @for (prod of productos.slice(0, 6); track prod._id) {
+                    <button
+                      type="button"
+                      class="btn-sugerencia-item quick-piece-chip"
+                      [class.quick-piece-chip--selected]="productoSeleccionadoId === prod._id"
+                      (click)="seleccionarProducto(prod)"
+                    >
+                      @if (prod.codigo) {
+                        <span class="chip-codigo">{{ prod.codigo }}</span>
+                      }
+                      <span class="quick-piece-chip__name">{{ prod.nombre }}</span>
+                      <strong>L {{ formatearMonto(prod.precio) }}</strong>
+                    </button>
+                  }
+                </div>
               }
-            </div>
-          }
 
           <div class="form-group">
             <label for="live-producto-nombre">Nombre del producto / prenda *</label>

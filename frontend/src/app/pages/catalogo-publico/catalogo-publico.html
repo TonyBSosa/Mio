@@ -2,7 +2,7 @@
   @if (cargando) {
     <div class="status-box" role="status" aria-live="polite">
       <span class="status-box__spinner" aria-hidden="true"></span>
-      <span>Cargando catálogo…</span>
+      <span>Cargando vitrina de la tienda…</span>
     </div>
   }
 
@@ -20,7 +20,7 @@
   }
 
   @if (perfil && !cargando) {
-    <!-- ENCABEZADO COMPACTO DE LA TIENDA -->
+    <!-- ENCABEZADO DE TIENDA SIN BOTONES REDUNDANTES -->
     <header class="catalogo-header">
       <div class="catalogo-header__identity">
         <div class="store-avatar" aria-hidden="true">
@@ -31,19 +31,38 @@
           <div class="store-title-row">
             <h1>{{ perfil.nombrePublico || 'Catálogo del vendedor' }}</h1>
             <span class="store-count-pill">
-              {{ productos.length }} {{ productos.length === 1 ? 'artículo visible' : 'artículos visibles' }}
+              {{ conteoDisponiblesCatalogo }} {{ conteoDisponiblesCatalogo === 1 ? 'disponible' : 'disponibles' }}
+              @if (conteoApartadosCatalogo > 0) {
+                · {{ conteoApartadosCatalogo }} {{ conteoApartadosCatalogo === 1 ? 'apartado' : 'apartados' }}
+              }
             </span>
           </div>
-          <div class="buyer-actions"><button class="btn btn-primary btn-small" (click)="abrirCompras()">Consultar mis compras</button><button class="btn btn-secondary btn-small" (click)="abrirCompras()">Mi bolsa · {{ bolsa.size }}</button><button class="btn btn-secondary btn-small" [disabled]="!urlCanonica" (click)="qrAbierto = true">Código QR</button></div>
 
           @if (perfil.descripcion) {
             <p class="store-description">{{ perfil.descripcion }}</p>
           }
+
+          <div class="buyer-actions">
+            <button type="button" class="btn btn-primary btn-small" (click)="abrirCompras()">
+              <span>Consultar mis compras</span>
+              @if (bolsa.size > 0) {
+                <span class="bag-badge">Bolsa: {{ bolsa.size }}</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              [disabled]="!urlCanonica"
+              (click)="qrAbierto = true"
+            >
+              Compartir QR
+            </button>
+          </div>
         </div>
       </div>
 
       @if (tieneCanalesContacto()) {
-        <div class="redes" aria-label="Canales de contacto">
+        <div class="redes" aria-label="Canales de contacto de la tienda">
           @if (perfil.whatsapp) {
             <a
               class="channel-link channel-link--whatsapp"
@@ -65,32 +84,17 @@
             </a>
           }
           @if (perfil.instagram) {
-            <a
-              class="channel-link"
-              [href]="obtenerEnlaceCanal(perfil.instagram)"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a class="channel-link" [href]="obtenerEnlaceCanal(perfil.instagram)" target="_blank" rel="noopener noreferrer">
               Instagram
             </a>
           }
           @if (perfil.facebook) {
-            <a
-              class="channel-link"
-              [href]="obtenerEnlaceCanal(perfil.facebook)"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a class="channel-link" [href]="obtenerEnlaceCanal(perfil.facebook)" target="_blank" rel="noopener noreferrer">
               Facebook
             </a>
           }
           @if (perfil.tiktok) {
-            <a
-              class="channel-link"
-              [href]="obtenerEnlaceCanal(perfil.tiktok)"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a class="channel-link" [href]="obtenerEnlaceCanal(perfil.tiktok)" target="_blank" rel="noopener noreferrer">
               TikTok
             </a>
           }
@@ -98,7 +102,7 @@
       }
     </header>
 
-    <!-- FRANJA COMPACTA DE MODALIDADES DE ENTREGA DE LA TIENDA -->
+    <!-- MODALIDADES DE ENTREGA -->
     @if (tieneModalidadesEntrega()) {
       <section class="catalogo-entregas" aria-label="Formas de entrega disponibles">
         <span class="catalogo-entregas__kicker">Entregas</span>
@@ -170,11 +174,11 @@
               <div class="entrega-strip-item__body">
                 <div class="entrega-strip-item__head">
                   <mio-status-badge tone="neutral">Encomienda</mio-status-badge>
-                  <strong>{{ perfil.modalidadesEntrega.encomienda.empresas || 'Envío individual' }}</strong>
+                  <strong>{{ perfil.modalidadesEntrega.encomienda.empresas || 'Envío nacional' }}</strong>
                 </div>
                 <div class="entrega-strip-item__meta">
                   @if (perfil.modalidadesEntrega.encomienda.costoReferencia > 0) {
-                    <span>Desde L {{ perfil.modalidadesEntrega.encomienda.costoReferencia }}</span>
+                    <span>Desde L {{ formatearPrecio(perfil.modalidadesEntrega.encomienda.costoReferencia) }}</span>
                   }
                   @if (perfil.modalidadesEntrega.encomienda.notas) {
                     <span>· {{ perfil.modalidadesEntrega.encomienda.notas }}</span>
@@ -187,33 +191,60 @@
       </section>
     }
 
-    <!-- FRANJA COMPACTA DE LIVE ACTIVO Y LIVES PROGRAMADOS -->
+    <!-- FRANJA DE LIVE ACTIVO Y PRÓXIMOS EVENTOS -->
     @if (liveActivo || livesProgramados.length > 0) {
       <div class="events-strip">
         @if (liveActivo) {
           <section class="catalogo-live-activo" aria-label="Transmisión en vivo actual">
-            <div class="catalogo-live-activo__main">
-              <mio-status-badge tone="live" [dot]="true">{{ liveActivo.estado === 'pausado' ? 'PAUSADO' : 'LIVE ACTIVO' }}</mio-status-badge>
-              <strong>{{ liveActivo.nombre }}</strong>
-              @if (liveActivo.descripcion) {
-                <span class="live-desc-inline">· {{ liveActivo.descripcion }}</span>
+            <div class="catalogo-live-activo__top">
+              <div class="catalogo-live-activo__main">
+                <mio-status-badge [tone]="liveActivo.estado === 'pausado' ? 'warning' : 'live'" [dot]="true">
+                  {{ liveActivo.estado === 'pausado' ? 'PAUSADO' : 'LIVE ACTIVO' }}
+                </mio-status-badge>
+                <strong>{{ liveActivo.nombre }}</strong>
+                @if (liveActivo.descripcion) {
+                  <span class="live-desc-inline">· {{ liveActivo.descripcion }}</span>
+                }
+              </div>
+
+              @if (perfil.enlaceLive && liveActivo.estado === 'activo') {
+                <a
+                  class="btn btn-live btn-small"
+                  [href]="obtenerEnlaceCanal(perfil.enlaceLive)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Unirse al Live
+                </a>
               }
             </div>
-            @if(operacionLive) { <div class="live-buying"><strong>EXPERIMENTAL · {{ operacionLive.source === 'TIKTOK_CONTROLLED' ? 'CONTROLADO' : operacionLive.source === 'TIKTOK_LIVE' ? 'TIKTOK' : 'PROVEEDOR SIMULADO' }}</strong><p>Comenta «Mío + código» durante el LIVE autorizado. La reserva requiere aceptación del vendedor.</p>
-              @if(operacionLive.destacado; as p) { <p>En presentación: <strong>{{ p.codigo }} · {{ p.nombre }}</strong></p> }
-              @if(operacionLive.catalogo === 'oculto') { <p>El catálogo está oculto durante esta transmisión. Tus reservas siguen disponibles.</p> }
-              @if(operacionLive.canales === 'chat') { <p>Nuevas solicitudes solo desde el chat. Consulta y confirmación de reservas existentes disponibles.</p> }
-              <button class="btn btn-secondary btn-small" (click)="abrirCompras()">Consultar mis compras</button></div> }
 
-            @if (perfil.enlaceLive) {
-              <a
-                class="btn btn-live btn-small"
-                [href]="obtenerEnlaceCanal(perfil.enlaceLive)"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Unirse al Live
-              </a>
+            @if (operacionLive) {
+              <div class="live-buying">
+                <div class="live-buying__meta">
+                  <span class="live-source-tag">
+                    {{
+                      operacionLive.source === 'TIKTOK_CONTROLLED'
+                        ? 'ENSAYO CONTROLADO · SIN CAPTURA EXTERNA'
+                        : operacionLive.source === 'TIKTOK_LIVE'
+                          ? 'TIKTOK LIVE · CAPTURA RESTRINGIDA'
+                          : 'ENTORNO SIMULADO · SIN TIKTOK REAL'
+                    }}
+                  </span>
+                  @if (operacionLive.destacado; as p) {
+                    <span class="live-featured-inline">
+                      En presentación ahora: <strong>{{ p.codigo }} · {{ p.nombre }}</strong>
+                    </span>
+                  }
+                </div>
+                <p>Comenta «Mío + código» durante la transmisión. La pieza queda apartada cuando la tienda acepta la solicitud.</p>
+                @if (operacionLive.catalogo === 'oculto') {
+                  <p class="live-policy-note">El catálogo está oculto durante esta transmisión. Tus reservas verificadas siguen disponibles en Consultar mis compras.</p>
+                }
+                @if (operacionLive.canales === 'chat') {
+                  <p class="live-policy-note">Nuevas solicitudes habilitadas únicamente por el chat del Live.</p>
+                }
+              </div>
             }
           </section>
         }
@@ -222,7 +253,7 @@
           <details class="proximos-lives">
             <summary>
               <span>Próximas transmisiones ({{ livesProgramados.length }})</span>
-              <small>Ver fechas</small>
+              <small>Ver agenda</small>
             </summary>
             <div class="lives-grid">
               @for (live of livesProgramados; track live._id) {
@@ -240,18 +271,19 @@
       </div>
     }
 
-    <!-- SECCIÓN PROTAGONISTA: PRODUCTOS DISPONIBLES -->
+    <!-- CATÁLOGO DE PRODUCTOS -->
     <section class="catalogo-section" aria-labelledby="catalogo-productos-title">
       <div class="catalog-toolbar">
         <div class="catalog-toolbar__left">
-          <h2 id="catalogo-productos-title">Catálogo de la tienda</h2>
+          <h2 id="catalogo-productos-title">Piezas del catálogo</h2>
 
           @if (categorias.length > 1) {
             <div class="category-chips" role="group" aria-label="Categorías">
               <button
                 type="button"
                 class="btn-ghost cat-chip"
-                [class.cat-chip--active]="!filtroCategoria" [attr.aria-pressed]="!filtroCategoria"
+                [class.cat-chip--active]="!filtroCategoria"
+                [attr.aria-pressed]="!filtroCategoria"
                 (click)="filtroCategoria = ''; filtrarProductos()"
               >
                 Todas
@@ -260,7 +292,8 @@
                 <button
                   type="button"
                   class="btn-ghost cat-chip"
-                  [class.cat-chip--active]="filtroCategoria === categoria" [attr.aria-pressed]="filtroCategoria === categoria"
+                  [class.cat-chip--active]="filtroCategoria === categoria"
+                  [attr.aria-pressed]="filtroCategoria === categoria"
                   (click)="seleccionarCategoria(categoria)"
                 >
                   {{ categoria }}
@@ -270,21 +303,18 @@
           }
         </div>
 
-        <!-- BÚSQUEDA RÁPIDA + DIVULGACIÓN PROGRESIVA DE FILTROS -->
         @if (productos.length > 0) {
           <div class="catalog-toolbar__right">
-            @if (productos.length > 2 || tieneFiltrosActivos() || filtrosAbiertos) {
-              <input
-                id="filtroProducto"
-                name="filtroProducto"
-                type="search"
-                class="quick-search-input"
-                placeholder="Buscar producto o código…"
-                aria-label="Buscar producto"
-                [(ngModel)]="filtroProducto"
-                (input)="filtrarProductos()"
-              />
-            }
+            <input
+              id="filtroProducto"
+              name="filtroProducto"
+              type="search"
+              class="quick-search-input"
+              placeholder="Buscar prenda o código…"
+              aria-label="Buscar producto o código"
+              [(ngModel)]="filtroProducto"
+              (input)="filtrarProductos()"
+            />
 
             <button
               type="button"
@@ -292,90 +322,123 @@
               (click)="alternarFiltros()"
               [attr.aria-expanded]="filtrosAbiertos"
             >
-              {{ filtrosAbiertos ? 'Ocultar filtros' : 'Filtrar' }}
+              {{ filtrosAbiertos ? 'Ocultar filtros' : 'Filtros y vista' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-ghost btn-small"
+              (click)="cargarCatalogo()"
+              title="Refrescar disponibilidad actual"
+            >
+              Actualizar
             </button>
           </div>
         }
       </div>
 
-      <!-- PANEL PLEGABLE DE FILTROS AVANZADOS -->
-      @if (productos.length > 0 && (filtrosAbiertos || filtroPrecioMaximo)) {
-        <search class="catalogo-filtros" aria-label="Filtros del catálogo">
-          @if (productos.length <= 2) {
-            <div class="form-group">
-              <label for="filtroProducto">Buscar producto</label>
+      <!-- CONTROLES INDEPENDIENTES DE VISIBILIDAD (APARTADOS Y VENDIDOS) + FILTROS -->
+      @if (productos.length > 0 && (filtrosAbiertos || filtroPrecioMaximo || conteoApartadosCatalogo > 0 || conteoVendidosCatalogo > 0)) {
+        <search class="catalogo-filtros" aria-label="Filtros y controles de visibilidad del catálogo">
+          <div class="visibility-toggles" role="group" aria-label="Visibilidad por estado del producto">
+            <label class="vis-toggle">
               <input
-                id="filtroProducto"
-                name="filtroProducto"
-                type="search"
-                placeholder="Nombre o código…"
-                [(ngModel)]="filtroProducto"
+                type="checkbox"
+                name="mostrarApartados"
+                [(ngModel)]="mostrarApartados"
+                (change)="filtrarProductos()"
+              />
+              <span>Mostrar apartados ({{ conteoApartadosCatalogo }})</span>
+            </label>
+
+            <label class="vis-toggle">
+              <input
+                type="checkbox"
+                name="mostrarVendidos"
+                [(ngModel)]="mostrarVendidos"
+                (change)="filtrarProductos()"
+              />
+              <span>Mostrar vendidos ({{ conteoVendidosCatalogo }})</span>
+            </label>
+          </div>
+
+          @if (filtrosAbiertos || filtroPrecioMaximo) {
+            <div class="form-group">
+              <label for="filtroCategoria">Categoría</label>
+              <select
+                id="filtroCategoria"
+                name="filtroCategoria"
+                [(ngModel)]="filtroCategoria"
+                (change)="filtrarProductos()"
+              >
+                <option value="">Todas</option>
+                @for (categoria of categorias; track categoria) {
+                  <option [value]="categoria">{{ categoria }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="filtroPrecioMaximo">Precio máximo (L)</label>
+              <input
+                id="filtroPrecioMaximo"
+                name="filtroPrecioMaximo"
+                type="number"
+                min="0"
+                placeholder="Sin límite"
+                [(ngModel)]="filtroPrecioMaximo"
                 (input)="filtrarProductos()"
               />
             </div>
-          }
 
-          <div class="form-group">
-            <label for="filtroCategoria">Categoría</label>
-            <select
-              id="filtroCategoria"
-              name="filtroCategoria"
-              [(ngModel)]="filtroCategoria"
-              (change)="filtrarProductos()"
+            <button
+              type="button"
+              class="btn btn-ghost btn-limpiar"
+              [disabled]="!tieneFiltrosActivos()"
+              (click)="limpiarFiltros()"
             >
-              <option value="">Todas</option>
-              @for (categoria of categorias; track categoria) {
-                <option [value]="categoria">{{ categoria }}</option>
-              }
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="filtroPrecioMaximo">Precio máximo (L)</label>
-            <input
-              id="filtroPrecioMaximo"
-              name="filtroPrecioMaximo"
-              type="number"
-              min="0"
-              placeholder="Sin límite"
-              [(ngModel)]="filtroPrecioMaximo"
-              (input)="filtrarProductos()"
-            />
-          </div>
-
-          <button
-            type="button"
-            class="btn btn-ghost btn-limpiar"
-            [disabled]="!tieneFiltrosActivos()"
-            (click)="limpiarFiltros()"
-          >
-            Limpiar
-          </button>
+              Restablecer
+            </button>
+          }
         </search>
       }
 
       @if (productos.length === 0) {
         <div class="mio-empty-state">
-          <h3>Sin productos disponibles por ahora</h3>
-          <p>Consulta directamente con la tienda por sus canales de contacto para próximos ingresos.</p>
+          <h3>Sin productos visibles en este momento</h3>
+          <p>
+            @if (operacionLive?.catalogo === 'oculto') {
+              La tienda mantiene el catálogo en pausa durante esta transmisión. Tus apartados siguen accesibles en Consultar mis compras.
+            } @else {
+              Consulta directamente con la tienda por sus canales de contacto para próximos ingresos.
+            }
+          </p>
         </div>
       }
 
       @if (productos.length > 0 && productosFiltrados.length === 0) {
         <div class="mio-empty-state">
-          <h3>Sin resultados para tu búsqueda</h3>
-          <p>Intenta con otro término o restablece los filtros.</p>
+          <h3>Sin resultados para los filtros seleccionados</h3>
+          <p>Prueba con otro término o vuelve a mostrar piezas apartadas y vendidas.</p>
           <button type="button" class="btn btn-secondary" (click)="limpiarFiltros()">
-            Ver todos los productos ({{ productos.length }})
+            Mostrar todos ({{ productos.length }})
           </button>
         </div>
       }
 
-      <!-- CUADRÍCULA DE PRODUCTOS PROTAGONISTA -->
+      <!-- CUADRÍCULA DE TARJETAS REDISEÑADAS -->
       @if (productosFiltrados.length > 0) {
         <div class="product-grid">
           @for (producto of productosFiltrados; track producto._id) {
-            <article class="product-card" tabindex="-1" [attr.id]="'producto-' + producto._id" [class.product-card--seleccionado]="productoSolicitud?._id === producto._id">
+            @let estProd = estadoDisponibilidadProducto(producto);
+            <article
+              class="product-card"
+              tabindex="-1"
+              [attr.id]="'producto-' + producto._id"
+              [class.product-card--seleccionado]="productoSolicitud?._id === producto._id"
+              [class.product-card--apartado]="estProd === 'apartado'"
+              [class.product-card--vendido]="estProd === 'vendido'"
+            >
               <div class="product-card__media">
                 @if (tieneFotoValida(producto)) {
                   <img
@@ -389,35 +452,58 @@
                     (error)="marcarErrorFoto(producto)"
                   />
                 } @else {
-                  <div class="producto-sin-foto" aria-label="Producto sin imagen">
-                    <span class="producto-sin-foto__code">{{ producto.codigo || 'ARTÍCULO' }}</span>
-                    <small>Sin foto</small>
+                  <div class="producto-sin-foto" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                      <line x1="3" y1="6" x2="21" y2="6" />
+                      <path d="M16 10a4 4 0 0 1-8 0" />
+                    </svg>
+                    <small>Fotografía no cargada</small>
                   </div>
                 }
 
+                <!-- ETIQUETAS SUPERIORES ORDENADAS SIN CÓDIGOS REPETIDOS -->
                 <div class="product-card__badges">
-                  <mio-status-badge tone="neutral">{{ producto.disponibilidad || 'disponible' }}</mio-status-badge>
-                  @if(producto.destacado) { <span class="producto-codigo">EN PRESENTACIÓN</span> } @else if(producto.presentado) { <span class="producto-codigo">Presentado anteriormente</span> }
-                  @if (producto.codigo) {
-                    <span class="producto-codigo">{{ producto.codigo }}</span>
+                  <mio-status-badge [tone]="tonoEstadoProducto(producto)" [dot]="estProd === 'disponible'">
+                    {{ etiquetaEstadoProducto(producto) }}
+                  </mio-status-badge>
+
+                  @if (producto.destacado) {
+                    <span class="live-stage-pill live-stage-pill--now">EN PRESENTACIÓN</span>
+                  } @else if (producto.presentado) {
+                    <span class="live-stage-pill">Presentado anteriormente</span>
                   }
                 </div>
+
+                @if (estProd === 'apartado') {
+                  <div class="product-card__state-banner product-card__state-banner--apartado">
+                    Pieza apartada · Se libera si vence o se cancela
+                  </div>
+                } @else if (estProd === 'vendido') {
+                  <div class="product-card__state-banner product-card__state-banner--vendido">
+                    Pieza vendida
+                  </div>
+                }
               </div>
 
               <div class="producto-info">
                 <div class="producto-info__top">
-                  @if (producto.categoria) {
-                    <span class="producto-cat">{{ producto.categoria }}</span>
-                  }
+                  <div class="producto-meta-line">
+                    @if (producto.codigo) {
+                      <span class="producto-codigo">{{ producto.codigo }}</span>
+                    }
+                    @if (producto.categoria) {
+                      <span class="producto-cat">{{ producto.categoria }}</span>
+                    }
+                  </div>
                   <h3>{{ producto.nombre }}</h3>
                   @if (producto.descripcion) {
                     <p class="producto-desc">{{ producto.descripcion }}</p>
                   }
                 </div>
 
-                <div class="producto-info__footer">
-                  <strong class="producto-precio">L {{ producto.precio }}</strong>
-
+                <div class="producto-price-row">
+                  <strong class="producto-precio">L {{ formatearPrecio(producto.precio) }}</strong>
                   @if (perfil.whatsapp) {
                     <a
                       class="product-consult-link"
@@ -429,24 +515,59 @@
                     </a>
                   }
                 </div>
+
                 <div class="solicitud-producto">
                   @if (solicitudesEnviadas.has(producto._id)) {
-                    <p role="status">Solicitud enviada. Pendiente de revisión; todavía no confirma una reserva.</p>
-                    <a routerLink="/cliente/perfil">Ver Mis apartados</a>
-                  } @else if (productoSolicitud?._id === producto._id) {
-                    <p>¿Solicitar el apartado de {{ producto.nombre }}? La tienda debe revisarlo. El artículo todavía no queda reservado.</p>
-                    @if (errorSolicitud) { <p class="solicitud-error" role="alert">{{ errorSolicitud }}</p> }
-                    <div class="solicitud-acciones">
-                      @if (puedeConfirmarSolicitud()) {
-                        <button type="button" [disabled]="guardandoSolicitud" (click)="confirmarSolicitud()">{{ guardandoSolicitud ? 'Enviando…' : 'Confirmar solicitud' }}</button>
-                      }
-                      <button type="button" class="btn-secondary" [disabled]="guardandoSolicitud" (click)="cancelarSolicitud()">Cancelar</button>
+                    <div class="solicitud-sent-box" role="status">
+                      <strong>Solicitud enviada</strong>
+                      <span>Pendiente de revisión de la tienda; aún no bloquea la pieza.</span>
+                      <a routerLink="/cliente/perfil">Ver Mis apartados →</a>
                     </div>
-                    @if (errorSolicitud) { <a routerLink="/cliente/perfil">Consultar Mis apartados</a> }
-                  } @else if (producto.estado === 'activo' && producto.permiteSolicitud !== false) {
-                    <button type="button" class="btn-secondary" [disabled]="guardandoSolicitud" (click)="solicitarApartado(producto)">Solicitar apartado</button>
-                    <button type="button" class="btn-primary" (click)="agregarBolsa(producto)">{{ bolsa.has(producto._id) ? 'En bolsa · sin reserva' : 'Agregar a mi bolsa' }}</button>
-                  } @else { <p>Solicitud no disponible desde la vitrina.</p>
+                  } @else if (productoSolicitud?._id === producto._id) {
+                    <div class="solicitud-confirm-box">
+                      <p>¿Solicitar el apartado de <strong>{{ producto.nombre }}</strong>? La tienda revisará la disponibilidad antes de confirmar.</p>
+                      @if (errorSolicitud) {
+                        <p class="solicitud-error" role="alert">{{ errorSolicitud }}</p>
+                      }
+                      <div class="solicitud-acciones">
+                        @if (puedeConfirmarSolicitud()) {
+                          <button type="button" class="btn-primary btn-small" [disabled]="guardandoSolicitud" (click)="confirmarSolicitud()">
+                            {{ guardandoSolicitud ? 'Enviando…' : 'Confirmar solicitud' }}
+                          </button>
+                        }
+                        <button type="button" class="btn-secondary btn-small" [disabled]="guardandoSolicitud" (click)="cancelarSolicitud()">
+                          Cancelar
+                        </button>
+                      </div>
+                      @if (errorSolicitud) {
+                        <a routerLink="/cliente/perfil">Consultar Mis apartados</a>
+                      }
+                    </div>
+                  } @else if (estProd === 'disponible' && producto.estado === 'activo' && producto.permiteSolicitud !== false) {
+                    <div class="card-cta-group">
+                      <button
+                        type="button"
+                        class="btn-primary card-cta-btn"
+                        [disabled]="guardandoSolicitud"
+                        (click)="solicitarApartado(producto)"
+                      >
+                        Solicitar apartado
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-secondary card-cta-btn"
+                        [class.card-cta-btn--saved]="bolsa.has(producto._id)"
+                        (click)="agregarBolsa(producto)"
+                      >
+                        {{ bolsa.has(producto._id) ? '✓ En mi bolsa' : '+ Mi bolsa' }}
+                      </button>
+                    </div>
+                  } @else if (estProd !== 'disponible') {
+                    <button type="button" class="btn-secondary card-cta-disabled" disabled>
+                      {{ estProd === 'vendido' ? 'No disponible · Vendido' : 'Apartado temporalmente' }}
+                    </button>
+                  } @else {
+                    <p class="solicitud-locked-note">Solicitudes habilitadas solo por chat durante el Live.</p>
                   }
                 </div>
               </div>
@@ -455,8 +576,49 @@
         </div>
       }
     </section>
-    <details class="buyer-assistance"><summary>¿No encuentras tus reservas?</summary><p>Revisa que hayas iniciado sesión con la cuenta correcta. Una solicitud puede estar pendiente del vendedor, haber vencido o requerir verificación de identidad.</p><p>No recuperamos compras escribiendo un username. Contactar al vendedor no acredita automáticamente la titularidad.</p>@if(asistenciaUrl) { <a [href]="asistenciaUrl" target="_blank" rel="noopener noreferrer">Solicitar asistencia al vendedor por WhatsApp</a> } @else { <p>Esta tienda no ha configurado WhatsApp. Revisa sus canales de contacto.</p> }<app-tiktok-login [volver]="'/catalogo/' + vendedorId + '?compras=1'" /></details>
+
+    <details class="buyer-assistance">
+      <summary>¿Participaste en un LIVE y no encuentras tus reservas?</summary>
+      <div class="buyer-assistance__body">
+        <p>
+          Inicia sesión con tu cuenta MIO o vincula tu cuenta TikTok desde <strong>Consultar mis compras</strong>. Por seguridad, nunca recuperamos reservas escribiendo un nombre de usuario manualmente.
+        </p>
+        <div class="buyer-assistance__actions">
+          <app-tiktok-login [volver]="'/catalogo/' + vendedorId + '?compras=1'" />
+          @if (asistenciaUrl) {
+            <a class="btn btn-secondary btn-small" [href]="asistenciaUrl" target="_blank" rel="noopener noreferrer">
+              Contactar tienda por WhatsApp
+            </a>
+          }
+        </div>
+      </div>
+    </details>
   }
 </section>
-<mio-compras-tienda [open]="comprasAbiertas" [vendedorId]="vendedorId" [bag]="productosBolsa" (closed)="comprasAbiertas = false" (solicitar)="solicitarDesdeBolsa($event)" (quitar)="bolsa.delete($event)" />
-<mio-modal [open]="qrAbierto" title="QR de esta tienda" subtitle="Enlace canónico público; sin datos de compradores." size="sm" (closed)="qrAbierto = false">@if(qrAbierto && urlCanonica) { <img class="store-qr" [src]="qrUrl" alt="Código QR de la tienda"/><p><a [href]="urlCanonica">{{ urlCanonica }}</a></p><p>En DEV, esta URL loopback solo funciona en el mismo equipo; no es un enlace público para otros teléfonos.</p> }</mio-modal>
+
+<mio-compras-tienda
+  [open]="comprasAbiertas"
+  [vendedorId]="vendedorId"
+  [tiendaActualNombre]="perfil?.nombrePublico || ''"
+  [bag]="productosBolsa"
+  [fotosMapa]="fotosPorProducto"
+  (closed)="cerrarCompras()"
+  (solicitar)="solicitarDesdeBolsa($event)"
+  (quitar)="bolsa.delete($event)"
+/>
+
+<mio-modal
+  [open]="qrAbierto"
+  title="Código QR de la vitrina"
+  subtitle="Enlace canónico público de esta tienda; sin datos privados de compradores."
+  size="sm"
+  (closed)="qrAbierto = false"
+>
+  @if (qrAbierto && urlCanonica) {
+    <div class="qr-modal-content">
+      <img class="store-qr" [src]="qrUrl" alt="Código QR de la tienda" />
+      <p><a [href]="urlCanonica">{{ urlCanonica }}</a></p>
+      <p class="qr-dev-note">En entorno DEV local, esta dirección loopback funciona únicamente en este equipo.</p>
+    </div>
+  }
+</mio-modal>

@@ -1,21 +1,27 @@
-import { TitleCasePipe } from '@angular/common';
+import { DatePipe, TitleCasePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, Optional, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
+import { CabinaService } from '../../services/cabina.service';
 import { ClienteService } from '../../services/cliente.service';
 import { LiveService } from '../../services/live.service';
 import { PedidoService } from '../../services/pedido.service';
 import { PerfilVendedorService } from '../../services/perfil-vendedor.service';
 import { ProductoService } from '../../services/producto.service';
+import {
+  ConfiguracionReserva,
+  SolicitudApartado,
+  SolicitudApartadoService,
+} from '../../services/solicitud-apartado.service';
 import { ToastService } from '../../services/toast.service';
+import { ComprobantesReserva } from '../../shared/comprobantes-reserva/comprobantes-reserva';
 import { ModalComponent } from '../../shared/ui/modal/modal';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { PaginationComponent, paginarLista } from '../../shared/ui/pagination/pagination';
 import { BadgeTone, StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
-import { SolicitudesApartado } from '../../shared/solicitudes-apartado/solicitudes-apartado';
 
 import {
   ConfirmarEntregaPayload,
@@ -26,9 +32,24 @@ import {
 
 const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
 
-export type FiltroOperativoPedidos = '' | 'por-cobrar' | 'por-entregar' | 'entregados';
+export type FiltroOperativoPedidos = '' | 'por-cobrar' | 'por-entregar' | 'entregados' | 'apartados' | 'historial';
+export type FiltroEstadoComercial =
+  | ''
+  | 'reservado'
+  | 'confirmado_comprador'
+  | 'pendiente_pago'
+  | 'pagado'
+  | 'por_entregar'
+  | 'entregado'
+  | 'cancelado'
+  | 'vencido';
 export type FiltroModalidadEntrega = '' | 'sin_programar' | 'local' | 'punto_comun' | 'encomienda';
 export type ModoVistaPedidos = 'articulos' | 'bolsas' | 'jornadas';
+
+export interface OpcionCompradorFiltro {
+  valor: string;
+  etiqueta: string;
+}
 
 export interface BolsaClienteGrupo {
   clave: string;
@@ -38,11 +59,15 @@ export interface BolsaClienteGrupo {
   telefono: string;
   tieneTelefonoValido: boolean;
   pedidos: any[];
+  apartados?: SolicitudApartado[];
   pendientesEntrega: any[];
   listosParaConfirmar: any[];
   sinProgramarCount: number;
   totalImporte: number;
+  montoApartadosActivos?: number;
+  totalConsolidado?: number;
   montoPendientePago: number;
+  montoPorCobrarConsolidado?: number;
   resumenModalidad: string;
   resumenDetalle: string;
   tonoEntrega: BadgeTone;
@@ -70,12 +95,13 @@ export interface JornadaEntregaGrupo {
   imports: [
     FormsModule,
     RouterModule,
+    DatePipe,
     TitleCasePipe,
     ModalComponent,
     PageHeaderComponent,
     StatusBadgeComponent,
     PaginationComponent,
-    SolicitudesApartado,
+    ComprobantesReserva,
     EntregaDialog,
   ],
   templateUrl: './pedidos.html',
@@ -1220,9 +1246,20 @@ export class Pedidos implements OnInit {
     }
   }
 
-  solicitudesAbiertas = false;
+  solicitudesAbiertas = true;
   pedidos: any[] = [];
   pedidosFiltrados: any[] = [];
+  solicitudesApartado: SolicitudApartado[] = [];
+  apartadosFiltrados: SolicitudApartado[] = [];
+  configuracionReserva: ConfiguracionReserva | null = null;
+  guardandoReservaAccion = false;
+  decisionApartado: {
+    id: string;
+    accion: 'confirmar' | 'rechazar' | 'cancelar_tradicional' | 'cobro_tradicional';
+  } | null = null;
+  pagoTradicionalConfirmado: Record<string, boolean> = {};
+  comprobantesAbiertosIds: Record<string, boolean> = {};
+  mostrarConfigPlazo = false;
   clientes: any[] = [];
   lives: any[] = [];
   productos: any[] = [];
@@ -1232,6 +1269,7 @@ export class Pedidos implements OnInit {
   filtroClienteId = '';
   filtroProducto = '';
   filtroOperativo: FiltroOperativoPedidos = '';
+  filtroEstadoComercial: FiltroEstadoComercial = '';
 
   paginaActual = 1;
   elementosPorPagina = 10;
@@ -1279,6 +1317,8 @@ export class Pedidos implements OnInit {
     private detectorCambios: ChangeDetectorRef,
     @Optional() private route?: ActivatedRoute,
     @Optional() private perfilVendedorService?: PerfilVendedorService,
+    @Optional() private solicitudApartadoService?: SolicitudApartadoService,
+    @Optional() private cabinaService?: CabinaService,
   ) {}
 
   get pedidosPaginados(): any[] {
@@ -1290,14 +1330,24 @@ export class Pedidos implements OnInit {
   }
 
   ngOnInit() {
-    const filtroParam = this.route?.snapshot?.queryParamMap?.get('filtro');
-    if (filtroParam === 'por-cobrar' || filtroParam === 'por-entregar') {
-      this.filtroOperativo = filtroParam;
-      if (filtroParam === 'por-entregar') {
-        this.modoVista = 'bolsas';
-      }
+    const qm = this.route?.snapshot?.queryParamMap;
+    const filtroParam = qm?.get('filtro');
+    if (
+      filtroParam === 'por-cobrar' ||
+      filtroParam === 'por-entregar' ||
+      filtroParam === 'apartados'
+    ) {
+      this.seleccionarKpiOperativo(filtroParam);
     }
-    const abrirNuevo = this.route?.snapshot?.queryParamMap?.get('nuevo');
+    const estadoParam = qm?.get('estado') as FiltroEstadoComercial | null;
+    if (estadoParam) {
+      this.filtroEstadoComercial = estadoParam;
+    }
+    const liveParam = qm?.get('liveId');
+    if (liveParam) {
+      this.filtroLiveId = liveParam;
+    }
+    const abrirNuevo = qm?.get('nuevo');
     if (abrirNuevo === '1') {
       this.formularioExpandido = true;
     }
@@ -1311,6 +1361,32 @@ export class Pedidos implements OnInit {
     this.listarLives();
     this.listarProductos();
     this.listarPedidos();
+    this.listarSolicitudesApartado();
+  }
+
+  listarSolicitudesApartado() {
+    if (!this.solicitudApartadoService) return;
+    this.solicitudApartadoService.listar().subscribe({
+      next: (lista) => {
+        this.solicitudesApartado = Array.isArray(lista) ? lista : [];
+        this.filtrarPedidos(false);
+        this.detectorCambios.detectChanges();
+      },
+      error: () => {
+        this.solicitudesApartado = [];
+        this.filtrarPedidos(false);
+        this.detectorCambios.detectChanges();
+      },
+    });
+    this.solicitudApartadoService.configuracion().subscribe({
+      next: (cfg) => {
+        this.configuracionReserva = cfg;
+        this.detectorCambios.detectChanges();
+      },
+      error: () => {
+        this.configuracionReserva = null;
+      },
+    });
   }
 
   cargarPerfilTienda() {
@@ -1608,12 +1684,90 @@ export class Pedidos implements OnInit {
     }
   }
 
+  esReservaConvertidaEnPedido(s: SolicitudApartado): boolean {
+    if (!s) return false;
+    if (s.pedidoId) return true;
+    return this.pedidos.some(
+      (p) => String(this.obtenerId(p.reservaSolicitudId) || '') === String(s._id),
+    );
+  }
+
+  esApartadoActivoComercial(s: SolicitudApartado): boolean {
+    return (
+      !this.esReservaConvertidaEnPedido(s) &&
+      ['pendiente', 'confirmada', 'comprobante_en_revision', 'comprobante_rechazado'].includes(
+        s.estado,
+      )
+    );
+  }
+
+  importeSolicitud(s: SolicitudApartado): number {
+    const val = s.precioConfirmado !== undefined ? s.precioConfirmado : s.precioRegistrado;
+    const num = Number(val ?? 0);
+    return Number.isFinite(num) ? num : 0;
+  }
+
+  get solicitudesNoConvertidas(): SolicitudApartado[] {
+    return this.solicitudesApartado.filter((s) => !this.esReservaConvertidaEnPedido(s));
+  }
+
+  get apartadosActivosNoConvertidos(): SolicitudApartado[] {
+    return this.solicitudesApartado.filter((s) => this.esApartadoActivoComercial(s));
+  }
+
+  get totalApartadosConfirmadosComprador(): number {
+    return this.apartadosActivosNoConvertidos.filter((s) => Boolean(s.compradorConfirmadoEn)).length;
+  }
+
+  get importeApartadosActivos(): number {
+    return this.apartadosActivosNoConvertidos.reduce(
+      (acc, s) => acc + this.importeSolicitud(s),
+      0,
+    );
+  }
+
+  get importePedidosPorCobrar(): number {
+    return this.pedidos
+      .filter((p) => p.estadoPago === 'pendiente' && p.estadoEntrega !== 'entregado')
+      .reduce((acc, p) => acc + this.calcularTotal(p), 0);
+  }
+
+  get importePendienteCobroConsolidado(): number {
+    const reservasConfirmadasSinCobro = this.apartadosActivosNoConvertidos
+      .filter((s) => s.estado !== 'pendiente')
+      .reduce((acc, s) => acc + this.importeSolicitud(s), 0);
+    return this.importePedidosPorCobrar + reservasConfirmadasSinCobro;
+  }
+
+  get totalUnidadesPendientesCobro(): number {
+    const cantPedidos = this.pedidos
+      .filter((p) => p.estadoPago === 'pendiente' && p.estadoEntrega !== 'entregado')
+      .reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+    const cantReservas = this.apartadosActivosNoConvertidos.filter(
+      (s) => s.estado !== 'pendiente',
+    ).length;
+    return cantPedidos + cantReservas;
+  }
+
   get totalImporteFiltrado(): number {
-    return this.pedidosFiltrados.reduce((acc, p) => acc + this.calcularTotal(p), 0);
+    const subPedidos = this.pedidosFiltrados.reduce((acc, p) => acc + this.calcularTotal(p), 0);
+    const subApartados = this.apartadosFiltrados
+      .filter((s) => !['cancelada', 'expirada', 'rechazada'].includes(s.estado))
+      .reduce((acc, s) => acc + this.importeSolicitud(s), 0);
+    return subPedidos + subApartados;
+  }
+
+  get totalUnidadesFiltradas(): number {
+    const uPed = this.pedidosFiltrados.reduce((acc, p) => acc + (Number(p.cantidad) || 1), 0);
+    return uPed + this.apartadosFiltrados.length;
   }
 
   get totalPedidosActivos(): number {
     return this.pedidos.filter((p) => p.estadoEntrega !== 'entregado').length;
+  }
+
+  get totalOperacionActiva(): number {
+    return this.totalPedidosActivos + this.apartadosActivosNoConvertidos.length;
   }
 
   get totalSinProgramar(): number {
@@ -1623,7 +1777,11 @@ export class Pedidos implements OnInit {
   }
 
   get totalPendientesPago(): number {
-    return this.pedidos.filter((p) => p.estadoPago === 'pendiente' && p.estadoEntrega !== 'entregado').length;
+    return (
+      this.pedidos.filter((p) => p.estadoPago === 'pendiente' && p.estadoEntrega !== 'entregado')
+        .length +
+      this.apartadosActivosNoConvertidos.filter((s) => s.estado !== 'pendiente').length
+    );
   }
 
   get totalPendientesEntrega(): number {
@@ -1634,23 +1792,346 @@ export class Pedidos implements OnInit {
     return this.pedidos.filter((p) => p.estadoEntrega === 'entregado').length;
   }
 
+  get totalCerradosHistorial(): number {
+    const cerradosApt = this.solicitudesNoConvertidas.filter((s) =>
+      ['cancelada', 'expirada', 'rechazada'].includes(s.estado),
+    ).length;
+    return this.totalEntregados + cerradosApt;
+  }
+
+  get liveFiltradoObjeto(): any | null {
+    if (!this.filtroLiveId || ['directa', 'vitrina', 'todos_live'].includes(this.filtroLiveId)) {
+      return null;
+    }
+    return (
+      this.lives.find((l) => String(this.obtenerId(l._id)) === String(this.filtroLiveId)) || null
+    );
+  }
+
+  get opcionesCompradorFiltro(): OpcionCompradorFiltro[] {
+    const opciones: OpcionCompradorFiltro[] = this.clientes.map((c) => ({
+      valor: String(c._id),
+      etiqueta: String(c.nombre || 'Cliente'),
+    }));
+    const nombresExistentes = new Set(opciones.map((o) => this.normalizar(o.etiqueta)));
+    for (const s of this.solicitudesNoConvertidas) {
+      const etiquetaRaw = this.obtenerNombreCompradorApartado(s);
+      const norm = this.normalizar(etiquetaRaw);
+      if (norm && !nombresExistentes.has(norm)) {
+        nombresExistentes.add(norm);
+        opciones.push({ valor: `apt:${norm}`, etiqueta: `${etiquetaRaw} (apartado)` });
+      }
+    }
+    return opciones;
+  }
+
+  obtenerNombreCompradorApartado(s: SolicitudApartado): string {
+    const nombre = String(s.compradorNombre || '').trim();
+    const handle = String(s.usernameObservado || '').trim();
+    if (nombre && handle && !this.normalizar(nombre).includes(this.normalizar(handle))) {
+      return `${nombre} (@${handle})`;
+    }
+    if (nombre) return nombre;
+    if (handle) return `@${handle}`;
+    return 'Comprador sin registro';
+  }
+
+  obtenerOrigenPedido(pedidoItem: any): string {
+    if (pedidoItem?.liveId) return this.obtenerNombreLive(pedidoItem.liveId);
+    if (pedidoItem?.reservaSolicitudId) return 'Apartado de vitrina';
+    return 'Venta directa';
+  }
+
+  obtenerOrigenApartado(s: SolicitudApartado): string {
+    if (s.liveId) return this.obtenerNombreLive(s.liveId);
+    if (s.canalOrigen === 'live') return 'Transmisión LIVE';
+    if (s.canalOrigen === 'vitrina') return 'Vitrina pública';
+    return 'Solicitud directa';
+  }
+
+  etiquetaEstadoApartado(s: SolicitudApartado): string {
+    if (s.estado === 'confirmada' && s.compradorConfirmadoEn) {
+      return 'Confirmado por comprador';
+    }
+    switch (s.estado) {
+      case 'pendiente':
+        return 'Solicitud pendiente';
+      case 'confirmada':
+        return 'Reservado';
+      case 'comprobante_en_revision':
+        return 'Comprobante en revisión';
+      case 'comprobante_rechazado':
+        return 'Comprobante por corregir';
+      case 'pagada':
+        return 'Pagado';
+      case 'cancelada':
+        return 'Cancelado';
+      case 'expirada':
+        return 'Vencido';
+      case 'rechazada':
+        return 'Rechazado';
+      default:
+        return s.estado;
+    }
+  }
+
+  tonoEstadoApartado(s: SolicitudApartado): BadgeTone {
+    if (s.estado === 'confirmada') return 'brand';
+    if (s.estado === 'pagada') return 'success';
+    if (s.estado === 'comprobante_en_revision' || s.estado === 'pendiente') return 'warning';
+    if (['cancelada', 'rechazada', 'comprobante_rechazado'].includes(s.estado)) return 'danger';
+    return 'neutral';
+  }
+
+  get bolsasComerciales(): BolsaClienteGrupo[] {
+    const base = this.bolsasEntrega.map((b) => ({
+      ...b,
+      apartados: [] as SolicitudApartado[],
+      montoApartadosActivos: 0,
+      totalConsolidado: b.totalImporte,
+      montoPorCobrarConsolidado: b.montoPendientePago,
+    }));
+
+    const porClaveComprador = new Map<string, (typeof base)[number]>();
+    for (const b of base) {
+      if (!this.esClienteSinRegistro(b.clienteId)) {
+        const normNom = this.normalizar(b.clienteNombre);
+        if (normNom) porClaveComprador.set(normNom, b);
+        const cliObj = this.obtenerClienteObjeto(b.clienteId);
+        const normHandle = this.normalizar(String(cliObj?.usuarioTikTok || '').replace(/^@/, ''));
+        if (normHandle) porClaveComprador.set(`tk:${normHandle}`, b);
+      }
+    }
+
+    const extras = new Map<string, SolicitudApartado[]>();
+    for (const s of this.apartadosFiltrados) {
+      const normNom = this.normalizar(String(s.compradorNombre || '').trim());
+      const normHandle = this.normalizar(String(s.usernameObservado || '').replace(/^@/, '').trim());
+      const existente =
+        (normNom ? porClaveComprador.get(normNom) : undefined) ||
+        (normHandle ? porClaveComprador.get(`tk:${normHandle}`) : undefined) ||
+        (normHandle ? porClaveComprador.get(normHandle) : undefined);
+      if (existente) {
+        existente.apartados.push(s);
+        if (!['cancelada', 'expirada', 'rechazada'].includes(s.estado)) {
+          const imp = this.importeSolicitud(s);
+          existente.montoApartadosActivos += imp;
+          existente.totalConsolidado += imp;
+          if (s.estado !== 'pendiente' && s.estado !== 'pagada') {
+            existente.montoPorCobrarConsolidado += imp;
+          }
+        }
+      } else {
+        const normKey = normNom || normHandle;
+        const key = s.compradorId
+          ? `apt-u:${s.compradorId}`
+          : normKey
+            ? `apt-n:${normKey}`
+            : `apt-id:${s._id}`;
+        const arr = extras.get(key) || [];
+        arr.push(s);
+        extras.set(key, arr);
+      }
+    }
+
+    for (const [clave, lista] of extras.entries()) {
+      const primero = lista[0];
+      const nombre = this.obtenerNombreCompradorApartado(primero);
+      const activos = lista.filter(
+        (s) => !['cancelada', 'expirada', 'rechazada'].includes(s.estado),
+      );
+      const montoApt = activos.reduce((acc, s) => acc + this.importeSolicitud(s), 0);
+      const porCobrarApt = activos
+        .filter((s) => s.estado !== 'pendiente' && s.estado !== 'pagada')
+        .reduce((acc, s) => acc + this.importeSolicitud(s), 0);
+      base.push({
+        clave,
+        clienteId: '',
+        clienteNombre: nombre,
+        iniciales: this.obtenerInicialesTexto(nombre.replace(/^@/, '')),
+        telefono: '',
+        tieneTelefonoValido: false,
+        pedidos: [],
+        apartados: lista,
+        pendientesEntrega: [],
+        listosParaConfirmar: [],
+        sinProgramarCount: 0,
+        totalImporte: 0,
+        montoApartadosActivos: montoApt,
+        totalConsolidado: montoApt,
+        montoPendientePago: 0,
+        montoPorCobrarConsolidado: porCobrarApt,
+        resumenModalidad: 'Solo apartados (pendiente de cobro)',
+        resumenDetalle: '',
+        tonoEntrega: 'brand',
+        googleMapsUrl: '',
+        todosAvisados: false,
+        algunoAvisado: false,
+      });
+    }
+
+    return base;
+  }
+
+  prepararAccionApartado(
+    id: string,
+    accion: 'confirmar' | 'rechazar' | 'cancelar_tradicional' | 'cobro_tradicional',
+  ) {
+    if (this.guardandoReservaAccion) return;
+    if (accion === 'confirmar' && !this.configuracionReserva?.confirmacionPruebaHabilitada) return;
+    this.error = '';
+    this.decisionApartado = { id, accion };
+  }
+
+  cancelarAccionApartado() {
+    this.decisionApartado = null;
+  }
+
+  ejecutarAccionApartado(s: SolicitudApartado) {
+    const decision = this.decisionApartado;
+    if (!decision || decision.id !== s._id || this.guardandoReservaAccion) return;
+
+    if (decision.accion === 'confirmar' || decision.accion === 'rechazar') {
+      if (!this.solicitudApartadoService) return;
+      if (decision.accion === 'confirmar' && !this.configuracionReserva?.confirmacionPruebaHabilitada) return;
+      this.guardandoReservaAccion = true;
+      this.solicitudApartadoService.resolver(s._id, decision.accion).subscribe({
+        next: (actualizada) => {
+          this.solicitudesApartado =
+            actualizada.estado === 'rechazada'
+              ? this.solicitudesApartado.filter((x) => x._id !== actualizada._id)
+              : this.solicitudesApartado.map((x) => (x._id === actualizada._id ? actualizada : x));
+          this.decisionApartado = null;
+          this.guardandoReservaAccion = false;
+          this.filtrarPedidos(false);
+          this.listarProductos();
+          this.mensaje =
+            actualizada.estado === 'rechazada'
+              ? 'Solicitud rechazada.'
+              : 'Apartado confirmado y pieza reservada.';
+          this.detectorCambios.detectChanges();
+        },
+        error: (err) => {
+          this.guardandoReservaAccion = false;
+          this.error = err.error?.mensaje || 'No se pudo procesar la solicitud.';
+          this.detectorCambios.detectChanges();
+        },
+      });
+      return;
+    }
+
+    if (!this.cabinaService || !s.liveId) return;
+    const accionApi = decision.accion === 'cobro_tradicional' ? 'cobro' : 'cancelar';
+    if (accionApi === 'cobro' && !this.pagoTradicionalConfirmado[s._id]) return;
+    this.guardandoReservaAccion = true;
+    this.cabinaService
+      .action(s.liveId, `traditional/${s._id}`, {
+        accion: accionApi,
+        pagoRecibido: accionApi === 'cobro' ? true : false,
+      })
+      .subscribe({
+        next: () => {
+          this.decisionApartado = null;
+          this.pagoTradicionalConfirmado[s._id] = false;
+          this.guardandoReservaAccion = false;
+          this.mensaje =
+            accionApi === 'cobro'
+              ? 'Cobro tradicional registrado y convertido en pedido listo para entrega.'
+              : 'Reserva cancelada y stock actualizado.';
+          this.listarPedidos();
+          this.listarSolicitudesApartado();
+          this.listarProductos();
+          this.listarClientes();
+          this.detectorCambios.detectChanges();
+        },
+        error: (err) => {
+          this.guardandoReservaAccion = false;
+          this.error =
+            err.error?.mensaje || 'No se pudo completar la gestión tradicional de la reserva.';
+          this.detectorCambios.detectChanges();
+        },
+      });
+  }
+
+  cambiarPlazoReservaVitrina(valor: string) {
+    if (!this.solicitudApartadoService || this.guardandoReservaAccion) return;
+    this.guardandoReservaAccion = true;
+    this.solicitudApartadoService.guardarPlazo(Number(valor)).subscribe({
+      next: (cfg) => {
+        this.configuracionReserva = cfg;
+        this.guardandoReservaAccion = false;
+        this.mensaje = `Plazo comercial actualizado a ${cfg.plazoReservaDias} días para futuras reservas.`;
+        this.detectorCambios.detectChanges();
+      },
+      error: () => {
+        this.guardandoReservaAccion = false;
+        this.error = 'No se pudo guardar el plazo de apartados.';
+        this.detectorCambios.detectChanges();
+      },
+    });
+  }
+
+  alternarComprobantesReserva(id: string) {
+    this.comprobantesAbiertosIds[id] = !this.comprobantesAbiertosIds[id];
+  }
+
+  onComprobanteActualizado() {
+    this.listarPedidos();
+    this.listarSolicitudesApartado();
+    this.listarProductos();
+  }
+
   get tieneFiltrosActivos(): boolean {
     return Boolean(
       this.filtroLiveId ||
         this.filtroClienteId ||
         this.filtroModalidadEntrega ||
         this.filtroProducto.trim() ||
-        this.filtroOperativo,
+        this.filtroOperativo ||
+        this.filtroEstadoComercial,
     );
   }
 
   seleccionarKpiOperativo(filtro: FiltroOperativoPedidos) {
-    const desactivando = this.filtroOperativo === filtro;
+    const desactivando = this.filtroOperativo === filtro && filtro !== '';
     this.filtroOperativo = desactivando ? '' : filtro;
-    if (!desactivando && filtro === 'por-entregar' && this.modoVista === 'articulos') {
-      this.modoVista = 'bolsas';
-    } else if (!desactivando && filtro === 'entregados') {
+    if (this.filtroOperativo === '') {
+      this.filtroEstadoComercial = '';
+    } else if (this.filtroOperativo === 'apartados') {
+      this.filtroEstadoComercial = 'reservado';
+    } else if (this.filtroOperativo === 'por-cobrar') {
+      this.filtroEstadoComercial = 'pendiente_pago';
+    } else if (this.filtroOperativo === 'por-entregar') {
+      this.filtroEstadoComercial = 'por_entregar';
+      if (this.modoVista === 'articulos') {
+        this.modoVista = 'bolsas';
+      }
+    } else if (this.filtroOperativo === 'entregados') {
+      this.filtroEstadoComercial = 'entregado';
       this.modoVista = 'articulos';
+    } else if (this.filtroOperativo === 'historial') {
+      this.filtroEstadoComercial = '';
+      this.modoVista = 'articulos';
+    }
+    this.filtrarPedidos(true);
+  }
+
+  onCambioEstadoComercial() {
+    if (this.filtroEstadoComercial === 'pendiente_pago') this.filtroOperativo = 'por-cobrar';
+    else if (this.filtroEstadoComercial === 'por_entregar') this.filtroOperativo = 'por-entregar';
+    else if (this.filtroEstadoComercial === 'entregado') this.filtroOperativo = 'entregados';
+    else if (
+      this.filtroEstadoComercial === 'reservado' ||
+      this.filtroEstadoComercial === 'confirmado_comprador'
+    ) {
+      this.filtroOperativo = 'apartados';
+    } else if (
+      this.filtroEstadoComercial === 'cancelado' ||
+      this.filtroEstadoComercial === 'vencido'
+    ) {
+      this.filtroOperativo = 'historial';
+    } else {
+      this.filtroOperativo = '';
     }
     this.filtrarPedidos(true);
   }
@@ -1847,6 +2328,15 @@ export class Pedidos implements OnInit {
 
   filtrarPedidos(reiniciarPagina = true) {
     const q = this.normalizar(this.filtroProducto);
+    const clienteSeleccionadoObj =
+      this.filtroClienteId && !this.filtroClienteId.startsWith('apt:')
+        ? this.clientes.find((c) => String(c._id) === String(this.filtroClienteId))
+        : null;
+    const normClienteSel = clienteSeleccionadoObj
+      ? this.normalizar(String(clienteSeleccionadoObj.nombre || ''))
+      : this.filtroClienteId.startsWith('apt:')
+        ? this.filtroClienteId.slice(4)
+        : '';
 
     this.pedidosFiltrados = this.pedidos.filter((pedidoItem) => {
       const pedidoLiveId = String(this.obtenerId(pedidoItem.liveId) || '');
@@ -1858,13 +2348,21 @@ export class Pedidos implements OnInit {
 
       let coincideLive = true;
       if (this.filtroLiveId === 'directa') {
-        coincideLive = !pedidoItem.liveId;
+        coincideLive = !pedidoItem.liveId && !pedidoItem.reservaSolicitudId;
+      } else if (this.filtroLiveId === 'vitrina') {
+        coincideLive = !pedidoItem.liveId && Boolean(pedidoItem.reservaSolicitudId);
+      } else if (this.filtroLiveId === 'todos_live') {
+        coincideLive = Boolean(pedidoItem.liveId);
       } else if (this.filtroLiveId) {
         coincideLive = pedidoLiveId === String(this.filtroLiveId);
       }
 
-      const coincideCliente =
-        !this.filtroClienteId || pedidoClienteId === String(this.filtroClienteId);
+      let coincideCliente = true;
+      if (this.filtroClienteId.startsWith('apt:')) {
+        coincideCliente = Boolean(normClienteSel && clienteNom.includes(normClienteSel));
+      } else if (this.filtroClienteId) {
+        coincideCliente = pedidoClienteId === String(this.filtroClienteId);
+      }
 
       let coincideModalidad = true;
       const tipoPlan = pedidoItem.planEntrega?.tipo;
@@ -1887,18 +2385,125 @@ export class Pedidos implements OnInit {
         notas.includes(q) ||
         lugarEntrega.includes(q);
 
-      let coincideOperativo = true;
-      if (this.filtroOperativo === '') {
-        coincideOperativo = pedidoItem.estadoEntrega !== 'entregado';
+      let coincideEstado = true;
+      if (this.filtroEstadoComercial) {
+        switch (this.filtroEstadoComercial) {
+          case 'reservado':
+          case 'confirmado_comprador':
+          case 'cancelado':
+          case 'vencido':
+            coincideEstado = false;
+            break;
+          case 'pendiente_pago':
+            coincideEstado =
+              pedidoItem.estadoPago === 'pendiente' && pedidoItem.estadoEntrega !== 'entregado';
+            break;
+          case 'pagado':
+            coincideEstado = pedidoItem.estadoPago === 'pagado';
+            break;
+          case 'por_entregar':
+            coincideEstado = pedidoItem.estadoEntrega === 'pendiente';
+            break;
+          case 'entregado':
+            coincideEstado = pedidoItem.estadoEntrega === 'entregado';
+            break;
+        }
+      } else if (this.filtroOperativo === '') {
+        coincideEstado = pedidoItem.estadoEntrega !== 'entregado';
+      } else if (this.filtroOperativo === 'apartados') {
+        coincideEstado = false;
       } else if (this.filtroOperativo === 'por-cobrar') {
-        coincideOperativo = pedidoItem.estadoPago === 'pendiente' && pedidoItem.estadoEntrega !== 'entregado';
+        coincideEstado =
+          pedidoItem.estadoPago === 'pendiente' && pedidoItem.estadoEntrega !== 'entregado';
       } else if (this.filtroOperativo === 'por-entregar') {
-        coincideOperativo = pedidoItem.estadoEntrega === 'pendiente';
-      } else if (this.filtroOperativo === 'entregados') {
-        coincideOperativo = pedidoItem.estadoEntrega === 'entregado';
+        coincideEstado = pedidoItem.estadoEntrega === 'pendiente';
+      } else if (this.filtroOperativo === 'entregados' || this.filtroOperativo === 'historial') {
+        coincideEstado = pedidoItem.estadoEntrega === 'entregado';
       }
 
-      return coincideLive && coincideCliente && coincideModalidad && coincideTexto && coincideOperativo;
+      return coincideLive && coincideCliente && coincideModalidad && coincideTexto && coincideEstado;
+    });
+
+    this.apartadosFiltrados = this.solicitudesNoConvertidas.filter((s) => {
+      if (this.filtroModalidadEntrega) return false;
+
+      let coincideLive = true;
+      const sLiveId = String(this.obtenerId(s.liveId) || '');
+      if (this.filtroLiveId === 'directa') {
+        coincideLive = !s.liveId && s.canalOrigen === 'manual';
+      } else if (this.filtroLiveId === 'vitrina') {
+        coincideLive = !s.liveId && s.canalOrigen !== 'live';
+      } else if (this.filtroLiveId === 'todos_live') {
+        coincideLive = Boolean(s.liveId) || s.canalOrigen === 'live';
+      } else if (this.filtroLiveId) {
+        coincideLive = sLiveId === String(this.filtroLiveId);
+      }
+
+      const compLabel = this.normalizar(this.obtenerNombreCompradorApartado(s));
+      let coincideCliente = true;
+      if (this.filtroClienteId) {
+        coincideCliente = Boolean(normClienteSel && compLabel.includes(normClienteSel));
+      }
+
+      const prod = this.normalizar(String(s.productoNombre || ''));
+      const cod = this.normalizar(String(s.productoCodigo || ''));
+      const coincideTexto = !q || prod.includes(q) || cod.includes(q) || compLabel.includes(q);
+
+      let coincideEstado = true;
+      if (this.filtroEstadoComercial) {
+        switch (this.filtroEstadoComercial) {
+          case 'reservado':
+            coincideEstado =
+              (s.estado === 'pendiente' || s.estado === 'confirmada') &&
+              !s.compradorConfirmadoEn;
+            break;
+          case 'confirmado_comprador':
+            coincideEstado =
+              (s.estado === 'confirmada' && Boolean(s.compradorConfirmadoEn)) ||
+              s.estado === 'comprobante_en_revision' ||
+              s.estado === 'comprobante_rechazado';
+            break;
+          case 'pendiente_pago':
+            coincideEstado = [
+              'confirmada',
+              'comprobante_en_revision',
+              'comprobante_rechazado',
+            ].includes(s.estado);
+            break;
+          case 'pagado':
+            coincideEstado = s.estado === 'pagada';
+            break;
+          case 'por_entregar':
+          case 'entregado':
+            coincideEstado = false;
+            break;
+          case 'cancelado':
+            coincideEstado = s.estado === 'cancelada' || s.estado === 'rechazada';
+            break;
+          case 'vencido':
+            coincideEstado = s.estado === 'expirada';
+            break;
+        }
+      } else if (this.filtroOperativo === '' || this.filtroOperativo === 'apartados') {
+        coincideEstado = [
+          'pendiente',
+          'confirmada',
+          'comprobante_en_revision',
+          'comprobante_rechazado',
+        ].includes(s.estado);
+      } else if (this.filtroOperativo === 'por-cobrar') {
+        coincideEstado = [
+          'confirmada',
+          'comprobante_en_revision',
+          'comprobante_rechazado',
+        ].includes(s.estado);
+      } else if (this.filtroOperativo === 'por-entregar' || this.filtroOperativo === 'entregados') {
+        coincideEstado = false;
+      } else if (this.filtroOperativo === 'historial') {
+        coincideEstado = ['cancelada', 'expirada', 'rechazada'].includes(s.estado);
+      }
+
+      return coincideLive && coincideCliente && coincideTexto && coincideEstado;
     });
 
     if (reiniciarPagina) {
@@ -1920,6 +2525,7 @@ export class Pedidos implements OnInit {
     this.filtroModalidadEntrega = '';
     this.filtroProducto = '';
     this.filtroOperativo = '';
+    this.filtroEstadoComercial = '';
     this.filtrarPedidos(true);
   }
 

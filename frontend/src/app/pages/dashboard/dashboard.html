@@ -542,7 +542,7 @@
               [attr.title]="pt.etiqueta + ': L ' + formatearMonto(pt.monto) + ' (' + pt.pedidos + ' ' + plural(pt.pedidos, 'pedido', 'pedidos') + ')'"
               [attr.aria-label]="'Ver resumen de ' + pt.etiqueta + ': L ' + formatearMonto(pt.monto) + ', ' + pt.pedidos + ' ' + plural(pt.pedidos, 'pedido', 'pedidos')"
             >
-              <span class="sales-bar__value">L {{ pt.monto.toLocaleString('en-US', { maximumFractionDigits: 0 }) }}</span>
+              <span class="sales-bar__value">L {{ pt.monto.toLocaleString('es-HN', { maximumFractionDigits: 0 }) }}</span>
               <span class="sales-bar__track">
                 <span class="sales-bar__fill" [style.height.%]="alturaBarra(pt.monto)"></span>
               </span>

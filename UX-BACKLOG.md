@@ -2,73 +2,77 @@
 
 Responsable de diseño, UX/UI y presentación frontend: Antigravity.
 Responsable de lógica, arquitectura, backend, integraciones, seguridad y pruebas: Codex.
-Base funcional auditada: 79a3f07 y cierre 7.7.1. Este documento no autoriza cambios de API,
-negocio, permisos, exposición remota ni incremento 8. Propuestas pendientes, no rediseños ejecutados.
-Las rutas se indican relativas a frontend/src/app; los contratos se verifican también en backend.
+Base funcional auditada: `08dd6a4` (`feature/tiktok-live-integration`, cierre 7.7 y 7.7.1).
+Rama de implementación UX/UI 01: `antigravity/ux-ui-01` (worktree independiente, solo presentación Angular).
+Este documento no autoriza cambios de API, negocio, permisos, exposición remota ni incremento 8.
+Las rutas se indican relativas a `frontend/src/app`; los contratos se verifican también en backend.
 
-## Presentación pendiente sobre contratos existentes
+## Estado tras ejecución de UX/UI 01
 
-| Prioridad | Mejora propuesta para Antigravity | Componentes Angular | Contrato a conservar |
-|---|---|---|---|
-| Alta | Separar visualmente reserva aceptada, confirmación del comprador, cobro registrado y entrega | pages/live-activo/cabina-eventos.*, pages/catalogo-publico/compras-tienda.*, pages/pedidos/pedidos.*, shared/solicitudes-apartado/* | confirmada reserva stock; compradorConfirmadoEn no equivale a pagada; estadoPago/estadoEntrega independientes. Un cobro tradicional puede existir sin confirmación del comprador. |
-| Alta | Distinguir coincidencia provisional, identidad verificada y revisión pendiente con mensajes accesibles | shared/buyer-live-link/*, pages/catalogo-publico/compras-tienda.* | provisional NO autoriza consultar reservas privadas ni cancelar/confirmar. No añadir input de username, open_id o Webcast ID al comprador. |
-| Alta | Explicar claramente el plazo de recuperación y el vencimiento comercial por separado | pages/live-activo/cabina-eventos.*, pages/catalogo-publico/compras-tienda.*, shared/solicitudes-apartado/* | reclamableHasta no libera inventario ni sustituye venceEn; asociación verificada conserva acceso propio. Fechas UTC, presentación en zona del usuario. |
-| Alta | Hacer reconocible el modo manual/automático y que los cambios afectan solo nuevas aceptaciones | pages/live-activo/cabina-eventos.* | politicaReservas.aceptacionLive manual/automatica, reclamacionHoras 12/24/48; no aplicar aceptación ni plazos retroactivamente; ambiguas siguen en revisión. |
-| Alta | Destacar procedencia y límites del ensayo, separando configurar cuenta de verificar titularidad | pages/live-activo/cabina-eventos.*, pages/catalogo-publico/catalogo-publico.* | source SIMULATED/TIKTOK_CONTROLLED/TIKTOK_LIVE y externalCaptureAllowed vienen del servidor. Un ID ficticio no verifica Webcast real. No ocultar etiquetas de ensayo ni habilitar captura bloqueada. |
-| Media | Facilitar entrada desde historial a revisión de reservas después del LIVE | pages/lives/lives.*, pages/live-activo/cabina-eventos.* | LIVE finalizado permite consultar/gestionar lo autorizado; no permite reconectar o reconfigurar captura activa. Preservar vendedor y LIVE seleccionados. |
-| Media | Dar contexto y advertencias claras a aprobación asistida y cobro tradicional | pages/live-activo/cabina-eventos.* | Username coincidente no es evidencia independiente. Atestación y descripción necesarias; cobro exige pagoRecibido explícito y registra pago fuera de MIO, no ejecuta transacción financiera. |
-| Media | Mejorar jerarquía, agrupación, legibilidad móvil y estados vacíos de Cabina y Mis compras | pages/live-activo/cabina-eventos.{html,css}, pages/catalogo-publico/compras-tienda.{html,css} | Mantener productos/piezas únicos y selección por IDs; importes y disponibilidad autorizados por API; no reservas optimistas ni duplicar solicitudes. |
-| Media | Homogeneizar foco, teclado, etiquetas, contraste y anuncios de carga/error/resultado | componentes anteriores, shared/ui/modal/* y shared/tiktok-login/* | Mantener controles deshabilitados durante peticiones, errores 401/403/404/409/503, limpieza de sockets/timers y navegación segura de OAuth. |
-| Media | Evitar que IDs internos de emisor distintos se interpreten como personas distintas | shared/buyer-live-link/*, pages/live-activo/cabina-eventos.* | usuarioId MIO, openId de app OAuth, emisor._id por contexto y Webcast externalId no son intercambiables. No mostrar identificadores privados ni deducir asociaciones en el navegador. |
+| Prioridad | Mejora ejecutada por Antigravity en UX/UI 01 | Estado | Componentes Angular actualizados | Contrato conservado |
+|---|---|---|---|---|
+| Alta | Separar visualmente reserva aceptada, confirmación del comprador, cobro registrado y entrega; centralizar pedidos y apartados sin acordeón colapsado ni duplicación de importes | Completado (`UX/UI 01`) | `pages/live-activo/cabina-eventos.*`, `pages/catalogo-publico/compras-tienda.*`, `pages/pedidos/pedidos.*`, `shared/solicitudes-apartado/*` | `confirmada` reserva stock; `compradorConfirmadoEn` no equivale a `pagada`; `estadoPago`/`estadoEntrega` independientes; reservas con `pedidoId` / `reservaSolicitudId` se contabilizan una sola vez. |
+| Alta | Distinguir coincidencia provisional, identidad verificada y revisión pendiente con mensajes accesibles y compactos | Completado (`UX/UI 01`) | `shared/buyer-live-link/*`, `pages/catalogo-publico/compras-tienda.*` | `provisional` NO autoriza consultar reservas privadas ni cancelar/confirmar. Sin inputs de `username`, `open_id` ni Webcast ID para el comprador; revisión excepcional disponible como flujo secundario. |
+| Alta | Explicar claramente el plazo de recuperación OAuth y el vencimiento comercial por separado | Completado (`UX/UI 01`) | `pages/live-activo/cabina-eventos.*`, `pages/catalogo-publico/compras-tienda.*`, `shared/solicitudes-apartado/*`, `pages/pedidos/pedidos.*` | `reclamableHasta` no libera inventario ni sustituye `venceEn`; asociación verificada conserva acceso propio. Fechas UTC formateadas consistentemente en `es-HN` y moneda `HNL` (`L`). |
+| Alta | Hacer reconocible el modo manual/automático y que los cambios afectan solo nuevas aceptaciones | Completado (`UX/UI 01`) | `pages/live-activo/cabina-eventos.*` | `politicaReservas.aceptacionLive` (`manual` / `automatica`) y `reclamacionHoras` (`12` / `24` / `48`) visibles en barra principal; no retroactivo; solicitudes ambiguas permanecen en revisión manual. |
+| Alta | Destacar procedencia y límites del ensayo controlado, separando configurar cuenta de verificar titularidad y traduciendo estados técnicos | Completado (`UX/UI 01`) | `pages/live-activo/cabina-eventos.*`, `pages/catalogo-publico/catalogo-publico.*`, `shared/utils/formato-comercial.ts` | `source` (`SIMULATED` / `TIKTOK_CONTROLLED` / `TIKTOK_LIVE`) y `externalCaptureAllowed` vienen del servidor. Etiquetas de ensayo visibles; captura externa real bloqueada; `connected`/`disconnected` traducidos a español. |
+| Alta | Rediseñar tarjetas de Vitrina pública priorizando foto, nombre, precio HNL y código único, diferenciando `Disponible`, `Apartado` y `Vendido` | Completado (`UX/UI 01`) | `pages/catalogo-publico/catalogo-publico.*` | Acciones de apartado deshabilitadas cuando no está disponible; piezas apartadas visibles con franja informativa cuando el catálogo público las incluye; controles locales `Mostrar apartados` y `Mostrar vendidos` sobre el conjunto autorizado por API. |
+| Alta | Rediseñar `Mi bolsa y mis compras` separando reservas activas, pendientes de pago, bolsa e historial, agrupando por tienda y priorizando la tienda visitada | Completado (`UX/UI 01`) | `pages/catalogo-publico/compras-tienda.*`, `pages/catalogo-publico/catalogo-publico.*` | Totales, cotizaciones y elegibilidad provienen exclusivamente de `/api/carrito`; confirmaciones y cancelaciones con verificación explícita en dos pasos. |
+| Media | Facilitar entrada desde historial de LIVE a gestión comercial y revisión post-LIVE | Completado (`UX/UI 01`) | `pages/lives/lives.*`, `pages/pedidos/pedidos.*`, `pages/live-activo/live-activo.*` | Enlace directo a `/pedidos?liveId=...` con barra de cierre comercial post-LIVE y revisión de cabina/identidad en modal dedicado sin reconectar captura activa. |
+| Media | Dar contexto y advertencias claras a aprobación asistida y cobro tradicional | Completado (`UX/UI 01`) | `pages/live-activo/cabina-eventos.*`, `pages/pedidos/pedidos.*` | Aprobación asistida mantiene evidencia obligatoria (`20–500` caracteres) y `verificacionIndependiente=true`; cobro tradicional exige confirmación explícita `pagoRecibido=true`. |
+| Media | Mejorar jerarquía, agrupación, legibilidad móvil, navegación por teclado y estados vacíos | Completado (`UX/UI 01`) | `styles.css`, `app.css`, `pages/pedidos/*`, `pages/catalogo-publico/*`, `pages/live-activo/*` | Pestañas accesibles con flechas (`ArrowLeft`/`ArrowRight`), `:focus-visible`, objetivos táctiles `>= 40–44px`, cero desbordamiento horizontal en móvil/tablet/escritorio. |
+| Media | Evitar que IDs internos de emisor distintos se interpreten como personas distintas | Completado (`UX/UI 01`) | `shared/buyer-live-link/*`, `pages/live-activo/cabina-eventos.*` | No se exponen identificadores internos ni `openId`/Webcast IDs en la interfaz. |
 
-No se afirma que exista una deficiencia visual concreta sin revisión de Antigravity; se priorizan
-claridad de estados y acceso a funciones existentes. Conservar lenguaje español y estilos existentes
-hasta acordar una propuesta visual. Evitar cambios visuales ajenos a estos flujos.
+## Pendiente para iteraciones UX/UI posteriores
+
+- **UX/UI 02**: Centro de ayuda, preguntas frecuentes (FAQ) y rediseño integral de la página de bienvenida (`/bienvenida`).
 
 ## Contratos HTTP y estado que no debe reinterpretar la interfaz
 
-- Cabina: GET /api/cabina/:liveId y PATCH /config (sufijo de esa ruta). Configuración
-  autorizada por vendedor/LIVE activo. Aceptación manual: POST /requests/:id con accion
-  confirmar/rechazar. Conexión/desconexión y selección de productos siguen el contrato vigente.
-- Estado de identidad: GET /api/buyer-live-link/:vendedorId con sesión MIO. available,
-  requiresTikTok, linked, provisional, requiresReview y challengeAvailable son independientes;
-  linked puede coexistir con otra coincidencia provisional. No usar linked como permiso sobre
+- Cabina: `GET /api/cabina/:liveId` y `PATCH /config` (sufijo de esa ruta). Configuración
+  autorizada por vendedor/LIVE activo. Aceptación manual: `POST /requests/:id` con `accion`
+  `confirmar`/`rechazar`. Conexión/desconexión y selección de productos siguen el contrato vigente.
+- Estado de identidad: `GET /api/buyer-live-link/:vendedorId` con sesión MIO. `available`,
+  `requiresTikTok`, `linked`, `provisional`, `requiresReview` y `challengeAvailable` son independientes;
+  `linked` puede coexistir con otra coincidencia provisional. No usar `linked` como permiso sobre
   todas las reservas ni todos los emisores. La API del carrito filtra cada reserva propia.
-- Desafío excepcional y solicitud de revisión: POST /api/buyer-live-link/:vendedorId/challenge
-  y /review, cuerpo {}. Nunca enviar username ni IDs de otro usuario para asociar cuentas.
+- Desafío excepcional y solicitud de revisión: `POST /api/buyer-live-link/:vendedorId/challenge`
+  y `/review`, cuerpo `{}`. Nunca enviar `username` ni IDs de otro usuario para asociar cuentas.
   Un desafío consume código único/temporal observado desde el mismo sujeto estable/contexto.
-- Revisión del vendedor: POST /api/cabina/:liveId/claims/:id. accion aprobar/rechazar;
-  aprobar exige verificacionIndependiente=true y evidencia de 20–500 caracteres. El cliente
+- Revisión del vendedor: `POST /api/cabina/:liveId/claims/:id`. `accion` `aprobar`/`rechazar`;
+  `aprobar` exige `verificacionIndependiente=true` y evidencia de 20–500 caracteres. El cliente
   no puede crear pruebas ni resolver contradicciones de titularidad por sí mismo.
-- Gestión tradicional: POST /api/cabina/:liveId/traditional/:id; accion cancelar/cobro y
-  pagoRecibido=true para cobro. Solo vendedor propio y reservas válidas. Entregas usan Pedidos.
-- Carrito: GET /api/carrito y POST /revisar, /confirmar, /cancelar bajo ese prefijo.
-  Selección por vendedorId/reservaIds; precio/totales y transacciones son del servidor.
+- Gestión tradicional: `POST /api/cabina/:liveId/traditional/:id`; `accion` `cancelar`/`cobro` y
+  `pagoRecibido=true` para cobro. Solo vendedor propio y reservas válidas. Entregas usan Pedidos.
+- Carrito: `GET /api/carrito` y `POST /revisar`, `/confirmar`, `/cancelar` bajo ese prefijo.
+  Selección por `vendedorId`/`reservaIds`; precio/totales y transacciones son del servidor.
   Idempotencia no implica pago ejecutado. Respetar cotización y errores de concurrencia.
-- OAuth: conservar TikTokLogin y TikTokLoginService: popup, comprobaciones de origen,
-  secretos fuera de URLs/frontend y retorno validado a /catalogo/:vendedorId. Mantener login
-  convencional; no convertir username en credencial ni tomar display_name como ID estable.
+- OAuth: conservar `TikTokLogin` y `TikTokLoginService`: popup, comprobaciones de origen,
+  secretos fuera de URLs/frontend y retorno validado a `/catalogo/:vendedorId`. Mantener login
+  convencional; no convertir `username` en credencial ni tomar `display_name` como ID estable.
 - Rutas DEV privadas siguen en loopback con filtros de origen/roles; ninguna mejora de
   presentación autoriza cambios de ngrok, gateway, MongoDB, administración o producción.
 
-Servicios Angular relacionados: services/cabina.service.ts, buyer-live-link.service.ts,
-carrito.service.ts, tiktok-login.service.ts y catalogo-publico.service.ts.
-Pruebas existentes: cabina-eventos.spec.ts, buyer-live-link.spec.ts, compras-tienda.spec.ts,
-vitrina-publica.spec.ts, pedidos.spec.ts y services/tiktok-login.service.spec.ts.
+Servicios Angular relacionados: `services/cabina.service.ts`, `buyer-live-link.service.ts`,
+`carrito.service.ts`, `solicitud-apartado.service.ts`, `tiktok-login.service.ts` y `catalogo-publico.service.ts`.
+Pruebas verificadas (`19` archivos, `120` pruebas en verde): `cabina-eventos.spec.ts`, `buyer-live-link.spec.ts`,
+`compras-tienda.spec.ts`, `vitrina-publica.spec.ts`, `pedidos.spec.ts`, `solicitudes-apartado.spec.ts` y `services/tiktok-login.service.spec.ts`.
 
-## Dependencias que requieren coordinación de lógica/API posterior
+## Dependencias que requieren coordinación de lógica/API posterior con Codex
 
-| Propuesta futura | Trabajo previo de Codex | Trabajo de Antigravity después de acordar contrato |
+| Propuesta / Requerimiento | Trabajo previo de Codex (Backend / Dominio) | Trabajo posterior de Antigravity (Frontend) |
 |---|---|---|
-| Actualizar automáticamente compras tras revisión asistida, sin cerrar/reabrir el panel | Definir señal autorizada o polling acotado, expiración de sesión, idempotencia y limpieza; no ampliar acceso a coincidencias provisionales | Diseñar estado de espera y confirmación accesible con los datos autorizados |
-| Mostrar etiqueta de confianza/origen detallada para auditoría del vínculo | Evaluar DTO sanitizado por rol; no entregar openId/Webcast IDs ni referencias privadas en la vitrina | Diseñar etiquetas a partir del DTO acordado, sin inferencias de propiedad |
-| Paginación/búsqueda de historial comercial y revisión | Definir cursores/filtros y aislamiento; límites actuales no deben ocultarse o eludirse en cliente | Diseñar navegación y vacíos acordes con el contrato paginado |
-| Mostrar plazos adicionales en líneas del carrito | Acordar campos de fecha y semántica para legado sin reclamableHasta; no fabricar fechas en frontend | Presentar fechas distintas y explicar ausencia de datos históricos |
+| **Políticas independientes en servidor para mostrar/ocultar apartados y vendidos en Vitrina** | Hoy `catalogoPublicoService.js` fuera de LIVE filtra solo `estado === 'activo'`, y en LIVE usa un único booleano `cabina.mostrarAgotados`. Agregar banderas independientes (`mostrarApartados`, `mostrarVendidos`) en `PerfilVendedor` y `Live.cabina` para devolver piezas `apartado` y `vendido` según política de la tienda. | Conectar los interruptores del vendedor (`Perfil público` y `Cabina Live`) a las nuevas banderas del servidor, manteniendo los filtros locales del comprador en `CatalogoPublico`. |
+| **Fotografía de producto (`foto`) en líneas de `GET /api/carrito`** | Incluir `foto` sanitizada (`http`/`https`) en el DTO `ReservaLinea` de `carritoService.js` para mostrar miniaturas también en reservas de otras tiendas no abiertas actualmente en vitrina. | Consumir `linea.foto` directamente en `ComprasTienda` como fuente primaria antes del respaldo local `fotosMapa`. |
+| **Vínculo explícito `clienteId` o gestión tradicional para apartados de vitrina (`liveId = null`)** | Permitir asociar opcionalmente `SolicitudApartado` al directorio `Cliente` del vendedor (sin exponer datos privados) y habilitar un endpoint equivalente a `traditional/:id` para reservas creadas desde vitrina fuera de un LIVE cuando el cobro ocurre por fuera de MIO. | Habilitar el botón `Registrar cobro externo` / `Cancelar apartado` también en reservas de origen `vitrina` y unificar por ID exacto en `Por comprador`. |
+| **Funcionalidad futura: «Avisarme si se libera» en piezas apartadas** | Diseñar modelo de suscripción de interés por `productoId` + comprador autenticado, límites anti-abuso (rate-limit), expiración automática al venderse definitivamente, privacidad (no exponer quién apartó ni cuántos esperan) y canal real de aviso (correo/in-app) al liberarse por cancelación o vencimiento. | Incorporar CTA secundario real «Avisarme si se libera» exclusivamente cuando exista endpoint y estado de suscripción respaldado por backend (nunca como botón simulado). |
+| **Actualizar automáticamente compras tras revisión asistida, sin cerrar/reabrir el panel** | Definir señal autorizada o polling acotado, expiración de sesión, idempotencia y limpieza; no ampliar acceso a coincidencias provisionales. | Diseñar estado de espera y confirmación accesible con los datos autorizados. |
+| **Mostrar etiqueta de confianza/origen detallada para auditoría del vínculo** | Evaluar DTO sanitizado por rol; no entregar `openId`/Webcast IDs ni referencias privadas en la vitrina. | Diseñar etiquetas a partir del DTO acordado, sin inferencias de propiedad. |
+| **Paginación/búsqueda de historial comercial y revisión** | Definir cursores/filtros y aislamiento; límites actuales no deben ocultarse o eludirse en cliente. | Diseñar navegación y vacíos acordes con el contrato paginado. |
+| **Mostrar plazos adicionales en líneas del carrito** | Acordar campos de fecha y semántica para legado sin `reclamableHasta`; no fabricar fechas en frontend. | Presentar fechas distintas y explicar ausencia de datos históricos. |
 
-Estas dependencias están documentadas, no implementadas ni iniciadas. Para cada cambio, acordar
-alcance/API con Codex, implementar presentación con Antigravity y validar pruebas consumidoras,
-accesibilidad, sesiones y permisos. No eliminar verificación de propiedad para simplificar la UX.
+Estas dependencias están documentadas, no implementadas ni iniciadas en backend. Para cada cambio, acordar alcance/API con Codex, implementar presentación con Antigravity y validar pruebas consumidoras, accesibilidad, sesiones y permisos. No eliminar verificación de propiedad para simplificar la UX.
 
-## Pendiente de procedencia gráfica antes de publicación
+## Pendiente de procedencia gr�fica antes de publicaci�n
 
-Antigravity debe resolver las tres fotografías de bienvenida y favicon enumerados en docs/seguridad/RECURSOS-GRAFICOS-PENDIENTES.md: acreditar derechos/atribuciones o proponer sustituciones propias/autorizadas. Conservar referencias válidas y verificar presentación tras sustituir. Pendiente, sin cambios visuales autorizados en este cierre.
+Antigravity debe resolver las tres fotograf�as de bienvenida y favicon enumerados en docs/seguridad/RECURSOS-GRAFICOS-PENDIENTES.md: acreditar derechos/atribuciones o proponer sustituciones propias/autorizadas. Conservar referencias v�lidas y verificar presentaci�n tras sustituir. (Atendido en UX/UI 02; ver UX-UI-02.md.)

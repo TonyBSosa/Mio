@@ -743,7 +743,7 @@ export class LiveActivo implements OnInit {
 
   formatearMonto(valor: number): string {
     const numero = Number(valor) || 0;
-    return numero.toLocaleString('en-US', {
+    return numero.toLocaleString('es-HN', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });

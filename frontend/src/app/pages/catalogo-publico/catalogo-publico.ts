@@ -1,11 +1,18 @@
 import { TikTokLogin } from '../../shared/tiktok-login/tiktok-login';
-import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  HostListener,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import { CatalogoPublicoService } from '../../services/catalogo-publico.service';
-import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
+import { BadgeTone, StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
 import { AuthService } from '../../services/auth.service';
 import { SolicitudApartadoService } from '../../services/solicitud-apartado.service';
 import { ToastService } from '../../services/toast.service';
@@ -13,6 +20,7 @@ import { ComprasTienda } from './compras-tienda';
 import { ModalComponent } from '../../shared/ui/modal/modal';
 import { environment } from '../../../environments/environment';
 import { BolsaVisitaService } from '../../services/bolsa-visita.service';
+import { formatearMontoEsHn } from '../../shared/utils/formato-comercial';
 
 @Component({
   selector: 'app-catalogo-publico',
@@ -32,6 +40,8 @@ export class CatalogoPublico implements OnInit {
   filtroProducto = '';
   filtroCategoria = '';
   filtroPrecioMaximo: any = '';
+  mostrarApartados = true;
+  mostrarVendidos = true;
   filtrosAbiertos = false;
   private readonly toast = inject(ToastService);
   private _mensaje = '';
@@ -86,6 +96,19 @@ export class CatalogoPublico implements OnInit {
       if (document.visibilityState === 'visible' && !this.refreshing && !this.cargando) this.cargarCatalogo(true);
     }, 5000);
     this.destroyRef.onDestroy(() => clearInterval(poll));
+  }
+
+  @HostListener('document:visibilitychange')
+  onVisibilityRefresh() {
+    if (
+      typeof document !== 'undefined' &&
+      document.visibilityState === 'visible' &&
+      this.vendedorId &&
+      !this.refreshing &&
+      !this.cargando
+    ) {
+      this.cargarCatalogo(true);
+    }
   }
 
   cargarCatalogo(silencioso = false) {
@@ -151,8 +174,79 @@ export class CatalogoPublico implements OnInit {
     this.detectorCambios.detectChanges();
   }
 
+  estadoDisponibilidadProducto(producto: any): 'disponible' | 'apartado' | 'vendido' {
+    const disp = String(producto?.disponibilidad || '').toLowerCase();
+    const est = String(producto?.estado || '').toLowerCase();
+    if (disp === 'vendida' || disp === 'vendido' || est === 'vendido') {
+      return 'vendido';
+    }
+    if (
+      disp === 'reservada' ||
+      disp === 'asignada_pedido' ||
+      disp === 'bloqueada_revision' ||
+      est === 'apartado' ||
+      producto?.disponible === false
+    ) {
+      return 'apartado';
+    }
+    return 'disponible';
+  }
+
+  esProductoDisponible(producto: any): boolean {
+    return (
+      this.estadoDisponibilidadProducto(producto) === 'disponible' &&
+      producto?.estado === 'activo'
+    );
+  }
+
+  etiquetaEstadoProducto(producto: any): string {
+    const estado = this.estadoDisponibilidadProducto(producto);
+    if (estado === 'vendido') return 'Vendido';
+    if (estado === 'apartado') return 'Apartado';
+    return 'Disponible';
+  }
+
+  tonoEstadoProducto(producto: any): BadgeTone {
+    const estado = this.estadoDisponibilidadProducto(producto);
+    if (estado === 'vendido') return 'neutral';
+    if (estado === 'apartado') return 'warning';
+    return 'success';
+  }
+
+  get conteoApartadosCatalogo(): number {
+    return this.productos.filter((p) => this.estadoDisponibilidadProducto(p) === 'apartado').length;
+  }
+
+  get conteoVendidosCatalogo(): number {
+    return this.productos.filter((p) => this.estadoDisponibilidadProducto(p) === 'vendido').length;
+  }
+
+  get conteoDisponiblesCatalogo(): number {
+    return this.productos.filter((p) => this.estadoDisponibilidadProducto(p) === 'disponible').length;
+  }
+
+  get fotosPorProducto(): Record<string, string> {
+    const mapa: Record<string, string> = {};
+    for (const p of this.productos) {
+      if (p?._id && this.tieneFotoValida(p)) {
+        mapa[String(p._id)] = this.obtenerFotoProducto(p);
+      }
+    }
+    return mapa;
+  }
+
+  formatearPrecio(valor: any): string {
+    return formatearMontoEsHn(valor);
+  }
+
   solicitarApartado(producto: any) {
-    if (this.guardandoSolicitud || producto.estado !== 'activo' || producto.permiteSolicitud === false) return;
+    if (
+      this.guardandoSolicitud ||
+      !this.esProductoDisponible(producto) ||
+      producto.permiteSolicitud === false
+    ) {
+      return;
+    }
     this.errorSolicitud = '';
     if (!this.auth.estaAutenticado()) {
       this.router.navigate(['/login'], { queryParams: { volver: this.regresoAlProducto(producto) } });
@@ -172,7 +266,7 @@ export class CatalogoPublico implements OnInit {
 
   confirmarSolicitud() {
     const producto = this.productoSolicitud;
-    if (!producto || this.guardandoSolicitud || !this.puedeConfirmarSolicitud() || producto.estado !== 'activo' || producto.permiteSolicitud === false) return;
+    if (!producto || this.guardandoSolicitud || !this.puedeConfirmarSolicitud() || !this.esProductoDisponible(producto) || producto.permiteSolicitud === false) return;
     this.guardandoSolicitud = true;
     this.errorSolicitud = '';
     this.solicitudes.crear(producto._id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -181,6 +275,7 @@ export class CatalogoPublico implements OnInit {
         this.bolsa.delete(producto._id);
         this.productoSolicitud = null;
         this.guardandoSolicitud = false;
+        this.toast.exito('Solicitud de apartado enviada a la tienda.');
         this.detectorCambios.detectChanges();
       },
       error: error => {
@@ -195,7 +290,15 @@ export class CatalogoPublico implements OnInit {
   private regresoAlProducto(producto: any) {
     return `/catalogo/${this.vendedorId}?producto=${producto._id}`;
   }
-  agregarBolsa(producto: any) { if (producto.permiteSolicitud !== false && producto.estado === 'activo') this.bolsa.add(producto._id); }
+  agregarBolsa(producto: any) {
+    if (producto.permiteSolicitud !== false && this.esProductoDisponible(producto)) {
+      if (this.bolsa.has(producto._id)) {
+        this.bolsa.delete(producto._id);
+      } else {
+        this.bolsa.add(producto._id);
+      }
+    }
+  }
   get productosBolsa() { return [...this.bolsa].map(id => this.productos.find(p => p._id === id) || { _id: id, permiteSolicitud: false }); }
   abrirCompras() {
     if (!this.auth.estaAutenticado()) {
@@ -203,6 +306,10 @@ export class CatalogoPublico implements OnInit {
     }
     if (this.auth.getRol() !== 'cliente') { this.error = 'Inicia sesión con una cuenta de comprador para consultar tus compras.'; return; }
     this.comprasAbiertas = true;
+  }
+  cerrarCompras() {
+    this.comprasAbiertas = false;
+    this.cargarCatalogo(true);
   }
   solicitarDesdeBolsa(producto: any) { this.comprasAbiertas = false; this.solicitarApartado(producto); }
   get asistenciaUrl() {
@@ -218,6 +325,10 @@ export class CatalogoPublico implements OnInit {
     const precioMaximo = Number(this.filtroPrecioMaximo);
 
     this.productosFiltrados = this.productos.filter((producto) => {
+      const estadoVis = this.estadoDisponibilidadProducto(producto);
+      if (estadoVis === 'apartado' && !this.mostrarApartados) return false;
+      if (estadoVis === 'vendido' && !this.mostrarVendidos) return false;
+
       const codigo = String(producto.codigo || '').toLowerCase();
       const nombre = String(producto.nombre || '').toLowerCase();
       const descripcion = String(producto.descripcion || '').toLowerCase();
@@ -252,6 +363,8 @@ export class CatalogoPublico implements OnInit {
     return Boolean(
       this.filtroProducto.trim() ||
         this.filtroCategoria ||
+        !this.mostrarApartados ||
+        !this.mostrarVendidos ||
         (this.filtroPrecioMaximo !== '' && this.filtroPrecioMaximo !== null),
     );
   }
@@ -260,6 +373,8 @@ export class CatalogoPublico implements OnInit {
     this.filtroProducto = '';
     this.filtroCategoria = '';
     this.filtroPrecioMaximo = '';
+    this.mostrarApartados = true;
+    this.mostrarVendidos = true;
     this.filtrarProductos();
   }
 

@@ -9,9 +9,19 @@ export interface SolicitudApartado {
   productoId: string;
   productoNombre: string;
   productoCodigo: string;
+  compradorId?: string;
   compradorNombre: string;
+  usernameObservado?: string;
   tiendaNombre: string;
+  liveId?: string;
+  canalOrigen?: 'manual' | 'vitrina' | 'live';
   estado: 'pendiente' | 'confirmada' | 'rechazada' | 'expirada' | 'comprobante_en_revision' | 'comprobante_rechazado' | 'pagada' | 'cancelada';
+  compradorConfirmadoEn?: string | null;
+  confirmacionCompraId?: string | null;
+  canceladoEn?: string;
+  aceptacionModo?: 'manual' | 'automatica';
+  reclamacionHoras?: 12 | 24 | 48;
+  reclamableHasta?: string;
   precioRegistrado?: number;
   precioConfirmado?: number;
   confirmadoEn?: string;
@@ -23,8 +33,11 @@ export interface SolicitudApartado {
   inventarioLiberado?: boolean;
   calculadoEn?: string;
   tiempoRestanteSegundos?: number | null;
+  comprobanteRecibidoEn?: string;
+  comprobanteActualId?: string;
   corregirHasta?: string;
   pagadoEn?: string;
+  pedidoId?: string;
   estadoEntrega?: 'pendiente' | 'entregado';
   planEntrega?: {
     tipo: 'local' | 'zona_comun' | 'punto_comun' | 'encomienda';

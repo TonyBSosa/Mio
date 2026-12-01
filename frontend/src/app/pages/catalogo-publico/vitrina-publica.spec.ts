@@ -28,4 +28,18 @@ describe('Vitrina pública integrada',()=>{
   it('pausa permanece distinta de finalización y no inventa enlaces LIVE',()=>{response.operacionLive={estado:'pausado',source:'SIMULATED',catalogo:'completo',canales:'chat'};const f=create();expect(f.nativeElement.textContent).toContain('PAUSADO');expect(f.nativeElement.textContent).not.toContain('Unirse al Live');});
   it('TikTok sigue desactivado y QR utiliza endpoint local sin terceros',()=>{const f=create();expect(f.componentInstance.qrUrl).toContain('/public/catalogo/s/qr');expect(f.nativeElement.textContent).toContain('TikTok no está habilitado');});
   it('recarga controlada utiliza respuesta nueva y no conserva productos ocultos',()=>{const f=create();response={...response,productos:[]};f.componentInstance.cargarCatalogo(true);expect(f.componentInstance.productosFiltrados.length).toBe(0);expect(f.componentInstance.cargando).toBe(false);});
+  it('muestra Disponible, Apartado y Vendido con controles independientes de visibilidad',()=>{
+    response.productos=[
+      {...p,_id:'p-disp',nombre:'Disponible',codigo:'D-01',disponibilidad:'disponible',disponible:true,estado:'activo',permiteSolicitud:true},
+      {...p,_id:'p-apt',nombre:'Apartado',codigo:'A-01',disponibilidad:'reservada',disponible:false,estado:'apartado',permiteSolicitud:false},
+      {...p,_id:'p-vend',nombre:'Vendido',codigo:'V-01',disponibilidad:'vendida',disponible:false,estado:'vendido',permiteSolicitud:false},
+    ];
+    const f=create(),c=f.componentInstance;
+    expect(f.nativeElement.textContent).toContain('Pieza apartada');
+    expect(f.nativeElement.textContent).toContain('Pieza vendida');
+    c.mostrarApartados=false;c.filtrarProductos();
+    expect(c.productosFiltrados.map(x=>x._id)).toEqual(['p-disp','p-vend']);
+    c.mostrarVendidos=false;c.filtrarProductos();
+    expect(c.productosFiltrados.map(x=>x._id)).toEqual(['p-disp']);
+  });
 });
