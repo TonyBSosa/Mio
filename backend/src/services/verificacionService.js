@@ -11,7 +11,7 @@ const inicial = () => ({ emailVerifiedAt: null, emailVerificationRequired: true,
 async function procesar(email) {
   const horas = config.horas();
   const u = await User.findOne({ email, estado: 'activo', deletedAt: null });
-  if (!credenciales.vigente(u) || u.emailVerifiedAt) return;
+  if (!credenciales.vigente(u) || u.authenticationMode === 'external' || u.emailVerifiedAt) return;
   // Registros abandonados no se borran ni liberan automáticamente.
   if (u.registrationPendingUntil && u.registrationPendingUntil <= new Date()) return;
   const now = new Date(), antes = u.verificationRequest;
@@ -34,7 +34,7 @@ async function pruebaVigente(token) {
   if (typeof token !== 'string' || !/^[a-f0-9]{24}\.[a-f0-9]{64}$/.test(token)) return null;
   const u = await User.findById(token.split('.')[0]);
   const prueba = u?.emailVerification;
-  if (!credenciales.vigente(u) || u.emailVerifiedAt || !prueba || prueba.hash !== hash(token) ||
+  if (!credenciales.vigente(u) || u.authenticationMode === 'external' || u.emailVerifiedAt || !prueba || prueba.hash !== hash(token) ||
       prueba.email !== u.email || (prueba.credentialVersion ?? null) !== credenciales.version(u)) return null;
   if (+prueba.expiresAt <= Date.now()) return null;
   return u;

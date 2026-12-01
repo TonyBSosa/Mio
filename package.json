@@ -1,0 +1,33 @@
+{
+  "name": "mio-dev-integration",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:setup": "node scripts/dev/cli.cjs setup",
+    "dev:start": "node scripts/dev/cli.cjs start",
+    "dev:stop": "node scripts/dev/cli.cjs stop",
+    "dev:status": "node scripts/dev/cli.cjs status",
+    "dev:seed": "node scripts/dev/cli.cjs seed",
+    "dev:reset": "node scripts/dev/cli.cjs reset",
+    "dev:test": "node scripts/dev/test.cjs",
+    "dev:smoke": "node scripts/dev/smoke.cjs",
+    "dev:snapshot": "node scripts/dev/references.cjs",
+    "dev:identity-indexes": "node scripts/dev/identity-indexes.cjs",
+    "dev:reservation-indexes": "node scripts/dev/reservation-indexes.cjs",
+    "dev:demo:carrito": "node scripts/dev/demo-cart.cjs",
+    "dev:demo:live": "node scripts/dev/cabina-demo.cjs",
+    "dev:demo:live:prepare": "node scripts/dev/prepare-cabina.cjs",
+    "dev:smoke:cabina": "node scripts/dev/smoke-cabina.cjs",
+    "dev:demo:buyer:link": "node scripts/dev/link-cabina-buyer.cjs",
+    "dev:smoke:vitrina": "node scripts/dev/smoke-vitrina.cjs",
+    "dev:oauth:prepare": "node scripts/dev/oauth.cjs prepare",
+    "dev:oauth:status": "node scripts/dev/oauth.cjs status",
+    "dev:oauth:off": "node scripts/dev/oauth.cjs off",
+    "dev:smoke:oauth": "node scripts/dev/smoke-oauth.cjs",
+    "dev:demo:academic": "node scripts/dev/cabina-demo.cjs --academic",
+    "dev:demo:academic:prepare": "node scripts/dev/prepare-cabina.cjs --academic",
+    "dev:smoke:academic": "node scripts/dev/smoke-academic.cjs"
+  }
+}

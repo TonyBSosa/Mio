@@ -2,6 +2,11 @@ const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
   {
+    // Ausente = cuenta local histórica. No cambia su identidad ni su verificación.
+    authenticationMode: { type: String, enum: ['local', 'external'], immutable: true,
+      validate: { validator: function (mode) {
+        return mode !== 'external' || (this.rol === 'cliente' && !this.password);
+      }, message: 'Cuenta externa sin contraseña local ni privilegios' } },
     // Sin default en Required: documentos históricos NO se marcan verificados ni nuevos.
     emailVerifiedAt: { type: Date, default: null },
     emailVerificationRequired: Boolean,
@@ -31,17 +36,18 @@ const userSchema = new mongoose.Schema(
       trim: true
     },
 
+    telefono: { type: String, trim: true, maxlength: 40 },
+
     email: {
       type: String,
-      required: true,
-      unique: true,
+      required: function () { return this.authenticationMode !== 'external'; },
       lowercase: true,
       trim: true
     },
 
     password: {
       type: String,
-      required: true,
+      required: function () { return this.authenticationMode !== 'external'; },
       select: false
     },
 
@@ -62,6 +68,10 @@ const userSchema = new mongoose.Schema(
     collection: "usuarios"
   }
 );
+
+// Los documentos externos omiten email; null y cadenas vacías no son correos.
+userSchema.index({ email: 1 }, { unique: true, name: 'email_present_unique',
+  partialFilterExpression: { email: { $type: 'string' } } });
 
 userSchema.set("toJSON", {
   transform: (document, returnedObject) => {

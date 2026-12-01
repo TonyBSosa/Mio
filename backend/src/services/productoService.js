@@ -4,6 +4,12 @@ const { randomBytes } = require("node:crypto");
 const productoRepository = require("../repositories/productoRepository");
 
 const ESTADOS_PRODUCTO = ["activo", "inactivo", "apartado"];
+const validarCamposInventario = datos => {
+  if (['stock', 'cantidad', 'existencias', 'cantidadDisponible', 'cantidadReservada', 'unidadesVendidas',
+    'reservaSolicitudId', 'asignacionPedidoId'].some(campo => datos?.[campo] !== undefined)) {
+    throw crearError(400, 'Las asignaciones y cantidades de inventario no se editan desde productos');
+  }
+};
 
 const crearError = (status, mensaje) => {
   const error = new Error(mensaje);
@@ -59,6 +65,7 @@ const validarEstadoProducto = (estado) => {
 };
 
 const crearProducto = async (data, vendedorId) => {
+  validarCamposInventario(data);
   const { nombre, descripcion, categoria, foto, precio, estado } = data;
   const nombreLimpio = typeof nombre === "string" ? nombre.trim() : "";
 
@@ -104,6 +111,7 @@ const obtenerProductoPorId = async (id, vendedorId) => {
 };
 
 const actualizarProducto = async (id, data, vendedorId) => {
+  validarCamposInventario(data);
   validarIdProducto(id);
 
   const { nombre, descripcion, categoria, foto, precio, estado } = data;

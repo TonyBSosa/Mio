@@ -1,0 +1,29 @@
+{
+  "measuredAt": "2026-11-30T11:39:05.716Z",
+  "frontend": {
+    "info": 0,
+    "low": 2,
+    "moderate": 22,
+    "high": 21,
+    "critical": 3,
+    "total": 48
+  },
+  "frontendBaseline73": {
+    "info": 0,
+    "low": 2,
+    "moderate": 22,
+    "high": 21,
+    "critical": 3,
+    "total": 48
+  },
+  "addedNames": [],
+  "backendProduction": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "forcedUpdates": false
+}

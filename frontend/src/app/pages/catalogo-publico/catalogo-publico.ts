@@ -1,3 +1,4 @@
+import { TikTokLogin } from '../../shared/tiktok-login/tiktok-login';
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -8,10 +9,14 @@ import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge'
 import { AuthService } from '../../services/auth.service';
 import { SolicitudApartadoService } from '../../services/solicitud-apartado.service';
 import { ToastService } from '../../services/toast.service';
+import { ComprasTienda } from './compras-tienda';
+import { ModalComponent } from '../../shared/ui/modal/modal';
+import { environment } from '../../../environments/environment';
+import { BolsaVisitaService } from '../../services/bolsa-visita.service';
 
 @Component({
   selector: 'app-catalogo-publico',
-  imports: [FormsModule, RouterModule, StatusBadgeComponent],
+  imports: [FormsModule, RouterModule, StatusBadgeComponent, ComprasTienda, ModalComponent, TikTokLogin],
   templateUrl: './catalogo-publico.html',
   styleUrl: './catalogo-publico.css',
 })
@@ -48,6 +53,15 @@ export class CatalogoPublico implements OnInit {
   errorSolicitud = '';
   solicitudesEnviadas = new Set<string>();
   fotoLocalError = false;
+  operacionLive: any = null;
+  urlCanonica = '';
+  qrUrl = '';
+  qrAbierto = false;
+  comprasAbiertas = false;
+  bolsa = new Set<string>();
+  private bolsaVisita = inject(BolsaVisitaService);
+  private regresoProcesado = false;
+  private refreshing = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -59,11 +73,22 @@ export class CatalogoPublico implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.vendedorId = this.route.snapshot.paramMap.get('vendedorId') || '';
-    this.cargarCatalogo();
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      const seller = params.get('vendedorId') || '';
+      if (seller !== this.vendedorId) {
+        this.vendedorId = seller; this.bolsa = this.bolsaVisita.deTienda(seller); this.comprasAbiertas = false;
+        this.regresoProcesado = false; this.solicitudesEnviadas.clear(); this.productoSolicitud = null;
+        this.productos = []; this.productosFiltrados = []; this.perfil = null;
+        this.cargarCatalogo();
+      }
+    });
+    const poll = setInterval(() => {
+      if (document.visibilityState === 'visible' && !this.refreshing && !this.cargando) this.cargarCatalogo(true);
+    }, 5000);
+    this.destroyRef.onDestroy(() => clearInterval(poll));
   }
 
-  cargarCatalogo() {
+  cargarCatalogo(silencioso = false) {
     this.mensaje = '';
     this.error = '';
 
@@ -74,24 +99,33 @@ export class CatalogoPublico implements OnInit {
       return;
     }
 
-    this.cargando = true;
+    this.refreshing = true;
+    if (!silencioso) this.cargando = true;
 
-    this.catalogoPublicoService.obtenerCatalogo(this.vendedorId).subscribe({
+    const sellerAtStart = this.vendedorId;
+    this.catalogoPublicoService.obtenerCatalogo(this.vendedorId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (respuesta: any) => {
+        if (sellerAtStart !== this.vendedorId) return;
         this.perfil = respuesta.perfil;
         this.productos = respuesta.productos || [];
         const regreso = this.route.snapshot.queryParamMap.get('producto');
-        const productoRegreso = this.productos.find(p => p._id === regreso && p.estado === 'activo');
+        this.operacionLive = respuesta.operacionLive || null;
+        this.urlCanonica = respuesta.urlCanonica || '';
+        this.qrUrl = `${environment.apiUrl}/public/catalogo/${this.vendedorId}/qr`;
+        const productoRegreso = !this.regresoProcesado && this.productos.find(p => p._id === regreso && p.estado === 'activo' && p.permiteSolicitud !== false);
         if (productoRegreso && this.auth.getRol() === 'cliente') this.productoSolicitud = productoRegreso;
         this.fotosConError.clear();
         this.actualizarCategorias();
         this.filtrarProductos();
         this.lives = respuesta.lives || [];
-        this.liveActivo = this.lives.find((live) => live.estado === 'activo') || null;
+        this.liveActivo = this.lives.find((live) => live.estado === 'activo') || (this.operacionLive?.estado === 'pausado' ? { nombre: 'Transmisión pausada', estado: 'pausado' } : null);
         this.livesProgramados = this.lives.filter(
           (live) => live.estado === 'programado',
         );
         this.cargando = false;
+        this.refreshing = false;
+        if (!this.regresoProcesado && this.route.snapshot.queryParamMap.get('compras') === '1' && this.auth.getRol() === 'cliente') this.comprasAbiertas = true;
+        this.regresoProcesado = true;
         this.detectorCambios.detectChanges();
         if (productoRegreso && this.productoSolicitud) {
           const articulo = document.getElementById(`producto-${productoRegreso._id}`);
@@ -100,9 +134,13 @@ export class CatalogoPublico implements OnInit {
         }
       },
       error: (error) => {
+        if (sellerAtStart !== this.vendedorId) return;
         console.error('Error al cargar catalogo publico', error);
         this.error = error.error?.mensaje || 'Error al cargar catalogo publico';
         this.cargando = false;
+        this.refreshing = false;
+        // Una respuesta fallida no permite seguir mostrando un catálogo posiblemente restringido.
+        if (silencioso) { this.productos = []; this.productosFiltrados = []; this.operacionLive = null; }
         this.detectorCambios.detectChanges();
       },
     });
@@ -114,7 +152,7 @@ export class CatalogoPublico implements OnInit {
   }
 
   solicitarApartado(producto: any) {
-    if (this.guardandoSolicitud || producto.estado !== 'activo') return;
+    if (this.guardandoSolicitud || producto.estado !== 'activo' || producto.permiteSolicitud === false) return;
     this.errorSolicitud = '';
     if (!this.auth.estaAutenticado()) {
       this.router.navigate(['/login'], { queryParams: { volver: this.regresoAlProducto(producto) } });
@@ -134,12 +172,13 @@ export class CatalogoPublico implements OnInit {
 
   confirmarSolicitud() {
     const producto = this.productoSolicitud;
-    if (!producto || this.guardandoSolicitud || !this.puedeConfirmarSolicitud() || producto.estado !== 'activo') return;
+    if (!producto || this.guardandoSolicitud || !this.puedeConfirmarSolicitud() || producto.estado !== 'activo' || producto.permiteSolicitud === false) return;
     this.guardandoSolicitud = true;
     this.errorSolicitud = '';
     this.solicitudes.crear(producto._id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.solicitudesEnviadas.add(producto._id);
+        this.bolsa.delete(producto._id);
         this.productoSolicitud = null;
         this.guardandoSolicitud = false;
         this.detectorCambios.detectChanges();
@@ -155,6 +194,23 @@ export class CatalogoPublico implements OnInit {
 
   private regresoAlProducto(producto: any) {
     return `/catalogo/${this.vendedorId}?producto=${producto._id}`;
+  }
+  agregarBolsa(producto: any) { if (producto.permiteSolicitud !== false && producto.estado === 'activo') this.bolsa.add(producto._id); }
+  get productosBolsa() { return [...this.bolsa].map(id => this.productos.find(p => p._id === id) || { _id: id, permiteSolicitud: false }); }
+  abrirCompras() {
+    if (!this.auth.estaAutenticado()) {
+      this.router.navigate(['/login'], { queryParams: { volver: `/catalogo/${this.vendedorId}?compras=1` } }); return;
+    }
+    if (this.auth.getRol() !== 'cliente') { this.error = 'Inicia sesión con una cuenta de comprador para consultar tus compras.'; return; }
+    this.comprasAbiertas = true;
+  }
+  solicitarDesdeBolsa(producto: any) { this.comprasAbiertas = false; this.solicitarApartado(producto); }
+  get asistenciaUrl() {
+    if (!this.perfil?.whatsapp) return '';
+    try { const u = new URL(this.obtenerEnlaceCanal(this.perfil.whatsapp, 'whatsapp')); if (!['https:', 'http:'].includes(u.protocol)) return '';
+      if (['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'].includes(u.hostname)) u.searchParams.set('text', `Hola, necesito asistencia para revisar mis reservas en ${this.perfil.nombrePublico}.`);
+      return u.href;
+    } catch { return ''; }
   }
 
   filtrarProductos() {

@@ -1,3 +1,4 @@
+import {CabinaEventos} from '../live-activo/cabina-eventos';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -15,7 +16,7 @@ export type FiltroLives = 'todos' | 'proximos' | 'historial';
 @Component({
   selector: 'app-lives',
   imports: [
-    FormsModule,
+    FormsModule, CabinaEventos,
     RouterModule,
     ModalComponent,
     PageHeaderComponent,
@@ -27,6 +28,7 @@ export type FiltroLives = 'todos' | 'proximos' | 'historial';
 })
 export class Lives implements OnInit {
   lives: any[] = [];
+  revisionLiveId='';
 
   live = {
     nombre: '',

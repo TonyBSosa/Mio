@@ -31,6 +31,7 @@
   }
 
   @if (liveActivo) {
+    <mio-cabina-eventos [liveId]="liveActivo._id" (disponibilidadCambiada)="listarProductos()" (estadoCambiado)="liveActivo.estado = $event" />
     <!-- BARRA DE CONTROL DE TRANSMISIÓN (Estado inequívoco + Acciones protegidas) -->
     <section
       class="live-control-strip"

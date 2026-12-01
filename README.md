@@ -1,5 +1,17 @@
 # MIO
 
+> **Worktree de integración MIO-DEV — incremento 7.0.** Arranque aislado: `npm run dev:setup` y `npm run dev:start`, desde `D:\VANGUARDIA\MIO-DEV`. Interfaz: `http://127.0.0.1:4207`. Usa únicamente fixtures y MongoDB propios; TikTok está deshabilitado. Instrucciones, credenciales locales, pruebas, límites y plan siguiente en [INCREMENTO-7.0.md](INCREMENTO-7.0.md). No ejecutar el arranque normal de backend en este worktree.
+
+> **Incremento 7.1 — consolidado localmente antes de 7.2.** Identidades externas y emisores sin registro mediante contratos internos, sin OAuth real ni endpoints ficticios. Preparar índices solo en DEV: `npm run dev:identity-indexes`. Regresión completa: `npm run dev:test`. Modelos, seguridad, resultados y decisiones pendientes en [INCREMENTO-7.1.md](INCREMENTO-7.1.md). Los flags siguen apagados.
+
+> **Incremento 7.2 — consolidado localmente antes de 7.3.** Inventario único para piezas, pedidos, reservas, vencimientos y comprobantes; sin migración cuantitativa. Ver [INCREMENTO-7.2.md](INCREMENTO-7.2.md) y sus contratos. TikTok continúa apagado.
+
+> **Incremento 7.3 — consolidado localmente antes de 7.4.** Solicitudes sin cuenta, recuperación por vínculo verificado y carrito por vendedor sobre reservas existentes. Ver [INCREMENTO-7.3.md](INCREMENTO-7.3.md). No activa OAuth ni TikTok reales.
+
+> **Incremento 7.4 — consolidado localmente antes de 7.5.** Cabina existente con proveedor simulado, inventario y reservas integrados. Ver [INCREMENTO-7.4.md](INCREMENTO-7.4.md). TikTok real sigue bloqueado.
+
+> **Incremento 7.5 — rama de revisión `codex/7.5-vitrina-publica`.** Una sola vitrina con políticas públicas, bolsa de visita y compras verificadas. Vendedor: `http://127.0.0.1:4207/live-activo`; comprador en sesión independiente: `http://localhost:4207/catalogo/507f1f77bcf86cd799439101`. Preparación: `dev:start`, `dev:demo:live`, reinicio DEV y `dev:demo:live:prepare`. Después de aceptar comentarios de ana.demo: `npm run dev:demo:buyer:link` (solo fixture privado). Regresión: `npm run dev:test`; HTTP: `npm run dev:smoke:vitrina`. Instrucciones, datos de acceso privados, límites, capturas y reversión en [INCREMENTO-7.5.md](INCREMENTO-7.5.md). Sin OAuth real, pagos nuevos o implementación de 7.6. Valores predeterminados apagados; demo controlada de ocho horas.
+
 Aplicación web para organizar clientes, piezas únicas y pedidos de tiendas que venden por redes sociales o transmisiones en vivo.
 
 Token de propiedad del curso: `LEARN-CAP-D03DECFA`

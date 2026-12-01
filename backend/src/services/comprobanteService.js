@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const Comprobante = require('../models/comprobante');
 const Solicitud = require('../models/solicitudApartado');
-const Producto = require('../models/productos');
+const inventario = require('./inventarioService');
+const ownership = require('./buyerOwnershipService');
 const Pedido = require('../models/pedidos');
 const Cliente = require('../models/clientes');
 const storage = require('./comprobanteStorage');
@@ -21,14 +22,14 @@ const asegurarIndices = async () => {
 };
 const dto = c => ({ _id: c._id, estado: c.estado, tipo: c.tipo, tamano: c.tamano,
   recibidoEn: c.recibidoEn, revisadoEn: c.revisadoEn, motivo: c.motivo, corregirHasta: c.corregirHasta });
-const filtroPropio = (id, usuario) => {
+const filtroPropio = async (id, usuario, session) => {
   if (typeof id !== 'string' || !/^[a-f\d]{24}$/i.test(id)) throw error(400, 'Identificador inválido.');
-  if (usuario.rol === 'cliente') return { _id: id, compradorId: usuario._id };
+  if (usuario.rol === 'cliente') return { _id: id, ...await ownership.filtroComprador(usuario._id, session, Boolean(session)) };
   if (usuario.rol === 'vendedor') return { _id: id, vendedorId: usuario._id };
   throw error(403, 'No tenés acceso a los comprobantes.');
 };
 const reservaPropia = async (id, usuario) => {
-  const reserva = await Solicitud.findOne(filtroPropio(id, usuario)).lean();
+  const reserva = await Solicitud.findOne(await filtroPropio(id, usuario)).lean();
   if (!reserva) throw error(404, 'Reserva no encontrada.');
   return reserva;
 };
@@ -74,10 +75,10 @@ const subir = async (id, usuario, archivo) => {
   try {
     await storage.subir(clavePrivada, buffer);
     return await mongoose.connection.transaction(async session => {
-      const actual = await Solicitud.findOne(filtroPropio(id, usuario)).session(session).lean();
+      const actual = await Solicitud.findOne(await filtroPropio(id, usuario, session)).session(session).lean();
       const ahora = reloj.ahora();
       if (!actual || !admiteCarga(actual, ahora)) throw error(409, 'El plazo terminó o la reserva cambió durante la carga.');
-      const pieza = await Producto.exists({ _id: actual.productoId, vendedorId: actual.vendedorId, estado: 'apartado', reservaSolicitudId: actual._id }).session(session);
+      const pieza = await inventario.mantieneReserva(actual, session);
       if (!pieza) throw error(409, 'La reserva ya no mantiene el bloqueo del artículo.');
       const recibido = await Comprobante.findOneAndUpdate({ _id, estado: 'preparando', finalizaCargaEn: { $gt: ahora } }, {
         $set: { estado: 'en_revision', recibidoEn: ahora },
@@ -134,7 +135,7 @@ const revisar = async (id, comprobanteId, usuario, accion, motivo) => {
   for (let intento = 0; intento < 3; intento++) {
     try {
       const resultado = await mongoose.connection.transaction(async session => {
-        const reserva = await Solicitud.findOne(filtroPropio(id, usuario)).session(session).lean();
+        const reserva = await Solicitud.findOne(await filtroPropio(id, usuario, session)).session(session).lean();
         const comprobante = await Comprobante.findOne({ _id: comprobanteId, reservaId: id }).session(session).lean();
         if (!reserva || !comprobante) throw error(404, 'Comprobante no encontrado.');
         if (comprobante.estado === 'aprobado' && reserva.estado === 'pagada' && accion === 'aprobar') return dto(comprobante);
@@ -151,20 +152,11 @@ const revisar = async (id, comprobanteId, usuario, accion, motivo) => {
           if (transicion.matchedCount !== 1) throw error(409, 'La reserva ya fue revisada.');
           return dto(rechazado);
         }
-        const pieza = await Producto.exists({ _id: reserva.productoId, vendedorId: usuario._id, estado: 'apartado', reservaSolicitudId: reserva._id }).session(session);
-        if (!pieza || !Number.isFinite(reserva.precioConfirmado)) throw error(409, 'La reserva perdió su bloqueo o no tiene precio confirmado. Requiere revisión.');
-        if (await Pedido.exists({ canceladoEn: null, productoId: reserva.productoId, vendedorId: usuario._id }).session(session)) throw error(409, 'El artículo ya tiene un pedido asociado.');
-        const cliente = await Cliente.findOneAndUpdate({ vendedorId: usuario._id, usuarioId: reserva.compradorId }, { $setOnInsert: {
-          nombre: reserva.compradorNombre, vendedorId: usuario._id, usuarioId: reserva.compradorId,
+        const compradorId = await ownership.usuarioDeReserva(reserva, session);
+        const cliente = await Cliente.findOneAndUpdate({ vendedorId: usuario._id, usuarioId: compradorId }, { $setOnInsert: {
+          nombre: reserva.compradorNombre, vendedorId: usuario._id, usuarioId: compradorId,
         }, $inc: { __v: 1 } }, { session, upsert: true, returnDocument: 'after', runValidators: true });
-        const [pedido] = await Pedido.create([{
-          clienteId: cliente._id, vendedorId: usuario._id, productoId: reserva.productoId,
-          reservaSolicitudId: reserva._id, comprobanteId: comprobante._id,
-          producto: reserva.productoNombre, cantidad: 1, precio: reserva.precioConfirmado,
-          estadoPago: 'pagado', estadoEntrega: 'pendiente',
-        }], { session });
-        const transicion = await Solicitud.updateOne({ _id: id, estado: 'comprobante_en_revision' }, { $set: { estado: 'pagada', pagadoEn: ahora, pedidoId: pedido._id } }, { session, runValidators: true });
-        if (transicion.matchedCount !== 1) throw error(409, 'La reserva ya fue revisada.');
+        await require('./ventaReservaService').registrar(reserva,cliente._id,{comprobanteId:comprobante._id,ahora},session);
         const aprobado = await Comprobante.findOneAndUpdate({ _id: comprobanteId, estado: 'en_revision' }, { $set: { estado: 'aprobado', revisadoEn: ahora, revisadoPor: usuario._id } }, { session, returnDocument: 'after', runValidators: true });
         return dto(aprobado);
       }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } });

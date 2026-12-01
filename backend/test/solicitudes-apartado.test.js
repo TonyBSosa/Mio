@@ -22,7 +22,7 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
     [admin]: { _id: admin, nombre: 'Admin', rol: 'admin', estado: 'activo' },
   };
   t.mock.method(User, 'findById', async id => usuarios[id]);
-  t.mock.method(Sesion, 'exists', async () => true);
+  t.mock.method(Sesion, 'findOne', async () => true);
   let producto = { _id: productoId, vendedorId: vendedor, nombre: 'Blusa', codigo: 'BL-01', estado: 'activo' };
   t.mock.method(repository, 'buscarProducto', async () => producto);
   t.mock.method(repository, 'buscarVendedor', async id => usuarios[id]?.estado === 'activo' ? usuarios[id] : null);
@@ -95,7 +95,7 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
 test('Mongo: índice parcial único y espera de su construcción antes de crear', async t => {
   const indice = Solicitud.schema.indexes().find(([campos]) => campos.compradorId === 1 && campos.productoId === 1);
   assert.equal(indice[1].unique, true);
-  assert.deepEqual(indice[1].partialFilterExpression, { estado: 'pendiente' });
+  assert.deepEqual(indice[1].partialFilterExpression, { compradorId: { $type: 'objectId' }, estado: 'pendiente' });
   let confirmarIndices;
   t.mock.method(Solicitud, 'createIndexes', () => new Promise(resolve => { confirmarIndices = resolve; }));
   const crear = t.mock.method(Solicitud, 'create', async datos => datos);

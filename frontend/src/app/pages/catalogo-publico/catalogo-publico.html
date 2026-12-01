@@ -31,9 +31,10 @@
           <div class="store-title-row">
             <h1>{{ perfil.nombrePublico || 'Catálogo del vendedor' }}</h1>
             <span class="store-count-pill">
-              {{ productos.length }} {{ productos.length === 1 ? 'disponible' : 'disponibles' }}
+              {{ productos.length }} {{ productos.length === 1 ? 'artículo visible' : 'artículos visibles' }}
             </span>
           </div>
+          <div class="buyer-actions"><button class="btn btn-primary btn-small" (click)="abrirCompras()">Consultar mis compras</button><button class="btn btn-secondary btn-small" (click)="abrirCompras()">Mi bolsa · {{ bolsa.size }}</button><button class="btn btn-secondary btn-small" [disabled]="!urlCanonica" (click)="qrAbierto = true">Código QR</button></div>
 
           @if (perfil.descripcion) {
             <p class="store-description">{{ perfil.descripcion }}</p>
@@ -192,12 +193,17 @@
         @if (liveActivo) {
           <section class="catalogo-live-activo" aria-label="Transmisión en vivo actual">
             <div class="catalogo-live-activo__main">
-              <mio-status-badge tone="live" [dot]="true">EN VIVO</mio-status-badge>
+              <mio-status-badge tone="live" [dot]="true">{{ liveActivo.estado === 'pausado' ? 'PAUSADO' : 'LIVE ACTIVO' }}</mio-status-badge>
               <strong>{{ liveActivo.nombre }}</strong>
               @if (liveActivo.descripcion) {
                 <span class="live-desc-inline">· {{ liveActivo.descripcion }}</span>
               }
             </div>
+            @if(operacionLive) { <div class="live-buying"><strong>EXPERIMENTAL · {{ operacionLive.source === 'TIKTOK_CONTROLLED' ? 'CONTROLADO' : operacionLive.source === 'TIKTOK_LIVE' ? 'TIKTOK' : 'PROVEEDOR SIMULADO' }}</strong><p>Comenta «Mío + código» durante el LIVE autorizado. La reserva requiere aceptación del vendedor.</p>
+              @if(operacionLive.destacado; as p) { <p>En presentación: <strong>{{ p.codigo }} · {{ p.nombre }}</strong></p> }
+              @if(operacionLive.catalogo === 'oculto') { <p>El catálogo está oculto durante esta transmisión. Tus reservas siguen disponibles.</p> }
+              @if(operacionLive.canales === 'chat') { <p>Nuevas solicitudes solo desde el chat. Consulta y confirmación de reservas existentes disponibles.</p> }
+              <button class="btn btn-secondary btn-small" (click)="abrirCompras()">Consultar mis compras</button></div> }
 
             @if (perfil.enlaceLive) {
               <a
@@ -238,7 +244,7 @@
     <section class="catalogo-section" aria-labelledby="catalogo-productos-title">
       <div class="catalog-toolbar">
         <div class="catalog-toolbar__left">
-          <h2 id="catalogo-productos-title">Productos disponibles</h2>
+          <h2 id="catalogo-productos-title">Catálogo de la tienda</h2>
 
           @if (categorias.length > 1) {
             <div class="category-chips" role="group" aria-label="Categorías">
@@ -390,7 +396,8 @@
                 }
 
                 <div class="product-card__badges">
-                  <mio-status-badge tone="success">Disponible</mio-status-badge>
+                  <mio-status-badge tone="neutral">{{ producto.disponibilidad || 'disponible' }}</mio-status-badge>
+                  @if(producto.destacado) { <span class="producto-codigo">EN PRESENTACIÓN</span> } @else if(producto.presentado) { <span class="producto-codigo">Presentado anteriormente</span> }
                   @if (producto.codigo) {
                     <span class="producto-codigo">{{ producto.codigo }}</span>
                   }
@@ -436,8 +443,10 @@
                       <button type="button" class="btn-secondary" [disabled]="guardandoSolicitud" (click)="cancelarSolicitud()">Cancelar</button>
                     </div>
                     @if (errorSolicitud) { <a routerLink="/cliente/perfil">Consultar Mis apartados</a> }
-                  } @else if (producto.estado === 'activo') {
+                  } @else if (producto.estado === 'activo' && producto.permiteSolicitud !== false) {
                     <button type="button" class="btn-secondary" [disabled]="guardandoSolicitud" (click)="solicitarApartado(producto)">Solicitar apartado</button>
+                    <button type="button" class="btn-primary" (click)="agregarBolsa(producto)">{{ bolsa.has(producto._id) ? 'En bolsa · sin reserva' : 'Agregar a mi bolsa' }}</button>
+                  } @else { <p>Solicitud no disponible desde la vitrina.</p>
                   }
                 </div>
               </div>
@@ -446,5 +455,8 @@
         </div>
       }
     </section>
+    <details class="buyer-assistance"><summary>¿No encuentras tus reservas?</summary><p>Revisa que hayas iniciado sesión con la cuenta correcta. Una solicitud puede estar pendiente del vendedor, haber vencido o requerir verificación de identidad.</p><p>No recuperamos compras escribiendo un username. Contactar al vendedor no acredita automáticamente la titularidad.</p>@if(asistenciaUrl) { <a [href]="asistenciaUrl" target="_blank" rel="noopener noreferrer">Solicitar asistencia al vendedor por WhatsApp</a> } @else { <p>Esta tienda no ha configurado WhatsApp. Revisa sus canales de contacto.</p> }<app-tiktok-login [volver]="'/catalogo/' + vendedorId + '?compras=1'" /></details>
   }
 </section>
+<mio-compras-tienda [open]="comprasAbiertas" [vendedorId]="vendedorId" [bag]="productosBolsa" (closed)="comprasAbiertas = false" (solicitar)="solicitarDesdeBolsa($event)" (quitar)="bolsa.delete($event)" />
+<mio-modal [open]="qrAbierto" title="QR de esta tienda" subtitle="Enlace canónico público; sin datos de compradores." size="sm" (closed)="qrAbierto = false">@if(qrAbierto && urlCanonica) { <img class="store-qr" [src]="qrUrl" alt="Código QR de la tienda"/><p><a [href]="urlCanonica">{{ urlCanonica }}</a></p><p>En DEV, esta URL loopback solo funciona en el mismo equipo; no es un enlace público para otros teléfonos.</p> }</mio-modal>

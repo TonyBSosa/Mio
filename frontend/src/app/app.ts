@@ -3,6 +3,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from './services/auth.service';
 import { ToastHostComponent } from './shared/ui/toast-host/toast-host';
+import { environment } from '../environments/environment';
 
 const RUTAS_VENDEDOR = new Set([
   '/dashboard',
@@ -36,6 +37,7 @@ const TITULOS_RUTA: Record<string, string> = {
   styleUrls: ['./app.css'],
 })
 export class App implements OnInit, OnDestroy {
+  readonly developmentLabel = (environment as { developmentLabel?: string }).developmentLabel;
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private routerSub?: Subscription;

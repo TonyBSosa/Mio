@@ -1,0 +1,12 @@
+{
+  "baseCommit": "046e105",
+  "backend": {
+    "tests": 50,
+    "passed": 40,
+    "skipped": 10,
+    "failed": 0
+  },
+  "angularPassed": 83,
+  "originalBuildPassed": true,
+  "cssBudgetWarnings": 8
+}

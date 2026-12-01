@@ -24,7 +24,7 @@ const expirarUna = async (id, corte = reloj.ahora()) => {
     else if (producto && String(producto.reservaSolicitudId) === String(solicitud._id)) {
       motivoLiberacion = 'estado_producto_no_apartado';
       if (producto.estado === 'apartado') {
-        const liberado = await repository.liberarProducto(solicitud, session);
+        const liberado = await repository.liberarProducto(solicitud, session, corte);
         if (!liberado) throw Object.assign(new Error('Cambió el bloqueo de inventario. Reintentá la consulta.'), { status: 409 });
         inventarioLiberado = true;
         motivoLiberacion = 'liberado';

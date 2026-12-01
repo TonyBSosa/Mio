@@ -1,3 +1,7 @@
+import { BuyerLiveLinkService } from './services/buyer-live-link.service';
+import { of as buyerLinkOf } from 'rxjs';
+import { TikTokLoginService } from './services/tiktok-login.service';
+import { of as oauthOf } from 'rxjs';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -27,7 +31,7 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([
+    TestBed.configureTestingModule({ providers: [{provide:BuyerLiveLinkService,useValue:{state:()=>buyerLinkOf({available:false,linked:false})}},{provide:TikTokLoginService,useValue:{status:()=>oauthOf({enabled:false})}},provideHttpClient(), provideHttpClientTesting(), provideRouter([
       { path: 'catalogo/:vendedorId', component: CatalogoPublico },
       { path: 'login', component: Login },
       { path: 'cliente/inicio', component: InicioPrueba },

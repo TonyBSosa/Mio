@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-01",
+  "baseCandidate": "6f288f3",
+  "branch": "codex/saneamiento-publicacion",
+  "skillsRemovedFromTracking": 1633,
+  "localSkillFilesPreservedBySha256": 1633,
+  "existingLicenseNoticesPreservedBySha256": 13,
+  "remainingSkills": [
+    "frontend-design",
+    "ui-taste"
+  ],
+  "trackedIgnoredFiles": 0,
+  "applicationBuildWorkflowManifestAssetDiff": [],
+  "imageReferencesVerified": 4,
+  "skillsLockJson": "VALID",
+  "projectStatusUnder600Words": true,
+  "checks": "Targeted preservation/hash checks, ignore/index checks, JSON parsing, documentation references, image existence and diff review only.",
+  "functionalTests": "NOT_RERUN: no application/build/dependency/asset changes; prior regression recorded in tests-saneamiento.json remains applicable.",
+  "fullAudit": "NOT_REPEATED",
+  "renderFrontend": {
+    "source": "USER_CONFIRMED",
+    "branch": "main",
+    "autoDeploy": "On Commit",
+    "prPreviews": "Off"
+  },
+  "githubActions": {
+    "source": "PREVIOUS_VERIFICATION_AND_UNCHANGED_WORKFLOW",
+    "tests": true,
+    "build": true,
+    "deploy": false
+  },
+  "publication": "BLOCKED_PENDING_REDISTRIBUTION_RIGHTS_AND_EXPLICIT_APPROVAL",
+  "historicalSkills": "Still reachable in inherited history; current tree exclusion does not establish redistribution rights."
+}

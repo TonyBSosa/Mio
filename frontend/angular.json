@@ -29,6 +29,15 @@
             ]
           },
           "configurations": {
+            "integration": {
+              "optimization": false,
+              "sourceMap": true,
+              "extractLicenses": false,
+              "fileReplacements": [{
+                "replace": "src/environments/environment.ts",
+                "with": "src/environments/environment.integration.ts"
+              }]
+            },
             "production": {
               "budgets": [
                 {
@@ -61,6 +70,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "configurations": {
+            "integration": { "buildTarget": "mio:build:integration" },
             "production": {
               "buildTarget": "mio:build:production"
             },

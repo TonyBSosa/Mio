@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 
 const productoSchema = new mongoose.Schema(
   {
+    asignacionPedidoId: { type: mongoose.Schema.Types.ObjectId, ref: 'Pedido' },
     reservaSolicitudId: { type: mongoose.Schema.Types.ObjectId, ref: 'SolicitudApartado' },
     vendedorId: {
       type: mongoose.Schema.Types.ObjectId,

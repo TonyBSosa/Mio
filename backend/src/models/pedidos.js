@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 
 const pedidoSchema = new mongoose.Schema(
   {
+    confirmacionCompraId: { type: mongoose.Schema.Types.ObjectId, ref: 'ConfirmacionCompra', immutable: true },
+    inventarioLiberadoEn: Date,
     canceladoEn: { type: Date, default: null },
     reservaSolicitudId: { type: mongoose.Schema.Types.ObjectId, ref: 'SolicitudApartado', immutable: true },
     comprobanteId: { type: mongoose.Schema.Types.ObjectId, ref: 'Comprobante', immutable: true },

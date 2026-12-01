@@ -1,0 +1,28 @@
+{
+  "createdAt": "2026-11-29T23:47:20.375Z",
+  "baseCommit": "046e105",
+  "references": [
+    {
+      "name": "tiktok-poc",
+      "source": "D:/VANGUARDIA/MIO/MIO-TikTok-POC",
+      "sourceVersion": "cd8e16368fa4ab92912aeaca21542835c82729744b44f45901bac52111a6acc1",
+      "files": 81,
+      "bundleSha256": "5ebf38fae59a8f407bab69856b2ced21555a4ab380e84a75f1cbca01be72b1ec",
+      "sanitized": false,
+      "excluded": "Archive omitted: potential credentials and redistribution rights not established; original retained only in local development history.",
+      "distributable": false,
+      "status": "EXCLUDED_PRIVATE_REFERENCE"
+    },
+    {
+      "name": "buyer-experience",
+      "source": "D:/VANGUARDIA/MIO-Buyer-Experience",
+      "sourceVersion": "a04ce0c000c422f143ccfc39495b111a913e757af34dccac9008b71ae96b2376",
+      "files": 36,
+      "bundleSha256": "7c5a71c8a56b53c81acf5f4c2dbad8957d19f19c39ed13c0e16a6a5969b9a911",
+      "sanitized": false,
+      "excluded": "Archive omitted: potential credentials and redistribution rights not established; original retained only in local development history.",
+      "distributable": false,
+      "status": "EXCLUDED_PRIVATE_REFERENCE"
+    }
+  ]
+}

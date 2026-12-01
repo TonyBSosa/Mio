@@ -1,0 +1,11 @@
+{
+  "measuredAt": "2026-12-01T15:10:44.108Z",
+  "baseCommit": "86494d3",
+  "auditContinuationBase": "79a3f07",
+  "result": "PASSED",
+  "database": "REAL_ISOLATED_REPLICA_SET",
+  "events": "CONTROLLED",
+  "oauth": "MOCK",
+  "externalCapture": false,
+  "checks": 18
+}

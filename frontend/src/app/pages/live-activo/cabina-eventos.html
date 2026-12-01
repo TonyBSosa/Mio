@@ -1,0 +1,387 @@
+@if (disabled) {
+  <details class="event-panel">
+    <summary>Captura experimental deshabilitada</summary>
+    <p>
+      La captura manual sigue disponible. El ensayo simulado requiere habilitación privada en
+      MIO-DEV.
+    </p>
+  </details>
+} @else if (state; as s) {
+  <section class="event-panel" aria-label="Captura del Live">
+    <header>
+      <div>
+        <span class="sim-label">{{ s.source === 'TIKTOK_CONTROLLED' ? 'ENSAYO CONTROLADO · SIN CAPTURA EXTERNA' : s.source === 'TIKTOK_LIVE' ? 'TIKTOK LIVE · ACCESO RESTRINGIDO' : 'SIMULACIÓN · SIN TIKTOK REAL' }}</span>
+        <h2>Conversación y reservas</h2>
+      </div>
+      <div class="actions">
+        <span role="status"
+          >{{ s.connection.state }} · {{ duration }} · {{ s.connection.retries }} reconexiones</span
+        >
+        <button class="btn-secondary btn-small" (click)="load()" [disabled]="busy">
+          Actualizar estado
+        </button>
+        @if (s.connection.state !== 'connected') {
+          <button
+            class="btn-primary btn-small"
+            (click)="connect()"
+            [disabled]="busy || s.estadoLive !== 'activo' || (s.config.providerMode === 'tiktok' && !s.externalCaptureAllowed)"
+          >
+            Conectar {{ s.config.providerMode === 'controlled' ? 'controlado' : s.config.providerMode === 'tiktok' ? 'TikTok' : 'simulado' }}
+          </button>
+        } @else {
+          <button class="btn-secondary btn-small" (click)="disconnect()" [disabled]="busy">
+            Desconectar
+          </button>
+        }
+      </div>
+    </header>
+    @if (error) {
+      <p class="event-error" role="alert">{{ error }}</p>
+    }
+    @if(s.revisionesIdentidad?.length){<section aria-label="Revisión asistida de identidad"><h3>Revisión de compras</h3>
+      <p>Un username coincidente no prueba titularidad. Verifica por un medio independiente antes de autorizar.</p>
+      @for(c of s.revisionesIdentidad;track c._id){<fieldset><legend>Cuenta TikTok autenticada: {{c.usernameAutenticado}}</legend>
+       <p>Comentario observado: {{c.usernameObservado}} · {{c.producto}} · {{c.codigo}}</p><label>Evidencia independiente<textarea [(ngModel)]="claimEvidence[c._id]" maxlength="500"></textarea></label>
+       <label><input type="checkbox" [(ngModel)]="claimVerified[c._id]" /> He comprobado independientemente quién emitió el comentario</label>
+       <button class="btn-secondary" [disabled]="busy || !claimVerified[c._id] || (claimEvidence[c._id] || '').trim().length < 20" (click)="reviewClaim(c._id,'aprobar')">Autorizar vínculo verificado</button>
+       <button class="btn-secondary" [disabled]="busy" (click)="reviewClaim(c._id,'rechazar')">Rechazar revisión</button>
+      </fieldset>}
+    </section>}
+    <dl class="metrics">
+      <div>
+        <dt>Espectadores</dt>
+        <dd>{{ s.stats.viewers }}</dd>
+      </div>
+      <div>
+        <dt>Comentarios</dt>
+        <dd>{{ s.stats.comments }}</dd>
+      </div>
+      <div>
+        <dt>Likes · {{ s.stats.likeEvents }} eventos</dt>
+        <dd>{{ s.stats.likes }}</dd>
+      </div>
+      <div>
+        <dt>Solicitudes</dt>
+        <dd>{{ s.stats.solicitudes }}</dd>
+      </div>
+      <div>
+        <dt>Reservas aceptadas</dt>
+        <dd>{{ s.stats.reservas }}</dd>
+      </div>
+      <div>
+        <dt>Reservado · sin cobrar</dt>
+        <dd>L {{ s.stats.reservadoCentavos / 100 | number: '1.2-2' }}</dd>
+      </div>
+    </dl>
+    <details class="settings">
+      <summary>Catálogo, reglas y productos habilitados</summary>
+      <p>Configurar un usuario no verifica titularidad. La captura externa permanece bloqueada hasta contar con una vía permitida.</p>
+      <div class="settings-grid">
+        <label>Aceptación de nuevas solicitudes<select [ngModel]="s.politicaReservas?.aceptacionLive || 'manual'" (ngModelChange)="config({aceptacionLive:$event})" [disabled]="busy">
+          <option value="manual">Manual</option><option value="automatica">Automática · solo códigos claros</option>
+        </select></label>
+        <label>Recuperación automática<select [ngModel]="s.politicaReservas?.reclamacionHoras || 24" (ngModelChange)="config({reclamacionHoras:+$event})" [disabled]="busy">
+          <option [ngValue]="12">12 horas</option><option [ngValue]="24">24 horas</option><option [ngValue]="48">48 horas</option>
+        </select></label>
+        <p>Se aplica a futuras aceptaciones. No cambia reservas existentes ni su vencimiento comercial.</p>
+        <label>Proveedor<select [ngModel]="s.config.providerMode || 'simulated'" (ngModelChange)="config({providerMode:$event})" [disabled]="busy || s.connection.state === 'connected'">
+          <option value="simulated">Simulador</option><option value="controlled">Ensayo Webcast controlado</option><option value="tiktok">Tokio · captura externa bloqueada</option>
+        </select></label>
+        <label
+          >Cuenta configurada<input [(ngModel)]="handle" maxlength="80" /><button
+            class="btn-secondary btn-small"
+            (click)="config({ handle })"
+            [disabled]="busy"
+          >
+            Guardar cuenta
+          </button></label
+        >
+        <label
+          >Catálogo<select
+            [ngModel]="s.config.catalogo"
+            (ngModelChange)="config({ catalogo: $event })"
+            [disabled]="busy"
+          >
+            <option value="completo">Completo</option>
+            <option value="progresivo">Progresivo</option>
+            <option value="oculto">Oculto</option>
+          </select></label
+        >
+        <label
+          >Canales<select
+            [ngModel]="s.config.canales"
+            (ngModelChange)="config({ canales: $event })"
+            [disabled]="busy"
+          >
+            <option value="chat">Solo chat</option>
+            <option value="chat_vitrina">Chat y vitrina</option>
+          </select></label
+        >
+        <label
+          ><input
+            type="checkbox"
+            [ngModel]="s.config.mostrarAgotados"
+            (ngModelChange)="config({ mostrarAgotados: $event })"
+            [disabled]="busy"
+          />
+          Mostrar agotados</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            [ngModel]="s.config.codigoSolo"
+            (ngModelChange)="config({ codigoSolo: $event })"
+            [disabled]="busy"
+          />
+          Código solo expresa intención (requiere aceptación)</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            [ngModel]="s.config.usarDestacado"
+            (ngModelChange)="config({ usarDestacado: $event })"
+            [disabled]="busy"
+          />
+          «Mío» utiliza producto en presentación</label
+        >
+        <label
+          ><input
+            type="checkbox"
+            [ngModel]="s.config.captura"
+            (ngModelChange)="config({ captura: $event })"
+            [disabled]="busy"
+          />
+          Detectar solicitudes del chat</label
+        >
+      </div>
+      <fieldset>
+        <legend>Productos de esta transmisión (máximo 100)</legend>
+        <div class="product-options">
+          @for (p of s.productosVendedor; track p._id) {
+            <label
+              ><input type="checkbox" [(ngModel)]="enabledProducts[p._id]" /> {{ p.codigo }} ·
+              {{ p.nombre }}</label
+            >
+          }
+        </div>
+        <button class="btn-secondary btn-small" (click)="saveProducts()" [disabled]="busy">
+          Guardar selección
+        </button>
+      </fieldset>
+      <p>
+        Los cambios se aplican a la vitrina. Las reservas existentes conservan sus condiciones.
+      </p>
+    </details>
+    <div class="featured">
+      @if (featured; as p) {
+        @if (p.foto) {
+          <img [src]="p.foto" alt="" loading="lazy" referrerpolicy="no-referrer" />
+        }
+        <div>
+          <span>En presentación · {{ p.codigo }}</span>
+          <h3>{{ p.nombre }}</h3>
+          <p>L {{ p.precio | number: '1.2-2' }} · {{ p.disponibilidad }}</p>
+        </div>
+      } @else {
+        <p>Selecciona la pieza que estás mostrando.</p>
+      }
+      <label
+        >Producto destacado<select
+          [ngModel]="s.config.destacadoId || ''"
+          (ngModelChange)="config({ destacadoId: $event })"
+          [disabled]="busy || s.estadoLive !== 'activo'"
+        >
+          <option value="">Ninguno</option>
+          @for (p of s.catalogo; track p._id) {
+            <option [value]="p._id">
+              {{ p.codigo }} · {{ p.nombre }} · {{ p.disponibilidad }}
+            </option>
+          }
+        </select></label
+      >
+    </div>
+    <div class="event-columns">
+      <section aria-label="Chat simulado">
+        <div class="actions">
+          <h3>Chat en tiempo real</h3>
+          <label
+            ><input type="checkbox" [(ngModel)]="autoScroll" /> Seguir comentarios nuevos</label
+          >
+        </div>
+        <p class="hint">
+          Últimos 100 comentarios · regalos {{ s.stats.gifts }} · seguidores
+          {{ s.stats.followers }} · errores {{ s.stats.errors }}
+        </p>
+        <ol #chatFeed class="feed" aria-live="off">
+          @for (c of comments; track c.id) {
+            <li>
+              <div class="actions">
+                <strong>{{ c.nickname }} · @{{ c.username }}</strong
+                ><time>{{ c.receivedAt | date: 'HH:mm:ss' }}</time>
+              </div>
+              <p>{{ c.content }}</p>
+              <small>#{{ c.sequence }} · {{ c.tipo }} · simulado</small>
+            </li>
+          } @empty {
+            <li>Esperando comentarios del simulador.</li>
+          }
+        </ol>
+      </section>
+      <section aria-label="Solicitudes detectadas">
+        <h3>Solicitudes y revisión</h3>
+        <p class="hint">Aceptar reserva una pieza. No registra pago ni crea una cuenta.</p>
+        <div class="feed">
+          @for (r of s.solicitudes; track r._id) {
+            <article class="request">
+              <div class="actions">
+                <strong>@{{ r.username }}</strong
+                ><span>{{ r.estado || r.tipo }}</span>
+              </div>
+              <p>{{ r.content }}</p>
+              @if(r.aceptacionModo){<p>Aceptación {{r.aceptacionModo}} · Recuperación hasta {{r.reclamableHasta | date:'short'}}</p>}
+              @if(r.compradorConfirmadoEn) { <p role="status">Compra confirmada por el comprador · Pendiente de pago</p> }
+              <small
+                >{{ r.createdAt | date: 'HH:mm:ss' }} · {{ r.codigo || 'Producto por confirmar' }}
+                {{ r.producto }}</small
+              >
+              @if (r.precio !== undefined) {
+                <p>
+                  L {{ r.precio | number: '1.2-2' }}
+                  @if (r.venceEn) {
+                    · Vence {{ r.venceEn | date: 'dd/MM HH:mm' }}
+                  }
+                </p>
+              }
+              @if (r.motivo) {
+                <p class="hint">{{ r.motivo }}</p>
+              }
+              @if(r.solicitudId && r.estado==='confirmada'){
+                <details><summary>Gestión tradicional · sin registro del comprador</summary>
+                 <button class="btn-secondary" [disabled]="busy" (click)="traditional(r.solicitudId,'cancelar')">Cancelar reserva</button>
+                 <label><input type="checkbox" [(ngModel)]="paymentReceived[r.solicitudId]" /> Cobro recibido fuera de MIO (en ensayo, ficticio)</label>
+                 <button class="btn-secondary" [disabled]="busy || !paymentReceived[r.solicitudId]" (click)="traditional(r.solicitudId,'cobro')">Registrar cobro tradicional</button>
+                </details>
+              }
+              @if(r.pedidoId){<p>Cobro registrado. Gestiona la entrega desde Pedidos.</p>}
+              @if (r.solicitudId && r.estado === 'pendiente') {
+                <div class="actions">
+                  <button
+                    class="btn-primary btn-small"
+                    [disabled]="busy"
+                    (click)="decide(r.solicitudId, 'confirmar')"
+                  >
+                    Aceptar reserva</button
+                  ><button
+                    class="btn-secondary btn-small"
+                    [disabled]="busy"
+                    (click)="decide(r.solicitudId, 'rechazar')"
+                  >
+                    Rechazar
+                  </button>
+                </div>
+              } @else if (
+                !r.solicitudId && !r.revisada && (r.tipo === 'ambigua' || r.tipo === 'inexistente')
+              ) {
+                <label
+                  >Producto para revisión<select [(ngModel)]="reviewProducts[r._id]">
+                    <option value="">Selecciona una pieza</option>
+                    @for (p of s.catalogo; track p._id) {
+                      <option [value]="p._id">{{ p.codigo }} · {{ p.nombre }}</option>
+                    }
+                  </select></label
+                >
+                <div class="actions">
+                  <button
+                    class="btn-secondary btn-small"
+                    [disabled]="busy || !reviewProducts[r._id]"
+                    (click)="review(r._id, 'revisar')"
+                  >
+                    Crear solicitud revisada</button
+                  ><button
+                    class="btn-secondary btn-small"
+                    [disabled]="busy"
+                    (click)="review(r._id, 'rechazar')"
+                  >
+                    Descartar
+                  </button>
+                </div>
+              } @else if (r.revisada && !r.solicitudId) {
+                <small>Descartada por el vendedor</small>
+              }
+            </article>
+          } @empty {
+            <p>Todavía no hay solicitudes. Prueba «Mío» seguido de un código habilitado.</p>
+          }
+        </div>
+      </section>
+    </div>
+    @if (s.config.providerMode === 'controlled') {
+      <details class="settings" open><summary>Eventos controlados · sin red TikTok</summary>
+        <p>El ID del emisor es ficticio y estable. Este ensayo no acredita identidad Webcast real.</p>
+        <form class="sim-form" (ngSubmit)="sendControlled()">
+          <label>ID Webcast controlado<input name="controlledId" [(ngModel)]="controlledUserId" inputmode="numeric" maxlength="40" required /></label>
+          <label>Usuario observado<input name="controlledUser" [(ngModel)]="username" maxlength="80" required /></label>
+          <label>Comentario o desafío<input name="controlledText" [(ngModel)]="text" maxlength="500" required /></label>
+          <button type="submit" class="btn-primary" [disabled]="busy || s.connection.state !== 'connected'">Enviar evento controlado</button>
+        </form>
+      </details>
+    }
+    @if (!s.config.providerMode || s.config.providerMode === 'simulated') {
+    <details class="settings" open>
+      <summary>Simulador privado DEV</summary>
+      <p>
+        Datos ficticios. No envía mensajes a TikTok. Proveedor: {{ s.connection.provider }} · @{{
+          s.config.handle
+        }}
+      </p>
+      <form class="sim-form" (ngSubmit)="send()">
+        <label
+          >Comprador ficticio<input
+            name="simUser"
+            [(ngModel)]="username"
+            maxlength="80"
+            required /></label
+        ><label
+          >Comentario<input name="simText" [(ngModel)]="text" maxlength="500" required /></label
+        ><button
+          class="btn-primary"
+          type="submit"
+          [disabled]="busy || s.connection.state !== 'connected'"
+        >
+          Simular comentario
+        </button>
+      </form>
+      <div class="actions sim-actions">
+        <button
+          class="btn-secondary btn-small"
+          (click)="concurrent()"
+          [disabled]="busy || s.connection.state !== 'connected'"
+        >
+          Dos compradores simultáneos
+        </button>
+        @for (
+          type of ['viewers', 'like', 'gift', 'follow', 'disconnect', 'reconnect', 'error', 'end'];
+          track type
+        ) {
+          <button
+            class="btn-secondary btn-small"
+            (click)="simulate(type)"
+            [disabled]="busy || s.estadoLive !== 'activo'"
+          >
+            {{ type }}
+          </button>
+        }
+        <button class="btn-secondary btn-small" (click)="repeat()" [disabled]="busy">
+          Repetir último evento (deduplicación)
+        </button>
+      </div>
+      <p class="hint">
+        «end» finaliza el LIVE; las reservas permanecen. Máximo 3 reconexiones del proveedor por
+        ensayo.
+      </p>
+    </details>
+    }
+  </section>
+} @else if (error) {
+  <p role="alert">{{ error }}</p>
+}

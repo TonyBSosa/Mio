@@ -1,0 +1,15 @@
+{
+  "recordedAt": "2026-11-30T22:14:08.782Z",
+  "baseCommit": "53a3574",
+  "source": "USER_REPORTED_PERSONAL_ACCEPTANCE",
+  "checks": {
+    "sandboxLogin": true,
+    "returnedToStorefront": true,
+    "repeatedLoginSameMioAccount": true
+  },
+  "supportingEvidence": {
+    "sandboxProviderVerifiedIdentities": 1,
+    "observation": "AGGREGATE_COUNT_ONLY"
+  },
+  "limits": "No agent-observed personal login or real LIVE/Webcast proof; no profile identifiers stored."
+}

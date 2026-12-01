@@ -1,0 +1,28 @@
+{
+  "measuredAt": "2026-11-30T16:51:46.649Z",
+  "source": "SIMULATED_LIVE_PRIVATE_FIXTURE_IDENTITY_REAL_BROWSER",
+  "independentOrigins": [
+    "http://127.0.0.1:4207",
+    "http://localhost:4207"
+  ],
+  "observed": {
+    "publicProgressiveFilter": true,
+    "publicHiddenFilter": true,
+    "twoReservationsAcceptedInCabina": true,
+    "jointConfirmationTotalCentavos": 100000,
+    "confirmationUnpaidAndExpiryRetained": true,
+    "conventionalLoginReturnsToOwnPurchases": true,
+    "qrImageLoaded": true,
+    "modalTabAndEscape": true
+  },
+  "viewports": [
+    {
+      "width": 320,
+      "documentScrollWidth": 305
+    },
+    {
+      "width": 1440,
+      "documentScrollWidth": 1425
+    }
+  ]
+}

@@ -80,3 +80,4 @@
 .buyer-identity { display: flex; flex-direction: column; gap: 2px; border-radius: var(--radius-md); }
 .buyer-identity small { font-size: 10px; font-weight: 500; color: var(--brand); }
 @media (max-width: 640px) { .workspace-topbar--cliente .buyer-identity { display: flex; max-inline-size: 100%; overflow-wrap: anywhere; } .workspace-topbar--cliente .workspace-topbar__end { flex-wrap: wrap; } }
+:host .development-environment { position:relative; z-index:100; padding:8px 16px; background:#fff4cc; color:#493700; text-align:center; font-size:13px; font-weight:650; border-bottom:1px solid #d8bd56; }

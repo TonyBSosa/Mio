@@ -10,7 +10,7 @@ const { crearCola } = require('./recoveryQueue');
 async function procesar(email) {
   const minutos = await diagnostico.ejecutar('configuracion_ttl', () => config.expiracionMinutos(), 'configuracion'); // Fallar antes de persistir si el TTL es inválido.
   const usuario = await diagnostico.ejecutar('usuario_consulta', () => User.findOne({ email, estado: 'activo', deletedAt: null }), 'persistencia');
-  if (!credenciales.vigente(usuario)) return;
+  if (!credenciales.vigente(usuario) || usuario.authenticationMode === 'external') return;
   const ahora = new Date(), anterior = usuario.recoveryRequest;
   const mismaVentana = anterior?.windowStartedAt && ahora - anterior.windowStartedAt < config.WINDOW_MS;
   if (anterior?.nextAllowedAt > ahora || (mismaVentana && anterior.count >= config.MAX_PER_WINDOW)) return;

@@ -1,0 +1,58 @@
+section {
+  margin-block: 1rem;
+}
+h3 {
+  font-size: 1.1rem;
+}
+.seller-group,
+.review {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.review,
+.notice {
+  background: var(--brand-soft);
+  padding: 1rem;
+}
+article {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+p {
+  margin: 0.5rem 0;
+}
+small {
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+label {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+button {
+  margin-top: 0.5rem;
+}
+summary {
+  cursor: pointer;
+  margin-block: 1rem;
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .seller-group,
+  .review {
+    padding: 0.75rem;
+  }
+  .actions > * {
+    width: 100%;
+  }
+}

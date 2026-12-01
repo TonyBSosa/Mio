@@ -1,0 +1,142 @@
+<mio-modal
+  [open]="open"
+  title="Mi bolsa y mis compras"
+  subtitle="Reservas verificadas por tienda. Agregar a la bolsa no aparta inventario."
+  size="lg"
+  [error]="error"
+  [closeDisabled]="busy"
+  (closed)="closed.emit()"
+>
+  @if(open) {<mio-buyer-live-link [vendedorId]="vendedorId" (verified)="load()" />}
+  <section aria-label="Productos en bolsa">
+    <h3>Bolsa · sin reserva</h3>
+    @for (p of bag; track p._id) {
+      <article>
+        <strong>{{ p.nombre || 'Producto ya no disponible' }}</strong>
+        <p>
+          {{ p.codigo }} · 1 pieza
+          @if (p.precio !== undefined) {
+            · L {{ p.precio | number: '1.2-2' }}
+          }
+        </p>
+        <small>Disponibilidad sujeta a revisión del vendedor.</small>
+        <div class="actions">
+          <button
+            class="btn-secondary"
+            [disabled]="busy || !p.permiteSolicitud"
+            (click)="solicitar.emit(p)"
+          >
+            Solicitar apartado</button
+          ><button class="btn-ghost" [disabled]="busy" (click)="quitar.emit(p._id)">Quitar</button>
+        </div>
+      </article>
+    } @empty {
+      <p>No tienes productos en la bolsa de esta visita.</p>
+    }
+  </section>
+  @if (message) {
+    <p role="status" class="notice">{{ message }}</p>
+  }
+  <div class="actions">
+    <button class="btn-secondary" [disabled]="busy" (click)="load()">Actualizar mis compras</button
+    ><a routerLink="/cliente/perfil" href="/cliente/perfil">Mi perfil y comprobantes</a>
+  </div>
+  @if (busy) {
+    <p role="status">Consultando el estado del servidor…</p>
+  }
+  @for (g of groups; track g.vendedorId) {
+    <section class="seller-group" [attr.aria-label]="g.tienda">
+      <h3>
+        {{ g.tienda }}
+        @if (g.vendedorId === vendedorId) {
+          <small>· Esta tienda</small>
+        }
+      </h3>
+      <p>
+        Reservado activo: <strong>L {{ g.totalActivoCentavos / 100 | number: '1.2-2' }}</strong> ·
+        Sin confirmar pago
+      </p>
+      @for (r of g.solicitudesPendientes; track r.solicitudId) {
+        <article>
+          <strong>{{ r.producto }}</strong>
+          <p>
+            Solicitud pendiente · todavía no reservada · {{ r.solicitadoEn | date: 'dd/MM HH:mm' }}
+          </p>
+          <button class="btn-secondary" [disabled]="busy" (click)="cancel(g, r)">
+            Cancelar solicitud
+          </button>
+        </article>
+      }
+      @for (r of g.reservas; track r.reservaId) {
+        <article>
+          <label
+            ><input
+              type="checkbox"
+              [(ngModel)]="selected[r.reservaId]"
+              (ngModelChange)="selectChanged()"
+              [disabled]="busy || !eligible(r)"
+            />
+            <strong>{{ r.codigo }} · {{ r.producto }}</strong></label
+          >
+          <p>
+            {{ r.cantidad }} pieza · L {{ (r.precioCentavos || 0) / 100 | number: '1.2-2' }} ·
+            {{ etiqueta(r.etapa) }}
+          </p>
+          <p>
+            Reservado {{ r.reservadoEn | date: 'dd/MM HH:mm' }} · Vence
+            {{ r.venceEn | date: 'dd/MM HH:mm' }}
+          </p>
+          <small
+            >Pago: {{ r.estadoPago || 'pendiente' }} @if(r.esPrueba) { · Reserva experimental DEV }
+            @if (r.compradorConfirmadoEn) {
+              · Confirmada por ti, pendiente de pago
+            }
+            @if (r.liveId) {
+              · Origen: LIVE
+            }
+          </small>
+          @if (cancellable(r)) {
+            <button class="btn-ghost" [disabled]="busy" (click)="cancel(g, r)">
+              Cancelar reserva
+            </button>
+          }
+        </article>
+      }
+      <button class="btn-primary" [disabled]="busy || !ids(g).length" (click)="review(g)">
+        Revisar selección de esta tienda
+      </button>
+      <details>
+        <summary>Historial · {{ g.historico.length }}</summary>
+        @for (r of g.historico; track r.reservaId) {
+          <article>
+            <strong>{{ r.codigo }} · {{ r.producto }}</strong>
+            <p>
+              {{ etiqueta(r.estado) }} · Pago {{ r.estadoPago }}
+              @if (r.estadoEntrega) {
+                · Entrega {{ r.estadoEntrega }}
+              }
+            </p>
+          </article>
+        }
+      </details>
+    </section>
+  } @empty {
+    @if (!busy && !error) {
+      <p>No encontramos reservas verificadas para tu cuenta. No se busca por nombre de usuario.</p>
+    }
+  }
+  @if (quote; as q) {
+    <section class="review" aria-label="Revisión de reservas">
+      <h3>Confirmar reservas seleccionadas</h3>
+      <p>
+        {{ q.lineas.length }} piezas · Total calculado por MIO:
+        <strong>L {{ q.totalCentavos / 100 | number: '1.2-2' }}</strong>
+      </p>
+      <p>Esta confirmación no realiza un pago ni amplía los vencimientos.</p>
+      <button class="btn-primary" [disabled]="busy" (click)="confirm()">Confirmar reservas</button>
+    </section>
+  }
+  <button class="btn-ghost" [disabled]="busy || !canRepeat" (click)="repeat()">
+    Consultar resultado de la última confirmación
+  </button>
+</mio-modal>

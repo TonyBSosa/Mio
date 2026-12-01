@@ -315,6 +315,7 @@
                 <tr>
                   <td>
                     <div class="cell-primary">{{ item.nombre }}</div>
+                    @if(item.estado==='finalizado' || item.estado==='cancelado'){<button class="btn-secondary btn-small" (click)="revisionLiveId=item._id">Revisar reservas</button>}
                     @if (item.descripcion) {
                       <div class="cell-sub">{{ item.descripcion }}</div>
                     }
@@ -469,6 +470,7 @@
               <div class="op-card__head">
                 <div>
                   <h4 class="op-card__title">{{ item.nombre }}</h4>
+                  @if(item.estado==='finalizado' || item.estado==='cancelado'){<button class="btn-secondary btn-small" (click)="revisionLiveId=item._id">Revisar reservas</button>}
                   <p class="op-card__sub">{{ mostrarFecha(item.fecha) }}</p>
                 </div>
                 <mio-status-badge
@@ -623,3 +625,5 @@
     </section>
   }
 </div>
+
+@if(revisionLiveId){<section aria-label="Reservas del LIVE finalizado"><button class="btn-secondary" (click)="revisionLiveId=''">Cerrar revisión</button><mio-cabina-eventos [liveId]="revisionLiveId" /></section>}

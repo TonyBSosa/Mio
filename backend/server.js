@@ -1,3 +1,9 @@
+// El worktree integrado tiene un arranque con guardas y adaptadores locales.
+// Rechazar ANTES de leer dotenv o abrir MongoDB por la entrada habitual.
+const gitLocation = require('node:path').resolve(__dirname, '../.git');
+if (require('node:fs').existsSync(gitLocation) && require('node:fs').statSync(gitLocation).isFile()) {
+  throw new Error('Worktree MIO-DEV: usa npm run dev:start desde la raíz');
+}
 require("dotenv").config();
 
 const expressApp = require("./src/expressApp");

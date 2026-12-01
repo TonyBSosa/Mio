@@ -88,8 +88,9 @@ test('MongoDB aislado: unicidad, cambios de estado y eliminación concurrente co
         const datos = { vendedorId, clienteId: cliente._id, producto: 'Prueba', precio: 100, [campo]: padre._id };
         let escribir;
         if (campo === 'productoId') {
+          datos._id = new mongoose.Types.ObjectId();
           escribir = () => pedidos.transaccion(async session => {
-            const pieza = await pedidos.apartarProductoPorIdYVendedor(padre._id, vendedorId, session);
+            const pieza = await pedidos.apartarProductoPorIdYVendedor(padre._id, vendedorId, session, datos._id);
             if (!pieza) throw Object.assign(new Error('La pieza ya no está disponible'), { status: 409 });
             return pedidos.crearPedido(datos, session);
           });

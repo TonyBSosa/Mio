@@ -19,7 +19,8 @@ export interface AuthResponse {
 export interface PerfilUsuario {
   _id: string;
   nombre: string;
-  email: string;
+  email?: string;
+  authenticationMode?: 'local' | 'external';
   rol: 'cliente' | 'vendedor' | 'admin';
   emailVerifiedAt?: string | null;
 }

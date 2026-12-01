@@ -1,0 +1,17 @@
+{
+  "measuredAt": "2026-11-30T00:50:53.593Z",
+  "result": "PASSED",
+  "mongodb": "REAL_LOCAL_REPLICA_SET",
+  "http": "REAL_LOOPBACK",
+  "live": "SIMULATED",
+  "identity": "PRIVATE_TEST_ADAPTERS_SIMULATED",
+  "products": 2,
+  "reservations": 2,
+  "confirmedTogether": true,
+  "totalCentavos": 100000,
+  "paidOrdersCreatedByConfirmation": 0,
+  "survivesLiveEnd": true,
+  "survivesBackendRestart": true,
+  "noAccountRequiredAtCapture": true,
+  "noPublicIdentitySimulationEndpoint": true
+}

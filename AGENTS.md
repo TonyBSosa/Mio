@@ -1,0 +1,101 @@
+# MIO-DEV: instrucciones permanentes
+
+## Contexto y alcance
+Al comenzar, leer PROJECT-STATUS.md, comprobar raíz/rama/HEAD y git status.
+Para saneamiento autorizado, trabajar exclusivamente en mio-saneamiento; preservar MIO-DEV y Antigravity. No usar el checkout principal ni
+las POC. No iniciar otro incremento por inferencia. Consultar informes históricos
+solo para resolver una pregunta concreta; docs/arquitectura.md describe la base,
+PROJECT-STATUS.md registra el estado actual.
+
+## División de responsabilidades
+Codex: lógica, arquitectura, backend, integraciones, seguridad y pruebas. No realizar
+rediseños visuales, cambios de estilo ni decisiones de presentación del frontend.
+Antigravity: diseño visual, UX/UI y presentación del frontend Angular.
+UX-BACKLOG.md recoge mejoras pendientes y contratos funcionales que deben respetarse.
+Si una mejora UX necesita API, reglas, datos, permisos o comportamiento nuevo, documentar
+la dependencia y coordinar con Codex antes de implementarla; Antigravity no sustituye
+validaciones del servidor. Codex entrega contratos y pruebas; Antigravity implementa
+presentación y ambos verifican los consumidores afectados. No ampliar alcance por inferencia.
+
+## Arquitectura y reutilización
+Frontend Angular 21/TypeScript: frontend/src/app/pages, shared y servicios HTTP.
+Backend Node/Express: rutas/controladores/middlewares -> servicios de negocio ->
+repositorios/modelos Mongoose. MongoDB conserva datos; Socket.IO actualiza LIVE.
+Reutilizar servicios de inventario, reservas, solicitudes, carrito, pedidos y
+comprobantes; no duplicar validaciones ni introducir capas por conveniencia.
+La API valida propiedad, roles, precios, estados e idempotencia; la interfaz
+no es autoridad. Mantener DTO públicos sanitizados y salas privadas aisladas.
+
+## Seguridad y aislamiento DEV
+Usar scripts dev:* de la raíz; nunca el arranque normal del backend en este
+worktree. Fixtures y MongoDB DEV aislados; no conectar producción, proveedores
+reales, túneles ni datos privados sin autorización específica. No imprimir
+secretos ni incluirlos en documentos, URLs, Git, logs o índices.
+Feature flags apagados por defecto; habilitación temporal de demo no autoriza
+producción. Usuario/handle, WhatsApp o folio no prueban titularidad.
+No instalar herramientas, actualizar dependencias ni activar OAuth implícitamente.
+Excepción explícita 7.6: Login Kit Sandbox autorizado con perfil privado temporal
+.local/tiktok-sandbox.env (8 horas), separado de .env.dev. dev:oauth:prepare reutiliza
+solo las claves/configuración de la POC en lectura; requiere confirmar Target User
+y Full Capture OFF. Nunca copiar secretos al chat. El supervisor abre ngrok solo
+hacia 127.0.0.1:3009: salud e inicio/callback OAuth; API 3007, Angular 4207, control,
+MongoDB, simuladores y administración quedan fuera. dev:stop cierra su túnel.
+Sin perfil vigente no se abre gateway; dev:oauth:off y reinicio lo deshabilitan.
+LIVE real y vinculación Webcast no están autorizados en 7.6. Los desafíos son
+contratos internos sin rutas ni verificador de eventos instalado.
+7.7: Tokio @tokioapp/connector 0.2.2 fue autorizado e instalado exactamente con lockfile
+avisos en backend/licenses. No actualizar dependencias implícitamente. Captura externa
+sigue bloqueada mientras no exista vía de acceso permitida; el uso académico no la suple.
+El perfil privado dev:demo:academic habilita ocho horas solo eventos CONTROLADOS y
+BUYER_LINKING_MODE experimental, manteniendo .env.dev apagado. Su namespace separado
+no acredita sujetos Webcast reales. Desafíos requieren sesión OAuth vigente; handle
+solo es una pista de candidato. No usar asociación manual de fixtures para demostrarlo.
+7.7.1: Cabina configura aceptación manual/automática y reclamación independiente
+12/24/48h. No cambiar reservas previas ni liberar stock por vencer reclamación.
+Username OAuth automático localiza solo candidatos PROVISIONALES, nunca propiedad.
+No aceptar usernames escritos por comprador. Reutilizar únicamente asociaciones estables
+verificadas; revisión asistida requiere evidencia independiente y guardas de identidad.
+Cobro tradicional es registro fuera de MIO, no pago ejecutado ni prueba de identidad.
+La propuesta remota exige aprobación explícita del cambio concreto de upstream;
+no quitar filtros loopback ni exponer API general para habilitar al invitado.
+
+## Localización y Graphify
+1. Leer contexto compacto y objetivo; localizar símbolos con rg acotado por ruta.
+2. Consultar dependencias con Graphify; verificar referencias contra código.
+3. Abrir/modificar solo archivos pertinentes y sus consumidores/contratos.
+El índice es local e ignorado por Git. .graphifyignore aplica antes de indexar.
+No indexar node_modules, dist, .env, credenciales, .local, bases de datos, logs,
+comprobantes almacenados ni datos privados. Solo código estructural; documentos
+se leen selectivamente. No usar indexación semántica/IA sin estimar consumo.
+Desde la raíz real (PowerShell):
+    graphify extract . --code-only --no-gitignore --no-dedup --max-workers 2
+La regla heredada "." fue retirada en la candidata. --no-gitignore mantiene
+.graphifyignore activo. No usar --global. Comprobar raíz registrada, hashes del
+manifiesto y consultas como graphify explain "expressApp"; query debe llevar
+--budget 1200. Un grafo sin coincidencias no demuestra ausencia: recurrir a rg.
+No cargar graph.json o informes completos en el contexto.
+
+## Pruebas
+Primero pruebas dirigidas por archivo/símbolo y consumidores afectados:
+desde backend, node --test test/<archivo>.test.js;
+Angular: npm --prefix frontend test -- --watch=false --include=<ruta.spec.ts>.
+Confirmar soporte del filtro con el runner local. Pruebas Mongo necesitan sus
+wrappers/entorno aislado: no improvisar URIs ni confundir omitidas con aprobadas.
+Después de cambios funcionales: npm run dev:test y smoke pertinente (vitrina:
+npm run dev:smoke:vitrina). La regresión final no se sustituye por pruebas dirigidas.
+Para documentación/exclusiones, verificar diff, enlaces, índice y consultas;
+no arrancar servicios ni modificar fixtures innecesariamente.
+
+## Git y cierre
+No merge, push, despliegue ni cambios en main sin autorización. Conservar cambios
+ajenos. Commits acotados y explícitos; documentación/metodología separadas de 7.5.
+Excluir índices/cachés de Git incluso si antes estaban rastreados.
+Al cerrar cada incremento actualizar PROJECT-STATUS.md (máximo 600 palabras) y
+estas instrucciones si cambian prácticas permanentes; registrar base funcional,
+resultados/omisiones, pendientes y siguiente paso autorizado. Evitar autorreferencia
+de hash: el commit documental se obtiene con git log -1.
+Registrar consumo real cuando esté disponible: entrada/salida/cache, llamadas,
+archivos abiertos y tiempo de localización; sin métricas, escribir N/D.
+
+## Base de desarrollo tras publicación aprobada
+Las skills design-taste-frontend, frontend-ui-engineering y web-design-guidelines se conservan solo locales e ignoradas; no forzar su alta en Git sin acreditar derechos. Tras publicar la rama saneada con aprobación explícita y pendientes resueltos, crear ramas/worktrees de Codex y Antigravity desde esa base remota. No fusionar ramas antiguas: trasladar solo cambios aprobados mediante cherry-pick auditado, revisar ancestros y ejecutar validaciones pertinentes. Producción y main siguen independientes.

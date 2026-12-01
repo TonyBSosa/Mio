@@ -338,3 +338,4 @@
     inline-size: 100%;
   }
 }
+.buyer-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}.live-buying{flex-basis:100%;font-size:.85rem}.buyer-assistance{padding:1rem;border:1px solid var(--border);border-radius:var(--radius-md);margin-block:1rem}.buyer-assistance summary{cursor:pointer}.store-qr{display:block;width:200px;max-width:100%;margin:auto}.buyer-actions button{min-height:40px}.buyer-assistance button{display:block;margin-top:1rem}

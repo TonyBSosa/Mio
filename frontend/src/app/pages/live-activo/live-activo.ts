@@ -14,6 +14,7 @@ import { ModalComponent } from '../../shared/ui/modal/modal';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { PaginationComponent, paginarLista } from '../../shared/ui/pagination/pagination';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
+import { CabinaEventos } from './cabina-eventos';
 
 const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
 
@@ -29,6 +30,7 @@ export type FiltroPedidosLive = 'todos' | 'por-cobrar' | 'por-entregar';
     PageHeaderComponent,
     PaginationComponent,
     StatusBadgeComponent,
+    CabinaEventos,
   ],
   templateUrl: './live-activo.html',
   styleUrl: './live-activo.css',

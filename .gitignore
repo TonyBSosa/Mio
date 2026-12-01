@@ -1,6 +1,49 @@
 node_modules/
 .env
+.env.*
+!.env.example
+.local/
+frontend/.angular/
+frontend/out-tsc/
 dist/
 AGENTS.local.md
 PROJECT_SCOPE.local.md
-.
+
+# Indices locales de contexto (no versionar)
+/graphify-out/
+/graphify-out.previous/
+
+# Archivos privados y artefactos locales
+/tmp/
+*.local
+*.local.*
+*.log
+*.pid
+coverage/
+*.tsbuildinfo
+*.db
+*.sqlite
+*.sqlite3
+*.bson
+*.dump
+*.pem
+*.key
+*.pfx
+/backend/uploads/
+/backend/storage/
+
+# Referencias privadas POC: solo mantenimiento local
+/docs/integracion/referencias/
+/output/
+*.p12
+*.sqlite-*
+*.db-*
+*.wt
+*.archive
+*.tgz
+*.zip
+
+# Skills solo locales: redistribución no acreditada
+/.agents/skills/design-taste-frontend/
+/.agents/skills/frontend-ui-engineering/
+/.agents/skills/web-design-guidelines/

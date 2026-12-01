@@ -11,8 +11,14 @@ module.exports = async (req, res, next) => {
     if (decoded.scope !== undefined || !decoded.sid || !decoded.id) return rechazar();
     const usuario = await User.findById(decoded.id);
     if (!vigente(usuario) || require('../config/verificacionConfig').pendienteNueva(usuario) || (decoded.cv ?? null) !== version(usuario)) return rechazar();
-    if (!await Sesion.exists({ _id: decoded.sid, usuarioId: decoded.id,
-      credentialVersion: version(usuario), expiresAt: { $gt: new Date() } })) return rechazar();
+    const sesion = await Sesion.findOne({ _id: decoded.sid, usuarioId: decoded.id,
+      credentialVersion: version(usuario), expiresAt: { $gt: new Date() } });
+    if (!sesion) return rechazar();
+    if (sesion.externalIdentityId && !await require('../models/identidadExterna').exists({
+      _id: sesion.externalIdentityId, usuarioId: usuario._id, status: 'verified',
+      revision: sesion.identityRevision, revokedAt: null,
+    })) return rechazar();
+    if (usuario.authenticationMode === 'external' && !sesion.externalIdentityId) return rechazar();
     req.sesionId = decoded.sid;
     req.usuario = usuario;
     next();
