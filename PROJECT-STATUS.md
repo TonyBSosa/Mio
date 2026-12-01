@@ -1,32 +1,30 @@
-# Estado compacto de la candidata MIO
+# Estado compacto de MIO develop
 
 Actualizado: 01/12/2026, America/Tegucigalpa.
 Worktree: C:/Users/Tony_/.codex/worktrees/mio-saneamiento/MIO.
-Rama: codex/saneamiento-publicacion. Commit candidato: git log -1.
-Base: origin/main 046e105; snapshot funcional consolidado: 08dd6a4 (7.0–7.7.1).
-Los 12 commits originales permanecen intactos en feature/tiktok-live-integration. Antigravity conserva antigravity/ux-ui-01 y 74858b4. No main, push, producción, POC ni incremento 8.
+Rama activa/base compartida: develop; commit actual: git log -1.
+Base publicada 1b977d2: árbol de 301f1c2 consolidado sobre origin/main 046e105, sin los 12 commits intermedios. Respaldos locales feature/tiktok-live-integration 08dd6a4 y antigravity/ux-ui-01 74858b4 intactos. GitHub privado, confirmado antes del push autorizado.
 
-## Base funcional preservada
+## Base funcional y seguridad
 
-El estado anterior completo se conserva en docs/seguridad/ESTADO-FUNCIONAL-08dd6a4.md.
-Tokio 0.2.2 exacto/MIT; captura externa apagada y sin vía permitida validada. Cabina conserva simulador CONTROLADO, gestión manual/automática y reclamación independiente 12/24/48h (default manual/24h). Solo detección clara y stock acepta automáticamente con la misma transacción. Configurar no altera reservas anteriores; vencer reclamación no libera stock.
+Estado funcional anterior completo: docs/seguridad/ESTADO-FUNCIONAL-08dd6a4.md. Comercial/frontend preservados. Tokio 0.2.2 exacto/MIT; captura externa apagada, sin vía permitida validada. Cabina CONTROLADA conserva gestión manual/automática y reclamación 12/24/48h. Configurar no altera reservas anteriores; vencer reclamación no libera stock.
 
-Usuario MIO, openId OAuth y sujeto Webcast string son distintos. Username localiza solo candidatos provisionales; nunca prueba propiedad. Solo vínculos verificados autorizan acceso. Sujeto estable probado se reutiliza; el primer vínculo exige evidencia independiente. No vincular globalmente por username/fecha. Finalizar LIVE conserva historial propio. Cobro tradicional registra un pago externo; no lo ejecuta ni acredita identidad.
+Usuario MIO, openId OAuth y sujeto Webcast string son distintos. Username localiza solo candidatos provisionales; nunca acredita propiedad. Solo vínculos verificados autorizan acceso. Finalizar LIVE conserva historial propio. Cobro tradicional registra pago externo, sin ejecutarlo ni probar identidad.
 
-Aceptación personal 7.7.1 registrada en audit-7.7.1.json; OAuth REAL Sandbox, comentarios CONTROLADOS, cobro FICTICIO. SellerB reutilizó EXACTAMENTE el sujeto CONTROLADO previamente verificado de sellerA; no demuestra identidad Webcast nueva. Auditoría DEV original: 17 solicitudes, 31 productos, 7 pedidos, 9 emisores, 7 confirmaciones; cero inconsistencias. No se repitió contra datos manuales ni se repararon.
+Aceptación 7.7.1: OAuth REAL Sandbox, comentarios CONTROLADOS, cobro FICTICIO. SellerB reutilizó el mismo sujeto CONTROLADO previamente verificado, no una identidad Webcast nueva. Auditoría DEV original sin inconsistencias; evidencias históricas conservadas y datos manuales no modificados.
 
-## Saneamiento y validación
+Excluidos 1.459 temporales, dos logs, dos archivos POC y 1.633 archivos de tres skills; skills conservadas locales e ignoradas. Avisos de licencia intactos. Cuatro recursos gráficos heredados pendientes documentados; sin sustituciones visuales. Las exclusiones no limpian la historia de origin/main. dev:snapshot escribe solo en .local/references. Login POC simulado no transmite/verifica contraseña; verificar privadamente cualquier cuenta real/reutilización, sin intentar usarla.
 
-Código comercial, frontend, pruebas, manifiestos y lockfiles idénticos a 08dd6a4. Se excluyen 1.459 temporales, dos logs y dos referencias POC comprimidas. Generador PDF fuente conservado en scripts/reports, sin ruta fija a producción. dev:snapshot escribe en .local/references y no acredita saneamiento o redistribución. Verificación puntual POC: login simulado, contraseña no transmitida ni verificada; cuenta real/reutilización no acreditadas. Verificar privadamente y rotar si corresponde; no se probó su uso.
+## Corrección de GitHub Actions #8
 
-Pruebas nuevas aisladas: 237 registros Node y 116 Angular, cero fallos/omisiones. Build aprobado con ocho avisos CSS heredados. Mongo/HTTP locales reales; OAuth/eventos simulados. Evidencia: docs/seguridad/tests-saneamiento.json. Versiones instaladas cotejadas con lockfiles, sin diferencias.
+Dos fallos en backend: las pruebas asumían .git archivo del worktree local; Actions usa .git directorio. Configuración DEV consultaba además una ruta fija Windows. Ahora fixtures temporales representan archivo/directorio/ausencia, sin configuración privada ni entorno heredado sensible. Dependencias centinela prueban el orden de rechazo. Se conserva el requisito worktree; la ruta Windows solo se resuelve si existe. Backend valida credenciales antes de cargar aplicación/DB.
 
-origin/main: 48 commits y 4.024 blobs auditados con patrones y seis valores privados conocidos, sin hallazgos; no garantía absoluta ni OCR histórico. Cachés históricas de main siguen alcanzables. Inventario de 810 entradas y avisos en docs/seguridad y backend/licenses; derechos heredados pendientes de confirmar.
+Cinco dirigidas aprobadas en Windows y checkout normal simulado sin credenciales. Regresión local: 239 registros Node, 116 Angular, cero fallos/omisiones; build aprobado con ocho avisos CSS heredados. Detalle y seguimiento del nuevo run: docs/CI-GUARDAS-DEV.md y docs/seguridad/tests-ci-guardas-dev.json. No se eliminan, omiten ni desactivan pruebas.
 
 ## Operación y siguientes límites
 
-DEV original y perfiles privados conservados. Candidata con configuración nueva, sin servicios iniciados ni OAuth habilitado. No copiar secretos, iniciar túneles, captura externa ni resetear DEV. Codex: lógica/seguridad; Antigravity: presentación. Mantener contratos UX-BACKLOG.md.
+DEV original/perfiles privados conservados; no iniciar túneles, captura externa, producción ni resetear datos manuales. Pruebas usan Mongo/HTTP locales aislados y OAuth/eventos simulados. Codex: lógica/seguridad; Antigravity: presentación, respetando UX-BACKLOG.md.
 
-Informe y estrategia Antigravity en docs/seguridad/PUBLICACION-SANEADA.md. GitHub público: Actions ejecuta pruebas/build, sin desplegar. Usuario confirma frontend Render: main, Auto-Deploy On Commit, PR Previews Off; backend/hooks externos no verificados. Push bloqueado por derechos pendientes y aprobación explícita. Traslado Antigravity posterior mediante cherry-pick auditado, sin sus ancestros. Graphify original conservado, índices no distribuidos. Consumo entrada/salida/cache y localización: N/D.
+Crear trabajo nuevo desde origin/develop; trasladar solo visuales aprobados mediante cherry-pick auditado, nunca fusionar ramas antiguas. Frontend Render confirmado por usuario: main, Auto-Deploy On Commit, PR Previews Off. Backend/hooks externos no verificados. Actions ejecuta pruebas/build, sin desplegar. Esta corrección tiene autorización de commit/push a develop y seguimiento del run. Main, producción, POC y Antigravity permanecen fuera del alcance.
 
-Cierre: 1.633 archivos de tres skills sin derechos acreditados retirados del seguimiento, conservados locales e ignorados; avisos existentes intactos. Recursos gráficos pendientes en docs/seguridad/RECURSOS-GRAFICOS-PENDIENTES.md; imágenes/referencias sin cambios. Validación dirigida: preservación por hashes, exclusiones, JSON, enlaces y diff; sin repetir auditoría ni pruebas funcionales. Tras publicar, ramas nuevas Codex/Antigravity desde la base remota saneada; cherry-pick auditado de visuales aprobados, nunca merge de ramas antiguas. El historial heredado sigue requiriendo derechos de redistribución.
+Graphify sin índice en esta candidata: búsquedas acotadas en código; no se reconstruye índice ni se instala software. Métricas entrada/salida/cache y localización: N/D.

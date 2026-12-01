@@ -14,9 +14,12 @@ const database = "mio_pruebas_integracion7",
   replica = "mioDev7";
 const mongoBinary = "C:\\Program Files\\MongoDB\\Server\\8.2\\bin\\mongod.exe";
 function worktree() {
+  const gitLocation = path.join(root, ".git");
+  const primaryCheckout = "D:/VANGUARDIA/MIO";
   if (
-    !fs.statSync(path.join(root, ".git")).isFile() ||
-    root === fs.realpathSync("D:/VANGUARDIA/MIO")
+    !fs.existsSync(gitLocation) ||
+    !fs.statSync(gitLocation).isFile() ||
+    (fs.existsSync(primaryCheckout) && root === fs.realpathSync(primaryCheckout))
   )
     throw new Error("MIO-DEV requiere un worktree independiente");
 }
