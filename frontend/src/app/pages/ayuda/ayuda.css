@@ -25,4 +25,13 @@ h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--
 .ayuda-soporte p { margin: 0; color: var(--muted-on-inverse); max-inline-size: 62ch; }
 .ayuda-soporte__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .ayuda-soporte .btn-secondary { background: transparent; color: #fff; border-color: var(--border-inverse); }
-@media (max-width: 640px) { .ayuda-hero { padding: var(--space-4); } .ayuda-soporte__actions .btn { flex: 1 1 100%; } }
+.ayuda-recursos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--space-3); }
+.ayuda-recurso { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-xs); }
+.ayuda-recurso--videos { border-style: dashed; border-color: var(--border-strong); background: var(--canvas); box-shadow: none; }
+.ayuda-recurso__copy { display: grid; gap: 6px; }
+.ayuda-recurso__eyebrow { font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand); }
+.ayuda-recurso__badge { justify-self: start; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-subtle); color: var(--ink-secondary); font-size: 11px; font-weight: 650; }
+.ayuda-recurso h2 { margin: 0; font-size: var(--text-md); }
+.ayuda-recurso p { margin: 0; font-size: var(--text-sm); color: var(--ink-secondary); }
+.ayuda-recurso__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 640px) { .ayuda-hero { padding: var(--space-4); } .ayuda-soporte__actions .btn, .ayuda-recurso__actions .btn { flex: 1 1 100%; } }

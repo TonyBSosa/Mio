@@ -20,6 +20,38 @@
     </div>
   </header>
 
+  <section class="ayuda-recursos" aria-label="Guía rápida y futuros video tutoriales">
+    <article class="ayuda-recurso">
+      <div class="ayuda-recurso__copy">
+        <span class="ayuda-recurso__eyebrow">Guía interactiva</span>
+        <h2>Primeros pasos en MIO</h2>
+        <p>Reabre tu lista de inicio en cualquier momento, incluso si elegiste no volver a mostrarla en la cabecera.</p>
+      </div>
+      <div class="ayuda-recurso__actions">
+        @if (rolGuiaUsuario(); as rol) {
+          <button type="button" class="btn btn-primary btn-small" (click)="abrirGuia(rol)">
+            Abrir guía de primeros pasos
+          </button>
+        } @else {
+          <button type="button" class="btn btn-primary btn-small" (click)="abrirGuia('vendedor')">
+            Guía para vendedores
+          </button>
+          <button type="button" class="btn btn-secondary btn-small" (click)="abrirGuia('cliente')">
+            Guía para compradores
+          </button>
+        }
+      </div>
+    </article>
+
+    <article class="ayuda-recurso ayuda-recurso--videos" aria-labelledby="ayuda-videos-t">
+      <div class="ayuda-recurso__copy">
+        <span class="ayuda-recurso__badge">Próximamente</span>
+        <h2 id="ayuda-videos-t">Video tutoriales</h2>
+        <p>Espacio reservado para futuras cápsulas en video. Mientras tanto, todos los flujos están disponibles en los tutoriales escritos.</p>
+      </div>
+    </article>
+  </section>
+
   <p class="sr-only" role="status" aria-live="polite">{{ articulos().length }} tutoriales y {{ preguntas().length }} preguntas encontradas.</p>
 
   @if (articulos().length) {

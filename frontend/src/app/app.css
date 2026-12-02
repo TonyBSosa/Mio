@@ -50,13 +50,18 @@
 .topbar-action { min-block-size: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
 .topbar-action--ghost { color: var(--ink-secondary); background: var(--surface); border: 1px solid var(--border); }
 .topbar-action--ghost:hover { background: var(--surface-subtle); }
+.topbar-action--guide { color: var(--ink-secondary); background: var(--surface); border: 1px solid var(--border); cursor: pointer; }
+.topbar-action--guide:hover { background: var(--surface-subtle); color: var(--ink); border-color: var(--border-strong); }
 .topbar-action--brand { background: var(--brand); color: #fff; }
 .topbar-action--live { background: var(--live-soft); color: var(--live); border: 1px solid var(--live-border); }
 .topbar-action--live:hover, .topbar-action--live.is-active { background: var(--live); color: #fff; border-color: var(--live); }
+.topbar-action--live-off { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+.topbar-action--live-off:hover, .topbar-action--live-off.is-active { background: var(--surface-subtle); color: var(--ink); border-color: var(--border-strong); }
+.live-dot--off { background: var(--muted); box-shadow: none; opacity: 0.55; }
 .topbar-user-chip { font-size: 13px; font-weight: 600; color: var(--ink-secondary); padding: 4px 10px; background: var(--surface-subtle); border-radius: var(--radius-pill); }
 .topbar-logout-btn { min-block-size: 38px; padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; }
 .app-content { flex: 1; min-inline-size: 0; }
-.cliente-nav { display: flex; gap: var(--space-1); }
+.cliente-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .cliente-nav a { color: var(--muted); min-block-size: 44px; }
 .cliente-nav a.active { color: var(--brand); background: var(--brand-soft); }
 .workspace-topbar--cliente { flex-wrap: wrap; }
@@ -75,6 +80,10 @@
 }
 @media (max-width: 640px) {
   .topbar-action--ghost, .topbar-user-chip { display: none; }
+}
+@media (max-width: 480px) {
+  .topbar-action--guide { padding-inline: 10px; }
+  .topbar-action--guide .topbar-action__label { display: none; }
 }
 
 .buyer-identity { display: flex; flex-direction: column; gap: 2px; border-radius: var(--radius-md); }

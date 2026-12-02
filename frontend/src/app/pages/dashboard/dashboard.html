@@ -20,8 +20,6 @@
     <a class="btn-primary btn-small" routerLink="/pedidos" [queryParams]="{ nuevo: '1' }">+ Pedido</a>
   </mio-page-header>
 
-  <mio-guia-bienvenida rol="vendedor" />
-
   @if (error) {
     <p class="mensaje error" role="alert">{{ error }}</p>
   }
@@ -167,36 +165,48 @@
       <div class="go-live-strip__copy">
         <mio-status-badge tone="neutral">Fuera del aire</mio-status-badge>
         <div>
-          <h3>¿Listo para transmitir en vivo?</h3>
-          <p>Selecciona un evento programado o pausado para abrir la cabina de ventas.</p>
+          @if (!hayLivesParaActivar) {
+            <h3>Aún no tienes eventos Live listos</h3>
+            <p>Primero programa un evento Live; cuando esté creado podrás seleccionarlo aquí para abrir la cabina de ventas.</p>
+          } @else {
+            <h3>¿Listo para transmitir en vivo?</h3>
+            <p>Selecciona un evento programado o pausado para habilitar «GO LIVE» y abrir la cabina de ventas.</p>
+          }
         </div>
       </div>
 
       <div class="go-live-strip__controls">
-        <label class="sr-only" for="dashboard-live-select">Seleccionar evento Live</label>
-        <select
-          id="dashboard-live-select"
-          [(ngModel)]="liveSeleccionadoId"
-          name="liveSeleccionadoId"
-        >
-          <option value="">Selecciona un Live programado...</option>
-          @for (live of obtenerLivesParaActivar(); track live._id) {
-            <option [value]="live._id">
-              {{ live.nombre }} ({{ live.estado }}) — {{ mostrarFecha(live.fecha) }}
-            </option>
-          }
-        </select>
+        @if (hayLivesParaActivar) {
+          <label class="sr-only" for="dashboard-live-select">Seleccionar evento Live</label>
+          <select
+            id="dashboard-live-select"
+            [(ngModel)]="liveSeleccionadoId"
+            name="liveSeleccionadoId"
+          >
+            <option value="">Selecciona un Live programado...</option>
+            @for (live of obtenerLivesParaActivar(); track live._id) {
+              <option [value]="live._id">
+                {{ live.nombre }} ({{ live.estado }}) — {{ mostrarFecha(live.fecha) }}
+              </option>
+            }
+          </select>
+        }
 
         <button
           type="button"
-          class="btn-go-live"
+          [class.btn-go-live]="!!liveSeleccionadoId && hayLivesParaActivar"
+          [class.btn-secondary]="!liveSeleccionadoId || !hayLivesParaActivar"
           (click)="activarLiveSeleccionado()"
-          [disabled]="cargando"
+          [disabled]="cargando || !liveSeleccionadoId || !hayLivesParaActivar"
         >
           GO LIVE
         </button>
 
-        <a class="btn-secondary" routerLink="/lives">
+        <a
+          [class.btn-primary]="!hayLivesParaActivar"
+          [class.btn-secondary]="hayLivesParaActivar"
+          routerLink="/lives"
+        >
           Programar Live
         </a>
       </div>
