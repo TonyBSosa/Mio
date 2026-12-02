@@ -1,7 +1,8 @@
 # Incremento 7.8: cuentas multirrol y vinculación TikTok
 
 Fecha: 02/12/2026, America/Tegucigalpa. Base develop: 47ffb0d.
-Entrega en codex/7.8-multirrol-tiktok; no merge ni despliegue autorizados.
+Commit aprobado: 6569a8a de codex/7.8-multirrol-tiktok. Integración y publicación
+de develop autorizadas explícitamente; despliegue y cambios en main no autorizados.
 
 ## Identidad y compatibilidad
 
@@ -70,7 +71,27 @@ MongoDB requiere las transacciones y los índices de identidad ya usados desde 7
 No hay fusión automática de cuentas duplicadas históricas ni liberación de sujetos
 revocados: un procedimiento futuro debe conservar ambos historiales y acreditar
 propiedad independiente. No se realizó OAuth real end-to-end; requiere autorización
-Sandbox específica. La integración a develop queda pendiente de aprobación.
+Sandbox específica. La integración a develop fue aprobada y ejecutada por fast-forward.
 
 Graphify y rg verificaron dependencias contra código; índice AST local ignorado.
 Métricas de tokens/cache, llamadas, archivos abiertos y localización: N/D.
+
+## Integración aprobada en develop — 02/12/2026
+
+De 47ffb0d a 6569a8a por fast-forward; el árbol funcional integrado coincide exactamente
+con el aprobado. Sin conflictos ni cambios de implementación, dependencias o workflows.
+Regresión final ejecutada en el worktree de develop: 250 registros Node y 128 Angular,
+cero fallos y cero omisiones locales; build correcto con ocho avisos CSS heredados.
+Smoke de vitrina: 13/13, proveedor SIMULATED, Mongo y HTTP locales aislados.
+Evidencia: tests-integracion-7.8.json y smoke-vitrina-integracion-7.8.json en este directorio.
+Se restauraron reportes históricos del runner; las evidencias originales 7.8 se conservan.
+
+DEV detenido y perfil de demo retirado; captura real de comentarios y OAuth reales
+apagados. Publicación exclusivamente en develop. El workflow Pruebas MIO del SHA
+publicado valida pruebas/build y conserva artefacto; no despliega. Resultado de GitHub
+Actions comprobado al cerrar la entrega y enlazado en el informe de integración.
+
+Pendientes expresos, sin iniciar: validación OAuth real end-to-end con autorización
+Sandbox específica y resolución segura de duplicados históricos mediante un procedimiento
+que acredite titularidad independiente y preserve ambos historiales. No hay fusión o
+reasignación automática de sujetos ajenos/revocados. Main y producción permanecen intactos.

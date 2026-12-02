@@ -1,16 +1,18 @@
-# Estado compacto de MIO develop y candidata 7.8
+# Estado compacto de MIO develop
 
 Actualizado: 02/12/2026, America/Tegucigalpa.
-Base compartida: develop / origin/develop, 47ffb0d (cierre de integración UX/UI).
-Candidata: codex/7.8-multirrol-tiktok, worktree independiente incremento-7-8/MIO.
-Commit de entrega: consultar git log -1. Main y producción independientes.
+Base anterior: develop / origin/develop, 47ffb0d (cierre de integración UX/UI).
+Integrado con aprobación explícita: 6569a8a, codex/7.8-multirrol-tiktok.
+Rama de entrega: develop; worktree mio-saneamiento/MIO.
+Commit documental de cierre: consultar git log -1. Main y producción independientes.
 
 ## Base funcional conservada
 
 La base saneada 7bac97e recibió únicamente los cherry-picks auditados UX/UI 01
 (15b46d7) y UX/UI 02 (0ddb861). Su publicación develop y CI quedaron registradas
-en el cierre 47ffb0d. No se fusionaron ramas antiguas. La candidata 7.8 parte de
-esa referencia, sin integración de vuelta a develop.
+en el cierre 47ffb0d. Sobre esa base se integró exclusivamente el commit aprobado
+6569a8a mediante fast-forward, sin conflictos ni cambios funcionales adicionales.
+No se fusionaron ramas antiguas ni se modificaron dependencias o workflows.
 
 ## Incremento 7.8
 
@@ -35,13 +37,16 @@ OAuth y captura reales permanecen deshabilitados; pruebas con proveedores simula
 
 ## Validación
 
-Regresión final npm run dev:test: 250 registros Node y 128 pruebas Angular,
-cero fallos y cero omisiones locales; build aprobado con ocho avisos CSS heredados.
-Identidad Mongo aislada: 40 registros, incluidos diez casos 7.8; OAuth dirigido:
-seis casos y autorización HTTP existente. Angular dirigido: cinco pruebas TikTok
-y cuatro de cuenta. Smoke general: 8/8; vitrina simulada: 13/13.
-Evidencia: docs/integracion/tests-7.8.json, smoke-7.8.json, smoke-vitrina-7.8.json
-y INCREMENTO-7.8.md. Reportes históricos del runner restaurados.
+Regresión final repetida en develop integrado: npm run dev:test aprobó 250 registros
+Node y 128 pruebas Angular, cero fallos y cero omisiones locales. Build correcto con
+ocho avisos CSS heredados. Cobertura de seguridad, roles, vinculación, compatibilidad
+histórica, inventario y reservas incluida en la suite existente, sin nueva auditoría.
+Smoke de vitrina repetido: 13/13 con Mongo/HTTP locales y proveedor SIMULATED.
+Evidencia nueva: docs/integracion/tests-integracion-7.8.json y
+smoke-vitrina-integracion-7.8.json. Evidencia original de la candidata conservada;
+reportes históricos reescritos por el runner restaurados. DEV detenido y demo apagada;
+LIVE_CAPTURE_MODE=off, BUYER_TIKTOK_LOGIN_ENABLED=false. Publicación autorizada solo
+en develop; GitHub Actions Pruebas MIO se verifica sobre el SHA final publicado.
 
 Graphify AST local (2.313 nodos) y rg localizaron identidad, sesiones y consumidores;
 índice/cachés y configuración privada excluidos de Git. Dependencias existentes
@@ -50,7 +55,9 @@ abiertos y tiempo de localización: N/D.
 
 ## Pendientes y límites
 
-Esperar aprobación antes de integrar a develop. No desplegar ni modificar main.
+Integración y publicación de develop aprobadas y ejecutadas en este cierre.
+No desplegar ni modificar main o producción; ninguna aprobación de integración
+habilita proveedores reales.
 Validación OAuth real end-to-end requiere autorización específica y perfil Sandbox
 vigente; no se activó para este incremento. Cuentas duplicadas previas no se fusionan:
 conservan titularidad e historial y requieren un procedimiento futuro independiente.

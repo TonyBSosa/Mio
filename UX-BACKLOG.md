@@ -102,3 +102,15 @@ Pendientes UX/UI 02: confirmar canal formal de soporte; persistencia de la guía
   identidad Webcast mantienen los contratos previos; OAuth no acredita comentarios.
 - Pruebas: cuenta (4) y TikTok service (5); regresión Angular (128). La presentación
   avanzada queda con Antigravity, sin iniciar dependencias ajenas de este backlog.
+
+## Integración aprobada 7.8 — 02/12/2026
+
+Commit 6569a8a integrado en develop por fast-forward sobre 47ffb0d, sin conflictos ni
+cambios adicionales de frontend o contratos. Regresión final en develop: 128 Angular,
+250 registros Node y smoke de vitrina 13/13 aprobados; build con ocho avisos CSS heredados.
+Seguimiento y evidencia: docs/integracion/INCREMENTO-7.8.md y tests-integracion-7.8.json.
+
+Pendientes sin iniciar: validación OAuth real con autorización Sandbox específica y
+procedimiento seguro para duplicados históricos, con prueba de titularidad independiente
+y conservación del historial. No diseñar fusión automática ni usar username como prueba.
+Captura real de comentarios deshabilitada; no cambian las dependencias previas del backlog.

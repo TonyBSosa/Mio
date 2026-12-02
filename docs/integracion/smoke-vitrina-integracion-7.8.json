@@ -1,0 +1,24 @@
+{
+  "measuredAt": "2026-12-02T15:08:24.439Z",
+  "source": "SIMULATED",
+  "identity": "PRIVATE_FIXTURE_VERIFICATION_ONLY",
+  "mongodb": "REAL_DEV_REPLICA_SET",
+  "http": "REAL_LOOPBACK",
+  "checks": [
+    "public_complete_catalog_sanitized",
+    "hidden_products_and_direct_requests_blocked",
+    "progressive_and_chat_only_policy_enforced",
+    "featured_changes_keep_previous_presentations",
+    "cabina_two_reservations_share_real_inventory",
+    "public_availability_updates_without_buyer_information",
+    "private_fixture_link_and_conventional_buyer_recovery",
+    "other_buyer_cannot_recover_reservations",
+    "server_quote_and_tampered_price_rejection",
+    "joint_confirmation_idempotent_unpaid_no_new_orders",
+    "live_end_restores_normal_publication",
+    "reserves_prices_and_expiry_survive_live_end",
+    "canonical_qr_generated_locally"
+  ],
+  "passed": 13,
+  "failed": 0
+}
