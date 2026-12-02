@@ -73,6 +73,10 @@ Pruebas verificadas (`19` archivos, `120` pruebas en verde): `cabina-eventos.spe
 
 Estas dependencias están documentadas, no implementadas ni iniciadas en backend. Para cada cambio, acordar alcance/API con Codex, implementar presentación con Antigravity y validar pruebas consumidoras, accesibilidad, sesiones y permisos. No eliminar verificación de propiedad para simplificar la UX.
 
-## Pendiente de procedencia gr�fica antes de publicaci�n
+## Integración UX/UI 01 y UX/UI 02 — 02/12/2026
 
-Antigravity debe resolver las tres fotograf�as de bienvenida y favicon enumerados en docs/seguridad/RECURSOS-GRAFICOS-PENDIENTES.md: acreditar derechos/atribuciones o proponer sustituciones propias/autorizadas. Conservar referencias v�lidas y verificar presentaci�n tras sustituir. (Atendido en UX/UI 02; ver UX-UI-02.md.)
+Integradas secuencialmente en develop mediante cherry-pick auditado: UX/UI 01 (edd1084 → 15b46d7) y UX/UI 02 (7ede02f → 0ddb861), sin conflictos. Validaciones independientes y CI: docs/integracion/UX-UI-INTEGRACION.md. No se implementaron las dependencias de API de este backlog.
+
+Procedencia gráfica: UX/UI 02 retira las tres fotografías pendientes y sustituye favicon por recursos propios declarados por Antigravity; sin referencias residuales a las fotografías. Se conserva el historial, sin reescritura. Ver docs/seguridad/RECURSOS-GRAFICOS-PENDIENTES.md y UX-UI-02.md.
+
+Pendientes UX/UI 02: confirmar canal formal de soporte; persistencia de la guía en servidor solo si se acuerda otro alcance (actualmente local por dispositivo).

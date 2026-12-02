@@ -1,0 +1,51 @@
+{
+  "measuredAt": "2026-12-02T14:12:36.267Z",
+  "baseCommit": "0ddb861b8f29e2a2ca0812237f93deb3356c8e2e",
+  "mongo": "REAL_LOCAL_ONLY",
+  "externalProviders": "SIMULATED",
+  "groups": [
+    {
+      "name": "backend-unit",
+      "exitCode": 0,
+      "tests": 60,
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-transactions",
+      "exitCode": 0,
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-reservations-nested",
+      "tests": 113,
+      "passed": 113,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-credentials",
+      "exitCode": 0,
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "angular-tests",
+      "exitCode": 0,
+      "passed": 122
+    },
+    {
+      "name": "angular-build",
+      "exitCode": 0,
+      "cssBudgetWarnings": 8
+    }
+  ],
+  "result": "PASSED",
+  "integration": "UX/UI 02"
+}
