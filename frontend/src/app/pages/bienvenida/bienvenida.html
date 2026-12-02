@@ -1,101 +1,222 @@
 <div class="landing-page">
-  <!-- HERO -->
+  <!-- 1. HERO -->
   <section class="hero-section" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <div class="hero-pill"><span class="hero-pill__dot" aria-hidden="true"></span><span>Para vendedores y compradores de Honduras</span></div>
+      <div class="hero-pill">
+        <span class="hero-pill__dot" aria-hidden="true"></span>
+        <span>Para vendedores y compradores de Honduras</span>
+      </div>
+
       <h1 id="hero-title" class="hero-title">Tus ventas en vivo, siempre en orden.</h1>
+
       <p class="hero-lead">
         MIO te ayuda a ordenar tu catálogo, tus apartados, cobros y entregas, y a compartir una vitrina pública con tus compradores.
       </p>
+
       <div class="hero-actions">
         <a class="btn btn-primary btn--lg" routerLink="/register-vendedor">Crear mi tienda</a>
         <a class="btn btn-secondary btn--lg" routerLink="/register-cliente">Soy comprador</a>
       </div>
-      <p class="hero-subnote">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a> · <a routerLink="/ayuda">Centro de ayuda</a></p>
+
+      <p class="hero-trust">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M10 2.5 16.5 5v4.5c0 4.1-2.8 7.5-6.5 8.5-3.7-1-6.5-4.4-6.5-8.5V5L10 2.5Z" stroke-linejoin="round" />
+          <path d="m7.2 10.2 2 2 3.8-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>{{ lineaConfianza }}</span>
+      </p>
+
+      <p class="hero-subnote">
+        ¿Ya tienes cuenta?
+        <a routerLink="/login">Inicia sesión</a>
+        <span aria-hidden="true">·</span>
+        <a routerLink="/ayuda">Centro de ayuda</a>
+      </p>
     </div>
 
-    <!-- Ilustración propia (HTML/CSS de MIO), con datos de ejemplo -->
+    <!-- Ilustración interactiva propia (HTML/CSS de MIO), con datos de ejemplo -->
     <figure class="hero-demo">
-      <div class="demo-phone" aria-hidden="true">
-        <div class="demo-phone__bar"><span class="brand-mark brand-mark--sm">m</span><strong>Vitrina de ejemplo</strong></div>
+      <div class="demo-phone" aria-label="Vitrina interactiva de ejemplo">
+        <div class="demo-phone__bar">
+          <span class="brand-mark brand-mark--sm" aria-hidden="true">m</span>
+          <strong>Vitrina de ejemplo</strong>
+        </div>
+
         <ul class="demo-list">
-          <li><span class="demo-thumb demo-thumb--a"></span><div><strong>Pieza de ejemplo A</strong><small class="mono">EJ-001</small></div><mio-status-badge tone="success" [dot]="true">Disponible</mio-status-badge></li>
-          <li><span class="demo-thumb demo-thumb--b"></span><div><strong>Pieza de ejemplo B</strong><small class="mono">EJ-002</small></div><mio-status-badge tone="warning">Apartado</mio-status-badge></li>
-          <li><span class="demo-thumb demo-thumb--c"></span><div><strong>Pieza de ejemplo C</strong><small class="mono">EJ-003</small></div><mio-status-badge tone="neutral">Vendido</mio-status-badge></li>
+          @for (item of piezasEjemplo; track item.id) {
+            <li>
+              <button
+                type="button"
+                class="seg-btn demo-item"
+                [class.demo-item--active]="piezaEjemploActiva() === item.id"
+                [attr.aria-pressed]="piezaEjemploActiva() === item.id"
+                (click)="seleccionarPiezaEjemplo(item.id)"
+              >
+                <span class="demo-thumb" [class]="item.thumbClass" aria-hidden="true"></span>
+                <span class="demo-item__text">
+                  <strong>{{ item.nombre }}</strong>
+                  <small class="mono">{{ item.codigo }}</small>
+                </span>
+                <mio-status-badge [tone]="item.tono" [dot]="item.tono === 'success'">{{ item.estado }}</mio-status-badge>
+              </button>
+            </li>
+          }
         </ul>
-        <div class="demo-live"><mio-status-badge tone="live" [dot]="true">Live</mio-status-badge><span>Cabina Live · función experimental</span></div>
+
+        <p class="demo-detail" role="status" aria-live="polite">{{ notaPiezaActiva }}</p>
+
+        <div class="demo-live">
+          <mio-status-badge tone="live" [dot]="true">Live</mio-status-badge>
+          <span>Cabina Live · función experimental</span>
+        </div>
       </div>
       <figcaption>Ilustración con datos de ejemplo. No muestra tiendas ni ventas reales.</figcaption>
     </figure>
   </section>
 
-  <!-- FUNCIONALIDADES -->
-  <section data-reveal aria-labelledby="func-title">
+  <!-- 2. FUNCIONALIDADES -->
+  <section id="funcionalidades" data-reveal aria-labelledby="func-title">
     <div class="sec-head">
       <span class="section-eyebrow">Funcionalidades</span>
       <h2 id="func-title">Lo que puedes hacer hoy en MIO</h2>
-      <p>Lo marcado como <mio-status-badge tone="success">Operativa</mio-status-badge> ya funciona. Lo marcado como <mio-status-badge tone="warning">Experimental</mio-status-badge> está en prueba.</p>
+      <p>Todo lo que ves aquí ya funciona, salvo lo marcado como <mio-status-badge tone="warning">Experimental</mio-status-badge>.</p>
     </div>
+
+    <div class="aud-switch" role="tablist" aria-label="Elegir perfil">
+      <button
+        type="button"
+        role="tab"
+        class="seg-btn aud-switch__btn"
+        [attr.aria-selected]="audienciaMovil() === 'vendedor'"
+        (click)="audienciaMovil.set('vendedor')"
+      >
+        Vendedores
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="seg-btn aud-switch__btn"
+        [attr.aria-selected]="audienciaMovil() === 'comprador'"
+        (click)="audienciaMovil.set('comprador')"
+      >
+        Compradores
+      </button>
+    </div>
+
     <div class="audiencias">
-      <div class="aud-col">
+      <div class="aud-col" [class.aud-col--hidden-mob]="audienciaMovil() !== 'vendedor'">
         <h3>Para vendedores</h3>
         <ul class="func-list">
-          @for (f of paraVendedores; track f.titulo) {
+          @for (f of vendedoresVisibles; track f.titulo) {
             <li class="func-card">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="f.icono" /></svg>
-              <div><strong>{{ f.titulo }}</strong><p>{{ f.detalle }}</p></div>
-              <mio-status-badge [tone]="f.estado === 'operativa' ? 'success' : 'warning'">{{ f.estado === 'operativa' ? 'Operativa' : 'Experimental' }}</mio-status-badge>
+              <span class="func-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path [attr.d]="f.icono" />
+                </svg>
+              </span>
+              <div class="func-card__body">
+                <div class="func-card__head">
+                  <strong>{{ f.titulo }}</strong>
+                  @if (f.estado === 'experimental') {
+                    <mio-status-badge tone="warning">Experimental</mio-status-badge>
+                  }
+                </div>
+                <p>{{ f.detalle }}</p>
+              </div>
             </li>
           }
         </ul>
       </div>
-      <div class="aud-col">
+
+      <div class="aud-col" [class.aud-col--hidden-mob]="audienciaMovil() !== 'comprador'">
         <h3>Para compradores</h3>
         <ul class="func-list">
-          @for (f of paraCompradores; track f.titulo) {
+          @for (f of compradoresVisibles; track f.titulo) {
             <li class="func-card">
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="f.icono" /></svg>
-              <div><strong>{{ f.titulo }}</strong><p>{{ f.detalle }}</p></div>
-              <mio-status-badge [tone]="f.estado === 'operativa' ? 'success' : 'warning'">{{ f.estado === 'operativa' ? 'Operativa' : 'Experimental' }}</mio-status-badge>
+              <span class="func-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path [attr.d]="f.icono" />
+                </svg>
+              </span>
+              <div class="func-card__body">
+                <div class="func-card__head">
+                  <strong>{{ f.titulo }}</strong>
+                  @if (f.estado === 'experimental') {
+                    <mio-status-badge tone="warning">Experimental</mio-status-badge>
+                  }
+                </div>
+                <p>{{ f.detalle }}</p>
+              </div>
             </li>
           }
         </ul>
       </div>
     </div>
-    <p class="func-note"><strong>MIO no procesa pagos.</strong> El comprador paga directamente a la tienda y la tienda registra el cobro en MIO.</p>
+
+    <div class="func-expand">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [attr.aria-expanded]="mostrarTodasFunciones()"
+        aria-controls="funcionalidades"
+        (click)="alternarFunciones()"
+      >
+        {{ mostrarTodasFunciones() ? 'Ver menos funciones' : 'Ver todas las funciones' }}
+      </button>
+    </div>
+
+    <p class="func-note">
+      <strong>MIO no procesa pagos.</strong> El comprador paga directamente a la tienda y la tienda registra el cobro en MIO.
+    </p>
   </section>
 
-  <!-- CÓMO FUNCIONA -->
+  <!-- 3. CÓMO FUNCIONA -->
   <section data-reveal aria-labelledby="como-title">
     <div class="sec-head">
       <span class="section-eyebrow">Cómo funciona MIO</span>
       <h2 id="como-title">Cuatro pasos, para cada lado</h2>
     </div>
+
     <div class="audiencias">
       <div class="aud-col">
         <h3>Si vendes</h3>
-        <ol class="pasos">@for (p of pasosVendedor; track p.t) { <li><strong>{{ p.t }}</strong><span>{{ p.d }}</span></li> }</ol>
-        <a class="link-more" routerLink="/ayuda/vendedor-primeros-pasos">Ver tutorial para vendedores →</a>
+        <ol class="pasos">
+          @for (p of pasosVendedor; track p.t) {
+            <li>
+              <strong>{{ p.t }}</strong>
+              <span>{{ p.d }}</span>
+            </li>
+          }
+        </ol>
+        <a class="link-tutorial" routerLink="/ayuda/vendedor-primeros-pasos">Ver tutorial para vendedores →</a>
       </div>
+
       <div class="aud-col">
         <h3>Si compras</h3>
-        <ol class="pasos">@for (p of pasosComprador; track p.t) { <li><strong>{{ p.t }}</strong><span>{{ p.d }}</span></li> }</ol>
-        <a class="link-more" routerLink="/ayuda/comprador-primeros-pasos">Ver tutorial para compradores →</a>
+        <ol class="pasos">
+          @for (p of pasosComprador; track p.t) {
+            <li>
+              <strong>{{ p.t }}</strong>
+              <span>{{ p.d }}</span>
+            </li>
+          }
+        </ol>
+        <a class="link-tutorial" routerLink="/ayuda/comprador-primeros-pasos">Ver tutorial para compradores →</a>
       </div>
     </div>
   </section>
 
-  <!-- FAQ -->
+  <!-- 4. PREGUNTAS FRECUENTES -->
   <section data-reveal class="faq-section" aria-labelledby="faq-title">
     <div class="sec-head">
       <span class="section-eyebrow">Preguntas frecuentes</span>
       <h2 id="faq-title">Antes de empezar</h2>
     </div>
-    <mio-faq-lista [items]="preguntas" grupo="faq-bienvenida" />
-    <a class="link-more" routerLink="/ayuda">Ir al Centro de ayuda →</a>
+    <mio-faq-lista [items]="preguntas" grupo="faq-bienvenida" [columnas]="2" />
+    <a class="link-tutorial" routerLink="/ayuda">Ir al Centro de ayuda →</a>
   </section>
 
-  <!-- CIERRE -->
+  <!-- 5. CIERRE -->
   <section data-reveal class="closing-cta" aria-labelledby="closing-title">
     <div class="closing-cta__copy">
       <h2 id="closing-title">¿Listo para ordenar tus ventas?</h2>
@@ -103,7 +224,7 @@
     </div>
     <div class="closing-cta__actions">
       <a class="btn btn-primary" routerLink="/register-vendedor">Crear cuenta de vendedor</a>
-      <a class="btn btn-secondary" routerLink="/register-cliente">Crear cuenta de comprador</a>
+      <a class="btn btn-cta-outline" routerLink="/register-cliente">Crear cuenta de comprador</a>
     </div>
   </section>
 </div>

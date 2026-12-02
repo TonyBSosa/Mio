@@ -1,8 +1,10 @@
 /**
  * Contenido editorial del Centro de ayuda y de la página de bienvenida.
  * Solo describe funciones que existen hoy en la interfaz. Lo que depende de un LIVE
- * o de TikTok se marca como «experimental». No contiene precios, cifras ni testimonios.
+ * o de TikTok se marca como «experimental». No contiene cifras ni testimonios inventados.
  */
+import { SITIO_PUBLICO_CONFIG } from '../config/sitio-publico.config';
+
 export type CategoriaAyuda = 'primeros-pasos' | 'vendedores' | 'compradores' | 'live' | 'pedidos-pagos' | 'cuenta';
 export type EstadoFuncion = 'operativa' | 'experimental';
 export type Audiencia = 'vendedor' | 'comprador' | 'ambos';
@@ -182,15 +184,16 @@ export const ARTICULOS_AYUDA: readonly ArticuloAyuda[] = [
 ];
 
 export const PREGUNTAS_FRECUENTES: readonly PreguntaFrecuente[] = [
-  { id: 'que-es', categoria: 'primeros-pasos', destacada: true, pregunta: '¿Qué es MIO?', respuesta: 'Una plataforma para que pequeños vendedores ordenen su catálogo, apartados, cobros y entregas, y compartan una vitrina pública con sus compradores.' },
-  { id: 'pagos', categoria: 'pedidos-pagos', destacada: true, pregunta: '¿MIO procesa los pagos?', respuesta: 'No. MIO no es una pasarela de pagos ni recibe dinero. El comprador paga directamente a la tienda y la tienda registra el cobro en MIO.' },
-  { id: 'estados', categoria: 'compradores', destacada: true, pregunta: '¿Qué significan Disponible, Apartado y Vendido?', respuesta: 'Disponible se puede solicitar. Apartado está reservado por otra persona temporalmente y puede liberarse si se cancela o vence. Vendido ya no está disponible.' },
-  { id: 'cuenta-comprar', categoria: 'compradores', destacada: true, pregunta: '¿Necesito cuenta para comprar?', respuesta: 'Puedes ver las vitrinas sin cuenta. Para solicitar un apartado necesitas una cuenta de comprador.' },
-  { id: 'live-real', categoria: 'live', destacada: true, pregunta: '¿Puedo vender en TikTok Live con MIO?', respuesta: 'La Cabina Live es una función experimental. Hoy funciona como ensayo controlado y la captura real de TikTok no está habilitada.' },
-  { id: 'duracion', categoria: 'pedidos-pagos', destacada: true, pregunta: '¿Cuánto dura un apartado?', respuesta: 'Lo define la tienda. En «Pedidos y apartados» el vendedor puede elegir un plazo de 3 o 7 días para solicitudes de la vitrina, y ves el vencimiento en «Mis compras».' },
-  { id: 'contacto-tienda', categoria: 'compradores', pregunta: '¿Cómo contacto a una tienda?', respuesta: 'Con los canales que la tienda publica en su vitrina (por ejemplo WhatsApp o redes). Dudas de una compra, pago o envío se resuelven con ella.' },
+  { id: 'que-es', categoria: 'primeros-pasos', destacada: true, pregunta: '¿Qué es MIO?', respuesta: 'Una plataforma para que vendedores de Honduras ordenen su catálogo, apartados, cobros y entregas, y compartan una vitrina pública con sus compradores.' },
+  { id: 'costo', categoria: 'primeros-pasos', destacada: true, pregunta: '¿Cuánto cuesta?', respuesta: SITIO_PUBLICO_CONFIG.precioPublicoTexto },
+  { id: 'pagos', categoria: 'pedidos-pagos', destacada: true, pregunta: '¿MIO cobra o procesa pagos?', respuesta: 'No. MIO no es una pasarela de pagos, no cobra comisiones por venta ni recibe o custodia dinero de compradores o vendedores.' },
+  { id: 'como-pagan', categoria: 'pedidos-pagos', destacada: true, pregunta: '¿Cómo pagan los compradores?', respuesta: 'El comprador paga directamente a la tienda por el medio que acuerden (transferencia o efectivo), puede subir su comprobante en «Mis compras» y la tienda registra el cobro en MIO.' },
+  { id: 'duracion', categoria: 'pedidos-pagos', destacada: true, pregunta: '¿Cuánto dura un apartado?', respuesta: SITIO_PUBLICO_CONFIG.plazoApartadoTexto },
+  { id: 'tiktok', categoria: 'live', destacada: true, pregunta: '¿Necesito TikTok para usar MIO?', respuesta: 'No. Tu catálogo, vitrina pública, pedidos, cobros y entregas funcionan sin TikTok. La Cabina Live y la vinculación con TikTok son funciones experimentales opcionales.' },
+  { id: 'cuenta-comprar', categoria: 'compradores', destacada: true, pregunta: '¿Necesito cuenta para ver una vitrina?', respuesta: 'No. Puedes explorar tiendas y ver vitrinas sin iniciar sesión. Solo necesitas una cuenta de comprador para solicitar apartados y dar seguimiento en «Mis compras».' },
+  { id: 'soporte', categoria: 'cuenta', destacada: true, pregunta: '¿Dónde pido ayuda?', respuesta: 'Puedes consultar las guías paso a paso en el Centro de ayuda. Si tu duda es sobre un pedido, pago o envío, escribe directamente a la tienda desde los canales publicados en su vitrina.' },
+  { id: 'estados', categoria: 'compradores', pregunta: '¿Qué significan Disponible, Apartado y Vendido?', respuesta: 'Disponible se puede solicitar. Apartado está reservado temporalmente por otra persona y puede liberarse si vence o se cancela. Vendido ya no está disponible.' },
   { id: 'entregas', categoria: 'vendedores', pregunta: '¿Qué tipos de entrega puedo ofrecer?', respuesta: 'Local propio, punto en común y encomienda. Los configuras en «Perfil público» y los programas por pedido.' },
-  { id: 'soporte', categoria: 'cuenta', pregunta: '¿Dónde pido soporte de MIO?', respuesta: 'Empieza por este Centro de ayuda. El canal oficial de contacto se publicará cuando el titular confirme sus datos; mientras tanto no mostramos correos ni teléfonos no verificados.' },
   { id: 'datos', categoria: 'cuenta', pregunta: '¿Cómo se usan mis datos?', respuesta: 'Consulta la Política de privacidad y los Términos y condiciones, disponibles en el pie de página.' },
 ];
 

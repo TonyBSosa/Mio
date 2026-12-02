@@ -221,15 +221,35 @@ describe('App', () => {
     expect(perfilComp.contarCanalesActivos()).toBe(3);
   });
 
-  it('should render Bienvenida with seller/buyer sections, experimental badge, and FAQ without unaccredited photos', () => {
+  it('should render Bienvenida with trust line, 4-card cap + expand toggle, accessible FAQ accordion, and no unaccredited photos', () => {
     const fixture = TestBed.createComponent(Bienvenida);
+    const comp = fixture.componentInstance;
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
+
     expect(el.textContent).toContain('Lo que puedes hacer hoy en MIO');
-    expect(el.textContent).toContain('Experimental');
-    expect(el.textContent).toContain('MIO no procesa pagos');
-    expect(el.querySelectorAll('details').length).toBeGreaterThan(0);
+    expect(el.textContent).toContain('Todo lo que ves aquí ya funciona');
+    expect(el.textContent).toContain('Sin comisiones por venta');
+    expect(el.querySelectorAll('.func-card').length).toBe(8);
     expect(el.querySelector('img[src*="/imagens/"]')).toBeNull();
+
+    const expandBtn = el.querySelector<HTMLButtonElement>('button[aria-controls="funcionalidades"]');
+    expect(expandBtn?.getAttribute('aria-expanded')).toBe('false');
+    comp.alternarFunciones();
+    fixture.detectChanges();
+    expect(expandBtn?.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelectorAll('.func-card').length).toBe(10);
+
+    const faqBtns = el.querySelectorAll<HTMLButtonElement>('.faq__trigger');
+    expect(faqBtns.length).toBeGreaterThanOrEqual(8);
+    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('false');
+    faqBtns[0].click();
+    fixture.detectChanges();
+    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('true');
+    faqBtns[1].click();
+    fixture.detectChanges();
+    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('false');
+    expect(faqBtns[1].getAttribute('aria-expanded')).toBe('true');
   });
 
   it('should filter tutorials and FAQs in Ayuda by search query and category', () => {

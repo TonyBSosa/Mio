@@ -1,4 +1,4 @@
-@if (developmentLabel) {
+@if (!isProduction && developmentLabel) {
   <div class="development-environment" role="note">{{ developmentLabel }} · Comercio de prueba · LIVE real deshabilitado</div>
 }
 <div
@@ -293,7 +293,7 @@
     </div>
   } @else {
     <!-- SHELL PÚBLICO / STOREFRONT / AUTENTICACIÓN -->
-    <header class="app-header">
+    <header class="app-header" [class.app-header--scrolled]="headerConSombra()">
       <div class="app-header__inner">
         <a class="brand" routerLink="/bienvenida" aria-label="MIO, inicio">
           <span class="brand-mark" aria-hidden="true">m</span>
@@ -303,21 +303,60 @@
           </span>
         </a>
 
+        <button
+          id="public-menu-trigger"
+          type="button"
+          class="public-menu-btn"
+          [attr.aria-expanded]="menuPublicoAbierto()"
+          aria-controls="public-mobile-menu"
+          [attr.aria-label]="menuPublicoAbierto() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+          (click)="alternarMenuPublico()"
+        >
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            @if (menuPublicoAbierto()) {
+              <path d="M5 5l10 10M15 5 5 15" stroke-linecap="round" />
+            } @else {
+              <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round" />
+            }
+          </svg>
+        </button>
+
         <nav class="app-nav" aria-label="Navegación principal">
-          <a routerLink="/bienvenida" routerLinkActive="active" ariaCurrentWhenActive="page">Inicio</a>
-          <a routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
-          <a routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page">Ayuda</a>
+          <a class="nav-link" routerLink="/bienvenida" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Inicio</a>
+          <a class="nav-link" routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
+          <a class="nav-link" routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page">Ayuda</a>
           @if (estaAutenticado()) {
-            <a routerLink="/cuenta">Roles y TikTok</a>
-            <button type="button" class="account-link account-link--primary" (click)="irAMiEspacio()">
+            <a class="nav-link" routerLink="/cuenta">Roles y TikTok</a>
+            <button type="button" class="nav-cta-primary" (click)="irAMiEspacio()">
               Ir a mi espacio
             </button>
           } @else {
-            <a routerLink="/register-vendedor" routerLinkActive="active">Abrir mi tienda</a>
-            <a class="account-link" routerLink="/login" routerLinkActive="active">Mi cuenta</a>
+            <a class="nav-cta-secondary" routerLink="/login" routerLinkActive="active">Mi cuenta</a>
+            <a class="nav-cta-primary" routerLink="/register-vendedor" routerLinkActive="active">Abrir mi tienda</a>
           }
         </nav>
       </div>
+
+      @if (menuPublicoAbierto()) {
+        <div class="public-menu-backdrop" (click)="cerrarMenuPublico(true)" aria-hidden="true"></div>
+        <div id="public-mobile-menu" class="public-mobile-menu" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+          <div class="public-mobile-menu__head">
+            <strong>Menú</strong>
+            <button type="button" class="public-menu-close" (click)="cerrarMenuPublico(true)" aria-label="Cerrar menú">✕</button>
+          </div>
+          <nav class="public-mobile-menu__nav" aria-label="Navegación móvil">
+            <a class="nav-link" routerLink="/bienvenida" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Inicio</a>
+            <a class="nav-link" routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Explorar tiendas</a>
+            <a class="nav-link" routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Ayuda</a>
+            @if (estaAutenticado()) {
+              <button type="button" class="nav-cta-primary" (click)="irAMiEspacio()">Ir a mi espacio</button>
+            } @else {
+              <a class="nav-cta-primary" routerLink="/register-vendedor" (click)="cerrarMenuPublico()">Abrir mi tienda</a>
+              <a class="nav-cta-secondary" routerLink="/login" (click)="cerrarMenuPublico()">Mi cuenta</a>
+            }
+          </nav>
+        </div>
+      }
     </header>
 
     <main id="contenido" class="app-content" tabindex="-1">
@@ -334,10 +373,11 @@
               <small>Tiendas y ventas en vivo</small>
             </span>
           </a>
-          <p>Catálogos digitales, apartados y control comercial para tiendas y emprendedores de Honduras. MIO no procesa pagos ni custodia dinero.</p>
+          <p>Catálogos digitales, apartados y control comercial para tiendas y emprendedores de Honduras.</p>
+          <p class="app-footer__trust">MIO no procesa pagos ni custodia dinero.</p>
         </div>
 
-        <nav class="app-footer__cols" aria-label="Enlaces del pie de página">
+        <nav class="app-footer__cols" [class.app-footer__cols--4]="tieneContactoPublico" aria-label="Enlaces del pie de página">
           <div class="app-footer__col">
             <h2>Plataforma</h2>
             <ul>
@@ -355,8 +395,27 @@
               <li><a routerLink="/ayuda/vendedor-primeros-pasos">Guía para vendedores</a></li>
               <li><a routerLink="/ayuda/comprador-primeros-pasos">Guía para compradores</a></li>
             </ul>
-            <p class="app-footer__note">Para consultas de pedidos o envíos, escribe al canal publicado en la vitrina de cada tienda. Contacto formal de MIO pendiente de confirmación del titular.</p>
           </div>
+
+          @if (tieneContactoPublico) {
+            <div class="app-footer__col">
+              <h2>Contacto</h2>
+              <ul>
+                @if (contactoPublico.contactoCorreo) {
+                  <li><a [href]="'mailto:' + contactoPublico.contactoCorreo">{{ contactoPublico.contactoCorreo }}</a></li>
+                }
+                @if (contactoPublico.contactoWhatsApp) {
+                  <li>
+                    @if (contactoPublico.contactoWhatsAppUrl) {
+                      <a [href]="contactoPublico.contactoWhatsAppUrl" target="_blank" rel="noopener noreferrer">WhatsApp: {{ contactoPublico.contactoWhatsApp }}</a>
+                    } @else {
+                      <span>WhatsApp: {{ contactoPublico.contactoWhatsApp }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
 
           <div class="app-footer__col">
             <h2>Legal</h2>

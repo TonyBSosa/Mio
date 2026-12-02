@@ -1,9 +1,10 @@
-import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from './services/auth.service';
 import { ToastHostComponent } from './shared/ui/toast-host/toast-host';
 import { environment } from '../environments/environment';
+import { SITIO_PUBLICO_CONFIG } from './shared/config/sitio-publico.config';
 
 const RUTAS_VENDEDOR = new Set([
   '/dashboard',
@@ -37,7 +38,13 @@ const TITULOS_RUTA: Record<string, string> = {
   styleUrls: ['./app.css'],
 })
 export class App implements OnInit, OnDestroy {
+  readonly isProduction = environment.production;
   readonly developmentLabel = (environment as { developmentLabel?: string }).developmentLabel;
+  readonly contactoPublico = SITIO_PUBLICO_CONFIG;
+  readonly tieneContactoPublico = Boolean(
+    SITIO_PUBLICO_CONFIG.contactoCorreo || SITIO_PUBLICO_CONFIG.contactoWhatsApp,
+  );
+  private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private routerSub?: Subscription;
@@ -47,6 +54,8 @@ export class App implements OnInit, OnDestroy {
   protected readonly usuario = signal<any>(null);
   protected readonly estaAutenticado = signal(false);
   protected readonly menuMovilAbierto = signal(false);
+  protected readonly menuPublicoAbierto = signal(false);
+  protected readonly headerConSombra = signal(false);
 
   protected readonly esWorkspaceVendedor = computed(() =>
     RUTAS_VENDEDOR.has(this.rutaActual()),
@@ -94,6 +103,7 @@ export class App implements OnInit, OnDestroy {
       .subscribe((event) => {
         this.sincronizarEstado(event.urlAfterRedirects || event.url);
         this.menuMovilAbierto.set(false);
+        this.menuPublicoAbierto.set(false);
         this.authService.iniciarVigilanciaSesion();
       });
   }
@@ -122,10 +132,42 @@ export class App implements OnInit, OnDestroy {
     }
   }
 
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (typeof window !== 'undefined') {
+      this.headerConSombra.set(window.scrollY > 8);
+    }
+  }
+
   @HostListener('document:keydown.escape')
   onEscapeKey() {
     if (this.menuMovilAbierto()) {
       this.menuMovilAbierto.set(false);
+    }
+    if (this.menuPublicoAbierto()) {
+      this.cerrarMenuPublico(true);
+    }
+  }
+
+  @HostListener('document:keydown.tab', ['$event'])
+  onTrapFocusPublicMenu(event: Event) {
+    if (!this.menuPublicoAbierto()) return;
+    const kb = event as KeyboardEvent;
+    const panel = this.hostRef.nativeElement.querySelector<HTMLElement>('#public-mobile-menu');
+    if (!panel) return;
+    const focusables = Array.from(
+      panel.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)'),
+    ).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const primero = focusables[0];
+    const ultimo = focusables[focusables.length - 1];
+    const activo = document.activeElement as HTMLElement | null;
+    if (kb.shiftKey && (activo === primero || !panel.contains(activo))) {
+      kb.preventDefault();
+      ultimo.focus();
+    } else if (!kb.shiftKey && (activo === ultimo || !panel.contains(activo))) {
+      kb.preventDefault();
+      primero.focus();
     }
   }
 
@@ -137,13 +179,36 @@ export class App implements OnInit, OnDestroy {
     this.menuMovilAbierto.set(false);
   }
 
+  protected alternarMenuPublico() {
+    const abrir = !this.menuPublicoAbierto();
+    this.menuPublicoAbierto.set(abrir);
+    if (abrir) {
+      setTimeout(() => {
+        this.hostRef.nativeElement
+          .querySelector<HTMLElement>('#public-mobile-menu a, #public-mobile-menu button')
+          ?.focus();
+      });
+    }
+  }
+
+  protected cerrarMenuPublico(devolverFoco = false) {
+    this.menuPublicoAbierto.set(false);
+    if (devolverFoco) {
+      setTimeout(() => {
+        this.hostRef.nativeElement.querySelector<HTMLButtonElement>('#public-menu-trigger')?.focus();
+      });
+    }
+  }
+
   protected irAMiEspacio() {
     this.cerrarMenuMovil();
+    this.cerrarMenuPublico();
     this.authService.redirigirPorRol();
   }
 
   protected cerrarSesion() {
     this.cerrarMenuMovil();
+    this.cerrarMenuPublico();
     this.authService.logout();
   }
 
