@@ -340,4 +340,6 @@ test('Identidad global: MongoDB real aislado y proveedores SIMULADOS', { skip: !
     provider.emit('event',JSON.parse(JSON.stringify({type:'comment',source:'TIKTOK_LIVE',content:'MIO-'+'a'.repeat(32)})));await other.drain();assert.equal(calls,0);other.close();
   });
 
+  await require('./helpers/multirrol-cases.cjs')(t);
+
 });

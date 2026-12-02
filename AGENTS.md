@@ -59,6 +59,16 @@ Cobro tradicional es registro fuera de MIO, no pago ejecutado ni prueba de ident
 La propuesta remota exige aprobación explícita del cambio concreto de upstream;
 no quitar filtros loopback ni exponer API general para habilitar al invitado.
 
+7.8: User._id es permanente. roles ausente hereda rol; rol persistido es histórico,
+no el modo activo. Sesion.activeRole proyecta req.usuario.rol sin guardar ese documento.
+Consultar capacidades persistentes con accountRoles.roleFilter/hasRole; autorizar
+acciones con el rol activo y propiedad. Autoservicio solo cliente/vendedor con
+consentimiento y reautenticación; admin nunca se obtiene así. Vincular TikTok exige
+sesión local, contraseña vigente y autorización explícita; callback solo prepara,
+complete consume ambas pruebas y revalida misma cuenta/sesión dentro de transacción.
+No fusionar sujetos ajenos/revocados ni usar username como titularidad. Sesiones OAuth
+históricas sin authenticatedAt requieren nuevo login para habilitar un rol adicional.
+
 ## Localización y Graphify
 1. Leer contexto compacto y objetivo; localizar símbolos con rg acotado por ruta.
 2. Consultar dependencias con Graphify; verificar referencias contra código.

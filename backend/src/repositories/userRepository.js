@@ -29,7 +29,7 @@ const actualizarPorId = (id, data) => {
   return User.findOneAndUpdate(
     { _id: id, deletedAt: null, ...(['email', 'password', 'rol'].some(k => data[k] !== undefined)
       ? { authenticationMode: { $ne: 'external' } } : {}) },
-    { $set: { ...data, ...emailActualizado, ...(revocar ? { credentialVersion: randomUUID() } : {}) } },
+    { $set: { ...data, ...(data.rol ? { roles: [data.rol] } : {}), ...emailActualizado, ...(revocar ? { credentialVersion: randomUUID() } : {}) } },
     { returnDocument: 'after', runValidators: true, writeConcern: { w: 'majority', wtimeout: 5000 } }
   );
 };

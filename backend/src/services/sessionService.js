@@ -5,7 +5,7 @@ const credenciales = require('./credentialService');
 // Emisor único de sesiones MIO. Solo contratos internos; nunca recibe claims de un cliente.
 async function generarToken(usuario, identidad) {
   const cv = credenciales.version(usuario);
-  const sesion = await Sesion.create({ usuarioId: usuario._id, credentialVersion: cv,
+  const sesion = await Sesion.create({ usuarioId: usuario._id, credentialVersion: cv, authenticatedAt: new Date(),
     ...(identidad ? { externalIdentityId: identidad._id, identityRevision: identidad.revision } : {}),
     expiresAt: new Date(Date.now() + 1800000) });
   const filtro = credenciales.filtroVersion(usuario);

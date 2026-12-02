@@ -38,13 +38,13 @@ function createCarritoService({ enabled = () => experimentalFlags().BUYER_CART_E
     if (usuario?.rol !== 'cliente') throw fail(403, 'Solo el comprador puede consultar su carrito');
   };
   async function actor(usuario, session) {
-    const valid = await User.findOneAndUpdate({ _id: usuario._id, rol: 'cliente', estado: 'activo', deletedAt: null },
+    const valid = await User.findOneAndUpdate({ _id: usuario._id, ...require('./accountRoles').roleFilter('cliente'), estado: 'activo', deletedAt: null },
       { $inc: { __v: 1 } }, { session, returnDocument: 'after' });
     if (!valid) throw fail(403, 'Comprador no disponible');
   }
   async function consultar(usuario) {
     gate(usuario);
-    if (!await User.exists({ _id: usuario._id, rol: 'cliente', estado: 'activo', deletedAt: null })) throw fail(403, 'Comprador no disponible');
+    if (!await User.exists({ _id: usuario._id, ...require('./accountRoles').roleFilter('cliente'), estado: 'activo', deletedAt: null })) throw fail(403, 'Comprador no disponible');
     await ownership.expirarPropias(usuario);
     const filter = await ownership.filtroComprador(usuario._id);
     const rows = await Solicitud.find(filter).sort({ createdAt: 1 }).limit(501).lean();

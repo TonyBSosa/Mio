@@ -19,8 +19,14 @@ module.exports = async (req, res, next) => {
       revision: sesion.identityRevision, revokedAt: null,
     })) return rechazar();
     if (usuario.authenticationMode === 'external' && !sesion.externalIdentityId) return rechazar();
+    const projected = usuario.toJSON ? usuario : { ...usuario };
+    const available = require('../services/accountRoles').roles(usuario);
+    const active = sesion.activeRole || usuario.rol;
+    if (!available.includes(active)) return rechazar();
+    projected.roles = available;
+    projected.rol = active; // Proyección de sesión: nunca guardar este documento.
     req.sesionId = decoded.sid;
-    req.usuario = usuario;
+    req.usuario = projected;
     next();
   } catch { return rechazar(); }
 };

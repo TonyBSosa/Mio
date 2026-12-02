@@ -9,9 +9,20 @@ function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled }) {
   local.get('/status',(_,res)=>res.json({enabled:enabled(),publicOrigin:enabled()?publicOrigin:null}));
   local.use(express.json({limit:'4kb'}),limited());
   local.use((req,res,next)=>req.headers.origin===localOrigin?next():res.sendStatus(403));
-  const handle=fn=>async(req,res)=>{try {await fn(req,res);} catch(e) {res.status([400,429,503].includes(e.status)?e.status:503).json({mensaje:'No se pudo completar TikTok Login. Intenta nuevamente.'});}};
+  const handle=fn=>async(req,res)=>{try {await fn(req,res);} catch(e) {res.status([400,401,403,409,429,503].includes(e.status)?e.status:503).json({mensaje:'No se pudo completar TikTok Login. Intenta nuevamente.'});}};
   local.post('/begin',handle((req,res)=>res.json(flow.begin(req.body?.volver))));
-  local.post('/complete',handle((req,res)=>res.json(flow.complete(req.body))));
+  local.post('/complete',handle(async(req,res)=>res.json(await flow.complete(req.body))));
+  const protect = require('../middlewares/authMiddleware');
+  const context = req => ({ usuarioId: String(req.usuario._id), sid: String(req.sesionId),
+    cv: require('../services/credentialService').version(req.usuario) });
+  local.post('/link/begin', protect, handle(async(req,res)=>{
+    if(req.body?.autorizar !== true) throw Object.assign(new Error(),{status:403});
+    await require('../services/accountService').reauthenticate(req.usuario,req.body.password);
+    if(!await require('../models/sesion').exists({_id:req.sesionId,externalIdentityId:{$exists:false}}))
+      throw Object.assign(new Error(),{status:403});
+    res.json(flow.begin('',context(req)));
+  }));
+  local.post('/link/complete', protect, handle(async(req,res)=>res.json(await flow.complete(req.body,context(req)))));
   // Revocación exclusivamente por el titular autenticado; invalida sesiones externas.
   local.post('/revoke',require('../middlewares/authMiddleware'),handle(async(req,res)=>{
     const identities=await require('../models/identidadExterna').find({usuarioId:req.usuario._id,proveedor:'tiktok',status:'verified'});

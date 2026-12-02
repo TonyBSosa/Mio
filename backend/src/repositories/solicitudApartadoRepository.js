@@ -19,7 +19,7 @@ const asegurarIndices = () => {
 module.exports = {
   asegurarIndices,
   buscarProducto: id => inventario.buscarSolicitable(id),
-  buscarVendedor: id => User.findOne({ _id: id, rol: 'vendedor', estado: 'activo' }).lean(),
+  buscarVendedor: id => User.findOne({ _id: id, ...require('../services/accountRoles').roleFilter('vendedor'), estado: 'activo' }).lean(),
   buscarPerfil: vendedorId => Perfil.findOne({ vendedorId, activo: true }).lean(),
   buscarConfiguracion: vendedorId => Perfil.findOne({ vendedorId }).lean(),
   crear: async (datos, session) => {

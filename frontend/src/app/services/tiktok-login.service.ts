@@ -9,13 +9,19 @@ export class TikTokLoginService {
   private auth=inject(AuthService);
   private api=environment.apiUrl+'/auth/tiktok';
   status(){return this.http.get<{enabled:boolean}>(this.api+'/status');}
-  async login(volver:string):Promise<string> {
+  async link(password:string, autorizar:boolean):Promise<void> {
+    if (!autorizar) throw new Error('Autoriza la vinculación para continuar.');
+    await this.login('', {password, autorizar});
+  }
+  async login(volver:string, linking?:{password:string;autorizar:boolean}):Promise<string> {
     // Abrir sin await conserva el gesto del usuario y evita bloqueo de popups.
     const popup=window.open('about:blank','_blank','popup,width=520,height=720');
     if(!popup) throw new Error('Permite la ventana de TikTok para continuar.');
+    const prefix = linking ? '/link' : '';
+    const options = linking ? {headers:{Authorization:'Bearer '+this.auth.getToken()}} : {};
     let cleanup=()=>{};
     try {
-      const begin=await firstValueFrom(this.http.post<{id:string;secret:string;url:string;publicOrigin:string}>(this.api+'/begin',{volver}));
+      const begin=await firstValueFrom(this.http.post<{id:string;secret:string;url:string;publicOrigin:string}>(this.api+prefix+'/begin',linking || {volver},options));
       const proof=await new Promise<string>((resolve,reject)=>{
         const timer=setTimeout(()=>reject(new Error('La autenticación venció. Intenta nuevamente.')),300000);
         const closed=setInterval(()=>{if(popup.closed) reject(new Error('Se cerró la ventana de TikTok.'));},500);
@@ -29,7 +35,8 @@ export class TikTokLoginService {
         popup.location.href=begin.url;
       });
       cleanup();
-      const result=await firstValueFrom(this.http.post<AuthResponse & {volver:string}>(this.api+'/complete',{id:begin.id,secret:begin.secret,proof}));
+      const result=await firstValueFrom(this.http.post<AuthResponse & {volver:string}>(this.api+prefix+'/complete',{id:begin.id,secret:begin.secret,proof},options));
+      if (linking) { if (result['linked'] !== true) throw new Error('No se pudo vincular TikTok.'); return ''; }
       const {volver:destination,...session}=result;
       if(!session.token) throw new Error('No se pudo iniciar sesión.');
       this.auth.guardarSesion(session);

@@ -22,6 +22,7 @@ export interface PerfilUsuario {
   email?: string;
   authenticationMode?: 'local' | 'external';
   rol: 'cliente' | 'vendedor' | 'admin';
+  roles?: ('cliente' | 'vendedor' | 'admin')[];
   emailVerifiedAt?: string | null;
 }
 
@@ -100,6 +101,12 @@ export class AuthService {
 
   getToken() {
     return localStorage.getItem('token');
+  }
+
+  cambiarRol(rol: string, password: string, confirmar: boolean) {
+    return this.http.post<PerfilUsuario>(this.apiUrl + '/role', { rol, password, confirmar }, {
+      headers: { Authorization: 'Bearer ' + this.getToken() },
+    });
   }
 
   obtenerPerfil() {

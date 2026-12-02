@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema(
     authenticationMode: { type: String, enum: ['local', 'external'], immutable: true,
       validate: { validator: function (mode) {
         return mode !== 'external' || (this.rol === 'cliente' && !this.password);
-      }, message: 'Cuenta externa sin contraseña local ni privilegios' } },
+      }, message: 'Cuenta externa sin contraseña local ni rol administrativo' } },
     // Sin default en Required: documentos históricos NO se marcan verificados ni nuevos.
     emailVerifiedAt: { type: Date, default: null },
     emailVerificationRequired: Boolean,
@@ -51,6 +51,8 @@ const userSchema = new mongoose.Schema(
       select: false
     },
 
+    roles: { type: [{ type: String, enum: ['cliente', 'vendedor', 'admin'] }], default: undefined },
+    accountGuard: { type: Number, select: false },
     rol: {
       type: String,
       enum: ["vendedor", "admin", "cliente"],
@@ -75,6 +77,7 @@ userSchema.index({ email: 1 }, { unique: true, name: 'email_present_unique',
 
 userSchema.set("toJSON", {
   transform: (document, returnedObject) => {
+    delete returnedObject.accountGuard;
     delete returnedObject.password;
     delete returnedObject.credentialVersion;
     delete returnedObject.recoveryRequest;

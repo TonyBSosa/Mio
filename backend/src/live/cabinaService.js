@@ -259,8 +259,9 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
     r.provider.inject(raw);return r.lastTask;
   }
   async function linkingContext(vendedorId,liveId){
-    const seller=await require('../models/users').findOne({_id:oid(vendedorId),rol:'vendedor',estado:'activo',deletedAt:null});
+    const seller=await require('../models/users').findOne({_id:oid(vendedorId),...require('../services/accountRoles').roleFilter('vendedor'),estado:'activo',deletedAt:null});
     if(!seller)throw fail(404,'Contexto no disponible');
+    seller.rol='vendedor'; // Proyección interna tras comprobar capacidad persistente; no guardar.
     const live=await authorize(seller,liveId,true);const r=runtime(seller,liveId);
     if(!r||r.provider.status().state!=='connected'||!r.bridge)throw fail(409,'El vendedor debe conectar la captura primero');
     return {source:r.source,platform:r.source==='TIKTOK_CONTROLLED'?'controlled':'tiktok',namespace:r.source==='TIKTOK_CONTROLLED'?'webcast-controlled':'webcast-user-id',roomId:live.cabina.roomId};

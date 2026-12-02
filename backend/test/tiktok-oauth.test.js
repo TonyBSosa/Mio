@@ -49,3 +49,18 @@ test('rutas locales exigen Origin exacto',async t=>{
  for(const Origin of ['https://evil.test',local+'/other'])assert.equal((await fetch(base+'/begin',{method:'POST',headers:{Origin,'Content-Type':'application/json'},body:'{}'})).status,403);
  assert.equal((await fetch(base+'/begin',{method:'POST',headers:{Origin:local,'Content-Type':'application/json'},body:'{}'})).status,200);
 });
+
+test('7.8: vínculo exige mismo usuario/sesión, propósito, dos secretos, expiración y consumo único',async()=>{
+ let now=1000,linked=0;
+ const actor={usuarioId:'user-a',sid:'session-a',cv:null};
+ const flow=createOAuthFlow({enabled:()=>true,publicOrigin:origin,localOrigin:local,now:()=>now,
+ adapter:{begin:()=>({url:'https://provider.test?state='+now})},prepareLink:async()=>({verified:true}),
+ linkAccount:async()=>{linked++;return {linked:true};},authenticate:async()=>({token:'login'})});
+ const begin=flow.begin('',actor),start=flow.start(begin.id),done=await flow.callback({state:new URL(start.url).searchParams.get('state')});
+ const input={id:begin.id,secret:begin.secret,proof:done.proof};assert.equal(linked,0);
+ for(const context of [undefined,{...actor,usuarioId:'other'},{...actor,sid:'other'}]) assert.throws(()=>flow.complete(input,context));
+ assert.throws(()=>flow.complete({...input,proof:'wrong'},actor));assert.throws(()=>flow.complete({...input,secret:'wrong'},actor));
+ assert.deepEqual(await flow.complete(input,actor),{linked:true});assert.equal(linked,1);assert.throws(()=>flow.complete(input,actor));
+ now++;const expired=flow.begin('',actor),p=flow.start(expired.id),q=await flow.callback({state:new URL(p.url).searchParams.get('state')});
+ now+=61000;assert.throws(()=>flow.complete({id:expired.id,secret:expired.secret,proof:q.proof},actor));assert.equal(linked,1);
+});

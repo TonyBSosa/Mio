@@ -53,7 +53,7 @@ const login = async datos => {
   const token = await generarToken(usuario);
   if (!token) return credencialesInvalidas();
   return { _id: usuario._id, nombre: usuario.nombre, email: usuario.email,
-    rol: usuario.rol, estado: usuario.estado, emailVerifiedAt: usuario.emailVerifiedAt ?? null, token };
+    rol: usuario.rol, roles: require('./accountRoles').roles(usuario), estado: usuario.estado, emailVerifiedAt: usuario.emailVerifiedAt ?? null, token };
 };
 const logout = (sesionId, usuarioId) => Sesion.deleteOne({ _id: sesionId, usuarioId });
 const solicitarRecuperacion = datos => {

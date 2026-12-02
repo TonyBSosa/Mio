@@ -80,3 +80,25 @@ Integradas secuencialmente en develop mediante cherry-pick auditado: UX/UI 01 (e
 Procedencia gráfica: UX/UI 02 retira las tres fotografías pendientes y sustituye favicon por recursos propios declarados por Antigravity; sin referencias residuales a las fotografías. Se conserva el historial, sin reescritura. Ver docs/seguridad/RECURSOS-GRAFICOS-PENDIENTES.md y UX-UI-02.md.
 
 Pendientes UX/UI 02: confirmar canal formal de soporte; persistencia de la guía en servidor solo si se acuerda otro alcance (actualmente local por dispositivo).
+
+## Incremento 7.8 — contrato funcional mínimo, 02/12/2026
+
+- Ruta autenticada `/cuenta` para ambos roles: habilitar/alternar comprador y vendedor
+  y vincular TikTok. Enlaces en shells existentes; sin rediseño ni CSS nuevo.
+- `POST /api/auth/role`: `{rol: 'cliente'|'vendedor', confirmar?: true, password?: string}`.
+  Habilitar una capacidad nueva exige consentimiento y contraseña local vigente o
+  sesión OAuth emitida hace menos de cinco minutos. Alternar capacidades existentes
+  no crea cuentas. Responde perfil sanitizado con `roles` y `rol` activo; conservar
+  token y `_id`, navegar al espacio correspondiente solo tras éxito del servidor.
+- `POST /api/auth/tiktok/link/begin`: sesión local Bearer + Origin exacto, cuerpo
+  `{password, autorizar: true}`. `link/complete` recibe `{id, secret, proof}` con
+  la misma sesión local. Reutiliza popup, cookie/state y postMessage comprobados.
+  No acepta usuario destino, roles, correo ni username como instrucciones de vínculo.
+- Vincular responde `{linked:true}` y conserva sesión MIO. Un conflicto no cambia
+  cuenta ni fusiona historial. Sin consentimiento no abrir popup; al finalizar o fallar
+  borrar contraseña en memoria. El estado OAuth viene del servidor; apagado por defecto.
+- `roles` enumera capacidades; `rol` es el modo activo de la sesión. La interfaz no
+  concede permisos. Administración no se habilita por autoservicio. Propiedad e
+  identidad Webcast mantienen los contratos previos; OAuth no acredita comentarios.
+- Pruebas: cuenta (4) y TikTok service (5); regresión Angular (128). La presentación
+  avanzada queda con Antigravity, sin iniciar dependencias ajenas de este backlog.

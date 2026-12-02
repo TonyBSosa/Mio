@@ -29,7 +29,7 @@ function createSolicitudOrigenService({ enabled = () => {
     if (!contexto.session) await Solicitud.createIndexes();
     try {
       const ejecutar = async session => {
-        if (!await User.exists({ _id: vendedor._id, rol: 'vendedor', estado: 'activo', deletedAt: null }).session(session)) throw fail(403, 'Vendedor no autorizado');
+        if (!await User.exists({ _id: vendedor._id, ...require('./accountRoles').roleFilter('vendedor'), estado: 'activo', deletedAt: null }).session(session)) throw fail(403, 'Vendedor no autorizado');
         const sender = await Sender.findOne({ _id: emisorId, vendedorId: vendedor._id }).select('+externalId').session(session);
         if (!sender) throw fail(404, 'Emisor no encontrado');
         if (String(sender.liveId || '') !== String(datos.liveId || '')) throw fail(409, 'Contexto LIVE distinto');

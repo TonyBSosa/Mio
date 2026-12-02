@@ -4,6 +4,7 @@ import { Bienvenida } from './pages/bienvenida/bienvenida';
 import { Login } from './pages/login/login';
 
 export const routes: Routes = [
+  { path: 'cuenta', loadComponent: () => import('./pages/cuenta/cuenta').then(m => m.Cuenta), canActivate: [accesoRol], data: {roles: ['cliente','vendedor','admin']} },
   {
     path: 'verificar-correo',
     loadComponent: () => import('./pages/verificacion/verificacion').then((m) => m.Verificacion),

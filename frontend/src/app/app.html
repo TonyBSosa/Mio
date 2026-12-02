@@ -149,6 +149,7 @@
           </a>
 
           <div class="workspace-breadcrumb">
+            <a routerLink="/cuenta">Mi cuenta</a>
             <span class="workspace-breadcrumb__root">Tienda</span>
             <span class="workspace-breadcrumb__sep" aria-hidden="true">/</span>
             <span class="workspace-breadcrumb__current">{{ tituloSeccionActual() }}</span>
@@ -275,6 +276,7 @@
             <a class="topbar-action topbar-action--ghost" routerLink="/bienvenida">Inicio público</a>
           }
           @if (usuario()) {
+            <a routerLink="/cuenta">Roles y TikTok</a>
             <span class="topbar-user-chip" [class.buyer-identity]="esWorkspaceCliente()">{{ usuario()?.nombre }}@if (esWorkspaceCliente()) {<small>Comprador</small>}</span>
             <button type="button" class="topbar-logout-btn" (click)="cerrarSesion()">
               Cerrar sesión
@@ -306,6 +308,7 @@
           <a routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
           <a routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page">Ayuda</a>
           @if (estaAutenticado()) {
+            <a routerLink="/cuenta">Roles y TikTok</a>
             <button type="button" class="account-link account-link--primary" (click)="irAMiEspacio()">
               Ir a mi espacio
             </button>

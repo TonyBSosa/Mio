@@ -30,7 +30,7 @@ async function install(app,dev){
         evidence:{method:'provider_verified',reference:require('node:crypto').randomUUID(),verifiedAt:new Date()}};
     }});
   const localOrigin='http://127.0.0.1:4207';
-  const flow=require('../../backend/src/services/tiktokOAuthFlow').createOAuthFlow({adapter,authenticate:a=>service.authenticate(a),enabled,publicOrigin:c.publicOrigin,localOrigin});
+  const flow=require('../../backend/src/services/tiktokOAuthFlow').createOAuthFlow({adapter,authenticate:a=>service.authenticate(a),prepareLink:a=>service.prepareLink(a),linkAccount:(p,c)=>service.linkAccount(p,c),enabled,publicOrigin:c.publicOrigin,localOrigin});
   const routes=require('../../backend/src/routes/tiktokOAuthRoutes').createOAuthRoutes({flow,enabled,publicOrigin:c.publicOrigin,localOrigin});
   app.use('/api/auth/tiktok',routes.local);
   const server=require('node:http').createServer(routes.publicApp);

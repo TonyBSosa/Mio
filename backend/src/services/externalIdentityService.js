@@ -29,7 +29,7 @@ async function transaction(fn) {
   catch (e) { if (e.code === 11000) throw fail(409, 'Identidad duplicada o contradictoria'); throw e; }
 }
 async function seller(actorId, session) {
-  if (!await User.exists({ _id: id(actorId), rol: 'vendedor', estado: 'activo', deletedAt: null }).session(session))
+  if (!await User.exists({ _id: id(actorId), ...require('./accountRoles').roleFilter('vendedor'), estado: 'activo', deletedAt: null }).session(session))
     throw fail(403, 'Vendedor no autorizado');
 }
 const audit = (data, session) => Audit.create([{ ...data, at: new Date() }], { session });
@@ -93,6 +93,45 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
     if (!token) throw fail(401, 'Sesion no disponible');
     // Mismo sobre de autenticación que login local; guardarSesion no necesita otro formato.
     return { ...user.toJSON(), token };
+  }
+  async function prepareLink(assertion) {
+    gate();
+    if (typeof verifyLoginAssertion !== 'function') throw fail(503, 'Proveedor no configurado');
+    return verifyLoginAssertion(assertion);
+  }
+  async function linkAccount(claim, context) {
+    gate();
+    const proof = evidence(claim?.evidence);
+    if (proof.method !== 'provider_verified' || claim.proveedor !== 'tiktok' || claim.usuarioId || claim.rol)
+      throw fail(403, 'Proveedor no verificado');
+    const key = { proveedor: 'tiktok', namespace: text(claim.namespace), openId: text(claim.openId, 512) };
+    const union = claim.unionId === undefined ? {} : { unionId: text(claim.unionId, 512), unionNamespace: text(claim.unionNamespace) };
+    return transaction(async session => {
+      // Guarda de escritura: serializa con baja, credenciales y administración.
+      const user = await User.findOneAndUpdate({ _id: id(context.usuarioId), estado: 'activo', deletedAt: null,
+        authenticationMode: { $ne: 'external' }, credentialVersion: context.cv },
+        { $inc: { accountGuard: 1 } }, { session, returnDocument: 'after' });
+      if (!user || require('./accountRoles').hasRole(user, 'admin') || require('../config/verificacionConfig').pendienteNueva(user)) throw fail(403, 'Cuenta no disponible');
+      const login = await require('../models/sesion').findOneAndUpdate({ _id: id(context.sid), usuarioId: user._id,
+        credentialVersion: context.cv, expiresAt: { $gt: new Date() }, externalIdentityId: { $exists: false } },
+        { $inc: { accountGuard: 1 } }, { session, returnDocument: 'after' });
+      if (!login) throw fail(403, 'Sesión local requerida');
+      let identity = await Identity.findOne(key).select('+openId +unionId').session(session);
+      if (identity && (String(identity.usuarioId) !== String(user._id) || identity.status !== 'verified' || identity.revokedAt))
+        throw fail(409, 'Identidad ya registrada o revocada');
+      if (union.unionId && await Identity.exists({ proveedor: 'tiktok', ...union,
+        ...(identity ? { _id: { $ne: identity._id } } : {}) }).session(session)) throw fail(409, 'Identidad contradictoria');
+      if (identity?.unionId && union.unionId && (identity.unionId !== union.unionId || identity.unionNamespace !== union.unionNamespace))
+        throw fail(409, 'Identidad contradictoria');
+      if (!identity) {
+        [identity] = await Identity.create([{ ...key, ...union, usuarioId: user._id,
+          username: claim.username === undefined ? undefined : text(claim.username), linkedAt: new Date(),
+          verifiedAt: proof.verifiedAt, verificationMethod: proof.method, status: 'verified' }], { session });
+        await audit({ action: 'identity_linked', targetId: identity._id, usuarioId: user._id,
+          actorId: user._id, method: proof.method, evidenceReference: proof.reference }, session);
+      }
+      return { linked: true };
+    });
   }
   async function revokeIdentity(identityId, actorId) {
     gate();
@@ -169,6 +208,6 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
         actorId, vendedorId: actorId, method: 'seller_revocation' }, session);
     });
   }
-  return Object.freeze({ authenticate, revokeIdentity, observePurchaseSender, getSender, linkSender, revokeSender });
+  return Object.freeze({ authenticate, prepareLink, linkAccount, revokeIdentity, observePurchaseSender, getSender, linkSender, revokeSender });
 }
 module.exports = { createIdentityService };

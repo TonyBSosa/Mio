@@ -17,7 +17,7 @@ async function locate(vendedorId,user,sessionId){
  if(!mongoose.isObjectIdOrHexString(vendedorId))throw fail(400,'Referencia inválida');
  const identity=await oauthIdentity(user,sessionId);
  if(!identity)return {available:true,requiresTikTok:true,linked:false};
- if(!await require('../models/users').exists({_id:vendedorId,rol:'vendedor',estado:'activo',deletedAt:null}))return {available:false,linked:false};
+ if(!await require('../models/users').exists({_id:vendedorId,...require('./accountRoles').roleFilter('vendedor'),estado:'activo',deletedAt:null}))return {available:false,linked:false};
  await Claim.createIndexes();
  return mongoose.connection.transaction(async session=>{
   // Serializa cambios/revocación de la identidad y búsquedas simultáneas.
