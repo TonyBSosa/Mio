@@ -18,8 +18,6 @@
   @if (error) { <p class="mensaje error" role="alert">{{ error }}</p> }
   @if (cargando) { <p class="carga" role="status">Cargando tiendas y eventos…</p> }
 
-  <mio-guia-bienvenida rol="cliente" />
-
   <section class="seccion" aria-labelledby="en-vivo">
     <div class="seccion-titulo"><h2 id="en-vivo">En vivo ahora</h2><span class="cantidad">{{ eventosActivos.length }}</span></div>
     @if (!cargando && !eventosActivos.length) { <p class="vacio">No hay eventos en vivo por ahora. Puedes explorar las tiendas más abajo.</p> }

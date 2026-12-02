@@ -2,6 +2,9 @@ import { Component, ElementRef, HostListener, OnDestroy, OnInit, computed, injec
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from './services/auth.service';
+import { LiveService } from './services/live.service';
+import { GuiaBienvenida } from './shared/guia-bienvenida/guia-bienvenida';
+import { GuiaBienvenidaService, RolGuia } from './shared/guia-bienvenida/guia-bienvenida.service';
 import { ToastHostComponent } from './shared/ui/toast-host/toast-host';
 import { environment } from '../environments/environment';
 import { SITIO_PUBLICO_CONFIG } from './shared/config/sitio-publico.config';
@@ -33,7 +36,7 @@ const TITULOS_RUTA: Record<string, string> = {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastHostComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastHostComponent, GuiaBienvenida],
   templateUrl: './app.html',
   styleUrls: ['./app.css'],
 })
@@ -47,6 +50,8 @@ export class App implements OnInit, OnDestroy {
   private readonly hostRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  protected readonly liveService = inject(LiveService);
+  protected readonly guiaService = inject(GuiaBienvenidaService);
   private routerSub?: Subscription;
 
   protected readonly title = signal('MIO');
@@ -206,6 +211,12 @@ export class App implements OnInit, OnDestroy {
     this.authService.redirigirPorRol();
   }
 
+  protected abrirGuia(rol?: RolGuia) {
+    this.cerrarMenuMovil();
+    const rolObjetivo: RolGuia = rol ?? (this.esWorkspaceVendedor() ? 'vendedor' : 'cliente');
+    this.guiaService.abrir(rolObjetivo);
+  }
+
   protected cerrarSesion() {
     this.cerrarMenuMovil();
     this.cerrarMenuPublico();
@@ -217,5 +228,13 @@ export class App implements OnInit, OnDestroy {
     this.rutaActual.set(limpia);
     this.usuario.set(this.authService.getUsuario());
     this.estaAutenticado.set(this.authService.estaAutenticado());
+    if (this.esWorkspaceVendedor()) {
+      this.guiaService.sincronizar('vendedor');
+      if (this.estaAutenticado()) {
+        this.liveService.obtenerLiveActivo().subscribe({ error: () => {} });
+      }
+    } else if (this.esWorkspaceCliente()) {
+      this.guiaService.sincronizar('cliente');
+    }
   }
 }

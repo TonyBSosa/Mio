@@ -12,7 +12,6 @@ import { ResumenService } from '../../services/resumen.service';
 import { ToastService } from '../../services/toast.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
-import { GuiaBienvenida } from '../../shared/guia-bienvenida/guia-bienvenida';
 
 export type PeriodoBalance = 'hoy' | 'semana' | 'mes' | 'todo';
 export type VistaPendientes = 'cobro' | 'entrega';
@@ -35,7 +34,7 @@ const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, RouterModule, TitleCasePipe, PageHeaderComponent, StatusBadgeComponent, GuiaBienvenida],
+  imports: [FormsModule, RouterModule, TitleCasePipe, PageHeaderComponent, StatusBadgeComponent],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
@@ -599,6 +598,12 @@ export class Dashboard implements OnInit {
 
   plural(n: number, singular: string, pluralStr: string): string {
     return n === 1 ? singular : pluralStr;
+  }
+
+  get hayLivesParaActivar(): boolean {
+    return this.lives.some(
+      (live) => live.estado === 'programado' || live.estado === 'pausado',
+    );
   }
 
   obtenerLivesParaActivar() {
