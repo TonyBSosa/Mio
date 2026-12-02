@@ -29,4 +29,4 @@ Evidencia por integración: docs/integracion/tests-ux-ui-01.json y tests-ux-ui-0
 
 UX-BACKLOG.md conserva dependencias de API no iniciadas: visibilidad por estado, fotos de carrito, gestión tradicional sin LIVE, avisos de liberación y otros contratos futuros. Soporte oficial pendiente del titular; guía guardada solo por dispositivo. No ampliar alcance para resolverlos.
 
-Publicar solo develop y seguir Actions del SHA exacto. Main y producción independientes; Actions prueba/compila sin desplegar. Graphify sin índice en este worktree: búsquedas acotadas, sin reconstrucción ni auditorías repetidas. Métricas de tokens/cache y localización: N/D.
+Publicado solo develop: ce96436; Actions 46900483933 aprobado (pruebas/build/artefacto). Este cierre documental registra el resultado; comprobar también su SHA final. Main y producción independientes; Actions prueba/compila sin desplegar. Graphify sin índice en este worktree: búsquedas acotadas, sin reconstrucción ni auditorías repetidas. Métricas de tokens/cache y localización: N/D.

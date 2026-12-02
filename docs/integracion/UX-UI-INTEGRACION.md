@@ -33,4 +33,4 @@ Reportes históricos modificados por el runner restaurados, solo evidencia nueva
 ## GitHub Actions
 
 CI base 7bac97e aprobada: https://github.com/TonyBSosa/Mio/actions/runs/46761403312.
-CI de integración: pendiente de publicación y comprobación por SHA exacto. El workflow solo prueba y compila; no despliega. Suites Mongo de CI pueden omitirse por infraestructura, política heredada sin cambios; las dos regresiones locales no tuvieron omisiones.
+CI de integración ce96436c1d14ee16319a541569fe149d083e0f4f: APROBADA (pruebas, build y artefacto), run 46900483933, https://github.com/TonyBSosa/Mio/actions/runs/46900483933. Aviso no bloqueante del runner: checkout/setup-node/upload-artifact v4 declaran Node 20 y se ejecutan forzados con Node 24; actualización fuera de alcance. El workflow solo prueba y compila; no despliega. Suites Mongo de CI pueden omitirse por infraestructura, política heredada sin cambios; las dos regresiones locales no tuvieron omisiones.
