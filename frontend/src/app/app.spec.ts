@@ -10,6 +10,8 @@ import { Productos } from './pages/productos/productos';
 import { CatalogoPublico } from './pages/catalogo-publico/catalogo-publico';
 import { PerfilVendedor } from './pages/perfil-vendedor/perfil-vendedor';
 import { Bienvenida } from './pages/bienvenida/bienvenida';
+import { Ayuda } from './pages/ayuda/ayuda';
+import { GuiaBienvenida } from './shared/guia-bienvenida/guia-bienvenida';
 import { Lives } from './pages/lives/lives';
 import { Clientes } from './pages/clientes/clientes';
 import { Pedidos } from './pages/pedidos/pedidos';
@@ -28,6 +30,10 @@ describe('App', () => {
         provideHttpClient(),
         provideRouter([
           { path: 'bienvenida', component: DummyComponent },
+          { path: 'ayuda', component: DummyComponent },
+          { path: 'ayuda/:slug', component: DummyComponent },
+          { path: 'terminos-y-condiciones', component: DummyComponent },
+          { path: 'politica-de-privacidad', component: DummyComponent },
           { path: 'dashboard', component: DummyComponent },
           { path: 'pedidos', component: DummyComponent },
           { path: 'live-activo', component: DummyComponent },
@@ -215,41 +221,42 @@ describe('App', () => {
     expect(perfilComp.contarCanalesActivos()).toBe(3);
   });
 
-  it('should switch interactive hero demo views in Bienvenida via click, keyboard arrows, and pause controls', () => {
+  it('should render Bienvenida with seller/buyer sections, experimental badge, and FAQ without unaccredited photos', () => {
     const fixture = TestBed.createComponent(Bienvenida);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Lo que puedes hacer hoy en MIO');
+    expect(el.textContent).toContain('Experimental');
+    expect(el.textContent).toContain('MIO no procesa pagos');
+    expect(el.querySelectorAll('details').length).toBeGreaterThan(0);
+    expect(el.querySelector('img[src*="/imagens/"]')).toBeNull();
+  });
+
+  it('should filter tutorials and FAQs in Ayuda by search query and category', () => {
+    const fixture = TestBed.createComponent(Ayuda);
     const comp = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(comp.vistaActiva).toBe('catalogo');
-    expect(comp.indiceVistaActiva).toBe(0);
+    expect(comp.articulos().length).toBe(comp.total);
+    comp.consulta.set('apartar');
+    expect(comp.articulos().some((a) => a.slug === 'comprador-apartar')).toBe(true);
+    comp.elegirCategoria('live');
+    expect(comp.articulos().every((a) => a.categoria === 'live')).toBe(true);
+    comp.limpiar();
+    expect(comp.articulos().length).toBe(comp.total);
+  });
 
-    // Keyboard navigation ArrowRight -> pedidos
-    comp.manejarTecladoTabs(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    expect(comp.vistaActiva).toBe('pedidos');
-    expect(comp.indiceVistaActiva).toBe(1);
+  it('should persist GuiaBienvenida checklist progress locally per role', () => {
+    const fixture = TestBed.createComponent(GuiaBienvenida);
+    const comp = fixture.componentInstance;
+    comp.rol = 'vendedor';
+    fixture.detectChanges();
 
-    // Keyboard navigation ArrowRight -> vitrina
-    comp.manejarTecladoTabs(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    expect(comp.vistaActiva).toBe('vitrina');
-    expect(comp.indiceVistaActiva).toBe(2);
-
-    // Keyboard navigation ArrowLeft -> pedidos
-    comp.manejarTecladoTabs(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-    expect(comp.vistaActiva).toBe('pedidos');
-
-    // Manual selection and interaction pause/resume
-    comp.seleccionarVista('catalogo');
-    expect(comp.vistaActiva).toBe('catalogo');
-    comp.pausarPorInteraccion();
-    expect(comp.pausadoInteraccion).toBe(true);
-    comp.reanudarPorInteraccion();
-    // Keyboard selection retains focus: leaving hover must not resume rotation.
-    expect(comp.pausadoInteraccion).toBe(true);
-    (document.activeElement as HTMLElement)?.blur();
-    comp.reanudarPorInteraccion('foco');
-    expect(comp.pausadoInteraccion).toBe(false);
-    comp.alternarAutoplayManual();
-    expect(comp.pausadoManual).toBe(true);
+    expect(comp.hechos()).toBe(0);
+    comp.marcar('perfil', true);
+    expect(comp.hechos()).toBe(1);
+    comp.alternar(true);
+    expect(comp.oculta()).toBe(true);
   });
 
   it('should isolate active Live in spotlight, filter agenda cleanly, and toggle form in Lives', () => {

@@ -1,13 +1,13 @@
 # Recursos gráficos pendientes de redistribución
 
-01/12/2026. Responsable: Antigravity, con confirmación del titular. Estado: PENDIENTE; bloquea el push público junto con los derechos heredados aún sin acreditar. Este registro no autoriza cambios visuales, publicación ni despliegue.
+02/12/2026. Responsable: Antigravity (`antigravity/ux-ui-02`). Estado: SUSTITUIDO EN RAMA UX/UI 02 por recursos propios de MIO (pendiente revisión del titular antes del push a `origin`).
 
-| Recurso | Consumidor actual | Resolución requerida |
+| Recurso anterior | Consumidor | Resolución aplicada en `antigravity/ux-ui-02` |
 |---|---|---|
-| frontend/public/imagens/Bienvenida.jpg | frontend/src/app/pages/bienvenida/bienvenida.html | Confirmar autor, fuente, permiso/licencia y atribución, o sustituir por imagen propia/autorizada |
-| frontend/public/imagens/catalogo-estudio.jpg | frontend/src/app/pages/bienvenida/bienvenida.html | Confirmar autor, fuente, permiso/licencia y atribución, o sustituir por imagen propia/autorizada |
-| frontend/public/imagens/vitrina-productos.jpg | frontend/src/app/pages/bienvenida/bienvenida.html | Confirmar autor, fuente, permiso/licencia y atribución, o sustituir por imagen propia/autorizada |
-| frontend/public/favicon.ico | frontend/src/index.html | Confirmar procedencia y autorización del icono o sustituir por uno propio/autorizado |
+| frontend/public/imagens/Bienvenida.jpg | frontend/src/app/pages/bienvenida/bienvenida.html | Retirada del árbol; sustituida por ilustración propia HTML/CSS de MIO |
+| frontend/public/imagens/catalogo-estudio.jpg | frontend/src/app/pages/bienvenida/bienvenida.html | Retirada del árbol; sustituida por ilustración propia HTML/CSS de MIO |
+| frontend/public/imagens/vitrina-productos.jpg | frontend/src/app/pages/bienvenida/bienvenida.html | Retirada del árbol; sustituida por ilustración propia HTML/CSS de MIO |
+| frontend/public/favicon.ico | frontend/src/index.html | Sustituido por `favicon.svg` y `favicon.ico` originales generados para MIO |
 
 No son necesarios para la lógica comercial; sí están referenciados visualmente. Se conservan sin cambios en este cierre para no producir imágenes rotas. No se afirma que se puedan redistribuir. Antigravity debe registrar evidencia de procedencia y condiciones, incluido crédito exigido, o preparar una sustitución sin enlaces rotos y con revisión visual. La aceptación debe ser explícita antes del push.
 

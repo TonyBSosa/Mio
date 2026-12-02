@@ -20,6 +20,8 @@
     <a class="btn-primary btn-small" routerLink="/pedidos" [queryParams]="{ nuevo: '1' }">+ Pedido</a>
   </mio-page-header>
 
+  <mio-guia-bienvenida rol="vendedor" />
+
   @if (error) {
     <p class="mensaje error" role="alert">{{ error }}</p>
   }

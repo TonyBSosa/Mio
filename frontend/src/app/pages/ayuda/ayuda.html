@@ -1,0 +1,70 @@
+<div class="ayuda-page">
+  <header class="ayuda-hero">
+    <span class="section-eyebrow">Centro de ayuda</span>
+    <h1>¿En qué podemos ayudarte?</h1>
+    <p>Tutoriales paso a paso para vender y comprar en MIO. Busca por palabra o elige una categoría.</p>
+
+    <form class="ayuda-buscador" role="search" (submit)="$event.preventDefault()">
+      <label for="ayuda-buscar" class="sr-only">Buscar en el Centro de ayuda</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
+      <input id="ayuda-buscar" type="search" name="q" placeholder="Ej. apartar, cobro, QR, contraseña…" autocomplete="off"
+        [ngModel]="consulta()" (ngModelChange)="consulta.set($event)" />
+      @if (consulta()) { <button type="button" class="btn-ghost btn-small" (click)="limpiar()">Limpiar</button> }
+    </form>
+
+    <div class="ayuda-chips" role="group" aria-label="Categorías de ayuda">
+      @for (c of categorias; track c.id) {
+        <button type="button" class="seg-btn ayuda-chip" [class.ayuda-chip--on]="categoria() === c.id"
+          [attr.aria-pressed]="categoria() === c.id" (click)="elegirCategoria(c.id)">{{ c.etiqueta }}</button>
+      }
+    </div>
+  </header>
+
+  <p class="sr-only" role="status" aria-live="polite">{{ articulos().length }} tutoriales y {{ preguntas().length }} preguntas encontradas.</p>
+
+  @if (articulos().length) {
+    <section aria-labelledby="ayuda-tutoriales">
+      <h2 id="ayuda-tutoriales">Tutoriales <span class="ayuda-count">{{ articulos().length }}</span></h2>
+      <ul class="ayuda-grid">
+        @for (a of articulos(); track a.slug) {
+          <li>
+            <a class="ayuda-card" [routerLink]="['/ayuda', a.slug]">
+              <span class="ayuda-card__meta">
+                <mio-status-badge tone="neutral">{{ etiquetaAudiencia(a.audiencia) }}</mio-status-badge>
+                @if (a.estado === 'experimental') { <mio-status-badge tone="warning">Experimental</mio-status-badge> }
+              </span>
+              <strong>{{ a.titulo }}</strong>
+              <span class="ayuda-card__resumen">{{ a.resumen }}</span>
+              <span class="ayuda-card__go">{{ a.pasos.length }} pasos →</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (preguntas().length) {
+    <section aria-labelledby="ayuda-faq">
+      <h2 id="ayuda-faq">Preguntas frecuentes <span class="ayuda-count">{{ preguntas().length }}</span></h2>
+      <mio-faq-lista [items]="preguntas()" grupo="faq-ayuda" />
+    </section>
+  }
+
+  @if (sinResultados()) {
+    <div class="mio-empty-state">
+      <h3>No encontramos resultados</h3>
+      <p>Prueba con otra palabra (por ejemplo «apartar», «pedido» o «correo») o quita la categoría elegida.</p>
+      <button type="button" class="btn-secondary btn-small" (click)="limpiar()">Ver toda la ayuda</button>
+    </div>
+  }
+
+  <section class="ayuda-soporte" aria-labelledby="ayuda-soporte-t">
+    <h2 id="ayuda-soporte-t">¿No encontraste lo que buscabas?</h2>
+    <p>Para dudas sobre una compra, pago o envío, escribe a la tienda desde los canales de su vitrina. El canal oficial de soporte de MIO se publicará cuando el titular confirme sus datos de contacto.</p>
+    <div class="ayuda-soporte__actions">
+      <a class="btn btn-primary" routerLink="/cliente/inicio">Explorar tiendas</a>
+      <a class="btn btn-secondary" routerLink="/terminos-y-condiciones">Términos y condiciones</a>
+      <a class="btn btn-secondary" routerLink="/politica-de-privacidad">Política de privacidad</a>
+    </div>
+  </section>
+</div>

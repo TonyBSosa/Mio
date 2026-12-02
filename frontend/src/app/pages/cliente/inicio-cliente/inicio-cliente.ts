@@ -4,11 +4,12 @@ import { Router, RouterModule } from '@angular/router';
 
 import { AuthService } from '../../../services/auth.service';
 import { ExplorarPublicoService } from '../../../services/explorar-publico.service';
+import { GuiaBienvenida } from '../../../shared/guia-bienvenida/guia-bienvenida';
 
 @Component({
   selector: 'app-inicio-cliente',
   standalone: true,
-  imports: [FormsModule, RouterModule],
+  imports: [FormsModule, RouterModule, GuiaBienvenida],
   templateUrl: './inicio-cliente.html',
   styleUrl: './inicio-cliente.css',
 })

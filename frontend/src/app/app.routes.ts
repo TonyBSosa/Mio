@@ -17,6 +17,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/recuperar').then((m) => m.Recuperar),
   },
   { path: 'bienvenida', component: Bienvenida },
+  {
+    path: 'ayuda',
+    loadComponent: () => import('./pages/ayuda/ayuda').then((m) => m.Ayuda),
+    title: 'Centro de ayuda | MIO',
+  },
+  {
+    path: 'ayuda/:slug',
+    loadComponent: () => import('./pages/ayuda/ayuda-articulo').then((m) => m.AyudaArticulo),
+    title: 'Tutorial | Centro de ayuda MIO',
+  },
   { path: 'login', component: Login },
   {
     path: 'register',

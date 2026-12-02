@@ -1,232 +1,109 @@
 <div class="landing-page">
-  <!-- 1. HERO A PANTALLA COMPLETA: UN SOLO PROTAGONISTA CON ESCENA VISUAL DINÁMICA -->
-  <section class="hero-section is-visible" data-reveal aria-labelledby="hero-title">
+  <!-- HERO -->
+  <section class="hero-section" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <div class="hero-pill">
-        <span class="hero-pill__dot" aria-hidden="true"></span>
-        <span>Ventas en vivo y catálogo digital</span>
-      </div>
-
-      <h1 id="hero-title" class="hero-title">
-        Tus ventas en vivo, siempre en orden.
-      </h1>
-
+      <div class="hero-pill"><span class="hero-pill__dot" aria-hidden="true"></span><span>Para vendedores y compradores de Honduras</span></div>
+      <h1 id="hero-title" class="hero-title">Tus ventas en vivo, siempre en orden.</h1>
       <p class="hero-lead">
-        Controla tu inventario, asigna pedidos mientras transmites y comparte tu vitrina pública por
-        WhatsApp o Instagram.
+        MIO te ayuda a ordenar tu catálogo, tus apartados, cobros y entregas, y a compartir una vitrina pública con tus compradores.
       </p>
-
       <div class="hero-actions">
-        <a class="btn btn-primary btn--lg" routerLink="/register-vendedor">
-          Crear mi tienda gratis
-        </a>
-        <a class="btn btn-secondary btn--lg" routerLink="/register-cliente">
-          Explorar tiendas
-        </a>
+        <a class="btn btn-primary btn--lg" routerLink="/register-vendedor">Crear mi tienda</a>
+        <a class="btn btn-secondary btn--lg" routerLink="/register-cliente">Soy comprador</a>
       </div>
-
-      <p class="hero-subnote">
-        Sin costo de apertura · ¿Ya tienes cuenta?
-        <a routerLink="/login">Inicia sesión</a>
-      </p>
+      <p class="hero-subnote">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a> · <a routerLink="/ayuda">Centro de ayuda</a></p>
     </div>
 
-    <!-- ESCENA VISUAL FOTOGRÁFICA E INTERACTIVA (3 VISTAS CON TARJETAS FLOTANTES) -->
-    <aside
-      class="hero-demo"
-      aria-label="Escena interactiva de MIO"
-      (mouseenter)="pausarPorInteraccion('hover')"
-      (mouseleave)="reanudarPorInteraccion('hover')"
-      (focusin)="pausarPorInteraccion('foco')"
-      (focusout)="reanudarPorInteraccion('foco', $event)"
-    >
-      <div class="showcase-card">
-        <!-- ESTADO 1: CATÁLOGO VISUAL -->
-        @if (vistaActiva === 'catalogo') {
-          <div
-            id="demo-panel-catalogo"
-            role="tabpanel"
-            aria-labelledby="demo-tab-catalogo"
-            class="showcase-stage"
-          >
-            <img
-              [src]="'/imagens/catalogo-estudio.jpg'"
-              alt="Productos de catálogo: cafetera esmeralda y lámpara de cerámica"
-              class="showcase-photo"
-            />
-            <div class="showcase-overlay" aria-hidden="true"></div>
-
-            <div class="float-badge float-badge--top">
-              <mio-status-badge tone="success" [dot]="true">Disponible</mio-status-badge>
-              <span class="float-mono">HOG-001 · L 650</span>
-            </div>
-
-            <div class="float-card float-card--bottom">
-              <span class="float-avatar" aria-hidden="true">EC</span>
-              <div class="float-card__body">
-                <strong>Catálogo sincronizado al instante</strong>
-                <small>Cafetera Italiana · Lámpara Terracota · 14 activos</small>
-              </div>
-              <span class="float-sample">Ejemplo</span>
-            </div>
-          </div>
-        }
-
-        <!-- ESTADO 2: VENTAS EN VIVO -->
-        @if (vistaActiva === 'pedidos') {
-          <div
-            id="demo-panel-pedidos"
-            role="tabpanel"
-            aria-labelledby="demo-tab-pedidos"
-            class="showcase-stage"
-          >
-            <img
-              [src]="'/imagens/Bienvenida.jpg'"
-              alt="Emprendedora transmitiendo ventas en vivo desde su teléfono"
-              class="showcase-photo"
-            />
-            <div class="showcase-overlay" aria-hidden="true"></div>
-
-            <div class="float-badge float-badge--top">
-              <mio-status-badge tone="live" [dot]="true">EN VIVO</mio-status-badge>
-              <span>Asignación en 1 clic</span>
-            </div>
-
-            <div class="float-card float-card--bottom">
-              <span class="float-avatar float-avatar--live" aria-hidden="true">AM</span>
-              <div class="float-card__body">
-                <strong>Andrea Molina reservó en el Live</strong>
-                <small>2 artículos · <span class="float-mono">L 1,170</span></small>
-              </div>
-              <mio-status-badge tone="success">Pagado</mio-status-badge>
-            </div>
-          </div>
-        }
-
-        <!-- ESTADO 3: VITRINA PÚBLICA -->
-        @if (vistaActiva === 'vitrina') {
-          <div
-            id="demo-panel-vitrina"
-            role="tabpanel"
-            aria-labelledby="demo-tab-vitrina"
-            class="showcase-stage"
-          >
-            <img
-              [src]="'/imagens/vitrina-productos.jpg'"
-              alt="Vitrina de tienda con cerámica artesanal y pedidos listos para envío"
-              class="showcase-photo"
-            />
-            <div class="showcase-overlay" aria-hidden="true"></div>
-
-            <div class="float-badge float-badge--top">
-              <mio-status-badge tone="brand" [dot]="true">WhatsApp directo</mio-status-badge>
-              <code class="float-mono">/catalogo/tu-tienda</code>
-            </div>
-
-            <div class="float-card float-card--bottom">
-              <span class="float-avatar" aria-hidden="true">CN</span>
-              <div class="float-card__body">
-                <strong>Casa Nómada Estudio</strong>
-                <small>Enlace público listo para compartir en redes</small>
-              </div>
-              <span class="float-sample">Vitrina</span>
-            </div>
-          </div>
-        }
+    <!-- Ilustración propia (HTML/CSS de MIO), con datos de ejemplo -->
+    <figure class="hero-demo">
+      <div class="demo-phone" aria-hidden="true">
+        <div class="demo-phone__bar"><span class="brand-mark brand-mark--sm">m</span><strong>Vitrina de ejemplo</strong></div>
+        <ul class="demo-list">
+          <li><span class="demo-thumb demo-thumb--a"></span><div><strong>Pieza de ejemplo A</strong><small class="mono">EJ-001</small></div><mio-status-badge tone="success" [dot]="true">Disponible</mio-status-badge></li>
+          <li><span class="demo-thumb demo-thumb--b"></span><div><strong>Pieza de ejemplo B</strong><small class="mono">EJ-002</small></div><mio-status-badge tone="warning">Apartado</mio-status-badge></li>
+          <li><span class="demo-thumb demo-thumb--c"></span><div><strong>Pieza de ejemplo C</strong><small class="mono">EJ-003</small></div><mio-status-badge tone="neutral">Vendido</mio-status-badge></li>
+        </ul>
+        <div class="demo-live"><mio-status-badge tone="live" [dot]="true">Live</mio-status-badge><span>Cabina Live · función experimental</span></div>
       </div>
+      <figcaption>Ilustración con datos de ejemplo. No muestra tiendas ni ventas reales.</figcaption>
+    </figure>
+  </section>
 
-      <!-- CONTROLES INTERACTIVOS (TABS DESLIZANTES + DOTS + PAUSA) -->
-      <div class="showcase-controls">
-        <div
-          class="demo-tabs"
-          role="tablist"
-          aria-label="Explorar momentos de MIO"
-          [style.--active-tab]="indiceVistaActiva"
-          (keydown)="manejarTecladoTabs($event)"
-        >
-          <span class="demo-tabs__glider" aria-hidden="true"></span>
-          @for (vista of vistasDemo; track vista.id) {
-            <button
-              type="button"
-              role="tab"
-              class="seg-btn demo-tab"
-              [class.demo-tab--active]="vistaActiva === vista.id"
-              [attr.id]="'demo-tab-' + vista.id"
-              [attr.aria-selected]="vistaActiva === vista.id"
-              [attr.aria-controls]="'demo-panel-' + vista.id"
-              [attr.tabindex]="vistaActiva === vista.id ? 0 : -1"
-              (click)="seleccionarVista(vista.id)"
-            >
-              {{ vista.etiqueta }}
-            </button>
+  <!-- FUNCIONALIDADES -->
+  <section data-reveal aria-labelledby="func-title">
+    <div class="sec-head">
+      <span class="section-eyebrow">Funcionalidades</span>
+      <h2 id="func-title">Lo que puedes hacer hoy en MIO</h2>
+      <p>Lo marcado como <mio-status-badge tone="success">Operativa</mio-status-badge> ya funciona. Lo marcado como <mio-status-badge tone="warning">Experimental</mio-status-badge> está en prueba.</p>
+    </div>
+    <div class="audiencias">
+      <div class="aud-col">
+        <h3>Para vendedores</h3>
+        <ul class="func-list">
+          @for (f of paraVendedores; track f.titulo) {
+            <li class="func-card">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="f.icono" /></svg>
+              <div><strong>{{ f.titulo }}</strong><p>{{ f.detalle }}</p></div>
+              <mio-status-badge [tone]="f.estado === 'operativa' ? 'success' : 'warning'">{{ f.estado === 'operativa' ? 'Operativa' : 'Experimental' }}</mio-status-badge>
+            </li>
           }
-        </div>
-
-        <div class="demo-footer">
-          <div class="demo-dots" role="group" aria-label="Indicador de escena">
-            @for (vista of vistasDemo; track vista.id) {
-              <button
-                type="button"
-                class="seg-btn demo-dot"
-                [class.demo-dot--active]="vistaActiva === vista.id"
-                [attr.aria-label]="'Mostrar escena: ' + vista.etiqueta"
-                [attr.aria-current]="vistaActiva === vista.id ? 'true' : null"
-                (click)="seleccionarVista(vista.id)"
-              ></button>
-            }
-          </div>
-
-          <button
-            type="button"
-            class="seg-btn demo-autoplay-btn"
-            [attr.aria-pressed]="pausadoManual"
-            (click)="alternarAutoplayManual()"
-          >
-            {{ pausadoManual ? 'Reanudar' : 'Pausar' }}
-          </button>
-        </div>
+        </ul>
       </div>
-    </aside>
+      <div class="aud-col">
+        <h3>Para compradores</h3>
+        <ul class="func-list">
+          @for (f of paraCompradores; track f.titulo) {
+            <li class="func-card">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="f.icono" /></svg>
+              <div><strong>{{ f.titulo }}</strong><p>{{ f.detalle }}</p></div>
+              <mio-status-badge [tone]="f.estado === 'operativa' ? 'success' : 'warning'">{{ f.estado === 'operativa' ? 'Operativa' : 'Experimental' }}</mio-status-badge>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+    <p class="func-note"><strong>MIO no procesa pagos.</strong> El comprador paga directamente a la tienda y la tienda registra el cobro en MIO.</p>
   </section>
 
-  <!-- 2. CÓMO FUNCIONA (VISIBLE AL HACER SCROLL, LIGERO Y VISUAL) -->
-  <section class="benefits-section" data-reveal aria-labelledby="benefits-title">
-    <div class="benefits-header">
-      <span class="section-eyebrow">Simple de principio a fin</span>
-      <h2 id="benefits-title">Todo tu flujo comercial en tres pasos</h2>
+  <!-- CÓMO FUNCIONA -->
+  <section data-reveal aria-labelledby="como-title">
+    <div class="sec-head">
+      <span class="section-eyebrow">Cómo funciona MIO</span>
+      <h2 id="como-title">Cuatro pasos, para cada lado</h2>
     </div>
-
-    <div class="benefits-grid">
-      <article class="benefit-card">
-        <span class="benefit-step">01</span>
-        <h3>Sube tu catálogo</h3>
-        <p>Registra tus artículos con foto, código y precio para saber siempre qué sigue disponible.</p>
-      </article>
-
-      <article class="benefit-card">
-        <span class="benefit-step">02</span>
-        <h3>Vende en vivo</h3>
-        <p>Asigna pedidos a tus clientes durante el Live y lleva el control de pagos y entregas.</p>
-      </article>
-
-      <article class="benefit-card">
-        <span class="benefit-step">03</span>
-        <h3>Comparte tu vitrina</h3>
-        <p>Envía el enlace de tu tienda pública para recibir pedidos directos por WhatsApp.</p>
-      </article>
+    <div class="audiencias">
+      <div class="aud-col">
+        <h3>Si vendes</h3>
+        <ol class="pasos">@for (p of pasosVendedor; track p.t) { <li><strong>{{ p.t }}</strong><span>{{ p.d }}</span></li> }</ol>
+        <a class="link-more" routerLink="/ayuda/vendedor-primeros-pasos">Ver tutorial para vendedores →</a>
+      </div>
+      <div class="aud-col">
+        <h3>Si compras</h3>
+        <ol class="pasos">@for (p of pasosComprador; track p.t) { <li><strong>{{ p.t }}</strong><span>{{ p.d }}</span></li> }</ol>
+        <a class="link-more" routerLink="/ayuda/comprador-primeros-pasos">Ver tutorial para compradores →</a>
+      </div>
     </div>
   </section>
 
-  <!-- 3. CIERRE DE CONVERSIÓN CON CONTRASTE ALTO -->
-  <section class="closing-cta" data-reveal aria-labelledby="closing-title">
+  <!-- FAQ -->
+  <section data-reveal class="faq-section" aria-labelledby="faq-title">
+    <div class="sec-head">
+      <span class="section-eyebrow">Preguntas frecuentes</span>
+      <h2 id="faq-title">Antes de empezar</h2>
+    </div>
+    <mio-faq-lista [items]="preguntas" grupo="faq-bienvenida" />
+    <a class="link-more" routerLink="/ayuda">Ir al Centro de ayuda →</a>
+  </section>
+
+  <!-- CIERRE -->
+  <section data-reveal class="closing-cta" aria-labelledby="closing-title">
     <div class="closing-cta__copy">
       <h2 id="closing-title">¿Listo para ordenar tus ventas?</h2>
-      <p>Abre tu tienda gratuita hoy o explora los catálogos disponibles.</p>
+      <p>Abre tu tienda o explora las vitrinas disponibles.</p>
     </div>
-
     <div class="closing-cta__actions">
       <a class="btn btn-primary" routerLink="/register-vendedor">Crear cuenta de vendedor</a>
-      <a class="btn btn-secondary" routerLink="/register-cliente">Explorar tiendas</a>
+      <a class="btn btn-secondary" routerLink="/register-cliente">Crear cuenta de comprador</a>
     </div>
   </section>
 </div>

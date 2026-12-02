@@ -269,6 +269,7 @@
             <nav class="cliente-nav" aria-label="Área del comprador">
               <a class="topbar-action" routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
               <a class="topbar-action" routerLink="/cliente/perfil" routerLinkActive="active" ariaCurrentWhenActive="page">Mi perfil</a>
+              <a class="topbar-action" routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page">Ayuda</a>
             </nav>
           } @else {
             <a class="topbar-action topbar-action--ghost" routerLink="/bienvenida">Inicio público</a>
@@ -303,6 +304,7 @@
         <nav class="app-nav" aria-label="Navegación principal">
           <a routerLink="/bienvenida" routerLinkActive="active" ariaCurrentWhenActive="page">Inicio</a>
           <a routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
+          <a routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page">Ayuda</a>
           @if (estaAutenticado()) {
             <button type="button" class="account-link account-link--primary" (click)="irAMiEspacio()">
               Ir a mi espacio
@@ -322,15 +324,44 @@
     <footer class="app-footer">
       <div class="app-footer__inner">
         <div class="app-footer__brand">
-          <a class="brand-footer-link" routerLink="/bienvenida">MIO</a>
-          <p>Catálogos digitales, ventas en vivo y control comercial para tiendas y emprendedores.</p>
+          <a class="brand brand--compact" routerLink="/bienvenida" aria-label="MIO, inicio">
+            <span class="brand-mark brand-mark--sm" aria-hidden="true">m</span>
+            <span class="brand-text">
+              <strong>MIO</strong>
+              <small>Tiendas y ventas en vivo</small>
+            </span>
+          </a>
+          <p>Catálogos digitales, apartados y control comercial para tiendas y emprendedores de Honduras. MIO no procesa pagos ni custodia dinero.</p>
         </div>
-        <nav class="app-footer__links" aria-label="Enlaces del pie de página">
-          <a routerLink="/cliente/inicio">Explorar catálogos</a>
-          <a routerLink="/register-vendedor">Abre tu cuenta de vendedor</a>
-          <a routerLink="/login">Iniciar sesión</a>
-          <a routerLink="/terminos-y-condiciones">Términos y condiciones</a>
-          <a routerLink="/politica-de-privacidad">Política de privacidad</a>
+
+        <nav class="app-footer__cols" aria-label="Enlaces del pie de página">
+          <div class="app-footer__col">
+            <h2>Plataforma</h2>
+            <ul>
+              <li><a routerLink="/bienvenida">Inicio</a></li>
+              <li><a routerLink="/cliente/inicio">Explorar tiendas</a></li>
+              <li><a routerLink="/register-vendedor">Abrir mi tienda</a></li>
+              <li><a routerLink="/login">Iniciar sesión</a></li>
+            </ul>
+          </div>
+
+          <div class="app-footer__col">
+            <h2>Soporte y ayuda</h2>
+            <ul>
+              <li><a routerLink="/ayuda">Centro de ayuda</a></li>
+              <li><a routerLink="/ayuda/vendedor-primeros-pasos">Guía para vendedores</a></li>
+              <li><a routerLink="/ayuda/comprador-primeros-pasos">Guía para compradores</a></li>
+            </ul>
+            <p class="app-footer__note">Para consultas de pedidos o envíos, escribe al canal publicado en la vitrina de cada tienda. Contacto formal de MIO pendiente de confirmación del titular.</p>
+          </div>
+
+          <div class="app-footer__col">
+            <h2>Legal</h2>
+            <ul>
+              <li><a routerLink="/terminos-y-condiciones">Términos y condiciones</a></li>
+              <li><a routerLink="/politica-de-privacidad">Política de privacidad</a></li>
+            </ul>
+          </div>
         </nav>
       </div>
     </footer>

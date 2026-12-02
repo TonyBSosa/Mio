@@ -12,6 +12,7 @@ import { ResumenService } from '../../services/resumen.service';
 import { ToastService } from '../../services/toast.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
+import { GuiaBienvenida } from '../../shared/guia-bienvenida/guia-bienvenida';
 
 export type PeriodoBalance = 'hoy' | 'semana' | 'mes' | 'todo';
 export type VistaPendientes = 'cobro' | 'entrega';
@@ -34,7 +35,7 @@ const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, RouterModule, TitleCasePipe, PageHeaderComponent, StatusBadgeComponent],
+  imports: [FormsModule, RouterModule, TitleCasePipe, PageHeaderComponent, StatusBadgeComponent, GuiaBienvenida],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css',
 })
