@@ -6,24 +6,19 @@ function install(config) {
     config.STORAGE_MODE !== "simulated"
   )
     throw new Error("Adaptadores exclusivos DEV");
-  const messages = [],
-    objects = new Map(),
+  const mailbox = require('./mailbox.cjs').createMailbox(config);
+  const objects = new Map(),
     grants = new Map();
-  const send = async (...args) => {
-    if (messages.length >= 100) messages.shift();
-    messages.push({ at: Date.now(), args });
-    return { simulated: true };
-  };
   const mail = require.resolve("../../backend/src/services/correoService");
   require.cache[mail] = {
     id: mail,
     filename: mail,
     loaded: true,
     exports: {
-      enviarRecuperacion: send,
-      enviarVerificacion: send,
+      enviarRecuperacion: async (...args) => mailbox.capture('recovery', ...args),
+      enviarVerificacion: async (...args) => mailbox.capture('verification', ...args),
       verificarSMTP: async () => ({ simulated: true }),
-      enviarIntento: send,
+      enviarIntento: async () => { throw new Error('SMTP no disponible en DEV'); },
       reintentable: () => false,
     },
   };
@@ -59,6 +54,7 @@ function install(config) {
     },
   };
   return {
+    mailbox,
     image(req, res) {
       const g = grants.get(req.params.token);
       if (!g || g.until <= Date.now() || !objects.has(g.key))
@@ -72,12 +68,12 @@ function install(config) {
         .send(objects.get(g.key));
     },
     clear() {
-      messages.length = 0;
+      mailbox.clear();
       objects.clear();
       grants.clear();
     },
     counts: () => ({
-      simulatedMail: messages.length,
+      simulatedMail: mailbox.count(),
       simulatedObjects: objects.size,
     }),
   };

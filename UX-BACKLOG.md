@@ -114,3 +114,13 @@ Pendientes sin iniciar: validación OAuth real con autorización Sandbox especí
 procedimiento seguro para duplicados históricos, con prueba de titularidad independiente
 y conservación del historial. No diseñar fusión automática ni usar username como prueba.
 Captura real de comentarios deshabilitada; no cambian las dependencias previas del backlog.
+
+## Pendientes registrados en aceptación E1.1 — sin implementar
+
+Responsable de presentación: Antigravity. Estos pendientes no autorizan código,
+cambios de API ni un nuevo incremento.
+
+| Pendiente | Criterios de aceptación | Dependencias y coordinación |
+|---|---|---|
+| Retirar el bloque invasivo «Primeros pasos en MIO» del dashboard principal | Dashboard sin el bloque invasivo; acceso discreto a tutoriales/videos; opción persistente «No volver a mostrar»; Ayuda permite acceder nuevamente al contenido aunque se oculte. | Reutilizar Ayuda existente y recursos aprobados. Acordar si la preferencia persiste por dispositivo o por cuenta; si requiere datos/API, Codex define contrato antes de implementar. No incorporar proveedores ni recursos externos implícitamente. |
+| Informar enlace de recuperación inválido o vencido antes de pedir nueva contraseña | Mostrar el estado inválido/vencido/usado antes del formulario; enlace válido permite continuar. Errores de red se distinguen de enlace inválido. Backend revalida vigencia, consumo único y credenciales al confirmar, incluso si cambia el estado después de la comprobación inicial. | Antigravity implementa presentación; Codex revisa si existe contrato de consulta de vigencia o se necesita uno nuevo, con privacidad y límites antiabuso. La sintaxis del enlace en frontend no acredita vigencia. No registrar tokens ni enviarlos en query strings. No implementado en E1.1. |

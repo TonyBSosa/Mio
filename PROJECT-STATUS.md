@@ -1,4 +1,28 @@
-# Estado compacto de MIO develop
+# Estado compacto de MIO — estabilización E0 / E1.1
+
+## Estado actual de estabilización
+
+Worktree/rama TonyBSosa/mio-estabilizacion autorizados desde bf262de.
+Enmienda de AGENTS.md aplicada; develop/main intactos.
+E0: configuración DEV privada propia creada y validada, sin copiar secretos;
+archivos privados ignorados por Git. Node y binario MongoDB disponibles.
+E1.1/H1 implementado: bandeja sintética DEV en memoria, capacidad privada renovada,
+guardas HTTP y apertura mediante dev:mailbox. npm ci autorizados, hooks revisados,
+lockfiles intactos. Cinco pruebas específicas y 13 consumidoras aprobadas.
+Smoke HTTP 11/11, incluido acceso con clave nueva y rechazo de clave/sesión anteriores.
+Seguridad 14/14: Host/origen/capacidad, limpieza propia al detener en Windows,
+rotación y mensajes vacíos tras reinicio. Usuario confirmó aceptación manual.
+Evidencias y regresión final: docs/integracion/*estabilizacion-e1.1.json.
+Bloqueo de puertos resuelto por el propietario, sin intervenir otro worktree.
+E1.1 en cierre local; integración a develop requiere aprobación del commit concreto.
+Regresión final: 255 Node, 128 Angular, sin fallos/omisiones; ocho avisos CSS heredados.
+DEV propio activo; capacidad anterior invalidada. H2–H10 no iniciados.
+Dos pendientes UX para Antigravity registrados sin implementar en UX-BACKLOG.md.
+Continuidad, backlog, diseño aprobado y evidencia: [estabilización](docs/diagnostico/estabilizacion.md).
+Sin agentes, push, merge, despliegues, AWS ni cambios productivos.
+Consumo de IA/cache, archivos abiertos y tiempo: N/D.
+
+## Base integrada anterior (evidencia histórica)
 
 Actualizado: 02/12/2026, America/Tegucigalpa.
 Base anterior: develop / origin/develop, 47ffb0d (cierre de integración UX/UI).
@@ -8,11 +32,8 @@ Commit documental de cierre: consultar git log -1. Main y producción independie
 
 ## Base funcional conservada
 
-La base saneada 7bac97e recibió únicamente los cherry-picks auditados UX/UI 01
-(15b46d7) y UX/UI 02 (0ddb861). Su publicación develop y CI quedaron registradas
-en el cierre 47ffb0d. Sobre esa base se integró exclusivamente el commit aprobado
-6569a8a mediante fast-forward, sin conflictos ni cambios funcionales adicionales.
-No se fusionaron ramas antiguas ni se modificaron dependencias o workflows.
+Base saneada 7bac97e con UX/UI 01 (15b46d7), UX/UI 02 (0ddb861) y 7.8
+(6569a8a) integrados con aprobación. Sin fusión de ramas antiguas.
 
 ## Incremento 7.8
 
@@ -31,9 +52,7 @@ respeta índices únicos de sujeto/namespace y Union ID. Username no acredita
 identidad. Un sujeto ajeno o revocado no se reasigna ni fusiona. No se modifican
 reservas, compras, ventas, inventario ni historial para vincular o alternar roles.
 
-Frontend mínimo: /cuenta, enlaces desde los shells, cambio de rol y consentimiento
-para vincular. Sin rediseño, estilos nuevos, dependencias ni cambios de workflows.
-OAuth y captura reales permanecen deshabilitados; pruebas con proveedores simulados.
+Frontend 7.8: /cuenta y roles/vínculo mínimo. OAuth/captura reales apagados.
 
 ## Validación
 
@@ -47,11 +66,6 @@ smoke-vitrina-integracion-7.8.json. Evidencia original de la candidata conservad
 reportes históricos reescritos por el runner restaurados. DEV detenido y demo apagada;
 LIVE_CAPTURE_MODE=off, BUYER_TIKTOK_LOGIN_ENABLED=false. Publicación autorizada solo
 en develop; GitHub Actions Pruebas MIO se verifica sobre el SHA final publicado.
-
-Graphify AST local (2.313 nodos) y rg localizaron identidad, sesiones y consumidores;
-índice/cachés y configuración privada excluidos de Git. Dependencias existentes
-reutilizadas sin instalación ni actualización. Tokens/cache, llamadas, archivos
-abiertos y tiempo de localización: N/D.
 
 ## Pendientes y límites
 

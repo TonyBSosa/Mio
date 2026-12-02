@@ -108,6 +108,8 @@ async function stop(code = 0) {
     if (mongo.exitCode === null) mongo.kill();
   }
   if (control) await new Promise((r) => control.close(r));
+  // Windows kill does not run the API's signal handlers. Only clean our own marker.
+  if (ownsRuntime) require('./mailbox.cjs').removeAccess(local, config.instanceId);
   if (ownsRuntime)
     fs.writeFileSync(
       runtime,

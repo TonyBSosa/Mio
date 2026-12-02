@@ -36,6 +36,7 @@ const { load, childEnv, databaseConnection, ports } = require("./config.cjs");
     }),
   );
   app.get("/__dev/image/:token", adapters.image);
+  adapters.mailbox.mount(app);
   app.use(require('../../backend/node_modules/cors')({ origin: config.CORS_ORIGINS.split(',') }));
   app.use('/api/cabina', express.json({ limit: '16kb' }));
   const http = require('node:http').createServer(app);
@@ -52,15 +53,18 @@ const { load, childEnv, databaseConnection, ports } = require("./config.cjs");
     const status = error.type === 'entity.parse.failed' ? 400 : error.status === 413 ? 413 : 503;
     res.status(status).json({ mensaje: status === 400 ? 'Solicitud inválida' : status === 413 ? 'Solicitud demasiado grande' : 'Operación no disponible' });
   });
-  http.listen(ports.api, "127.0.0.1", () =>
+  let mailboxClose;
+  http.listen(ports.api, "127.0.0.1", () => {
+    mailboxClose = adapters.mailbox.publish(require('./config.cjs').local, config.instanceId);
     console.log(
       "MIO-DEV API loopback 3007; SMTP/storage simulados; LIVE real deshabilitado",
-    ),
-  );
+    );
+  });
   let closing = false;
   const stop = async () => {
     if (closing) return;
     closing = true;
+    mailboxClose?.();
     await oauth?.close();
     await transport.close();
     if (http.listening) await new Promise((r) => http.close(r));

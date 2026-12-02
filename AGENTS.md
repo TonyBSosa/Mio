@@ -2,8 +2,15 @@
 
 ## Contexto y alcance
 Al comenzar, leer PROJECT-STATUS.md, comprobar raíz/rama/HEAD y git status.
-Para saneamiento autorizado, trabajar exclusivamente en mio-saneamiento; preservar MIO-DEV y Antigravity. No usar el checkout principal ni
-las POC. No iniciar otro incremento por inferencia. Consultar informes históricos
+El saneamiento puede ejecutarse en mio-saneamiento o en worktrees independientes
+autorizados nominalmente para estabilización, creados desde una referencia aprobada
+de origin/develop. Se autoriza TonyBSosa/mio-estabilizacion en
+C:/Users/Tony_/orca/workspaces/MIO/mio-estabilizacion para E0 y E1.1 (H1).
+Cada worktree conserva configuración privada propia y las guardas DEV vigentes.
+No desarrollar directamente en develop ni main. Solo una instancia DEV y un runner
+de integración pueden utilizar los puertos compartidos del host. Preservar MIO-DEV,
+Antigravity, los demás worktrees y las POC. No usar el checkout principal.
+No iniciar otro incremento por inferencia. Consultar informes históricos
 solo para resolver una pregunta concreta; docs/arquitectura.md describe la base,
 PROJECT-STATUS.md registra el estado actual.
 

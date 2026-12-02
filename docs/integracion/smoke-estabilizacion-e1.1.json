@@ -1,0 +1,20 @@
+{
+  "passed": 11,
+  "failed": 0,
+  "source": "SIMULATED",
+  "http": "REAL_LOOPBACK",
+  "syntheticAccountCreated": true,
+  "measuredAt": "2026-12-02T21:03:27.587Z",
+  "acceptance": {
+    "manualConfirmedByUser": [
+      "synthetic_registration",
+      "verification_received",
+      "activation_and_login",
+      "password_recovery_and_change",
+      "used_recovery_link_rejected",
+      "previous_password_rejected"
+    ],
+    "newPasswordLogin": "PASSED_HTTP_SMOKE",
+    "previousSessionRejected": "PASSED_HTTP_SMOKE"
+  }
+}
