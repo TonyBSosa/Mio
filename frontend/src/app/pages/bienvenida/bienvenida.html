@@ -10,7 +10,7 @@
       <h1 id="hero-title" class="hero-title">Tus ventas en vivo, siempre en orden.</h1>
 
       <p class="hero-lead">
-        MIO te ayuda a ordenar tu catálogo, tus apartados, cobros y entregas, y a compartir una vitrina pública con tus compradores.
+        Organiza tu catálogo, apartados, cobros y entregas en un solo lugar. Comparte tu vitrina pública con tus compradores.
       </p>
 
       <div class="hero-actions">
@@ -34,44 +34,76 @@
       </p>
     </div>
 
-    <!-- Ilustración interactiva propia (HTML/CSS de MIO), con datos de ejemplo -->
-    <figure class="hero-demo">
-      <div class="demo-phone" aria-label="Vitrina interactiva de ejemplo">
-        <div class="demo-phone__bar">
-          <span class="brand-mark brand-mark--sm" aria-hidden="true">m</span>
-          <strong>Vitrina de ejemplo</strong>
-        </div>
+    <figure class="hero-visual">
+      <div class="hero-photo-frame">
+        <img
+          src="/assets/bienvenida/hero-live-vendedora.jpg"
+          alt="Emprendedora mostrando una blusa verde durante una transmisión en vivo con su teléfono"
+          width="960"
+          height="720"
+          fetchpriority="high"
+        />
 
-        <ul class="demo-list">
-          @for (item of piezasEjemplo; track item.id) {
-            <li>
-              <button
-                type="button"
-                class="seg-btn demo-item"
-                [class.demo-item--active]="piezaEjemploActiva() === item.id"
-                [attr.aria-pressed]="piezaEjemploActiva() === item.id"
-                (click)="seleccionarPiezaEjemplo(item.id)"
-              >
-                <span class="demo-thumb" [class]="item.thumbClass" aria-hidden="true"></span>
-                <span class="demo-item__text">
-                  <strong>{{ item.nombre }}</strong>
-                  <small class="mono">{{ item.codigo }}</small>
-                </span>
-                <mio-status-badge [tone]="item.tono" [dot]="item.tono === 'success'">{{ item.estado }}</mio-status-badge>
-              </button>
-            </li>
-          }
-        </ul>
-
-        <p class="demo-detail" role="status" aria-live="polite">{{ notaPiezaActiva }}</p>
-
-        <div class="demo-live">
-          <mio-status-badge tone="live" [dot]="true">Live</mio-status-badge>
-          <span>Cabina Live · función experimental</span>
-        </div>
+        <button
+          type="button"
+          class="hero-float-card"
+          (click)="rotarEstadoEjemplo()"
+          [attr.aria-label]="'Pieza de ejemplo: ' + piezaEjemploActual.nombre + ', ' + piezaEjemploActual.estado + '. Pulsa para cambiar de estado.'"
+        >
+          <img
+            class="hero-float-card__thumb"
+            src="/assets/bienvenida/blusa-verde-ejemplo.jpg"
+            alt=""
+            width="76"
+            height="76"
+          />
+          <span class="hero-float-card__body">
+            <strong>{{ piezaEjemploActual.nombre }}</strong>
+            <span class="hero-float-card__price">{{ piezaEjemploActual.precio }}</span>
+            <mio-status-badge [tone]="piezaEjemploActual.tono" [dot]="piezaEjemploActual.tono === 'success'">
+              {{ piezaEjemploActual.estado }}
+            </mio-status-badge>
+            <small>Vitrina de ejemplo</small>
+          </span>
+        </button>
       </div>
       <figcaption>Ilustración con datos de ejemplo. No muestra tiendas ni ventas reales.</figcaption>
     </figure>
+  </section>
+
+  <!-- 1B. BANDA EDITORIAL -->
+  <section class="editorial-band" data-reveal aria-labelledby="editorial-title">
+    <div class="editorial-band__head">
+      <h2 id="editorial-title">De la vitrina al apartado</h2>
+    </div>
+
+    <div class="editorial-grid">
+      <a class="editorial-card" routerLink="/ayuda/vendedor-primeros-pasos">
+        <img
+          src="/assets/bienvenida/banda-vendedores.jpg"
+          alt="Vendedora preparando y etiquetando un pedido en su mesa de trabajo"
+          width="800"
+          height="450"
+          loading="lazy"
+        />
+        <span class="editorial-card__scrim" aria-hidden="true"></span>
+        <span class="editorial-card__label">Para vendedores</span>
+        <span class="editorial-card__caption">Ordena piezas, apartados, cobros y entregas</span>
+      </a>
+
+      <a class="editorial-card" routerLink="/ayuda/comprador-primeros-pasos">
+        <img
+          src="/assets/bienvenida/banda-compradores.jpg"
+          alt="Compradora explorando una vitrina de moda desde su teléfono"
+          width="800"
+          height="450"
+          loading="lazy"
+        />
+        <span class="editorial-card__scrim" aria-hidden="true"></span>
+        <span class="editorial-card__label">Para compradores</span>
+        <span class="editorial-card__caption">Revisa disponibilidad real y pide tu apartado</span>
+      </a>
+    </div>
   </section>
 
   <!-- 2. FUNCIONALIDADES -->

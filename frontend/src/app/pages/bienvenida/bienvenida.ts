@@ -18,9 +18,9 @@ export interface PiezaEjemplo {
   id: string;
   codigo: string;
   nombre: string;
+  precio: string;
   estado: 'Disponible' | 'Apartado' | 'Vendido';
   tono: 'success' | 'warning' | 'neutral';
-  thumbClass: string;
   nota: string;
 }
 
@@ -49,12 +49,12 @@ export class Bienvenida implements OnInit, AfterViewInit, OnDestroy {
 
   readonly audienciaMovil = signal<'vendedor' | 'comprador'>('vendedor');
   readonly mostrarTodasFunciones = signal(false);
-  readonly piezaEjemploActiva = signal('ej-a');
+  readonly indicePiezaEjemplo = signal(1);
 
   readonly piezasEjemplo: readonly PiezaEjemplo[] = [
-    { id: 'ej-a', codigo: 'EJ-001', nombre: 'Pieza de ejemplo A', estado: 'Disponible', tono: 'success', thumbClass: 'demo-thumb--a', nota: 'Disponible para solicitar apartado desde la vitrina.' },
-    { id: 'ej-b', codigo: 'EJ-002', nombre: 'Pieza de ejemplo B', estado: 'Apartado', tono: 'warning', thumbClass: 'demo-thumb--b', nota: 'Reservada temporalmente; vuelve a estar disponible si vence o se cancela.' },
-    { id: 'ej-c', codigo: 'EJ-003', nombre: 'Pieza de ejemplo C', estado: 'Vendido', tono: 'neutral', thumbClass: 'demo-thumb--c', nota: 'Cobrada y cerrada; ya no admite nuevas solicitudes.' },
+    { id: 'ej-b', codigo: 'EJ-001', nombre: 'Blusa verde', precio: 'L 350.00', estado: 'Disponible', tono: 'success', nota: 'Disponible para solicitar apartado desde la vitrina.' },
+    { id: 'ej-a', codigo: 'EJ-001', nombre: 'Blusa verde', precio: 'L 350.00', estado: 'Apartado', tono: 'warning', nota: 'Reservada temporalmente; si vence o se cancela vuelve a estar disponible.' },
+    { id: 'ej-c', codigo: 'EJ-001', nombre: 'Blusa verde', precio: 'L 350.00', estado: 'Vendido', tono: 'neutral', nota: 'Cobrada y cerrada; ya no admite nuevas solicitudes.' },
   ];
 
   readonly paraVendedores: readonly Funcionalidad[] = [
@@ -95,8 +95,8 @@ export class Bienvenida implements OnInit, AfterViewInit, OnDestroy {
     return this.mostrarTodasFunciones() ? this.paraCompradores : this.paraCompradores.slice(0, 4);
   }
 
-  get notaPiezaActiva(): string {
-    return this.piezasEjemplo.find((p) => p.id === this.piezaEjemploActiva())?.nota ?? '';
+  get piezaEjemploActual(): PiezaEjemplo {
+    return this.piezasEjemplo[this.indicePiezaEjemplo()] ?? this.piezasEjemplo[0];
   }
 
   ngOnInit(): void {
@@ -134,8 +134,8 @@ export class Bienvenida implements OnInit, AfterViewInit, OnDestroy {
     this.observer?.disconnect();
   }
 
-  seleccionarPiezaEjemplo(id: string): void {
-    this.piezaEjemploActiva.set(id);
+  rotarEstadoEjemplo(): void {
+    this.indicePiezaEjemplo.update((i) => (i + 1) % this.piezasEjemplo.length);
   }
 
   alternarFunciones(): void {
