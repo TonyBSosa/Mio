@@ -160,3 +160,84 @@ y el proveedor por sí solos no habilitan los envíos. No se modificó Render.
    tras un timeout; comprobar primero el buzón y los registros privados de Brevo.
 
 Prueba sintética completada y confirmada por el responsable. No repetir para este cierre; conservar el procedimiento para verificaciones futuras. El asistente no envió correos ni modificó producción o bases de datos.
+
+## Habilitación comercial controlada (publicación autorizada con flag apagado)
+
+Actualiza las restricciones exclusivamente DEV descritas arriba.
+COMMERCE_ENABLED=false por defecto. Su habilitación requiere NODE_ENV=production,
+sin MIO_DEV_PROFILE, replica set/Atlas y todos los experimentos en false/off.
+No activar BUYER_CART_ENABLED: el carrito convencional tiene permiso independiente.
+DEV conserva sus guardas.
+
+Solo nuevas solicitudes reciben commercialVersion=local-v1 (inmutable, sin default)
+y esPrueba=false. Compradores locales y origen convencional, sin emisor externo/LIVE.
+Carrito intersecta marca y propiedad. Históricos no se adoptan, confirman ni vencen
+al activar el permiso. Cancelación/rechazo nuevos conservan historial.
+Confirmación no ejecuta pagos; aprobación reutiliza la venta existente.
+
+El permiso cubre comprobantes, cancelación, vencimiento y mantenimiento; limpieza
+cruza cargas fallidas con reservas marcadas y procesa lotes reintentables.
+Apagarlo detiene procesamiento sin deshacer reservas/liberar stock: revisar reservas
+abiertas antes de desactivarlo. No hay migraciones ni corte por fecha.
+
+Antes de activar: respaldo, índices/históricos/transacciones sobre copia;
+validar Supabase privado real con imágenes ficticias (permisos, URLs y fallos);
+smoke del recorrido y decidir ejecutor periódico de reservas:expirar. El barrido
+acepta el mismo permiso; fuera de él conserva DEV aislado. Sin ejecutor, vencimientos
+se reconcilian con tráfico; limpieza requiere barrido. No se creó cron ni servicios.
+
+Validación dirigida: 11 escenarios nuevos, cinco suites Mongo DEV y HTTP/política.
+Mongo desechable verificado/storage simulado. Wrapper MIO_RESERVAS_SUITE=comercio
+(consumidores y casos nuevos) o comercio-solo, con MIO_RESERVAS_MONGOD local.
+
+### Revisión del cambio comercial: decisiones y defectos separados
+
+Las solicitudes creadas en production con COMMERCE_ENABLED=false NO reciben
+commercialVersion. Activar el flag no las marca ni las adopta: siguen consultables,
+cancelables por su comprador y rechazables por su vendedor en las rutas previas.
+Confirmación, carrito y carga de comprobante rechazan esas solicitudes. Cancelar
+o rechazar y recrear con el flag activo permite salir. Decisión aprobada (03/12/2026):
+mantener cancelación/recreación. No realizar migraciones ni reclasificaciones
+automáticas de históricos.
+
+Históricos verdaderos sin marca se probaron por separado. Las reservas históricas
+ya confirmadas quedan fuera de cancelación/vencimiento comercial; si existen,
+requieren inventario y resolución explícita antes de activar, no liberación masiva.
+Apagar el flag después de activarlo congela operaciones marcadas y mantenimiento;
+reactivarlo permite continuar. No es una reversión de datos ni libera inventario.
+
+Defectos corregidos: la baja/cambio de rol del titular bloqueaba al vendedor con
+un comprobante ya recibido; se conserva identidad local/propiedad y autorización
+del actor, sin exigir al titular mantener acceso de comprador para liquidar su
+reserva. La suite Mongo comercial faltaba en la clasificación/ejecución por defecto
+del runner completo; ahora forma parte de dev:test sin omisiones.
+
+Regresión oficial npm run dev:test: backend 279 registros Node, Angular 138 pruebas,
+cero fallos/omisiones; build correcto con 11 avisos CSS. Tras el último ajuste del
+rol se repitió el conjunto afectado: 14 registros aprobados, cero fallos/omisiones.
+Datos Mongo desechables, storage simulado y mantenimiento dos veces:
+primera ejecución libera una pieza, segunda libera cero; historial conservado.
+Evidencia: integracion/revision-comercio-produccion.json. No se repite regresión
+completa tras ese ajuste acotado; se ejecutan nuevamente sus pruebas afectadas.
+
+Sin staging autorizado identificado: quedan pendientes Atlas/topología objetivo,
+Supabase privado real, aislamiento entre usuarios, URLs firmadas vencidas y fallos
+del almacenamiento real. Publicación con flag false no habilita comercio; su
+activación exige cerrar esas validaciones y el pendiente de cierre ordenado siguiente.
+
+### Pendiente obligatorio antes de activar: cierre ordenado de compromisos
+
+El comportamiento actual al deshabilitar COMMERCE_ENABLED congela también las
+reservas marcadas, comprobantes y mantenimiento. Se publica apagado; ese
+comportamiento NO queda aprobado como solución operativa definitiva.
+
+Antes de activar, definir e implementar cómo detener nuevas operaciones sin dejar
+indefinidamente bloqueados los compromisos existentes. Separar la admisión de
+nuevas operaciones de la resolución segura de reservas ya comprometidas:
+revisión de comprobantes, cancelaciones admitidas, vencimientos y limpieza deben
+tener una salida controlada, manteniendo propiedad, estados, transacciones e
+idempotencia. Especificar y probar las transiciones permitidas al deshabilitar y
+reactivar, con reservas confirmadas y comprobantes en revisión, sin duplicar
+pedidos ni liberar inventario protegido. No habilitar experimentos ni adoptar
+históricos para resolverlo. Este cierre ordenado queda pendiente, no implementado
+en esta publicación, y bloquea COMMERCE_ENABLED=true.

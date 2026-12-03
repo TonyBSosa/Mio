@@ -10,6 +10,7 @@ const validarImagen = require('./validarComprobante');
 const reloj = require('./reloj');
 const expiracion = require('./expiracionReservasService');
 const { esEntornoPruebasAislado } = require('./reservasPruebaPolicy');
+const commerce = require('./comercioPolicy');
 const error = (status, mensaje) => Object.assign(new Error(mensaje), { status });
 const politica = 'Un reenvío dentro de las 24 horas posteriores al primer rechazo. Un segundo rechazo vence la reserva.';
 let indices, baseIndices;
@@ -34,18 +35,37 @@ const reservaPropia = async (id, usuario) => {
   return reserva;
 };
 const permitirEscritura = () => {
-  if (!esEntornoPruebasAislado()) throw error(503, 'Los comprobantes siguen restringidos al entorno de pruebas aislado hasta validar la configuración externa.');
+  if (!esEntornoPruebasAislado() && !commerce.enabled()) throw error(503, 'La gestión de comprobantes no está habilitada en este entorno.');
 };
 const limite = reserva => reserva.estado === 'comprobante_rechazado' ? reserva.corregirHasta : reserva.venceEn;
 const admiteCarga = (reserva, ahora) => ['confirmada', 'comprobante_rechazado'].includes(reserva.estado) && new Date(limite(reserva)) > ahora;
-const sanearCargas = reservaId => Comprobante.updateMany({ ...(reservaId ? { reservaId } : {}), estado: 'preparando', finalizaCargaEn: { $lte: reloj.ahora() } }, {
-  $set: { estado: 'fallido', limpiezaPendiente: true },
-});
+// En producción, también el mantenimiento exige una reserva marcada: sin adopción de históricos.
+const alcanceCargas = async filtro => {
+  if (esEntornoPruebasAislado()) return filtro;
+  if (!commerce.enabled()) return { _id: { $in: [] } };
+  const ids = await Comprobante.aggregate([
+    { $match: filtro },
+    { $lookup: { from: 'solicitudes_apartado', let: { reserva: '$reservaId' }, pipeline: [
+      { $match: { ...commerce.scope(), $expr: { $eq: ['$_id', '$$reserva'] } } },
+      { $project: { _id: 1 } },
+    ], as: '_reservaComercial' } },
+    { $match: { '_reservaComercial.0': { $exists: true } } },
+    { $sort: { ultimaLimpiezaEn: 1, createdAt: 1, _id: 1 } },
+    { $limit: 100 }, { $project: { _id: 1 } },
+  ]);
+  return { ...filtro, _id: { $in: ids.map(c => c._id) } };
+};
+const sanearCargas = async reservaId => {
+  const filtro = await alcanceCargas({ ...(reservaId ? { reservaId } : {}),
+    estado: 'preparando', finalizaCargaEn: { $lte: reloj.ahora() } });
+  return Comprobante.updateMany(filtro, { $set: { estado: 'fallido', limpiezaPendiente: true } });
+};
 
 const verificarCarga = async (id, usuario) => {
   if (usuario.rol !== 'cliente') throw error(403, 'Solo el comprador puede adjuntar comprobantes.');
   permitirEscritura();
   let reserva = await reservaPropia(id, usuario);
+  await commerce.reservation(reserva);
   await expiracion.procesar({ productoId: reserva.productoId });
   reserva = await reservaPropia(id, usuario);
   if (!admiteCarga(reserva, reloj.ahora())) throw error(409, 'La reserva no admite comprobantes o su plazo terminó.');
@@ -76,6 +96,7 @@ const subir = async (id, usuario, archivo) => {
     await storage.subir(clavePrivada, buffer);
     return await mongoose.connection.transaction(async session => {
       const actual = await Solicitud.findOne(await filtroPropio(id, usuario, session)).session(session).lean();
+      await commerce.reservation(actual, session);
       const ahora = reloj.ahora();
       if (!actual || !admiteCarga(actual, ahora)) throw error(409, 'El plazo terminó o la reserva cambió durante la carga.');
       const pieza = await inventario.mantieneReserva(actual, session);
@@ -101,11 +122,11 @@ const subir = async (id, usuario, archivo) => {
 const listar = async (id, usuario) => {
   const propia = await reservaPropia(id, usuario);
   await expiracion.procesar({ productoId: propia.productoId });
-  await sanearCargas(propia._id);
+  if (commerce.canManage(propia)) await sanearCargas(propia._id);
   const reserva = await reservaPropia(id, usuario);
   const comprobantes = await Comprobante.find({ reservaId: propia._id }).sort({ createdAt: 1 }).lean();
   return { comprobantes: comprobantes.map(dto), politicaCorreccion: politica,
-    cargaHabilitada: usuario.rol === 'cliente' && esEntornoPruebasAislado() && storage.configurado() && admiteCarga(reserva, reloj.ahora()) && !comprobantes.some(c => c.estado === 'preparando') && comprobantes.filter(c => ['en_revision', 'aprobado', 'rechazado'].includes(c.estado)).length < 2,
+    cargaHabilitada: usuario.rol === 'cliente' && commerce.canManage(reserva) && storage.configurado() && admiteCarga(reserva, reloj.ahora()) && !comprobantes.some(c => c.estado === 'preparando') && comprobantes.filter(c => ['en_revision', 'aprobado', 'rechazado'].includes(c.estado)).length < 2,
     limiteCargaEn: limite(reserva), estadoReserva: reserva.estado,
     almacenamientoConfigurado: storage.configurado(),
   };
@@ -128,6 +149,7 @@ const revisar = async (id, comprobanteId, usuario, accion, motivo) => {
   if (usuario.rol !== 'vendedor') throw error(403, 'Solo el vendedor puede revisar comprobantes.');
   permitirEscritura();
   await buscarComprobante(id, comprobanteId, usuario);
+  await commerce.reservation(await reservaPropia(id, usuario));
   if (!['aprobar', 'rechazar'].includes(accion)) throw error(400, 'Acción inválida.');
   const texto = typeof motivo === 'string' ? motivo.trim() : '';
   if (accion === 'rechazar' && (!texto || texto.length > 500 || /[\x00-\x1f<>]/.test(texto))) throw error(400, 'Indicá un motivo de rechazo de 1 a 500 caracteres, sin etiquetas.');
@@ -138,6 +160,7 @@ const revisar = async (id, comprobanteId, usuario, accion, motivo) => {
         const reserva = await Solicitud.findOne(await filtroPropio(id, usuario, session)).session(session).lean();
         const comprobante = await Comprobante.findOne({ _id: comprobanteId, reservaId: id }).session(session).lean();
         if (!reserva || !comprobante) throw error(404, 'Comprobante no encontrado.');
+        await commerce.reservation(reserva, session);
         if (comprobante.estado === 'aprobado' && reserva.estado === 'pagada' && accion === 'aprobar') return dto(comprobante);
         if (comprobante.estado === 'rechazado' && accion === 'rechazar') return dto(comprobante);
         if (reserva.estado !== 'comprobante_en_revision' || String(reserva.comprobanteActualId) !== comprobanteId || comprobante.estado !== 'en_revision') throw error(409, 'El comprobante ya fue revisado o dejó de ser el actual.');
@@ -171,9 +194,10 @@ const revisar = async (id, comprobanteId, usuario, accion, motivo) => {
 
 const limpiarCargas = async () => {
   permitirEscritura();
+  if (commerce.enabled()) await commerce.ready();
   await sanearCargas();
   if (!storage.configurado()) return { eliminados: 0, omitido: true };
-  const candidatas = await Comprobante.find({ estado: 'fallido', limpiezaPendiente: true }).select('+clavePrivada').sort({ ultimaLimpiezaEn: 1 }).limit(100).lean();
+  const candidatas = await Comprobante.find(await alcanceCargas({ estado: 'fallido', limpiezaPendiente: true })).select('+clavePrivada').sort({ ultimaLimpiezaEn: 1 }).limit(100).lean();
   let eliminados = 0;
   for (const candidata of candidatas) {
     await storage.eliminar(candidata.clavePrivada);

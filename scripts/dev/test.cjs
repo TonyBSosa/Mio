@@ -85,6 +85,7 @@ async function run(name, args, cwd, env) {
   const back = path.join(root, "backend"),
     front = path.join(root, "frontend");
   const direct = [
+    "comercio-mongo.test.js",
     "vitrina-mongo.test.js",
     "cabina-mongo.test.js",
     "deferred-link-mongo.test.js",

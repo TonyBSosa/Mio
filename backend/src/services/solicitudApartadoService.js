@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const repository = require('../repositories/solicitudApartadoRepository');
 const policy = require('./reservasPruebaPolicy');
+const commerce = require('./comercioPolicy');
 const expiracion = require('./expiracionReservasService');
 const reloj = require('./reloj');
 const ownership = require('./buyerOwnershipService');
@@ -9,7 +10,7 @@ const presentar = solicitud => {
   const datos = solicitud?.toObject ? solicitud.toObject() : solicitud;
   if (!datos) return datos;
   const calculadoEn = reloj.ahora();
-  const { emisorId, emisorSubjectKey, origenEventKey, comentarioId, ...publicos } = datos;
+  const { commercialVersion, emisorId, emisorSubjectKey, origenEventKey, comentarioId, ...publicos } = datos;
   return { ...publicos, calculadoEn,
     tiempoRestanteSegundos: datos.estado === 'confirmada' && datos.venceEn
       ? Math.max(0, Math.ceil((new Date(datos.venceEn) - calculadoEn) / 1000)) : null,
@@ -30,6 +31,7 @@ const validarId = id => {
 
 const crear = async (datos, usuario) => {
   if (usuario.rol !== 'cliente') throw error(403, 'Solo los compradores pueden solicitar apartados.');
+  if (commerce.requested()) { await commerce.ready(); await commerce.localBuyer(usuario._id); }
   const productoId = datos?.productoId;
   validarId(productoId);
   await expiracion.procesar({ productoId });
@@ -55,6 +57,7 @@ const crear = async (datos, usuario) => {
       tiendaNombre: perfil?.nombrePublico || vendedor.nombre,
       precioRegistrado: producto.precio,
       estado: 'pendiente',
+      ...(commerce.enabled() ? { commercialVersion: commerce.VERSION, esPrueba: false } : {}),
     };
     const politica = require('../live/catalogPolicy');
     if (politica.enabled()) {
@@ -110,7 +113,9 @@ const obtener = async (id, usuario) => {
 const configuracion = async usuario => {
   if (usuario.rol !== 'vendedor') throw error(403, 'Solo el vendedor puede configurar sus reservas.');
   const perfil = await repository.buscarConfiguracion(usuario._id);
-  const permiso = await policy(usuario._id);
+  const permiso = commerce.enabled()
+    ? (await commerce.ready(), { habilitada: true, motivo: 'Reservas comerciales convencionales habilitadas' })
+    : await policy(usuario._id);
   return { plazoReservaDias: perfil?.plazoReservaDias || 3, confirmacionPruebaHabilitada: permiso.habilitada, motivo: permiso.motivo };
 };
 const guardarConfiguracion = async (datos, usuario) => {
@@ -126,6 +131,7 @@ const confirmarReserva = async (filtro, plazoReservaDias, opciones = {}) => {
   const ejecutar = async session => {
     const solicitud = await repository.buscarEnTransaccion(filtro, session);
     if (!solicitud || solicitud.estado !== 'pendiente') throw error(409, 'La solicitud ya no está pendiente.');
+    await commerce.reservation(solicitud, session);
     if (await repository.tienePedido(solicitud.productoId, solicitud.vendedorId, session)) {
       throw error(409, 'La pieza ya está vinculada a un pedido.');
     }
@@ -139,7 +145,7 @@ const confirmarReserva = async (filtro, plazoReservaDias, opciones = {}) => {
       estado: 'confirmada', confirmadoEn, plazoReservaDias,
       venceEn, aceptacionModo: opciones.modo || 'manual', reclamacionHoras,
       reclamableHasta: new Date(Math.min(+venceEn, +confirmadoEn + reclamacionHoras * 3600000)),
-      precioConfirmado: producto.precio, esPrueba: true,
+      precioConfirmado: producto.precio, esPrueba: !commerce.enabled(),
     }, session);
     if (!actualizada) throw error(409, 'La solicitud ya no está pendiente.');
     if (solicitud.emisorId) await require('../models/auditoriaComercial').create([{ tipo: 'reserva_aceptada',
@@ -182,14 +188,18 @@ const resolver = async (id, accion, usuario) => {
   solicitud = await repository.buscarPropia(filtro);
   if (!solicitud) throw error(404, 'Solicitud no encontrada.');
   if (solicitud.estado !== 'pendiente') throw error(409, 'La solicitud ya no está pendiente.');
+  if (commerce.managed(solicitud)) await commerce.reservation(solicitud);
   if (accion === 'rechazar') {
-    const resultado = await (solicitud.emisorId ? repository.rechazarConHistorial(filtro) : repository.rechazar(filtro));
+    const conservar = solicitud.emisorId || commerce.managed(solicitud);
+    const resultado = await (conservar ? repository.rechazarConHistorial(filtro) : repository.rechazar(filtro));
     if (!resultado) throw error(409, 'La solicitud ya no está pendiente.');
     const eliminada = resultado.toObject ? resultado.toObject() : resultado;
-    return presentar({ ...eliminada, estado: 'rechazada', eliminada: !solicitud.emisorId });
+    return presentar({ ...eliminada, estado: 'rechazada', eliminada: !conservar });
   }
   if (accion !== 'confirmar') throw error(400, 'Acción no válida.');
-  const permiso = await policy(usuario._id);
+  const permiso = commerce.enabled()
+    ? (await commerce.ready(), { habilitada: true, motivo: 'Reservas comerciales convencionales habilitadas' })
+    : await policy(usuario._id);
   if (!permiso.habilitada) throw error(503, permiso.motivo);
   const perfil = await repository.buscarConfiguracion(usuario._id);
   try { return presentar(await confirmarReserva(filtro, perfil?.plazoReservaDias || 3)); }
@@ -204,7 +214,7 @@ const cancelar = async (id, usuario) => {
   validarId(id);
   const filtro = { _id: id, ...await ownership.filtroComprador(usuario._id) };
   const previa = await repository.buscarPropia(filtro);
-  if (previa && (previa.emisorId || previa.confirmacionCompraId)) {
+  if (previa && (previa.emisorId || previa.confirmacionCompraId || commerce.managed(previa))) {
     await require('./carritoService').createCarritoService().cancelar({ vendedorId: String(previa.vendedorId), reservaIds: [id] }, usuario);
     return { _id: id, estado: 'cancelada', eliminada: false };
   }
@@ -215,8 +225,8 @@ const cancelar = async (id, usuario) => {
     if (actual.estado !== 'confirmada' || actual.comprobanteRecibidoEn || actual.comprobanteActualId || actual.pedidoId) {
       throw error(409, 'Solo podés cancelar solicitudes pendientes o reservas sin comprobantes ni pagos.');
     }
-    if (!policy.esEntornoPruebasAislado()) throw error(503, 'La cancelación de una reserva confirmada necesita el entorno de pruebas con transacciones.');
-    eliminada = await cancelarReservaConfirmada(filtro);
+    await commerce.reservation(actual);
+    eliminada = await cancelarReservaConfirmada(filtro, commerce.enabled());
   }
   return { _id: eliminada._id, estado: 'cancelada', eliminada: true };
 };

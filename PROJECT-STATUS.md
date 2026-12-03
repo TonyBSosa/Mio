@@ -1,21 +1,24 @@
 # Estado compacto de MIO — estabilización E0 / E1.1
 
-## Correo Brevo — cierre autorizado (03/12/2026)
+## Comercio — publicación autorizada, apagado (03/12/2026)
 
-Commit/push autorizados exclusivamente a origin/develop. EMAIL_PROVIDER=brevo,
-BREVO_API_KEY privada y MAIL_FROM; HTTPS/443, textContent y
-contactPixelTrackingConsent=false por destinatario. SMTP conserva su alternativa.
-El responsable confirmó ambos mensajes recibidos con enlaces directos a 127.0.0.1,
-sin sendibt2; tokens sintéticos rechazados correctamente. Entrega/formato validados;
-autenticación productiva aún no probada.
-BREVO_CLICK_TRACKING_DISABLED mantiene default false; true confirma la validación
-al configurar Render. Sin cambios de variables privadas.
-Autenticación/MongoDB/frontend/adaptadores DEV intactos. Deadline 20s, errores
-sanitizados y sin reenvíos ambiguos. CLI sintético conserva guardas, tokens internos
-y restauración de excepción temporal.
-Seis pruebas Brevo aprobadas; regresión previa de correo 22/22, sin fallos/omisiones.
-Sin repetirlas en este cierre; comprobar Actions tras push.
-Variables y evidencia: docs/PUBLICACION.md. Main y producción excluidos. Consumo: N/D.
+Base b6be60d; COMMERCE_ENABLED=false. Aprobado cancelar/recrear pendientes creadas
+apagado. Sin migraciones ni reclasificación automática de históricos.
+Antes de activar: separar suspensión de nuevas operaciones y resolución segura
+de compromisos existentes. El flag hoy congela ambos; no aprobar bloqueos
+indefinidos. Pendiente implementar/probar cierre ordenado con reservas y comprobantes.
+Corregidos bloqueo del vendedor por estado/rol del titular y cobertura del runner.
+Regresión previa: 279 Node, 138 Angular, cero fallos/omisiones; build correcto,
+11 avisos CSS. Repetición afectada: 14 aprobados. No repetir regresión local.
+Evidencia: docs/integracion/revision-comercio-produccion.json. Supabase/staging real
+pendiente. Commit/push solo a origin/develop; comprobar Actions después.
+Sin main, Render ni bases productivas. Consumo: N/D.
+
+## Brevo — integrado
+
+Origin/develop b6be60d, Actions aprobado. TextContent y enlaces directos validados
+por el responsable. SMTP/bandeja DEV conservados; Render no modificado.
+Variables: docs/PUBLICACION.md.
 
 ## Decisión comercial: roles temporalmente deshabilitados (03/12/2026)
 

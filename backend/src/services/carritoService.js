@@ -7,6 +7,7 @@ const inventory = require('./inventarioService');
 const ownership = require('./buyerOwnershipService');
 const reloj = require('./reloj');
 const policy = require('./reservasPruebaPolicy');
+const commerce = require('./comercioPolicy');
 const { experimentalFlags } = require('../config/experimentalFlags');
 const fail = (status, mensaje) => Object.assign(new Error(mensaje), { status });
 const id = v => {
@@ -33,20 +34,25 @@ const line = s => ({ reservaId: s._id, productoId: s.productoId, producto: s.pro
   etapa: s.estado === 'confirmada' ? (s.compradorConfirmadoEn ? 'pendiente_pago' : 'reserva_activa') : s.estado,
 });
 function createCarritoService({ enabled = () => experimentalFlags().BUYER_CART_ENABLED } = {}) {
-  const gate = usuario => {
-    if (!enabled() || !policy.esEntornoPruebasAislado()) throw fail(503, 'Carrito experimental deshabilitado');
+  const gate = async usuario => {
+    if (commerce.enabled()) { await commerce.ready(); await commerce.localBuyer(usuario?._id); }
+    else if (!enabled() || !policy.esEntornoPruebasAislado()) throw fail(503, 'Carrito experimental deshabilitado');
     if (usuario?.rol !== 'cliente') throw fail(403, 'Solo el comprador puede consultar su carrito');
   };
+  const ownFilter = async (...args) => {
+    const own = await ownership.filtroComprador(...args);
+    return commerce.enabled() ? { $and: [own, commerce.scope()] } : own;
+  };
   async function actor(usuario, session) {
-    const valid = await User.findOneAndUpdate({ _id: usuario._id, ...require('./accountRoles').roleFilter('cliente'), estado: 'activo', deletedAt: null },
+    const valid = await User.findOneAndUpdate({ _id: usuario._id, ...require('./accountRoles').roleFilter('cliente'), ...(commerce.enabled() ? { authenticationMode: { $ne: 'external' } } : {}), estado: 'activo', deletedAt: null },
       { $inc: { __v: 1 } }, { session, returnDocument: 'after' });
     if (!valid) throw fail(403, 'Comprador no disponible');
   }
   async function consultar(usuario) {
-    gate(usuario);
-    if (!await User.exists({ _id: usuario._id, ...require('./accountRoles').roleFilter('cliente'), estado: 'activo', deletedAt: null })) throw fail(403, 'Comprador no disponible');
+    await gate(usuario);
+    if (!await User.exists({ _id: usuario._id, ...require('./accountRoles').roleFilter('cliente'), ...(commerce.enabled() ? { authenticationMode: { $ne: 'external' } } : {}), estado: 'activo', deletedAt: null })) throw fail(403, 'Comprador no disponible');
     await ownership.expirarPropias(usuario);
-    const filter = await ownership.filtroComprador(usuario._id);
+    const filter = await ownFilter(usuario._id);
     const rows = await Solicitud.find(filter).sort({ createdAt: 1 }).limit(501).lean();
     if (rows.length > 500) throw fail(503, 'Carrito demasiado grande; se requiere paginacion');
     const groups = new Map();
@@ -79,14 +85,14 @@ function createCarritoService({ enabled = () => experimentalFlags().BUYER_CART_E
     return { sellerId, ids };
   }
   async function confirmar(datos, usuario) {
-    gate(usuario); const { sellerId, ids } = selection(datos);
+    await gate(usuario); const { sellerId, ids } = selection(datos);
     await ownership.expirarPropias(usuario);
     await Promise.all([Confirmation, Audit].map(m => m.createIndexes()));
     const key = crypto.createHash('sha256').update(JSON.stringify(ids)).digest('hex');
     try {
       return await inventory.transaccion(async session => {
         await actor(usuario, session);
-        const own = await ownership.filtroComprador(usuario._id, session, true);
+        const own = await ownFilter(usuario._id, session, true);
         const rows = await Solicitud.find({ _id: { $in: ids }, vendedorId: sellerId, ...own }).session(session).lean();
         if (rows.length !== ids.length) throw fail(404, 'Seleccion de reservas no disponible');
         const previous = await Confirmation.findOne({ compradorId: usuario._id, vendedorId: sellerId, conjuntoKey: key }).session(session).lean();
@@ -113,10 +119,10 @@ function createCarritoService({ enabled = () => experimentalFlags().BUYER_CART_E
     } catch (e) { if (e.code === 11000) throw fail(409, 'Confirmacion concurrente; consultar antes de repetir'); throw e; }
   }
   async function revisar(datos, usuario) {
-    gate(usuario); const { sellerId, ids } = selection(datos); await ownership.expirarPropias(usuario);
+    await gate(usuario); const { sellerId, ids } = selection(datos); await ownership.expirarPropias(usuario);
     return inventory.transaccion(async session => {
       await actor(usuario, session);
-      const own = await ownership.filtroComprador(usuario._id, session, true);
+      const own = await ownFilter(usuario._id, session, true);
       const rows = await Solicitud.find({ _id: { $in: ids }, vendedorId: sellerId, ...own }).session(session).lean();
       if (rows.length !== ids.length) throw fail(404, 'Selección no disponible');
       for (const r of rows) if (r.estado !== 'confirmada' || r.compradorConfirmadoEn || !r.venceEn || new Date(r.venceEn) <= reloj.ahora() ||
@@ -126,12 +132,12 @@ function createCarritoService({ enabled = () => experimentalFlags().BUYER_CART_E
     });
   }
   async function cancelar(datos, usuario) {
-    gate(usuario); const { sellerId, ids } = selection(datos);
+    await gate(usuario); const { sellerId, ids } = selection(datos);
     await ownership.expirarPropias(usuario);
     await Audit.createIndexes();
     return inventory.transaccion(async session => {
       await actor(usuario, session);
-      const own = await ownership.filtroComprador(usuario._id, session, true);
+      const own = await ownFilter(usuario._id, session, true);
       const rows = await Solicitud.find({ _id: { $in: ids }, vendedorId: sellerId, ...own }).session(session).lean();
       if (rows.length !== ids.length) throw fail(404, 'Seleccion de reservas no disponible');
       const changed = [];
