@@ -1,5 +1,22 @@
 # Estado compacto de MIO — estabilización E0 / E1.1
 
+## Correo Brevo — cierre autorizado (03/12/2026)
+
+Commit/push autorizados exclusivamente a origin/develop. EMAIL_PROVIDER=brevo,
+BREVO_API_KEY privada y MAIL_FROM; HTTPS/443, textContent y
+contactPixelTrackingConsent=false por destinatario. SMTP conserva su alternativa.
+El responsable confirmó ambos mensajes recibidos con enlaces directos a 127.0.0.1,
+sin sendibt2; tokens sintéticos rechazados correctamente. Entrega/formato validados;
+autenticación productiva aún no probada.
+BREVO_CLICK_TRACKING_DISABLED mantiene default false; true confirma la validación
+al configurar Render. Sin cambios de variables privadas.
+Autenticación/MongoDB/frontend/adaptadores DEV intactos. Deadline 20s, errores
+sanitizados y sin reenvíos ambiguos. CLI sintético conserva guardas, tokens internos
+y restauración de excepción temporal.
+Seis pruebas Brevo aprobadas; regresión previa de correo 22/22, sin fallos/omisiones.
+Sin repetirlas en este cierre; comprobar Actions tras push.
+Variables y evidencia: docs/PUBLICACION.md. Main y producción excluidos. Consumo: N/D.
+
 ## Decisión comercial: roles temporalmente deshabilitados (03/12/2026)
 
 Cambio en develop, base da072dc; commit/push autorizados, incluidos tres commits
@@ -10,27 +27,14 @@ experimentos. Identidades/vínculos conservados; 6 cuentas DEV, 0 multirrol prev
 Regresión y smoke 8/8 aprobados. Informe: docs/integracion/ROLES-COMERCIAL.md.
 Publicar solo origin/develop y verificar Actions; main/producción excluidos.
 
-## Estado actual de estabilización
+## Estabilización E0 / E1.1 (integrada)
 
-Worktree/rama TonyBSosa/mio-estabilizacion autorizados desde bf262de.
-Enmienda de AGENTS.md aplicada; develop/main intactos.
-E0: configuración DEV privada propia creada y validada, sin copiar secretos;
-archivos privados ignorados por Git. Node y binario MongoDB disponibles.
-E1.1/H1 implementado: bandeja sintética DEV en memoria, capacidad privada renovada,
-guardas HTTP y apertura mediante dev:mailbox. npm ci autorizados, hooks revisados,
-lockfiles intactos. Cinco pruebas específicas y 13 consumidoras aprobadas.
-Smoke HTTP 11/11, incluido acceso con clave nueva y rechazo de clave/sesión anteriores.
-Seguridad 14/14: Host/origen/capacidad, limpieza propia al detener en Windows,
-rotación y mensajes vacíos tras reinicio. Usuario confirmó aceptación manual.
-Evidencias y regresión final: docs/integracion/*estabilizacion-e1.1.json.
-Bloqueo de puertos resuelto por el propietario, sin intervenir otro worktree.
-E1.1 en cierre local; integración a develop requiere aprobación del commit concreto.
-Regresión final: 255 Node, 128 Angular, sin fallos/omisiones; ocho avisos CSS heredados.
-DEV propio activo; capacidad anterior invalidada. H2–H10 no iniciados.
-Dos pendientes UX para Antigravity registrados sin implementar en UX-BACKLOG.md.
-Continuidad, backlog, diseño aprobado y evidencia: [estabilización](docs/diagnostico/estabilizacion.md).
-Sin agentes, push, merge, despliegues, AWS ni cambios productivos.
-Consumo de IA/cache, archivos abiertos y tiempo: N/D.
+Entorno privado validado; bandeja DEV en memoria con guardas de Host/origen/capacidad,
+rotación y limpieza propia. Regresión histórica: 255 registros Node, 128 Angular,
+cero fallos/omisiones y ocho avisos CSS; smoke HTTP 11/11 y seguridad 14/14.
+Aceptación manual confirmada. Evidencia: docs/integracion/*estabilizacion-e1.1.json.
+H2–H10 no iniciados; pendientes visuales en UX-BACKLOG.md.
+Continuidad y diseño: docs/diagnostico/estabilizacion.md.
 
 ## Base integrada anterior (evidencia histórica)
 
