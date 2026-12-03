@@ -983,31 +983,31 @@
   }
 
   .app-content .apartados-open-board {
-    padding: var(--space-4);
-    border-radius: var(--radius-md);
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
     background: var(--surface);
-    border: 1px solid var(--brand-border);
+    border: 1px solid var(--border);
     box-shadow: var(--shadow-xs);
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-4);
   }
-  .app-content .apartados-open-board .board-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
+  .app-content .apartados-open-board .board-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); }
   .app-content .apartados-open-board .board-head h3 { margin: 0; font-size: var(--text-md); font-weight: 750; color: var(--ink); }
-  .app-content .apartados-open-board .board-head p { margin: 2px 0 0; font-size: var(--text-xs); color: var(--muted); }
-  .app-content .apartados-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--space-3); }
-  .app-content .apartado-item-card { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--canvas); border: 1px solid var(--border); display: flex; flex-direction: column; gap: var(--space-2); }
-  .app-content .apartado-item-card--confirmed { border-inline-start: 4px solid var(--brand); background: var(--surface); }
-  .app-content .apartado-item-card--closed { opacity: 0.82; }
-  .app-content .apartado-item-card__head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
-  .app-content .apartado-item-card__meta { flex: 1 1 210px; display: flex; flex-direction: column; gap: 4px; min-inline-size: 0; }
-  .app-content .apartado-item-card__badges { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+  .app-content .apartados-open-board .board-head p { margin: 3px 0 0; font-size: var(--text-xs); color: var(--muted); }
+  .app-content .apartados-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--space-4); }
+  .app-content .apartado-item-card { padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-xs); display: flex; flex-direction: column; gap: var(--space-3); overflow: hidden; }
+  .app-content .apartado-item-card--confirmed { border-color: var(--brand-border); box-shadow: var(--shadow-xs), inset 3px 0 0 var(--brand); }
+  .app-content .apartado-item-card--closed { opacity: 0.82; background: var(--canvas); }
+  .app-content .apartado-item-card__badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .app-content .apartado-item-card__head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .app-content .apartado-item-card__meta { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; min-inline-size: 0; }
   .app-content .apartado-item-card__amount { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; font-family: var(--font-mono); }
-  .app-content .apartado-item-card__amount strong { font-size: var(--text-base); font-weight: 800; color: var(--ink); }
-  .app-content .apartado-item-card__amount small { font-size: 0.68rem; color: var(--muted); font-family: var(--font-sans); }
-  .app-content .apartado-item-card__dates { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.72rem; color: var(--muted); }
-  .app-content .apartado-item-card__actions { display: flex; flex-wrap: wrap; gap: 6px; padding-block-start: 6px; border-block-start: 1px solid var(--border-subtle); }
-  .app-content .apartado-comprobantes-box { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); }
+  .app-content .apartado-item-card__amount strong { font-size: var(--text-lg); font-weight: 800; color: var(--ink); line-height: 1.1; }
+  .app-content .apartado-item-card__amount small { font-size: 0.72rem; color: var(--muted); font-family: var(--font-sans); margin-block-start: 2px; }
+  .app-content .apartado-item-card__dates { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--canvas); border: 1px solid var(--border-subtle); font-size: 0.74rem; color: var(--ink-secondary); }
+  .app-content .apartado-item-card__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-block-start: var(--space-2); border-block-start: 1px solid var(--border-subtle); margin-block-start: auto; }
+  .app-content .apartado-comprobantes-box { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--canvas); border: 1px solid var(--border); }
 
   .app-content .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 256px), 1fr)); gap: var(--space-4); }
   .app-content .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-xs); transition: translate 200ms var(--ease-out), box-shadow 200ms var(--ease-out), border-color 200ms var(--ease-out); }

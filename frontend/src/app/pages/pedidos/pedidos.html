@@ -586,17 +586,21 @@
                     [class.apartado-item-card--confirmed]="!!s.compradorConfirmadoEn && s.estado === 'confirmada'"
                     [class.apartado-item-card--closed]="s.estado === 'cancelada' || s.estado === 'expirada' || s.estado === 'rechazada'"
                   >
+                    <div class="apartado-item-card__badges">
+                      <mio-status-badge [tone]="tonoEstadoApartado(s)" [dot]="s.estado === 'confirmada'">
+                        {{ etiquetaEstadoApartado(s) }}
+                      </mio-status-badge>
+                      @if (s.estado === 'confirmada' || s.estado === 'comprobante_en_revision' || s.estado === 'comprobante_rechazado') {
+                        <mio-status-badge tone="warning">Pendiente de pago</mio-status-badge>
+                      }
+                      <span class="bag-count-chip">{{ obtenerOrigenApartado(s) }}</span>
+                      @if (s.esPrueba) {
+                        <span class="tag-ensayo">Ensayo DEV</span>
+                      }
+                    </div>
+
                     <div class="apartado-item-card__head">
                       <div class="apartado-item-card__meta">
-                        <div class="apartado-item-card__badges">
-                          <mio-status-badge [tone]="tonoEstadoApartado(s)" [dot]="s.estado === 'confirmada'">
-                            {{ etiquetaEstadoApartado(s) }}
-                          </mio-status-badge>
-                          @if (s.estado === 'confirmada' || s.estado === 'comprobante_en_revision' || s.estado === 'comprobante_rechazado') {
-                            <mio-status-badge tone="warning">Pendiente de pago</mio-status-badge>
-                          }
-                          <span class="bag-count-chip">{{ obtenerOrigenApartado(s) }}</span>
-                        </div>
                         <div class="cell-product">
                           <strong class="prod-title">{{ s.productoNombre }}</strong>
                           @if (s.productoCodigo) {
@@ -617,10 +621,10 @@
 
                     <div class="apartado-item-card__dates">
                       @if (s.venceEn && s.estado === 'confirmada') {
-                        <span>Vencimiento comercial: <strong>{{ s.venceEn | date:'dd/MM/yyyy, HH:mm' }}</strong></span>
+                        <span>Vence: <strong>{{ s.venceEn | date:'dd/MM/yyyy, HH:mm' }}</strong></span>
                       }
                       @if (s.reclamableHasta && s.estado === 'confirmada') {
-                        <span>Recuperación automática: {{ s.reclamableHasta | date:'dd/MM/yyyy, HH:mm' }}</span>
+                        <span>Recuperación: <strong>{{ s.reclamableHasta | date:'dd/MM/yyyy, HH:mm' }}</strong></span>
                       }
                       @if (s.expiradoEn && s.estado === 'expirada') {
                         <span>Venció: {{ s.expiradoEn | date:'dd/MM/yyyy, HH:mm' }}</span>
@@ -629,7 +633,7 @@
                         <span>Cancelado: {{ s.canceladoEn | date:'dd/MM/yyyy, HH:mm' }}</span>
                       }
                       @if (s.esPrueba) {
-                        <span class="tag-ensayo">Ensayo DEV · Sin cobros reales</span>
+                        <span class="tag-ensayo-note">Sin cobros reales</span>
                       }
                     </div>
 
