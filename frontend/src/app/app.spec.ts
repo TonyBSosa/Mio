@@ -1,3 +1,4 @@
+import { AccountPolicyService } from './services/account-policy.service';
 import { vi } from 'vitest';
 import { of } from 'rxjs';
 import { ResumenService } from './services/resumen.service';
@@ -48,6 +49,18 @@ describe('App', () => {
         ]),
       ],
     }).compileComponents();
+  });
+
+  it('oculta todos los accesos multirrol en ambos espacios comerciales', async () => {
+    const policy=TestBed.inject(AccountPolicyService);
+    vi.spyOn(policy,'load').mockReturnValue(of(false));
+    for(const rol of ['cliente','vendedor']) {
+      localStorage.setItem('token','x.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+1800}))+'.x');
+      localStorage.setItem('usuario',JSON.stringify({_id:'same-user',nombre:'Cuenta',rol}));
+      const fixture=TestBed.createComponent(App);fixture.detectChanges();await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('a[href="/cuenta"]')).toBeNull();
+      fixture.destroy();
+    }
   });
 
   it('should create the app', () => {

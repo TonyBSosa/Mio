@@ -2,6 +2,7 @@ import { Component, ElementRef, HostListener, OnDestroy, OnInit, computed, injec
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { AuthService } from './services/auth.service';
+import { AccountPolicyService } from './services/account-policy.service';
 import { LiveService } from './services/live.service';
 import { GuiaBienvenida } from './shared/guia-bienvenida/guia-bienvenida';
 import { GuiaBienvenidaService, RolGuia } from './shared/guia-bienvenida/guia-bienvenida.service';
@@ -41,6 +42,7 @@ const TITULOS_RUTA: Record<string, string> = {
   styleUrls: ['./app.css'],
 })
 export class App implements OnInit, OnDestroy {
+  protected readonly accountPolicy = inject(AccountPolicyService);
   readonly isProduction = environment.production;
   readonly developmentLabel = (environment as { developmentLabel?: string }).developmentLabel;
   readonly contactoPublico = SITIO_PUBLICO_CONFIG;
@@ -101,6 +103,7 @@ export class App implements OnInit, OnDestroy {
   });
 
   ngOnInit() {
+    this.accountPolicy.load().subscribe();
     this.sincronizarEstado(this.router.url);
     this.authService.iniciarVigilanciaSesion();
     this.routerSub = this.router.events

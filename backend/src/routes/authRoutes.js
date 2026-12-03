@@ -30,6 +30,10 @@ router.post('/reset-password', restablecerPassword);
 router.post("/register", registrar);
 router.post("/login", login);
 router.get("/me", protegerRuta, obtenerPerfil);
+router.get('/role-policy', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ enabled: require('../config/accountPolicy').roleSwitchingEnabled() });
+});
 router.post('/role', limite, protegerRuta, async (req, res) => {
   res.set('Cache-Control', 'no-store');
   try { res.json(await require('../services/accountService').switchRole(req.usuario, req.sesionId, req.body)); }

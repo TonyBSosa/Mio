@@ -13,6 +13,8 @@ async function reauthenticate(user, password) {
   return current;
 }
 async function switchRole(user, sid, data) {
+  if (!require('../config/accountPolicy').roleSwitchingEnabled())
+    throw fail(403, 'La habilitación y el cambio de roles están temporalmente deshabilitados.');
   if (!['cliente', 'vendedor'].includes(data?.rol)) throw fail(400, 'Rol no permitido');
   const initial = await User.findById(user._id);
   if (!credentials.vigente(initial)) throw fail(403, 'Cuenta no disponible');

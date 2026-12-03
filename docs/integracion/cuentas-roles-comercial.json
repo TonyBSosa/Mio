@@ -1,0 +1,17 @@
+{
+  "measuredAt": "2026-12-03T20:06:56.080Z",
+  "base": "mio_pruebas_integracion7",
+  "soloDEV": true,
+  "before": {
+    "cuentas": 6,
+    "multirrol": 0,
+    "rolesYVinculosHash": "eb914906df15804bd3bb6ac177e102fb4864791e49a32404db51f007914a9b09"
+  },
+  "after": {
+    "cuentas": 6,
+    "multirrol": 0,
+    "rolesYVinculosHash": "eb914906df15804bd3bb6ac177e102fb4864791e49a32404db51f007914a9b09"
+  },
+  "identidadesYRolesPreservados": true,
+  "rolePolicyEnabled": false
+}

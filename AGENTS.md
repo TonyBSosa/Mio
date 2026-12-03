@@ -76,6 +76,13 @@ complete consume ambas pruebas y revalida misma cuenta/sesión dentro de transac
 No fusionar sujetos ajenos/revocados ni usar username como titularidad. Sesiones OAuth
 históricas sin authenticatedAt requieren nuevo login para habilitar un rol adicional.
 
+Decisión comercial temporal (03/12/2026): ACCOUNT_ROLE_SWITCHING_ENABLED está
+apagado por defecto y controla exclusivamente autoservicio multirrol y sus accesos.
+No ligarlo a flags experimentales. Conservar User._id, rol histórico, roles,
+Sesion.activeRole y vínculos. Antes de desactivar en otro entorno, comprobar cuentas
+multirrol y detener si se perdería acceso a un espacio; nunca reasignar roles por
+inferencia. Reactivación requiere decisión explícita; ver docs/integracion/ROLES-COMERCIAL.md.
+
 ## Localización y Graphify
 1. Leer contexto compacto y objetivo; localizar símbolos con rg acotado por ruta.
 2. Consultar dependencias con Graphify; verificar referencias contra código.

@@ -3,9 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService, PerfilUsuario } from '../../services/auth.service';
 import { TikTokLoginService } from '../../services/tiktok-login.service';
+import { AccountPolicyService } from '../../services/account-policy.service';
 @Component({
   selector: 'app-cuenta', imports: [FormsModule],
-  template: `<section aria-labelledby="cuenta-titulo">
+  template: `@if (policy.enabled()) { <section aria-labelledby="cuenta-titulo">
     <h1 id="cuenta-titulo">Roles y vinculación de mi cuenta</h1>
     @if (usuario(); as u) {
       <p>{{ u.nombre }} · Rol activo: {{ u.rol }}</p>
@@ -28,9 +29,10 @@ import { TikTokLoginService } from '../../services/tiktok-login.service';
       @if (!oauth()) { <p>TikTok OAuth está deshabilitado en este entorno.</p> }
     }
     <p role="status" aria-live="polite">{{ mensaje() }}</p>
-  </section>`,
+  </section> }`,
 })
 export class Cuenta {
+  readonly policy = inject(AccountPolicyService);
   private auth = inject(AuthService);
   private tiktok = inject(TikTokLoginService);
   usuario = signal<PerfilUsuario | null>(null);
@@ -41,7 +43,7 @@ export class Cuenta {
     this.tiktok.status().subscribe({next:s=>this.oauth.set(s.enabled),error:()=>this.oauth.set(false)});
   }
   async cambiar() {
-    if(this.ocupado()) return;
+    if(!this.policy.enabled() || this.ocupado()) return;
     this.ocupado.set(true); this.mensaje.set('');
     try {
       const u = await firstValueFrom(this.auth.cambiarRol(this.rol,this.password,this.confirmar));
@@ -51,7 +53,7 @@ export class Cuenta {
     finally {this.password='';this.confirmar=false;this.ocupado.set(false);}
   }
   async vincular() {
-    if(this.ocupado() || !this.autorizar || !this.password || !this.oauth()) return;
+    if(!this.policy.enabled() || this.ocupado() || !this.autorizar || !this.password || !this.oauth()) return;
     this.ocupado.set(true); this.mensaje.set('');
     try {await this.tiktok.link(this.password,this.autorizar);this.mensaje.set('TikTok vinculado a tu cuenta.');}
     catch {this.mensaje.set('No se pudo vincular TikTok. Verifica tu sesión local y la titularidad de la cuenta.');}

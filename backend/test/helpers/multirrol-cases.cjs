@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 module.exports = async function(t) {
+ const previous = process.env.ACCOUNT_ROLE_SWITCHING_ENABLED;
+ process.env.ACCOUNT_ROLE_SWITCHING_ENABLED = 'true';
+ try {
  const User=require('../../src/models/users'), Identity=require('../../src/models/identidadExterna'), Session=require('../../src/models/sesion');
  const {switchRole,reauthenticate}=require('../../src/services/accountService');
  const {generarToken}=require('../../src/services/sessionService');
@@ -143,4 +146,8 @@ module.exports = async function(t) {
    assert.equal((await User.findById(u.id)).email,u.email);
  });
 
+ } finally {
+   if (previous === undefined) delete process.env.ACCOUNT_ROLE_SWITCHING_ENABLED;
+   else process.env.ACCOUNT_ROLE_SWITCHING_ENABLED = previous;
+ }
 };

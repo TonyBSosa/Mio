@@ -1,0 +1,20 @@
+{
+  "measuredAt": "2026-12-03T20:06:56.020Z",
+  "environment": "MIO-DEV-7.0",
+  "mongodb": "REAL_LOCAL_REPLICA_SET",
+  "smtp": "SIMULATED",
+  "storage": "SIMULATED",
+  "tiktok": "DISABLED",
+  "checks": [
+    "conventional_login_4_accounts",
+    "cabina_products_clients_active_live",
+    "existing_transactional_reservation",
+    "buyer_seller_isolation",
+    "manual_order_existing_service",
+    "inventory_single_piece_no_double_sale",
+    "public_catalog_excludes_reserved_piece",
+    "unauthorized_rejected"
+  ],
+  "passed": 8,
+  "failed": 0
+}

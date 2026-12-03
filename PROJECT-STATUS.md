@@ -1,5 +1,15 @@
 # Estado compacto de MIO — estabilización E0 / E1.1
 
+## Decisión comercial: roles temporalmente deshabilitados (03/12/2026)
+
+Cambio en develop, base da072dc; commit/push autorizados, incluidos tres commits
+UI previos. Aceptación manual confirmada. Reversibilidad apagado/activo/apagado:
+41 Mongo/HTTP, 3 backend y 11 Angular aprobados, sin cambios adicionales de código.
+ACCOUNT_ROLE_SWITCHING_ENABLED conserva default false. DEV apagado para roles y
+experimentos. Identidades/vínculos conservados; 6 cuentas DEV, 0 multirrol previas.
+Regresión y smoke 8/8 aprobados. Informe: docs/integracion/ROLES-COMERCIAL.md.
+Publicar solo origin/develop y verificar Actions; main/producción excluidos.
+
 ## Estado actual de estabilización
 
 Worktree/rama TonyBSosa/mio-estabilizacion autorizados desde bf262de.
@@ -37,22 +47,13 @@ Base saneada 7bac97e con UX/UI 01 (15b46d7), UX/UI 02 (0ddb861) y 7.8
 
 ## Incremento 7.8
 
-Identidad permanente: User._id y referencias comerciales existentes. roles es
-aditivo y opcional; su ausencia conserva el rol histórico. Sesion.activeRole
-selecciona comprador/vendedor por sesión, validado contra capacidades persistentes.
-Habilitar otro rol exige consentimiento y contraseña local o autenticación OAuth
-reciente (cinco minutos). No se concede admin por autoservicio. Administración
-reemplaza capacidades y revoca sesiones al cambiar el rol.
-
-TikTok se vincula a la cuenta de correo autenticada mediante contraseña vigente,
-autorización explícita, OAuth verificado y dos pruebas independientes del popup.
-El callback no escribe el vínculo; complete exige misma cuenta y sesión local.
-La transacción revalida credenciales, actividad, verificación y sesión, audita y
-respeta índices únicos de sujeto/namespace y Union ID. Username no acredita
-identidad. Un sujeto ajeno o revocado no se reasigna ni fusiona. No se modifican
-reservas, compras, ventas, inventario ni historial para vincular o alternar roles.
-
-Frontend 7.8: /cuenta y roles/vínculo mínimo. OAuth/captura reales apagados.
+Identidad User._id permanente; roles aditivo con herencia del rol histórico y
+Sesion.activeRole validado por capacidades. Autoservicio cliente/vendedor con
+consentimiento y reautenticación; nunca admin. La decisión comercial superior lo
+deshabilita temporalmente. Administración conserva sus restricciones y revocación.
+TikTok usa OAuth verificado, contraseña, consentimiento, misma cuenta/sesión y dos
+pruebas del popup. No se fusionan sujetos por username ni se reasigna titularidad.
+Arquitectura, transacciones y evidencia completa: docs/integracion/INCREMENTO-7.8.md.
 
 ## Validación
 
