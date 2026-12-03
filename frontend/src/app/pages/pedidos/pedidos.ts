@@ -1259,6 +1259,7 @@ export class Pedidos implements OnInit {
   } | null = null;
   pagoTradicionalConfirmado: Record<string, boolean> = {};
   comprobantesAbiertosIds: Record<string, boolean> = {};
+  detallesApartadosAbiertosIds: Record<string, boolean> = {};
   mostrarConfigPlazo = false;
   clientes: any[] = [];
   lives: any[] = [];
@@ -1797,6 +1798,14 @@ export class Pedidos implements OnInit {
       ['cancelada', 'expirada', 'rechazada'].includes(s.estado),
     ).length;
     return this.totalEntregados + cerradosApt;
+  }
+
+  get hayApartadosDePrueba(): boolean {
+    return this.apartadosFiltrados.some((s) => Boolean(s.esPrueba));
+  }
+
+  alternarDetallesApartado(id: string) {
+    this.detallesApartadosAbiertosIds[id] = !this.detallesApartadosAbiertosIds[id];
   }
 
   get liveFiltradoObjeto(): any | null {
