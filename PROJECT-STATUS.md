@@ -1,4 +1,6 @@
-# Estado compacto de MIO — estabilización E0 / E1.1
+# Estado MIO — estabilización E0 / E1.1
+
+Módulo-8: [revisión/pendientes](docs/seguridad.md).
 
 ## MongoDB — staging Atlas validado
 

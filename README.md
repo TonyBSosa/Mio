@@ -16,6 +16,15 @@ Aplicación web para organizar clientes, piezas únicas y pedidos de tiendas que
 
 Token de propiedad del curso: `LEARN-CAP-D03DECFA`
 
+## Módulo 8 — Seguridad
+
+- [Revisión de amenazas y evidencia aplicable a MIO](docs/seguridad.md).
+- [Bitácora y pendientes de la semana 8](docs/bitacora/semana-8.md).
+
+Documentación preparada; entrega completa pendiente de resolver dependencias críticas,
+cabeceras y privacidad, y de verificar el entorno publicado. Pantalla administrativa
+de auditoría excluida por decisión del titular. Versión documental: [semana-8](https://github.com/TonyBSosa/Mio/releases/tag/semana-8).
+
 ## Módulo 7 — Pruebas e integración continua
 
 - [Estrategia por riesgo, comandos y límites de cobertura](docs/pruebas.md).
