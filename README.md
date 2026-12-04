@@ -96,3 +96,12 @@ En el plan gratuito la API puede suspenderse por inactividad; abrirla antes de u
 - Recuperación de contraseña en `/recuperar`; requiere configurar SMTP en el backend. Ver [configuración de publicación](docs/PUBLICACION.md).
 
 La sesión vence en 30 minutos y se revoca en servidor al cerrar sesión. Tras desplegar esta versión hay que volver a iniciar sesión. Los tres roles se validan contra MongoDB en cada petición y cada vendedor opera sobre su propia tienda. Las cuentas de demostración y sus credenciales se comparten por el canal privado del curso.
+
+## Módulo 8 — Seguridad
+
+- [Revisión de seguridad aplicable a MIO](docs/seguridad.md).
+- [Bitácora de la semana 8](docs/bitacora/semana-8.md).
+- [Versión documental semana-8](https://github.com/TonyBSosa/Mio/releases/tag/semana-8).
+
+La revisión documenta controles existentes y pendientes; no certifica cierre de seguridad
+ni despliegue. Pantalla administrativa de auditoría excluida por decisión del titular.
