@@ -1,18 +1,28 @@
 # Estado compacto de MIO — estabilización E0 / E1.1
 
-## Comercio — publicación autorizada, apagado (03/12/2026)
+## Supabase — Storage real validado (03/12/2026)
 
-Base b6be60d; COMMERCE_ENABLED=false. Aprobado cancelar/recrear pendientes creadas
-apagado. Sin migraciones ni reclasificación automática de históricos.
-Antes de activar: separar suspensión de nuevas operaciones y resolución segura
-de compromisos existentes. El flag hoy congela ambos; no aprobar bloqueos
-indefinidos. Pendiente implementar/probar cierre ordenado con reservas y comprobantes.
-Corregidos bloqueo del vendedor por estado/rol del titular y cobertura del runner.
-Regresión previa: 279 Node, 138 Angular, cero fallos/omisiones; build correcto,
-11 avisos CSS. Repetición afectada: 14 aprobados. No repetir regresión local.
-Evidencia: docs/integracion/revision-comercio-produccion.json. Supabase/staging real
-pendiente. Commit/push solo a origin/develop; comprobar Actions después.
-Sin main, Render ni bases productivas. Consumo: N/D.
+Ejecutor probarStorageSupabase.js y plantilla sin credenciales preparados.
+El responsable confirmó ejecución real en mio-staging / comprobantes:
+status PASSED, cleanup DELETED y siete comprobaciones satisfactorias.
+Privacidad/carga, acceso público rechazado, URL firmada/contenido, vencimiento,
+renovación, error controlado y eliminación confirmados con imagen ficticia.
+Evidencia comunicada por el responsable; no se repitió la conexión externa.
+Configuración privada .local/supabase-staging.env excluida de Git.
+11 pruebas locales previas aprobadas con red/espera simuladas; no repetidas.
+COMMERCE_ENABLED=false; sin Mongo, servicios comerciales, Render ni producción.
+Pendiente autorización entre compradores mediante API MIO en staging integral
+con Mongo aislado y cuentas ficticias. Esta prueba administrativa no la acredita.
+Commit/push autorizados solo a origin/develop; verificar Actions del SHA publicado.
+Procedimiento y evidencia: docs/COMPROBANTES_STORAGE.md. Consumo: N/D.
+
+## Comercio — publicado apagado
+
+Origin/develop 62aa82e, Actions aprobado; COMMERCE_ENABLED=false. Cancelar/recrear
+pendientes apagadas aprobado; sin migrar históricos. Activación bloqueada hasta
+resolver cierre ordenado de compromisos, históricos y validación externa.
+Regresión previa: 279 Node, 138 Angular; cero fallos/omisiones. Build con 11 avisos
+CSS. Repetición afectada: 14 aprobadas. Main/Render/bases productivas intactos.
 
 ## Brevo — integrado
 
@@ -62,18 +72,12 @@ TikTok usa OAuth verificado, contraseña, consentimiento, misma cuenta/sesión y
 pruebas del popup. No se fusionan sujetos por username ni se reasigna titularidad.
 Arquitectura, transacciones y evidencia completa: docs/integracion/INCREMENTO-7.8.md.
 
-## Validación
+## Validación histórica
 
-Regresión final repetida en develop integrado: npm run dev:test aprobó 250 registros
-Node y 128 pruebas Angular, cero fallos y cero omisiones locales. Build correcto con
-ocho avisos CSS heredados. Cobertura de seguridad, roles, vinculación, compatibilidad
-histórica, inventario y reservas incluida en la suite existente, sin nueva auditoría.
-Smoke de vitrina repetido: 13/13 con Mongo/HTTP locales y proveedor SIMULATED.
-Evidencia nueva: docs/integracion/tests-integracion-7.8.json y
-smoke-vitrina-integracion-7.8.json. Evidencia original de la candidata conservada;
-reportes históricos reescritos por el runner restaurados. DEV detenido y demo apagada;
-LIVE_CAPTURE_MODE=off, BUYER_TIKTOK_LOGIN_ENABLED=false. Publicación autorizada solo
-en develop; GitHub Actions Pruebas MIO se verifica sobre el SHA final publicado.
+Integración 7.8: 250 Node, 128 Angular y smoke 13/13 aprobados; ocho avisos CSS.
+Evidencia: docs/integracion/tests-integracion-7.8.json y
+smoke-vitrina-integracion-7.8.json. Proveedores simulados, DEV detenido y flags
+apagados al cierre. Producción independiente.
 
 ## Pendientes y límites
 
