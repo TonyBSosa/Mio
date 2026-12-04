@@ -1,5 +1,23 @@
 # Estado compacto de MIO — estabilización E0 / E1.1
 
+## MongoDB — staging Atlas validado
+
+Bases nuevas aprobadas: mio_staging y mio_prod_v2 en el clúster existente;
+base anterior intacta. Sin migraciones ni auditoría histórica para esta estrategia.
+Ejecutor inicializarMongo.js con nombre/URI/host/argumento explícitos, rechazo de
+datos previos, 19 modelos/índices, commit/abort y limpieza por IDs técnicos propios.
+Plantilla mongo-init.env.example; copias privadas en .local ignoradas por Git.
+14 pruebas dirigidas aprobadas, cero fallos/omisiones; incluye replica set local
+desechable y repetición sin datos de negocio. No se conectó Atlas, no se modificaron
+servicios comerciales, no se crearon cuentas/fixtures ni se repitió regresión completa.
+El responsable confirmó Atlas mio_staging: PASSED, cleanup DELETED, 19 colecciones.
+COMMERCE_ENABLED=false. Publicación autorizada solo en develop.
+Arranque local: iniciarStaging.js --start-staging reutiliza tres archivos privados,
+JWT local persistente y proveedores reales. API localhost:3000, Angular localhost:4200.
+DEV intacto; cuenta, catálogo y recorridos permitidos listos para prueba manual.
+Confirmaciones/comprobantes siguen bloqueados; mio_prod_v2 no inicializada aquí.
+Sin conexiones Atlas ni regresión completa. Consumo: N/D.
+
 ## Supabase — Storage real validado (03/12/2026)
 
 Ejecutor probarStorageSupabase.js y plantilla sin credenciales preparados.
@@ -30,32 +48,13 @@ Origin/develop b6be60d, Actions aprobado. TextContent y enlaces directos validad
 por el responsable. SMTP/bandeja DEV conservados; Render no modificado.
 Variables: docs/PUBLICACION.md.
 
-## Decisión comercial: roles temporalmente deshabilitados (03/12/2026)
+## Base integrada e identidad
 
-Cambio en develop, base da072dc; commit/push autorizados, incluidos tres commits
-UI previos. Aceptación manual confirmada. Reversibilidad apagado/activo/apagado:
-41 Mongo/HTTP, 3 backend y 11 Angular aprobados, sin cambios adicionales de código.
-ACCOUNT_ROLE_SWITCHING_ENABLED conserva default false. DEV apagado para roles y
-experimentos. Identidades/vínculos conservados; 6 cuentas DEV, 0 multirrol previas.
-Regresión y smoke 8/8 aprobados. Informe: docs/integracion/ROLES-COMERCIAL.md.
-Publicar solo origin/develop y verificar Actions; main/producción excluidos.
-
-## Estabilización E0 / E1.1 (integrada)
-
-Entorno privado validado; bandeja DEV en memoria con guardas de Host/origen/capacidad,
-rotación y limpieza propia. Regresión histórica: 255 registros Node, 128 Angular,
-cero fallos/omisiones y ocho avisos CSS; smoke HTTP 11/11 y seguridad 14/14.
-Aceptación manual confirmada. Evidencia: docs/integracion/*estabilizacion-e1.1.json.
-H2–H10 no iniciados; pendientes visuales en UX-BACKLOG.md.
-Continuidad y diseño: docs/diagnostico/estabilizacion.md.
-
-## Base integrada anterior (evidencia histórica)
-
-Actualizado: 02/12/2026, America/Tegucigalpa.
-Base anterior: develop / origin/develop, 47ffb0d (cierre de integración UX/UI).
-Integrado con aprobación explícita: 6569a8a, codex/7.8-multirrol-tiktok.
-Rama de entrega: develop; worktree mio-saneamiento/MIO.
-Commit documental de cierre: consultar git log -1. Main y producción independientes.
+Roles: ACCOUNT_ROLE_SWITCHING_ENABLED=false; User._id, roles históricos y vínculos
+conservados. Evidencia: docs/integracion/ROLES-COMERCIAL.md. Estabilización E0/E1.1
+integrada y aceptada; historial en docs/integracion/*estabilizacion-e1.1.json.
+Pendientes visuales: UX-BACKLOG.md; continuidad: docs/diagnostico/estabilizacion.md.
+Main y producción independientes. Rama de trabajo: develop, mio-saneamiento/MIO.
 
 ## Base funcional conservada
 
