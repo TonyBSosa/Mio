@@ -43,7 +43,11 @@ const login = async datos => {
   if (!emailNormalizado || typeof password !== 'string' || !password || Buffer.byteLength(password) > 4096) {
     return credencialesInvalidas();
   }
-  const usuario = await User.findOne({ email: emailNormalizado }).select('+password');
+  let usuario = await User.findOne({ email: emailNormalizado }).select('+password');
+  if (usuario?.adminRestriction?.tipo === 'suspendido' && +usuario.adminRestriction.hasta <= Date.now()) {
+    await require('./adminAccountService').expireIfNeeded(usuario);
+    usuario = await User.findOne({ email: emailNormalizado }).select('+password');
+  }
   const correcto = await politica.verificarPassword(password, usuario?.password || hashFicticio);
   if (!correcto || usuario?.authenticationMode === 'external' || !credenciales.vigente(usuario)) return credencialesInvalidas();
   if (pendienteNueva(usuario)) {

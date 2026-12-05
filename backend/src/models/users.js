@@ -13,6 +13,7 @@ const userSchema = new mongoose.Schema(
     emailVerification: { hash: String, email: String, credentialVersion: String, expiresAt: Date },
     verificationRequest: { slot: String, windowStartedAt: Date, count: Number, nextAllowedAt: Date },
     registrationPendingUntil: Date,
+    adminRestriction: { tipo: { type: String, enum: ['bloqueado', 'suspendido', 'baneado'] }, hasta: Date, perfilActivo: Boolean },
     credentialVersion: { type: String },
     deletedAt: { type: Date, default: null },
     recoveryRequest: {
@@ -71,12 +72,14 @@ const userSchema = new mongoose.Schema(
   }
 );
 
+userSchema.index({ 'adminRestriction.tipo': 1, 'adminRestriction.hasta': 1 });
 // Los documentos externos omiten email; null y cadenas vacías no son correos.
 userSchema.index({ email: 1 }, { unique: true, name: 'email_present_unique',
   partialFilterExpression: { email: { $type: 'string' } } });
 
 userSchema.set("toJSON", {
   transform: (document, returnedObject) => {
+    delete returnedObject.adminRestriction;
     delete returnedObject.accountGuard;
     delete returnedObject.password;
     delete returnedObject.credentialVersion;

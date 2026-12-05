@@ -19,4 +19,10 @@ function registrar(error, evento = 'recuperacion_trabajo_fallido') {
   // Nunca serializar el error original ni sus mensajes o campos arbitrarios.
   console.error(evento === 'verificacion_trabajo_fallido' ? evento : 'recuperacion_trabajo_fallido', JSON.stringify({ ...(datos.get(error) || { etapa: 'trabajo', ...clasificar(error) }), correlacion: randomUUID() }));
 }
-module.exports = { ejecutar, marcar, registrar };
+function resultadoAdministrativo(error) {
+  const info = datos.get(error) || clasificar(error);
+  // Timeout o fallo de conexión después de enviar puede significar aceptación.
+  const rechazado = ['EAUTH', 'ERATELIMIT'].includes(info.codigo) || info.categoria === 'configuracion';
+  return { estado: rechazado ? 'fallido' : 'desconocido', detalle: info.codigo || 'NO_CLASIFICADO' };
+}
+module.exports = { ejecutar, marcar, registrar, resultadoAdministrativo };

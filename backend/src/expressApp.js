@@ -13,6 +13,7 @@ const catalogoPublicoRoutes = require("./routes/catalogoPublicoRoutes");
 const explorarPublicoRoutes = require("./routes/explorarPublicoRoutes");
 
 const expressApp = expressFramework();
+require('./services/adminExpirationWorker').start();
 // Render termina TLS en su proxy. Configurar el numero de saltos del despliegue.
 expressApp.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 0));
 

@@ -9,7 +9,7 @@ module.exports = async (req, res, next) => {
     if (typeof authorization !== 'string' || !authorization.startsWith('Bearer ')) return rechazar();
     const decoded = jwt.verify(authorization.slice(7), process.env.JWT_SECRET, { algorithms: ['HS256'] });
     if (decoded.scope !== undefined || !decoded.sid || !decoded.id) return rechazar();
-    const usuario = await User.findById(decoded.id);
+    const usuario = await require('../services/adminAccountService').expireIfNeeded(await User.findById(decoded.id));
     if (!vigente(usuario) || require('../config/verificacionConfig').pendienteNueva(usuario) || (decoded.cv ?? null) !== version(usuario)) return rechazar();
     const sesion = await Sesion.findOne({ _id: decoded.sid, usuarioId: decoded.id,
       credentialVersion: version(usuario), expiresAt: { $gt: new Date() } });

@@ -23,13 +23,22 @@ const buscarPorEmail = (email) => {
   return User.findOne({ email: String(email).trim().toLowerCase() });
 };
 
-const actualizarPorId = (id, data) => {
+const actualizarPorId = async (id, data) => {
+  data = { ...data };
+  let previousEmail;
+  if (data.email !== undefined) {
+    const current = await User.findById(id);
+    if (!current) return null;
+    previousEmail = current.email;
+    data.email = String(data.email).trim().toLowerCase();
+    if (data.email === current.email) delete data.email;
+  }
   const emailActualizado = data.email !== undefined ? { emailVerifiedAt: null, emailVerification: null, verificationRequest: null } : {};
   const revocar = ['password', 'estado', 'rol', 'email'].some(campo => data[campo] !== undefined);
   return User.findOneAndUpdate(
-    { _id: id, deletedAt: null, ...(['email', 'password', 'rol'].some(k => data[k] !== undefined)
+    { _id: id, deletedAt: null, ...(previousEmail !== undefined ? { email: previousEmail } : {}), ...(['email', 'password', 'rol'].some(k => data[k] !== undefined)
       ? { authenticationMode: { $ne: 'external' } } : {}) },
-    { $set: { ...data, ...(data.rol ? { roles: [data.rol] } : {}), ...emailActualizado, ...(revocar ? { credentialVersion: randomUUID() } : {}) } },
+    { $set: { ...data, ...emailActualizado, ...(revocar ? { credentialVersion: randomUUID() } : {}) } },
     { returnDocument: 'after', runValidators: true, writeConcern: { w: 'majority', wtimeout: 5000 } }
   );
 };

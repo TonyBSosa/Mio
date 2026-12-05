@@ -2,11 +2,11 @@ const fs = require("node:fs"),
   path = require("node:path"),
   net = require("node:net"),
   crypto = require("node:crypto");
-const { spawn } = require("node:child_process");
+const { spawn, execFileSync } = require("node:child_process");
 const { root, local, mongoBinary, load, childEnv } = require("./config.cjs");
 const report = {
   measuredAt: new Date().toISOString(),
-  baseCommit: "79a3f07",
+  baseCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, windowsHide: true }).toString().trim(),
   mongo: "REAL_LOCAL_ONLY",
   externalProviders: "SIMULATED",
   groups: [],
@@ -102,6 +102,8 @@ async function run(name, args, cwd, env) {
     "verificacion-mongo.test.js",
   ];
   const wrappers = [
+    "mongo-init.test.js",
+    "admin-account.test.js",
     "identidad-global-mongo.test.js",
     "reservas-aisladas.test.js",
     "concurrencia-relaciones-mongo.test.js",
@@ -125,7 +127,7 @@ async function run(name, args, cwd, env) {
     back,
     env,
   );
-  for (const port of [27182, 27197, 27196, 27191, 27195]) await free(port);
+  for (const port of [27182, 27184, 27197, 27196, 27191, 27195, 27198]) await free(port);
   // Wrappers originales: verifican sus dbpaths, levantan instancias propias y
   // ejecutan los cuatro archivos transaccionales con skipped 0.
   await run(
@@ -141,6 +143,8 @@ async function run(name, args, cwd, env) {
     {
       ...env,
       MIO_IDENTITY_MONGOD: mongoBinary,
+      MIO_ADM_MONGOD: mongoBinary,
+      MIO_INIT_TEST_MONGOD: mongoBinary,
       MIO_RESERVAS_MONGOD: mongoBinary,
       MIO_CONCURRENCIA_MONGOD: mongoBinary,
       MIO_ENTREGAS_MONGOD: mongoBinary,
@@ -241,7 +245,7 @@ async function run(name, args, cwd, env) {
   .finally(() => {
     fs.mkdirSync(path.join(root, "docs/integracion"), { recursive: true });
     fs.writeFileSync(
-      path.join(root, "docs/integracion/tests-7.7.1.json"),
+      path.join(root, "docs/integracion/tests-adm-01.json"),
       JSON.stringify(report, null, 2) + "\n",
     );
   });

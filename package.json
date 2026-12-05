@@ -5,6 +5,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev:admin:prepare": "node scripts/dev/prepare-admin.cjs",
     "dev:mailbox": "node scripts/dev/open-mailbox.cjs",
     "dev:smoke:mailbox": "node scripts/dev/smoke-mailbox.cjs",
     "dev:setup": "node scripts/dev/cli.cjs setup",

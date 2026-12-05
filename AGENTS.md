@@ -111,6 +111,12 @@ Para documentación/exclusiones, verificar diff, enlaces, índice y consultas;
 no arrancar servicios ni modificar fixtures innecesariamente.
 
 ## Git y cierre
+ADM-01: el CRUD administrativo anterior está retirado. Usar acciones con motivo,
+sesión/rol admin revalidados y auditoría transaccional; proteger cuentas admin.
+Las restricciones conservan referencias y no cancelan reservas ni liberan stock.
+Los correos se ejecutan después del commit: aceptación no acredita entrega;
+pendiente/desconocido no autoriza reenvío automático. Ver docs/ADM-01.md.
+
 No merge, push, despliegue ni cambios en main sin autorización. Conservar cambios
 ajenos. Commits acotados y explícitos; documentación/metodología separadas de 7.5.
 Excluir índices/cachés de Git incluso si antes estaban rastreados.
