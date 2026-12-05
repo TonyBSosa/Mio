@@ -1,23 +1,56 @@
-# Estado compacto de MIO — candidato beta Render
+# Estado compacto de MIO — TK-01 observación LIVE
 
-## Base y consolidación (05/12/2026)
+## Base funcional conservada (05/12/2026)
 
-Candidato único en codex/tk-01 sobre develop 54041ac (ADM-01 + Antigravity). Preparación autorizada para integrar localmente en develop; sin push, despliegue ni cambios remotos. Las mejoras comerciales de mio-saneamiento se trasladaron mediante combinación de tres versiones desde su base común 773e971, conservando TK-01 y ADM-01; el origen permanece intacto. Se incluyen deseos/vitrina/stock, búsqueda/formulario de artículos, teléfono/perfil, reservas/comprobantes/pedidos y cabina manual existentes. No hay captura LIVE ni nuevas funcionalidades.
+Trabajo autorizado desde origin/codex/tk-01, base 54b8617 desplegada en Render.
+El responsable confirmó login comprador/vendedor, autenticación TikTok, catálogo
+y solicitudes de reserva desde vitrina. Se conservan ADM-01, captura manual,
+servicios comerciales y configuración de destinos existente. No se trasladaron
+cambios del checkout principal ni de otros worktrees. Main/develop intactos.
 
-## Beta implementada
+## Captura real implementada
 
-Reutiliza servicios Render existentes https://mio-web.onrender.com y https://mio-api-ahq2.onrender.com. MIO_BETA_PROFILE=render-sandbox valida antes de conectar el host Atlas aprobado y exclusivamente mio_prod_v2. No borra/migra la base anterior. Inicializador existente conservado, ahora acredita 21 modelos por deseos. El arranque comprueba transacciones e índices en lectura antes de escuchar; autoCreate/autoIndex desactivados para este perfil. Brevo reutilizado y bucket privado nuevo comprobantes-v2 pendiente de creación manual en el proyecto Supabase existente.
+Se reutilizan TikTokLiveProvider, Tokio @tokioapp/connector 0.2.2 MIT, cabina y
+transporte Socket.IO. Sin nuevas dependencias, base, entorno, puerto o servicio.
+Render monta en su HTTP existente únicamente snapshot/conectar/desconectar,
+con sesión, rol vendedor, propiedad del LIVE y asignación servidor ID vendedor →
+handle autorizado. DEV conserva loopback y su modo experimental previo.
 
-COMMERCE_ENABLED=false obligatorio en beta, multirrol, reservas experimentales y captura LIVE apagados. Código comercial conservado para pruebas controladas; no habilitado públicamente. Compradores exclusivamente TikTok no reciben permisos adicionales de compra. Vendedor/comprador separados; no fusión ni transferencia de sujetos/reservas.
+TIKTOK_LIVE_OBSERVATION_ENABLED=false por defecto; requiere autorización de acceso,
+lista exacta y vencimiento máximo de ocho horas. LIVE_CAPTURE_MODE=off,
+LIVE_PURCHASE_DETECTION_ENABLED=false y BUYER_LINKING_MODE=off. Sin cambios de
+política comercial ni identidades. OAuth Sandbox no concede permiso Webcast.
+Una captura activa por proceso API; pestañas comparten proveedor. Reconexión solo
+explícita, hasta tres intentos/contexto. Comentarios con username/texto/hora y
+estadísticas de likes, seguidores, eventos de regalo y espectadores. Deduplicación
+por sala/msgId, memoria acotada (100 comentarios/5.000 IDs), sin persistencia.
+No se invocan detección, reservas, desafíos ni escrituras comerciales al observar.
+Pausa/finalización MIO, revocación, vencimiento y cierre manual detienen captura.
 
-TK-01 reutiliza adaptador/identidad/sesiones y monta OAuth en el puerto HTTP existente, sin ngrok ni gateway extra. Callback exacto https://mio-api-ahq2.onrender.com/auth/tiktok/callback. Sandbox/Target Users confirmados, user.info.basic, activación explícita de hasta ocho horas; vencimiento apaga OAuth y conserva ADM/login local. Callback prepara y complete consume dos pruebas, consentimiento y state/cookie seguros. Vínculo local exige comprador verificado, contraseña y consentimiento. ADM-01 conserva permisos, auditoría y restricciones.
+## Acceso y operación
 
-## Validación
+Licencia/avisos Tokio existentes conservados. No se incorpora la versión actual
+AGPL modificada de TikTok-Live-Connector. Euler firma el connect; clave opcional
+solo servidor. Se prioriza Community gratuito, sujeto a cuotas/acceso efectivo;
+un rechazo de pago/acceso no autoriza contratar ni eludir límites. Condiciones,
+fuentes actuales, variables Render, procedimiento y diagnóstico:
+[docs/TK-LIVE-OBSERVACION.md](docs/TK-LIVE-OBSERVACION.md).
+La nueva guía prevalece para esta observación sobre instrucciones históricas de
+publicación; no cambiar Mongo/Storage/OAuth/comercio ya validados.
 
-Pruebas dirigidas aprobadas: configuración/proxy/OAuth/guardas y consumidores combinados; TK-01 9, ADM 16, inicializador/configuración/arranque 23; suites Mongo de inventario/deseos 20, búsqueda 3 y comercio 15 más sus wrappers. 106 Angular en 15 archivos. Build:deploy con URL pública aprobado: 12 avisos de tamaño (uno inicial, 11 CSS), sin errores. Se corrigieron las expectativas del inicializador de 20 a 21 modelos y se acreditó rechazo de arranque ante índice ausente en Mongo sintético. Sin regresión completa ni instalación/actualización de dependencias. Graphify sin índice; búsquedas acotadas, sin indexar datos privados. Consumo real: N/D.
+## Validación y publicación
 
-## Pendientes y publicación
+Pruebas dirigidas: backend 25 y Angular 16, cero fallos/omisiones en validación
+final local; build producción aprobado con 12 advertencias de tamaño existentes.
+Incluyen configuración, transporte HTTP/Socket, acceso/propiedad, conexión
+concurrente, duplicados, desconexión/revocación y ausencia de efectos comerciales;
+perfil Render/OAuth y consumidores Angular. Sin regresión completa, smoke DEV,
+Mongo real ni captura externa, por alcance explícito del responsable.
+CI TK-01 ejecuta esta selección y build; otras ramas conservan regresión completa.
+Publicar origin/codex/tk-01 únicamente tras CI aprobada del mismo SHA candidato;
+resultado verificable en Actions y cierre del chat. No se despliega ni se cambian
+variables Render desde esta tarea. Prueba real pendiente del responsable.
 
-CI de origin/develop 54041ac aprobada; CI del nuevo candidato pendiente de autorización de publicación. No afirmar CI del candidato sin subir su SHA. Main, servicios Render, Atlas anterior, Brevo y Supabase sin modificaciones en esta tarea. No OAuth real ni lectura de secretos.
-
-Procedimiento operativo y variables definitivas: docs/PUBLICACION.md. Auto-Deploy debe desactivarse en ambos servicios antes de push o guardar variables; estas acciones pueden desplegar. Después de configurar credenciales y autorizar publicación: inicializar solo mio_prod_v2 vacía, bucket privado, Sandbox/Target Users, bootstrap admin, CI y despliegue manual del mismo candidato. Prioridad manual: registro/logout/reingreso TikTok con mismo ID; vínculo local seguro con segundo Target User. Compras externas se resolverán después. Otras pruebas manuales ADM/correos e integración de comprobantes siguen pendientes; seguridad/mantenimiento bloquean habilitación comercial pública. No iniciar otro incremento.
+Graphify sin índice en el checkout; referencias verificadas con rg/código y tipos
+instalados, sin indexar datos privados. Dependencias locales reutilizadas sin
+instalar/actualizar. Métricas reales de tokens/cache/archivos/tiempo: N/D.

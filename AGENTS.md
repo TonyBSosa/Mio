@@ -111,6 +111,15 @@ Para documentación/exclusiones, verificar diff, enlaces, índice y consultas;
 no arrancar servicios ni modificar fixtures innecesariamente.
 
 ## Git y cierre
+Observación LIVE real (05/12/2026): autorizada exclusivamente para vendedores y
+handles aprobados en servidor, flag TIKTOK_LIVE_OBSERVATION_ENABLED apagado por
+defecto, consentimiento de acceso y vigencia máxima de ocho horas. Reutilizar Tokio
+0.2.2 MIT y cabina/transporte existentes; Render expone solo lectura/conexión/cierre
+autenticados, sin simulación, desafíos, configuración comercial ni reservas por chat.
+Las guardas loopback DEV permanecen. Una instancia/proceso API, memoria acotada,
+sin nuevas bases/servicios. Mantener experimentos apagados. Configuración/prueba:
+docs/TK-LIVE-OBSERVACION.md. No inferir permiso Webcast del login OAuth.
+
 TK-01: conservar el perfil local existente; recorrido ngrok suspendido. Beta usa
 los servicios HTTPS existentes de Render, MIO_BETA_PROFILE=render-sandbox y solo
 mio_prod_v2, con host Atlas comprobado. COMMERCE_ENABLED=false, experimentos y

@@ -1,5 +1,13 @@
 # Publicar MIO: desarrollo local y produccion
 
+## Observación LIVE sobre la versión Render validada (05/12/2026)
+
+Para habilitar únicamente captura real en `codex/tk-01`, seguir
+[TK-LIVE-OBSERVACION.md](TK-LIVE-OBSERVACION.md). Conservar las variables y destinos
+ya validados; no repetir inicialización de bases ni sustituirlos por ejemplos
+históricos de esta página. La observación usa un permiso independiente y mantiene
+detección de compras y vinculación Webcast apagadas.
+
 ## Beta vigente — servicios existentes, pendiente de publicación autorizada (05/12/2026)
 
 Esta sección sustituye las instrucciones históricas inferiores para la nueva versión. No usar main, crear servicios, resetear bases ni desplegar al configurar estas variables. Candidato único preparado localmente sobre develop 54041ac: mejoras comerciales de mio-saneamiento, ADM-01 con Antigravity y TK-01. No se modificó el worktree de origen. CI del candidato pendiente hasta autorizar su publicación; CI anterior de develop aprobada. No se disparó ningún despliegue.
