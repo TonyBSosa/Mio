@@ -14,7 +14,7 @@ describe('Register', () => {
   let tiktok: {status: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn>};
 
   beforeEach(async () => {
-    tiktok = { status: vi.fn(() => of({enabled:true})), login: vi.fn(() => Promise.resolve('')) };
+    tiktok = { status: vi.fn(() => of({enabled:true,registrationRoles:['cliente','vendedor']})), login: vi.fn(() => Promise.resolve('')) };
     await TestBed.configureTestingModule({
       imports: [Register],
       providers: [provideHttpClient(), provideRouter([]), {provide:TikTokLoginService,useValue:tiktok}],

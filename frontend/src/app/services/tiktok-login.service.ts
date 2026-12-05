@@ -9,7 +9,7 @@ export class TikTokLoginService {
   private http=inject(HttpClient);
   private auth=inject(AuthService);
   private api=environment.apiUrl+'/auth/tiktok';
-  status(){return this.http.get<{enabled:boolean;linkingEnabled?:boolean}>(this.api+'/status');}
+  status(){return this.http.get<{enabled:boolean;linkingEnabled?:boolean;registrationRoles?:('cliente'|'vendedor')[]}>(this.api+'/status');}
   async link(password:string, autorizar:boolean):Promise<void> {
     if (!autorizar) throw new Error('Autoriza la vinculación para continuar.');
     await this.login('', {password, autorizar});

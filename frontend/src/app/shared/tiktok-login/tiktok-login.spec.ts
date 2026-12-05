@@ -26,4 +26,10 @@ describe('TK-01 botón de login',()=>{
     f.componentInstance.enabled=false;f.componentRef.setInput('hideWhenDisabled',true);f.detectChanges();
     expect(f.nativeElement.querySelector('button')).toBeNull();
   });
+  it('no registra vendedores contra una API anterior que no anuncia soporte de ese rol',async()=>{
+    const f=TestBed.createComponent(TikTokLogin);f.componentRef.setInput('registrationRole','vendedor');f.componentRef.setInput('hideWhenDisabled',true);f.detectChanges();
+    f.componentInstance.aceptar=true;await f.componentInstance.login();
+    expect(f.nativeElement.querySelector('button')).toBeNull();expect(service.login).not.toHaveBeenCalled();
+    f.componentRef.setInput('registrationRole','cliente');f.detectChanges();expect(f.nativeElement.querySelector('button')).not.toBeNull();
+  });
 });

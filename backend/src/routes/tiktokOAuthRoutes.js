@@ -1,12 +1,12 @@
 const express = require('express');
 const { randomBytes } = require('node:crypto');
 const { rateLimit } = require('express-rate-limit');
-function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled, allowRevoke = true, requireLegalAcceptance = false, authorizeLink = async () => {}, serviceName = 'MIO-DEV Login Kit', trustProxy = 'loopback' }) {
+function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled, allowRevoke = true, requireLegalAcceptance = false, authorizeLink = async () => {}, serviceName = 'MIO-DEV Login Kit', trustProxy = 'loopback', registrationRoles = ['cliente'] }) {
   const local=express.Router(), publicApp=express(); publicApp.disable('x-powered-by'); publicApp.set('trust proxy', trustProxy);
   const headers=(_,res,next)=> { res.set({ 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Content-Type-Options':'nosniff', 'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'" }); next(); };
   const limited=()=>rateLimit({windowMs:60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false,message:{mensaje:'Espera antes de volver a intentar.'}});
   local.use(headers);
-  local.get('/status',(_,res)=>res.json({enabled:enabled(),linkingEnabled:enabled(),publicOrigin:enabled()?publicOrigin:null}));
+  local.get('/status',(_,res)=>res.json({enabled:enabled(),linkingEnabled:enabled(),publicOrigin:enabled()?publicOrigin:null,registrationRoles}));
   local.use(express.json({limit:'4kb'}),limited());
   local.use((req,res,next)=>enabled()?next():res.sendStatus(503));
   local.use((req,res,next)=>req.headers.origin===localOrigin?next():res.sendStatus(403));
@@ -14,7 +14,7 @@ function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled, allowRevo
   local.post('/begin',handle((req,res)=>{
     let registration;
     const role = req.body?.rol;
-    if (role !== undefined && !['cliente','vendedor'].includes(role)) throw Object.assign(new Error(), {status:400});
+    if (role !== undefined && (!['cliente','vendedor'].includes(role) || !registrationRoles.includes(role))) throw Object.assign(new Error(), {status:400});
     if (requireLegalAcceptance) {
       if (req.body?.terminosAceptados !== true) throw Object.assign(new Error(), {status:400});
       const legal = require('../config/legalConfig');

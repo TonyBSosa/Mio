@@ -74,7 +74,7 @@ test('TK-01: callback solo prepara; dos pruebas y propósito válidos consumen e
 test('TK-01: Origin, aceptación legal y superficie OAuth acotada; revocación no instalada',async t=>{
   const express=require('express');let registration;
   const routes=createOAuthRoutes({flow:{begin:(volver,context,r)=>{registration=r;return {id:'test'};}},enabled:()=>true,
-    publicOrigin:'https://tk01.ngrok-free.dev',localOrigin:env.APP_URL,allowRevoke:false,requireLegalAcceptance:true});
+    publicOrigin:'https://tk01.ngrok-free.dev',localOrigin:env.APP_URL,allowRevoke:false,requireLegalAcceptance:true,registrationRoles:['cliente','vendedor']});
   const app=express();app.use(routes.local);const server=app.listen(0,'127.0.0.1');
   await new Promise(r=>server.once('listening',r));t.after(()=>server.close());
   const base='http://127.0.0.1:'+server.address().port;

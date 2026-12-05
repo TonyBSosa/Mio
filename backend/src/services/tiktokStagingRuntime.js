@@ -26,7 +26,7 @@ function createRoutes(config, enabled, { trustProxy = 'loopback', serviceName = 
     prepareLink: a => service.prepareLink(a), linkAccount: (claim, context) => service.linkAccount(claim, context),
     publicOrigin: config.publicOrigin, localOrigin: config.localOrigin });
   const routes = require('../routes/tiktokOAuthRoutes').createOAuthRoutes({ flow, enabled,
-    publicOrigin: config.publicOrigin, localOrigin: config.localOrigin, allowRevoke: false, requireLegalAcceptance: true,
+    publicOrigin: config.publicOrigin, localOrigin: config.localOrigin, allowRevoke: false, requireLegalAcceptance: true, registrationRoles: ['cliente','vendedor'],
     authorizeLink: async user => {
       service.assertAccount(user);
       if (!user.emailVerifiedAt || user.authenticationMode === 'external')
