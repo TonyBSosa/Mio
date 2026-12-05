@@ -27,7 +27,7 @@ export class Register implements OnInit {
   mensaje = '';
   cargando = false;
   mostrarPassword = false;
-  rolRegistro = 'vendedor';
+  rolRegistro: 'vendedor' | 'cliente' = 'vendedor';
   titulo = 'Crear cuenta de vendedor';
   readonly versionTerminos = LEGAL_DOCUMENT_META.terminosVersion;
 

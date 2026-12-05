@@ -15,7 +15,12 @@ describe('TK-01 vinculación de comprador local',()=>{
     c.password='local-password';c.autorizar=true;await c.vincular();
     expect(service.link).toHaveBeenCalledWith('local-password',true);expect(c.password).toBe('');expect(c.autorizar).toBe(false);
   });
-  for(const change of [{rol:'vendedor',roles:['vendedor']},{rol:'cliente',roles:['cliente','vendedor']},{authenticationMode:'external'},{emailVerifiedAt:null}])
+  it('permite vincular al vendedor local verificado y regresa a su perfil',async()=>{
+    user={...user,rol:'vendedor',roles:['vendedor']};const f=TestBed.createComponent(TikTokLink),c=f.componentInstance;await c.cargar();
+    expect(c.disponible()).toBe(true);expect(c.perfil()).toBe('/perfil-vendedor');
+    c.password='seller-password';c.autorizar=true;await c.vincular();expect(service.link).toHaveBeenCalledWith('seller-password',true);
+  });
+  for(const change of [{rol:'admin',roles:['admin']},{rol:'cliente',roles:['cliente','vendedor']},{authenticationMode:'external'},{emailVerifiedAt:null}])
     it('no ofrece vinculación incompatible: '+JSON.stringify(change),async()=>{
       user={...user,...change};const c=TestBed.createComponent(TikTokLink).componentInstance;await c.cargar();
       c.password='local-password';c.autorizar=true;await c.vincular();expect(c.disponible()).toBe(false);expect(service.link).not.toHaveBeenCalled();

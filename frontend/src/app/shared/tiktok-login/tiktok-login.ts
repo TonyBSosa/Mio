@@ -15,6 +15,7 @@ import { AuthService } from '../../services/auth.service';
 export class TikTokLogin implements OnInit {
   @Input() label='Continuar con TikTok';
   @Input() hideWhenDisabled=false;
+  @Input() registrationRole?: 'cliente' | 'vendedor';
   @Input() volver=''; enabled=false; busy=false; message=''; aceptar=false;
   private service=inject(TikTokLoginService); private router=inject(Router);
   private auth=inject(AuthService); private cd=inject(ChangeDetectorRef);
@@ -22,7 +23,8 @@ export class TikTokLogin implements OnInit {
   async login(){
     if(!this.enabled||this.busy||!this.aceptar) return;
     this.busy=true;this.message='';
-    try {const destination=await this.service.login(this.volver,undefined,construirAceptacionLegalActual());if(destination) await this.router.navigateByUrl(destination);else this.auth.redirigirPorRol();}
+    try {const legal=construirAceptacionLegalActual();const registration=this.registrationRole?{...legal,rol:this.registrationRole}:legal;
+      const destination=await this.service.login(this.volver,undefined,registration);if(destination) await this.router.navigateByUrl(destination);else this.auth.redirigirPorRol();}
     catch(e){this.message=e instanceof Error?e.message:'No se pudo iniciar sesión con TikTok.';}
     finally{this.busy=false;this.cd.markForCheck();}
   }

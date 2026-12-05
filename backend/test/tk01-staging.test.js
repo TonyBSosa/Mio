@@ -64,12 +64,12 @@ test('TK-01: callback solo prepara; dos pruebas y propósito válidos consumen e
   let completed=0;
   const flow=createOAuthFlow({enabled:()=>true,publicOrigin:'https://tk01.ngrok-free.dev',localOrigin:env.APP_URL,
     adapter:{begin:()=>({url:'https://provider.invalid?state=synthetic-state'})},
-    authenticate:async()=>({verified:'claim'}),completeLogin:async(claim,registration)=>{assert.equal(registration.consent,true);completed++;return {token:'mio-token',rol:'cliente'};}});
-  const begin=flow.begin('',undefined,{consent:true}),start=flow.start(begin.id);
+    authenticate:async()=>({verified:'claim'}),completeLogin:async(claim,registration)=>{assert.equal(registration.consent,true);assert.equal(registration.rol,'vendedor');completed++;return {token:'mio-token',rol:registration.rol};}});
+  const begin=flow.begin('',undefined,{consent:true,rol:'vendedor'}),start=flow.start(begin.id);
   const callback=await flow.callback({state:new URL(start.url).searchParams.get('state')});assert.equal(completed,0);
   assert.throws(()=>flow.complete({id:begin.id,secret:'wrong',proof:callback.proof}));
-  const input={id:begin.id,secret:begin.secret,proof:callback.proof};
-  assert.equal((await flow.complete(input)).token,'mio-token');assert.equal(completed,1);assert.throws(()=>flow.complete(input));
+  const input={id:begin.id,secret:begin.secret,proof:callback.proof,rol:'cliente'};
+  const result=await flow.complete(input);assert.equal(result.token,'mio-token');assert.equal(result.rol,'vendedor');assert.equal(completed,1);assert.throws(()=>flow.complete(input));
 });
 test('TK-01: Origin, aceptación legal y superficie OAuth acotada; revocación no instalada',async t=>{
   const express=require('express');let registration;
@@ -82,5 +82,10 @@ test('TK-01: Origin, aceptación legal y superficie OAuth acotada; revocación n
   assert.equal((await post('/begin',{})).status,400);assert.equal((await post('/begin',{terminosAceptados:true},'https://foreign.invalid')).status,403);
   assert.equal((await post('/begin',{terminosAceptados:true,terminosVersion:'attacker'})).status,200);
   assert.equal(registration.legalAcceptance.termsVersion,require('../src/config/legalConfig').TERMINOS_VERSION_ACTUAL);
+  for(const role of ['cliente','vendedor']){
+    assert.equal((await post('/begin',{terminosAceptados:true,rol:role})).status,200);
+    assert.equal(registration.rol,role);
+  }
+  for(const role of ['admin','comprador',['vendedor'],null])assert.equal((await post('/begin',{terminosAceptados:true,rol:role})).status,400);
   assert.equal((await post('/revoke',{})).status,404);
 });

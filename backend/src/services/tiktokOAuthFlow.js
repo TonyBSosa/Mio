@@ -37,6 +37,7 @@ function createOAuthFlow({ adapter, authenticate, completeLogin, publicOrigin, l
     if (Boolean(f.context) !== Boolean(context)) throw fail();
     if (f.context) {
       if (!context || String(context.usuarioId)!==String(f.context.usuarioId) || String(context.sid)!==String(f.context.sid)) throw fail();
+      if (context.rol !== f.context.rol) throw fail();
       flows.delete(id); return linkAccount(f.auth, f.context);
     }
     flows.delete(id);

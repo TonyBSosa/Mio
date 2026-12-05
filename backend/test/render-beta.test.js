@@ -49,9 +49,18 @@ test('Render beta: lista exacta por correo; administrador no obtiene excepción 
   assert.equal(settings.accountAllowed({email:' BUYER@example.invalid ',rol:'cliente'},env),true);
   assert.equal(settings.accountAllowed({email:'outsider@example.invalid',rol:'admin'},env),false);
   assert.equal(settings.accountAllowed({authenticationMode:'external',rol:'cliente'},env),true);
-  assert.equal(settings.accountAllowed({authenticationMode:'external',rol:'vendedor'},env),false);
+  assert.equal(settings.accountAllowed({authenticationMode:'external',rol:'vendedor'},env),true);
+  assert.equal(settings.accountAllowed({authenticationMode:'external',rol:'admin'},env),false);
+  assert.equal(settings.accountAllowed({authenticationMode:'external',rol:'vendedor',roles:['vendedor','cliente']},env),false);
   assert.equal(settings.accountAllowed({email:'buyer@example.invalid'}, {...env,MIO_BETA_ALLOWED_EMAILS:''}),false);
   assert.deepEqual(settings.identityScope(env),{proveedor:'tiktok',namespace:'synthetic-app'});
+});
+
+test('modelo externo: admite vendedor separado, rechaza contraseña local, admin y capacidades multirrol',()=>{
+  const User=require('../src/models/users');
+  assert.equal(new User({nombre:'Vendedor TikTok',authenticationMode:'external',rol:'vendedor'}).validateSync(),undefined);
+  for(const extra of [{rol:'admin'},{password:'no-admitida'},{roles:['vendedor','cliente']},{roles:['vendedor','admin']}])
+    assert.ok(new User({nombre:'Vendedor TikTok',authenticationMode:'external',rol:'vendedor',...extra}).validateSync());
 });
 
 test('Render beta: rechaza base ajena o Mongo sin transacciones antes de leer índices',async()=>{

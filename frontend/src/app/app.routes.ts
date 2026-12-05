@@ -70,6 +70,11 @@ export const routes: Routes = [
     title: 'Mi perfil | MIO',
   },
   {
+    path: 'perfil-vendedor/tiktok',
+    loadComponent: () => import('./pages/cliente/tiktok-link/tiktok-link').then(m => m.TikTokLink),
+    canActivate: [accesoRol], data: { roles: ['vendedor'] },
+  },
+  {
     path: 'cliente/tiktok',
     loadComponent: () => import('./pages/cliente/tiktok-link/tiktok-link').then(m => m.TikTokLink),
     canActivate: [accesoRol], data: { roles: ['cliente'] },

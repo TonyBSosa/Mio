@@ -88,29 +88,29 @@ describe('Register', () => {
     expect(component.password).toBe('');
   });
 
-  it('solo ofrece registro TikTok al seleccionar Comprador y lo retira al volver a Vendedor', () => {
+  it('ofrece registro TikTok tanto al seleccionar Comprador como Vendedor', () => {
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-tiktok-login')).toBeNull();
-    expect(tiktok.status).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('app-tiktok-login button')?.textContent).toContain('Registrarse con TikTok');
     component.cambiarRol('cliente');fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-tiktok-login button')?.textContent).toContain('Registrarse con TikTok');
     component.cambiarRol('vendedor');fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('app-tiktok-login')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-tiktok-login button')?.textContent).toContain('Registrarse con TikTok');
   });
 
   it('oculta la opción de registro cuando TikTok está deshabilitado o falla su estado', () => {
     for (const response of [of({enabled:false}),throwError(() => new Error('Estado no disponible'))]) {
       tiktok.status.mockReturnValue(response);
-      component.cambiarRol('cliente');fixture.detectChanges();
-      expect(fixture.nativeElement.querySelector('app-tiktok-login button')).toBeNull();
-      component.cambiarRol('vendedor');fixture.detectChanges();
+      const disabled=TestBed.createComponent(Register);disabled.detectChanges();
+      expect(disabled.nativeElement.querySelector('app-tiktok-login button')).toBeNull();
+      disabled.componentInstance.cambiarRol('cliente');disabled.detectChanges();
+      expect(disabled.nativeElement.querySelector('app-tiktok-login button')).toBeNull();disabled.destroy();
     }
     expect(tiktok.login).not.toHaveBeenCalled();
   });
 
-  it('reutiliza OAuth y exige términos/privacidad sin requerir nombre, correo ni contraseña local', async () => {
+  for(const role of ['cliente','vendedor'] as const) it('reutiliza OAuth con términos y rol seleccionado: '+role, async () => {
     const auth=TestBed.inject(AuthService),local=vi.spyOn(auth,'register'),redirect=vi.spyOn(auth,'redirigirPorRol').mockImplementation(()=>{});
-    component.cambiarRol('cliente');fixture.detectChanges();
+    component.cambiarRol(role);fixture.detectChanges();
     const element=fixture.nativeElement.querySelector('app-tiktok-login') as HTMLElement;
     const button=element.querySelector('button') as HTMLButtonElement;
     expect(button.type).toBe('button');expect(button.disabled).toBe(true);
@@ -121,7 +121,7 @@ describe('Register', () => {
     terms.checked=true;terms.dispatchEvent(new Event('change'));await fixture.whenStable();fixture.detectChanges();
     expect(button.disabled).toBe(false);button.click();await fixture.whenStable();
     expect(tiktok.login).toHaveBeenCalledExactlyOnceWith('',undefined,{
-      terminosAceptados:true,terminosVersion:LEGAL_DOCUMENT_META.terminosVersion,privacidadVersion:LEGAL_DOCUMENT_META.privacidadVersion,
+      terminosAceptados:true,terminosVersion:LEGAL_DOCUMENT_META.terminosVersion,privacidadVersion:LEGAL_DOCUMENT_META.privacidadVersion,rol:role,
     });
     expect(local).not.toHaveBeenCalled();expect(redirect).toHaveBeenCalledOnce();
   });

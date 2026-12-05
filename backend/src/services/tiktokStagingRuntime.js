@@ -12,7 +12,7 @@ async function verifyIndexes(db) {
 }
 function createRoutes(config, enabled, { trustProxy = 'loopback', serviceName = 'MIO STAGING TK-01 Sandbox' } = {}) {
   const adapter = new (require('./tiktokLoginAdapter').TikTokLogin)({ ...config, scopes: ['user.info.basic'], profileFields: true });
-  const service = require('./externalIdentityService').createIdentityService({ enabled, buyerOnly: true,
+  const service = require('./externalIdentityService').createIdentityService({ enabled, allowedRoles: ['cliente','vendedor'],
     verifyLoginAssertion: async assertion => {
       const p = await adapter.finish(assertion);
       if (!enabled()) throw new Error('Perfil Sandbox vencido');
@@ -28,9 +28,9 @@ function createRoutes(config, enabled, { trustProxy = 'loopback', serviceName = 
   const routes = require('../routes/tiktokOAuthRoutes').createOAuthRoutes({ flow, enabled,
     publicOrigin: config.publicOrigin, localOrigin: config.localOrigin, allowRevoke: false, requireLegalAcceptance: true,
     authorizeLink: async user => {
-      service.assertBuyer(user);
+      service.assertAccount(user);
       if (!user.emailVerifiedAt || user.authenticationMode === 'external')
-        throw Object.assign(new Error('Comprador local verificado requerido'), { status: 403 });
+        throw Object.assign(new Error('Cuenta local verificada requerida'), { status: 403 });
     }, trustProxy, serviceName });
   return routes;
 }

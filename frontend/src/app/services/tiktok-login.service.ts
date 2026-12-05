@@ -14,7 +14,7 @@ export class TikTokLoginService {
     if (!autorizar) throw new Error('Autoriza la vinculación para continuar.');
     await this.login('', {password, autorizar});
   }
-  async login(volver:string, linking?:{password:string;autorizar:boolean}, registration?:AceptacionLegalPayload):Promise<string> {
+  async login(volver:string, linking?:{password:string;autorizar:boolean}, registration?:AceptacionLegalPayload & {rol?:'cliente'|'vendedor'}):Promise<string> {
     // Abrir sin await conserva el gesto del usuario y evita bloqueo de popups.
     const popup=window.open('about:blank','_blank','popup,width=520,height=720');
     if(!popup) throw new Error('Permite la ventana de TikTok para continuar.');

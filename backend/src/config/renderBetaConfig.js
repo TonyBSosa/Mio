@@ -13,8 +13,8 @@ function accountAllowed(user, env = process.env) {
   try {
     const emails = allowedEmails(env);
     // La identidad externa además se comprueba contra el Sandbox en cada sesión.
-    if (user.authenticationMode === 'external') return user.rol === 'cliente' &&
-      require('../services/accountRoles').roles(user).every(r => r === 'cliente');
+    if (user.authenticationMode === 'external') return ['cliente','vendedor'].includes(user.rol) &&
+      require('../services/accountRoles').roles(user).every(r => r === user.rol);
     return typeof user.email === 'string' && emails.includes(user.email.trim().toLowerCase());
   } catch { return false; }
 }

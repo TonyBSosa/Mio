@@ -13,18 +13,21 @@ function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled, allowRevo
   const handle=fn=>async(req,res)=>{try {await fn(req,res);} catch(e) {res.status([400,401,403,409,429,503].includes(e.status)?e.status:503).json({mensaje:'No se pudo completar TikTok Login. Intenta nuevamente.'});}};
   local.post('/begin',handle((req,res)=>{
     let registration;
+    const role = req.body?.rol;
+    if (role !== undefined && !['cliente','vendedor'].includes(role)) throw Object.assign(new Error(), {status:400});
     if (requireLegalAcceptance) {
       if (req.body?.terminosAceptados !== true) throw Object.assign(new Error(), {status:400});
       const legal = require('../config/legalConfig');
       registration = { legalAcceptance: legal.construirAceptacionLegal({terminosAceptados:true,
         terminosVersion:legal.TERMINOS_VERSION_ACTUAL,privacidadVersion:legal.PRIVACIDAD_VERSION_ACTUAL}) };
     }
+    if (role !== undefined) registration = { ...registration, rol: role };
     res.json(flow.begin(req.body?.volver,undefined,registration));
   }));
   local.post('/complete',handle(async(req,res)=>res.json(await flow.complete(req.body))));
   const protect = require('../middlewares/authMiddleware');
   const context = req => ({ usuarioId: String(req.usuario._id), sid: String(req.sesionId),
-    cv: require('../services/credentialService').version(req.usuario) });
+    cv: require('../services/credentialService').version(req.usuario), rol: req.usuario.rol });
   local.post('/link/begin', protect, handle(async(req,res)=>{
     await authorizeLink(req.usuario);
     if(req.body?.autorizar !== true) throw Object.assign(new Error(),{status:403});

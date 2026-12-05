@@ -38,9 +38,7 @@
       </div>
     }
 
-    @if (rolRegistro === 'cliente') {
-      <app-tiktok-login label="Registrarse con TikTok" [hideWhenDisabled]="true" />
-    }
+    <app-tiktok-login label="Registrarse con TikTok" [hideWhenDisabled]="true" [registrationRole]="rolRegistro" />
 
     <form class="auth-form" (ngSubmit)="register()" novalidate>
       <div class="form-group">
