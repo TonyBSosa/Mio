@@ -26,6 +26,8 @@ const registrar = async datos => {
   if (!nombreLimpio || !validoEmail(emailNormalizado) || !['vendedor', 'cliente'].includes(rol)) {
     throw fallo(400, 'Nombre, correo y rol de registro validos son obligatorios.');
   }
+  if (!require('../config/renderBetaConfig').accountAllowed({email:emailNormalizado,rol}))
+    throw fallo(403, 'Registro restringido a participantes autorizados.');
   const aceptacionLegal = construirAceptacionLegal(datos);
   politica.validarPassword(password);
   if (await User.findOne({ email: emailNormalizado })) {
@@ -49,7 +51,8 @@ const login = async datos => {
     usuario = await User.findOne({ email: emailNormalizado }).select('+password');
   }
   const correcto = await politica.verificarPassword(password, usuario?.password || hashFicticio);
-  if (!correcto || usuario?.authenticationMode === 'external' || !credenciales.vigente(usuario)) return credencialesInvalidas();
+  if (!correcto || usuario?.authenticationMode === 'external' || !credenciales.vigente(usuario) ||
+      !require('../config/renderBetaConfig').accountAllowed(usuario)) return credencialesInvalidas();
   if (pendienteNueva(usuario)) {
     if (!await User.exists({ ...credenciales.filtroVersion(usuario), password: usuario.password })) return credencialesInvalidas();
     return respuestaPendiente(usuario);

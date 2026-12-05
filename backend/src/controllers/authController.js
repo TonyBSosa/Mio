@@ -9,7 +9,7 @@ const registrar = async (req, res) => {
     const resultado = await service.registrar(req.body);
     res.set('Cache-Control', 'no-store');
     return res.status(201).json(resultado);
-  } catch (error) { return errorSeguro(res, error, 'No se pudo procesar el registro.', [400, 409]); }
+  } catch (error) { return errorSeguro(res, error, 'No se pudo procesar el registro.', [400, 403, 409]); }
 };
 const login = async (req, res) => {
   try {

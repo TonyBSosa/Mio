@@ -11,12 +11,15 @@ module.exports = async (req, res, next) => {
     if (decoded.scope !== undefined || !decoded.sid || !decoded.id) return rechazar();
     const usuario = await require('../services/adminAccountService').expireIfNeeded(await User.findById(decoded.id));
     if (!vigente(usuario) || require('../config/verificacionConfig').pendienteNueva(usuario) || (decoded.cv ?? null) !== version(usuario)) return rechazar();
+    const beta = require('../config/renderBetaConfig');
+    if (!beta.accountAllowed(usuario)) return rechazar();
     const sesion = await Sesion.findOne({ _id: decoded.sid, usuarioId: decoded.id,
       credentialVersion: version(usuario), expiresAt: { $gt: new Date() } });
     if (!sesion) return rechazar();
     if (sesion.externalIdentityId && !await require('../models/identidadExterna').exists({
       _id: sesion.externalIdentityId, usuarioId: usuario._id, status: 'verified',
       revision: sesion.identityRevision, revokedAt: null,
+      ...beta.identityScope(),
     })) return rechazar();
     if (usuario.authenticationMode === 'external' && !sesion.externalIdentityId) return rechazar();
     const projected = usuario.toJSON ? usuario : { ...usuario };

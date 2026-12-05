@@ -42,6 +42,8 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
   const gate = () => { if (enabled() !== true) throw fail(503, 'Identidad experimental deshabilitada'); };
   const preparedLogins = new WeakSet();
   function assertBuyer(user) {
+    if (!require('../config/renderBetaConfig').accountAllowed(user))
+      throw fail(403, 'Cuenta fuera de las pruebas autorizadas');
     if (buyerOnly && (user.rol !== 'cliente' || require('./accountRoles').roles(user).some(r => r !== 'cliente')))
       throw fail(403, 'TikTok Sandbox admite únicamente cuentas separadas de comprador');
   }

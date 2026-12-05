@@ -1,31 +1,33 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const settings = require('../src/config/renderBetaConfig');
-const environment = () => ({ MIO_BETA_PROFILE:'render-sandbox',NODE_ENV:'production',COMMERCE_ENABLED:'false',
+const environment = () => ({ MIO_BETA_PROFILE:'render-sandbox',NODE_ENV:'production',COMMERCE_ENABLED:'true',
+  MIO_BETA_ALLOWED_EMAILS:'buyer@example.invalid,seller@example.invalid,admin@example.invalid',
   ACCOUNT_ROLE_SWITCHING_ENABLED:'false',RESERVAS_PRUEBA_HABILITADAS:'false',TRUST_PROXY_HOPS:'1',
   APP_URL:settings.WEB,CORS_ORIGINS:settings.WEB,MIO_BETA_DB_HOST:'synthetic.mongodb.net',
-  MONGO_URI:'mongodb+srv://synthetic:synthetic@synthetic.mongodb.net/mio_prod_v2?retryWrites=true&w=majority',
+  MONGO_URI:'mongodb+srv://synthetic:synthetic@synthetic.mongodb.net/mio_staging?retryWrites=true&w=majority',
   JWT_SECRET:'synthetic-beta-secret-which-is-at-least-forty-eight-characters',
   EMAIL_PROVIDER:'brevo',BREVO_API_KEY:'synthetic-brevo',MAIL_FROM:'beta@example.invalid',BREVO_CLICK_TRACKING_DISABLED:'true',
-  SUPABASE_URL:'https://synthetic.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'synthetic-server-only',SUPABASE_COMPROBANTES_BUCKET:'comprobantes-v2',
+  SUPABASE_URL:'https://synthetic.supabase.co',SUPABASE_SERVICE_ROLE_KEY:'synthetic-server-only',SUPABASE_COMPROBANTES_BUCKET:'comprobantes',
   TIKTOK_SANDBOX_LOGIN_ENABLED:'true',TIKTOK_SANDBOX_CONFIRMED:'true',TIKTOK_TARGET_USER_CONFIRMED:'true',
   TIKTOK_CLIENT_KEY:'synthetic-app',TIKTOK_CLIENT_SECRET:'synthetic-secret',TIKTOK_DEVELOPER_NAMESPACE:'synthetic-developer',
   TIKTOK_REDIRECT_URI:settings.API+'/auth/tiktok/callback',MIO_OAUTH_UNTIL:String(Date.now()+3600000) });
 
-test('Render beta: destinos exactos, base nueva y configuración sin activar comercio/experimentos',()=>{
+test('Render beta: recursos staging existentes y comercio con participantes explícitos, sin experimentos',()=>{
   const env=environment(),snapshot=JSON.stringify(env),config=settings.configuration(env);
-  assert.equal(config.database,'mio_prod_v2');assert.equal(config.oauth.localOrigin,settings.WEB);
+  assert.equal(config.database,'mio_staging');assert.equal(config.oauth.localOrigin,settings.WEB);
   assert.equal(settings.enabled(config,env),true);assert.equal(JSON.stringify(env),snapshot);
   const {configuration}=require('../src/scripts/inicializarMongo');
-  assert.equal(configuration({NODE_ENV:'test',COMMERCE_ENABLED:'false',MIO_DB_INIT_DATABASE:'mio_prod_v2',
-    MIO_DB_INIT_HOST:env.MIO_BETA_DB_HOST,MIO_DB_INIT_URI:env.MONGO_URI},['--initialize','mio_prod_v2']).database,'mio_prod_v2');
-  for (const patch of [{MONGO_URI:env.MONGO_URI.replace('mio_prod_v2','mio_prod')},{MIO_BETA_DB_HOST:'other.mongodb.net'},
+  assert.equal(configuration({NODE_ENV:'test',COMMERCE_ENABLED:'false',MIO_DB_INIT_DATABASE:'mio_staging',
+    MIO_DB_INIT_HOST:env.MIO_BETA_DB_HOST,MIO_DB_INIT_URI:env.MONGO_URI},['--initialize','mio_staging']).database,'mio_staging');
+  for (const patch of [{MONGO_URI:env.MONGO_URI.replace('mio_staging','mio_prod')},{MONGO_URI:env.MONGO_URI.replace('mio_staging','mio_prod_v2')},{MIO_BETA_DB_HOST:'other.mongodb.net'},
     {MONGO_URI:env.MONGO_URI+'&tls=false'},{APP_URL:'https://localhost:4200'},{CORS_ORIGINS:'*'},
-    {MIO_BETA_PROFILE:'typo'},{MIO_DEV_PROFILE:'DEV'},{COMMERCE_ENABLED:'true'},
+    {MIO_BETA_PROFILE:'typo'},{MIO_DEV_PROFILE:'DEV'},{COMMERCE_ENABLED:'TRUE'},
+    {MIO_BETA_ALLOWED_EMAILS:''},{MIO_BETA_ALLOWED_EMAILS:'*'},{MIO_BETA_ALLOWED_EMAILS:'buyer@example.invalid,'},
     {ACCOUNT_ROLE_SWITCHING_ENABLED:'true'},{RESERVAS_PRUEBA_HABILITADAS:'true'},{BUYER_TIKTOK_LOGIN_ENABLED:'true'},
     {LIVE_CAPTURE_MODE:'simulated'},{LIVE_PURCHASE_DETECTION_ENABLED:'true'},{BUYER_LINKING_MODE:'experimental'},
     {BUYER_CART_ENABLED:'true'},{LIVE_CATALOG_POLICY_ENABLED:'true'},{TRUST_PROXY_HOPS:'true'},
-    {JWT_SECRET:'short'},{SUPABASE_COMPROBANTES_BUCKET:'comprobantes'},{BREVO_CLICK_TRACKING_DISABLED:'false'}])
+    {JWT_SECRET:'short'},{SUPABASE_COMPROBANTES_BUCKET:'comprobantes-v2'},{BREVO_CLICK_TRACKING_DISABLED:'false'}])
     assert.throws(()=>settings.configuration({...env,...patch}));
 });
 
@@ -42,10 +44,20 @@ test('Render beta: Sandbox explícito, callback estático, apagado y vencimiento
   assert.equal(settings.configuration({...env,TIKTOK_SANDBOX_LOGIN_ENABLED:'false',TIKTOK_CLIENT_SECRET:''}).oauth,null);
 });
 
+test('Render beta: lista exacta por correo; administrador no obtiene excepción implícita',()=>{
+  const env=environment();
+  assert.equal(settings.accountAllowed({email:' BUYER@example.invalid ',rol:'cliente'},env),true);
+  assert.equal(settings.accountAllowed({email:'outsider@example.invalid',rol:'admin'},env),false);
+  assert.equal(settings.accountAllowed({authenticationMode:'external',rol:'cliente'},env),true);
+  assert.equal(settings.accountAllowed({authenticationMode:'external',rol:'vendedor'},env),false);
+  assert.equal(settings.accountAllowed({email:'buyer@example.invalid'}, {...env,MIO_BETA_ALLOWED_EMAILS:''}),false);
+  assert.deepEqual(settings.identityScope(env),{proveedor:'tiktok',namespace:'synthetic-app'});
+});
+
 test('Render beta: rechaza base ajena o Mongo sin transacciones antes de leer índices',async()=>{
   const config=settings.configuration(environment());
   await assert.rejects(settings.verifyDatabase({name:'mio_prod'},config));
-  await assert.rejects(settings.verifyDatabase({name:'mio_prod_v2',db:{admin:()=>({command:async()=>({})})}},config));
+  await assert.rejects(settings.verifyDatabase({name:'mio_staging',db:{admin:()=>({command:async()=>({})})}},config));
 });
 
 test('Render beta: OAuth comparte puerto, mantiene consentimiento, cookie segura y permisos ADM sin interceptar API',async t=>{

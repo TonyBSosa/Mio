@@ -120,4 +120,33 @@ test('TK-01: registro, reingreso, vinculación y ADM-01 con replica set desechab
     assert.equal(String(first._id),String(next._id));assert.equal(first.rol,'cliente');
     assert.equal(await Identity.countDocuments({openId:p.openId}),1);
   });
+  await t.test('beta Render: correos autorizados, sesiones previas revocadas lógicamente y Sandbox sin habilitar compras externas',async t=>{
+    const buyer=await local(),seller=await local({rol:'vendedor'}),admin=await local({rol:'admin'}),outsider=await local(),outsideAdmin=await local({rol:'admin'});
+    const old=await context(outsider),oldAdmin=await context(outsideAdmin);
+    const prior=await login(claim('beta-prior-sandbox'));
+    const previous={...process.env};t.after(()=>{for(const k of Object.keys(process.env))if(!(k in previous))delete process.env[k];Object.assign(process.env,previous);});
+    Object.assign(process.env,{MIO_BETA_PROFILE:'render-sandbox',MIO_BETA_ALLOWED_EMAILS:[buyer.email,seller.email,admin.email].join(','),TIKTOK_CLIENT_KEY:'tk01-synthetic-app'});
+    const authService=require('../src/services/authService');
+    for(const u of [buyer,seller,admin]){
+      const logged=await authService.login({email:u.email,password});assert.ok(logged.token);assert.equal(await access(logged.token),true);
+    }
+    const sessionsBefore=await Session.countDocuments();
+    assert.equal(await tokens.generarToken(outsider),null);assert.equal(await Session.countDocuments(),sessionsBefore);
+    assert.equal(await access(old.token),false);assert.equal(await access(oldAdmin.token),false);
+    await assert.rejects(authService.login({email:outsider.email,password}),{status:401});
+    const usersBefore=await User.countDocuments();
+    await assert.rejects(authService.registrar({nombre:'No autorizado',email:'outside-beta@example.invalid',password,rol:'cliente'}),{status:403});
+    assert.equal(await User.countDocuments(),usersBefore);
+    await assert.rejects(service.linkAccount(await service.prepareLink(claim('beta-forbidden-link')),old),{status:403});
+    assert.equal(await Identity.countDocuments({openId:'beta-forbidden-link'}),0);
+    assert.equal(await access(prior.token),true);
+    process.env.TIKTOK_CLIENT_KEY='other-sandbox';assert.equal(await access(prior.token),false);
+    process.env.TIKTOK_CLIENT_KEY='tk01-synthetic-app';
+    const p=claim('beta-real-flow'),first=await login(p),again=await login(p);
+    assert.equal(String(first._id),String(again._id));assert.equal(await access(first.token),true);
+    await assert.rejects(require('../src/services/comercioPolicy').localBuyer(first._id),{status:403});
+    const allowed=await context(buyer);process.env.MIO_BETA_ALLOWED_EMAILS=admin.email;
+    assert.equal(await access(allowed.token),false);
+    process.env.MIO_BETA_ALLOWED_EMAILS='';assert.equal(await access(first.token),false);
+  });
 });
