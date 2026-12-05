@@ -43,16 +43,16 @@ module.exports = async function(t) {
    await assert.rejects(switchRole(oldUser,oldSid,{rol:'vendedor',confirmar:true}),{status:403});
    assert.equal((await User.findById(oldUser.id)).roles,undefined);
  });
- await t.test('7.8: sesión vencida no habilita roles; administración invalida sesiones anteriores',async()=>{
+ await t.test('7.8/ADM-01: sesión vencida no habilita roles; cambios internos invalidan sesiones sin truncar capacidades',async()=>{
    const u=await makeUser(),c=await makeContext(u);
    await Session.updateOne({_id:c.sid},{$set:{expiresAt:new Date(0)}});
    await assert.rejects(switchRole(u,c.sid,{rol:'vendedor',confirmar:true,password}),{status:401});
    assert.equal((await User.findById(u.id)).roles,undefined);
    const fresh=await makeContext(u);await switchRole(u,fresh.sid,{rol:'vendedor',confirmar:true,password});
    await require('../../src/repositories/userRepository').actualizarPorId(u.id,{rol:'cliente'});
-   const changed=await User.findById(u.id);assert.deepEqual([...changed.roles],['cliente']);
+   const changed=await User.findById(u.id);assert.deepEqual([...changed.roles],['cliente','vendedor']);
    await assert.rejects(switchRole(changed,fresh.sid,{rol:'vendedor',confirmar:true,password}),{status:401});
-   assert.deepEqual([...(await User.findById(u.id)).roles],['cliente']);
+   assert.deepEqual([...(await User.findById(u.id)).roles],['cliente','vendedor']);
  });
  await t.test('7.8: OAuth vincula ID interno existente sin duplicar ni modificar referencias comerciales',async()=>{
    const u=await makeUser({rol:'vendedor'}),c=await makeContext(u),p=claim();
