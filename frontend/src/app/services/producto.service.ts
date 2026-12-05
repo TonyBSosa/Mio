@@ -29,8 +29,20 @@ export class ProductoService {
     return this.http.get<any[]>(this.apiUrl, this.getHeaders());
   }
 
-  crearProducto(producto: any) {
-    return this.http.post(this.apiUrl, producto, this.getHeaders());
+  buscarDisponibles(q = '', pagina = 1, categoria = '') {
+    return this.http.get<{ articulos: any[]; hayMas: boolean; pagina: number }>(
+      `${this.apiUrl}/disponibles`, { ...this.getHeaders(), params: { q, pagina, categoria } },
+    );
+  }
+
+  categoriasDisponibles() {
+    return this.http.get<{ categorias: string[] }>(this.apiUrl + '/categorias-disponibles', this.getHeaders());
+  }
+
+  crearProducto(producto: any, operacion?: string) {
+    const opciones = this.getHeaders();
+    if (operacion) opciones.headers = opciones.headers.set('Idempotency-Key', operacion);
+    return this.http.post(this.apiUrl, producto, opciones);
   }
 
   actualizarProducto(id: string, producto: any) {

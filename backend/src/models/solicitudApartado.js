@@ -14,6 +14,8 @@ const solicitudSchema = new mongoose.Schema({
   canceladoEn: Date,
   productoId: { type: mongoose.Schema.Types.ObjectId, ref: 'Producto', required: true, immutable: true },
   vendedorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+  compradorTelefono: { type: String, maxlength: 16, immutable: true, select: false },
+  telefonoCompartidoEn: { type: Date, immutable: true },
   compradorNombre: { type: String, required: true, immutable: true },
   productoNombre: { type: String, required: true, immutable: true },
   productoCodigo: { type: String, default: '', immutable: true },

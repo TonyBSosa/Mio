@@ -1,0 +1,34 @@
+# Bitácora — semana 8: app protegida
+
+Fecha: 4 de diciembre de 2026 (America/Tegucigalpa). Responsable: Tony Sosa.
+
+## Alcance
+
+Se contrastaron las capturas del módulo 8 con el código real de MIO en el worktree de saneamiento, sobre HEAD `773e9715c709a26117ddaa7e38a6a9b7c2059d0d` y cambios locales previos. Se preparó [la revisión de seguridad](../seguridad.md), con las cinco amenazas, entradas relevantes, evidencia de búsqueda y comprobantes, política de privacidad y límites de verificación.
+
+El titular excluyó expresamente la pantalla administrativa de auditoría. Se conservaron los registros internos. La excepción puede afectar el criterio académico que exige una pantalla; no se declara ese requisito como cumplido. No se agregaron funciones, colecciones o commits para satisfacer cuotas sin necesidad de negocio.
+
+## Resultados
+
+- Pruebas de imagen y Storage simulado: 2 aprobadas, cero fallos y cero omitidas.
+- Auditoría de lockfiles backend: 0 críticas, 1 alta y 2 moderadas.
+- Auditoría de lockfiles frontend: 4 críticas, 24 altas, 16 moderadas y 2 bajas.
+- Evidencia de búsqueda: `q`, `categoria`, `pagina`, validación y paginación en servidor.
+- Evidencia de comprobantes: propiedad, 5 MB, tipo real, recodificación, clave interna, bucket privado y enlace firmado de 60 segundos.
+- Token de propiedad existente en README; no se comprobó su presencia en la app publicada.
+
+## Pendientes de cierre
+
+Resolver las vulnerabilidades críticas mediante un cambio de dependencias explícitamente autorizado; configurar y probar cabeceras globales y de hosting; completar responsable/contacto y reconciliar la política de privacidad con las capacidades actuales. No se realizaron cambios funcionales en esta revisión.
+
+Falta validar flujos integrales, regresión correspondiente a futuros cambios, estado de CI del SHA entregado y despliegue público HTTPS. No se afirma que funciones locales estén publicadas. El titular autorizó posteriormente publicar esta documentación y la etiqueta `semana-8`. La publicación documental no acredita cierre de pendientes ni despliegue. Se utiliza una rama independiente, sin merge a main ni develop.
+
+## Uso de IA y aislamiento
+
+La IA inspeccionó código y documentación pertinentes, ejecutó dos pruebas existentes con datos sintéticos y consultó avisos de los lockfiles sin instalar paquetes. Las capturas se trataron como material de referencia. Se conservaron los cambios ajenos del worktree y no se tocaron producción, proveedores reales, bases, fixtures ni configuración privada. No se arrancaron servicios.
+
+Consumo real: tokens entrada/salida/cache, llamadas, archivos abiertos y tiempo de localización N/D.
+
+## Publicación documental
+
+Versión: [semana-8](https://github.com/TonyBSosa/Mio/releases/tag/semana-8), rama `codex/semana-8-seguridad`. El commit incluye únicamente README, estado compacto y los dos documentos de esta entrega. Los cambios funcionales locales de cabina, vitrina y staging quedan fuera: las referencias a esas funciones describen la inspección local, no código agregado por esta etiqueta.

@@ -378,7 +378,7 @@
               </select>
             </div>
 
-            <div class="form-group">
+            @if (perfil.mostrarPrecios !== false) { <div class="form-group">
               <label for="filtroPrecioMaximo">Precio máximo (L)</label>
               <input
                 id="filtroPrecioMaximo"
@@ -389,7 +389,7 @@
                 [(ngModel)]="filtroPrecioMaximo"
                 (input)="filtrarProductos()"
               />
-            </div>
+            </div> }
 
             <button
               type="button"
@@ -426,6 +426,8 @@
         </div>
       }
 
+      @if(errorDeseos) { <p role="alert">{{errorDeseos}} <button type="button" class="btn-secondary btn-small" (click)="cargarDeseos(true)">Reintentar lista de deseos</button></p> }
+      @if (compradorAutenticado) { <button type="button" class="btn-secondary btn-small" [disabled]="cargandoDeseos || !!errorDeseos" [attr.aria-pressed]="soloDeseos" (click)="alternarVistaDeseos()">{{soloDeseos?'Ver catálogo completo':'Mi lista de deseos'}}</button> }
       <!-- CUADRÍCULA DE TARJETAS REDISEÑADAS -->
       @if (productosFiltrados.length > 0) {
         <div class="product-grid">
@@ -477,7 +479,7 @@
 
                 @if (estProd === 'apartado') {
                   <div class="product-card__state-banner product-card__state-banner--apartado">
-                    Pieza apartada · Se libera si vence o se cancela
+                    Reservada · No disponible para nuevos apartados
                   </div>
                 } @else if (estProd === 'vendido') {
                   <div class="product-card__state-banner product-card__state-banner--vendido">
@@ -503,15 +505,15 @@
                 </div>
 
                 <div class="producto-price-row">
-                  <strong class="producto-precio">L {{ formatearPrecio(producto.precio) }}</strong>
-                  @if (perfil.whatsapp) {
+                  @if (perfil.mostrarPrecios !== false) { <strong class="producto-precio">L {{ formatearPrecio(producto.precio) }}</strong> }
+                  @if (whatsappProducto(producto)) {
                     <a
                       class="product-consult-link"
-                      [href]="obtenerEnlaceCanal(perfil.whatsapp, 'whatsapp')"
+                      [href]="whatsappProducto(producto)"
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      Consultar
+                      Preguntar por WhatsApp
                     </a>
                   }
                 </div>
@@ -519,30 +521,17 @@
                 <div class="solicitud-producto">
                   @if (solicitudesEnviadas.has(producto._id)) {
                     <div class="solicitud-sent-box" role="status">
-                      <strong>Solicitud enviada</strong>
+                      <strong>Solicitud pendiente</strong>
                       <span>Pendiente de revisión de la tienda; aún no bloquea la pieza.</span>
                       <a routerLink="/cliente/perfil">Ver Mis apartados →</a>
                     </div>
+                  } @else if (cargandoSolicitudes) {
+                    <button type="button" class="btn-secondary card-cta-disabled" disabled>Comprobando solicitud…</button>
+                  } @else if (errorEstadoSolicitudes) {
+                    <p class="solicitud-error" role="alert">{{ errorEstadoSolicitudes }}</p>
+                    <button type="button" class="btn-secondary btn-small" (click)="cargarSolicitudesPropias()">Reintentar comprobación</button>
                   } @else if (productoSolicitud?._id === producto._id) {
-                    <div class="solicitud-confirm-box">
-                      <p>¿Solicitar el apartado de <strong>{{ producto.nombre }}</strong>? La tienda revisará la disponibilidad antes de confirmar.</p>
-                      @if (errorSolicitud) {
-                        <p class="solicitud-error" role="alert">{{ errorSolicitud }}</p>
-                      }
-                      <div class="solicitud-acciones">
-                        @if (puedeConfirmarSolicitud()) {
-                          <button type="button" class="btn-primary btn-small" [disabled]="guardandoSolicitud" (click)="confirmarSolicitud()">
-                            {{ guardandoSolicitud ? 'Enviando…' : 'Confirmar solicitud' }}
-                          </button>
-                        }
-                        <button type="button" class="btn-secondary btn-small" [disabled]="guardandoSolicitud" (click)="cancelarSolicitud()">
-                          Cancelar
-                        </button>
-                      </div>
-                      @if (errorSolicitud) {
-                        <a routerLink="/cliente/perfil">Consultar Mis apartados</a>
-                      }
-                    </div>
+                    <p>Preparando solicitud…</p>
                   } @else if (estProd === 'disponible' && producto.estado === 'activo' && producto.permiteSolicitud !== false) {
                     <div class="card-cta-group">
                       <button
@@ -570,6 +559,7 @@
                     <p class="solicitud-locked-note">Solicitudes habilitadas solo por chat durante el Live.</p>
                   }
                 </div>
+                <button type="button" class="btn-secondary card-cta-btn" [disabled]="cargandoDeseos || !!errorDeseos || guardandoDeseos[producto._id]" [attr.aria-pressed]="deseos.has(producto._id)" (click)="alternarDeseo(producto)">{{ deseos.has(producto._id) ? '♥ En tu lista de deseos' : '♡ Lista de deseos' }}</button>
               </div>
             </article>
           }
@@ -622,3 +612,22 @@
     </div>
   }
 </mio-modal>
+
+@if (productoSolicitud; as producto) {
+  <mio-modal [open]="true" title="Solicitar apartado" size="sm" [closeDisabled]="guardandoSolicitud" (closed)="cancelarSolicitud()">
+    <p>¿Solicitar el apartado de <strong>{{ producto.nombre }}</strong>? La tienda revisará la disponibilidad antes de confirmar.</p>
+    @if (puedeConfirmarSolicitud()) {
+      <p>¿Deseás agregar un número de teléfono para que la tienda se comunique directamente con vos?</p>
+      <label><input type="checkbox" [(ngModel)]="compartirTelefono" [disabled]="guardandoSolicitud || cargandoTelefono" /> Compartir mi teléfono con esta tienda para este apartado</label>
+      @if (compartirTelefono) {
+        <label for="solicitud-telefono">Teléfono con código de país</label>
+        <input id="solicitud-telefono" type="tel" maxlength="26" autocomplete="tel" placeholder="+504 9999 9999" [(ngModel)]="telefonoSolicitud" [disabled]="guardandoSolicitud" />
+        <p>Se guardará en tu perfil y se compartirá con la tienda para esta solicitud. No se publicará en la vitrina.</p>
+      }
+      @if (cargandoTelefono) { <p role="status">Consultando tu teléfono…</p> }
+      <button type="button" class="btn-primary btn-small" [disabled]="guardandoSolicitud || cargandoTelefono || (compartirTelefono && !telefonoSolicitud.trim())" (click)="confirmarSolicitud()">{{ guardandoSolicitud ? 'Enviando…' : compartirTelefono ? 'Confirmar y compartir teléfono' : 'Confirmar sin teléfono' }}</button>
+    }
+    <button type="button" class="btn-secondary btn-small" [disabled]="guardandoSolicitud" (click)="cancelarSolicitud()">Cancelar</button>
+    @if (errorSolicitud) { <p role="alert">{{ errorSolicitud }}</p><a routerLink="/cliente/perfil">Consultar Mis apartados</a> }
+  </mio-modal>
+}

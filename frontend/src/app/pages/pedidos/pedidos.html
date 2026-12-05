@@ -472,7 +472,7 @@
     </search>
 
     <!-- CONMUTADOR DE VISTA OPERATIVA: ARTÍCULOS Y APARTADOS | POR COMPRADOR | JORNADAS -->
-    @if (pedidosFiltrados.length > 0 || apartadosFiltrados.length > 0) {
+    @if (!cargando) {
       <div class="view-switcher-bar">
         <div class="view-tablist" role="tablist" aria-label="Modo de visualización comercial">
           <button
@@ -513,10 +513,13 @@
           >
             Jornadas y rutas <span class="view-tab__count">{{ jornadasEntrega.length }}</span>
           </button>
+<button type="button" role="tab" id="vista-tab-deseos" class="seg-btn view-tab" [attr.aria-selected]="modoVista==='deseos'" [attr.tabindex]="modoVista==='deseos'?0:-1" (click)="cambiarModoVista('deseos')" (keydown)="onVistaTabKeydown($event,3)">Listas de deseos</button>
         </div>
 
         <span class="view-switcher-hint">
-          @if (modoVista === 'bolsas') {
+          @if (modoVista === 'deseos') {
+            Interés de compradores, sin reservar inventario
+          } @else if (modoVista === 'bolsas') {
             Reservas y pedidos agrupados por comprador
           } @else if (modoVista === 'jornadas') {
             Entregas agrupadas por fecha y punto
@@ -527,18 +530,19 @@
       </div>
     }
 
+    @if (modoVista === 'deseos') { <div role="tabpanel" aria-labelledby="vista-tab-deseos"><mio-deseos-vendedor /></div> }
     @if (cargando) {
       <p class="estado-carga" role="status">Actualizando pedidos y apartados…</p>
     }
 
-    @if (!cargando && pedidos.length === 0 && solicitudesNoConvertidas.length === 0) {
+    @if (modoVista !== 'deseos' && !cargando && pedidos.length === 0 && solicitudesNoConvertidas.length === 0) {
       <div class="empty-orders-box">
         <h4>Aún no tienes apartados ni pedidos registrados</h4>
         <p>Las reservas capturadas en tus transmisiones LIVE o en la vitrina pública aparecerán aquí automáticamente.</p>
       </div>
     }
 
-    @if (!cargando && (pedidos.length > 0 || solicitudesNoConvertidas.length > 0) && pedidosFiltrados.length === 0 && apartadosFiltrados.length === 0) {
+    @if (modoVista !== 'deseos' && !cargando && (pedidos.length > 0 || solicitudesNoConvertidas.length > 0) && pedidosFiltrados.length === 0 && apartadosFiltrados.length === 0) {
       <div class="empty-orders-box">
         <h4>Sin registros con los filtros actuales</h4>
         <p>Prueba cambiando el estado, origen o comprador seleccionado.</p>
@@ -554,7 +558,7 @@
            ================================================================= -->
       @if (modoVista === 'articulos') {
         <div role="tabpanel" aria-labelledby="vista-tab-articulos" class="unified-stream">
-          @if (apartadosFiltrados.length > 0) {
+          @for (grupo of gruposApartadosVisibles; track grupo.titulo) {
             <section class="apartados-open-board" aria-label="Apartados y solicitudes sin convertir en pedido">
               <div class="board-head">
                 <div class="board-head__title">
@@ -562,10 +566,10 @@
                     @if (filtroEstadoComercial === 'cancelado' || filtroEstadoComercial === 'vencido' || filtroOperativo === 'historial') {
                       Historial de apartados
                     } @else {
-                      Apartados activos y solicitudes
+                      {{ grupo.titulo }}
                     }
                   </h3>
-                  <span class="board-count-pill">{{ apartadosFiltrados.length }}</span>
+                  <span class="board-count-pill">{{ grupo.solicitudes.length }}</span>
                 </div>
                 <button
                   type="button"
@@ -588,249 +592,15 @@
               }
 
               <div class="apartados-cards-grid">
-                @for (s of apartadosFiltrados; track s._id) {
-                  <article
-                    class="apartado-item-card"
-                    [class.apartado-item-card--closed]="s.estado === 'cancelada' || s.estado === 'expirada' || s.estado === 'rechazada'"
-                  >
-                    <div class="apartado-item-card__head">
-                      <div class="apartado-item-card__meta">
-                        <strong class="apartado-item-card__title">{{ s.productoNombre }}</strong>
-                        <span class="apartado-item-card__sub">
-                          {{ obtenerNombreCompradorApartado(s) }} · 1 pieza
-                        </span>
-                      </div>
-                      <strong class="apartado-item-card__price">L {{ formatearMonto(importeSolicitud(s)) }}</strong>
-                    </div>
-
-                    <div class="apartado-item-card__badges">
-                      @if (s.estado === 'confirmada' || s.estado === 'comprobante_en_revision' || s.estado === 'comprobante_rechazado') {
-                        <mio-status-badge tone="warning">
-                          {{ s.estado === 'comprobante_en_revision' ? 'Comprobante en revisión' : s.estado === 'comprobante_rechazado' ? 'Comprobante por corregir' : 'Pendiente de pago' }}
-                        </mio-status-badge>
-                      } @else {
-                        <mio-status-badge [tone]="tonoEstadoApartado(s)">
-                          {{ etiquetaEstadoApartado(s) }}
-                        </mio-status-badge>
-                      }
-                    </div>
-
-                    <ul class="apartado-item-card__checks">
-                      @if (s.compradorConfirmadoEn && s.estado === 'confirmada') {
-                        <li>
-                          <svg class="chk-icon chk-icon--ok" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.58 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4Z" clip-rule="evenodd" />
-                          </svg>
-                          <span>Comprador confirmó</span>
-                        </li>
-                      } @else if (s.estado === 'confirmada') {
-                        <li>
-                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <circle cx="10" cy="10" r="7.5" />
-                            <path d="M10 6.5v3.8l2.5 1.5" stroke-linecap="round" />
-                          </svg>
-                          <span>En espera de confirmación del comprador</span>
-                        </li>
-                      }
-
-                      @if (s.venceEn && s.estado === 'confirmada') {
-                        <li>
-                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
-                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
-                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
-                          </svg>
-                          <span>Vence el {{ s.venceEn | date:"d MMM 'a las' HH:mm" }}</span>
-                        </li>
-                      } @else if (s.expiradoEn && s.estado === 'expirada') {
-                        <li>
-                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
-                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
-                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
-                          </svg>
-                          <span>Venció el {{ s.expiradoEn | date:"d MMM 'a las' HH:mm" }}</span>
-                        </li>
-                      } @else if (s.canceladoEn && s.estado === 'cancelada') {
-                        <li>
-                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
-                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
-                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
-                          </svg>
-                          <span>Cancelado el {{ s.canceladoEn | date:"d MMM 'a las' HH:mm" }}</span>
-                        </li>
-                      }
-                    </ul>
-
-                    <button
-                      type="button"
-                      class="seg-btn apartado-details-link"
-                      [attr.aria-expanded]="!!detallesApartadosAbiertosIds[s._id]"
-                      (click)="alternarDetallesApartado(s._id)"
-                    >
-                      {{ detallesApartadosAbiertosIds[s._id] ? 'Ocultar detalles' : 'Ver detalles' }}
-                    </button>
-
-                    @if (detallesApartadosAbiertosIds[s._id]) {
-                      <div class="apartado-details-box">
-                        @if (s.productoCodigo) {
-                          <span>Código: <span class="chip-codigo">{{ s.productoCodigo }}</span></span>
-                        }
-                        <span>Origen: <strong>{{ obtenerOrigenApartado(s) }}</strong></span>
-                        <span>Creado: {{ s.createdAt | date:'dd/MM/yyyy, HH:mm' }}</span>
-                        @if (s.reclamableHasta && s.estado === 'confirmada') {
-                          <span>Recuperación OAuth: {{ s.reclamableHasta | date:'dd/MM/yyyy, HH:mm' }}</span>
-                        }
-                      </div>
-                    }
-
-                    @if (s.estado === 'expirada' && s.inventarioLiberado === false) {
-                      <p class="cell-alert" role="status">
-                        Inventario pendiente de revisión: la pieza no se liberó automáticamente.
-                      </p>
-                    }
-
-                    @if (!['pendiente', 'rechazada', 'cancelada', 'expirada'].includes(s.estado)) {
-                      <div class="apartado-item-card__actions">
-                        @if (decisionApartado?.id === s._id) {
-                          <div class="confirm-inline confirm-inline--full">
-                            @if (decisionApartado?.accion === 'cobro_tradicional') {
-                              <label class="trad-check-inline">
-                                <input type="checkbox" [(ngModel)]="pagoTradicionalConfirmado[s._id]" />
-                                <span>Confirmo haber recibido el pago fuera de MIO (creará pedido único)</span>
-                              </label>
-                              <button
-                                type="button"
-                                class="btn-primary btn-quick"
-                                [disabled]="guardandoReservaAccion || !pagoTradicionalConfirmado[s._id]"
-                                (click)="ejecutarAccionApartado(s)"
-                              >
-                                {{ guardandoReservaAccion ? 'Registrando…' : 'Confirmar cobro' }}
-                              </button>
-                            } @else {
-                              <span>¿Cancelar esta reserva y liberar la pieza en catálogo?</span>
-                              <button
-                                type="button"
-                                class="danger btn-quick"
-                                [disabled]="guardandoReservaAccion"
-                                (click)="ejecutarAccionApartado(s)"
-                              >
-                                {{ guardandoReservaAccion ? 'Cancelando…' : 'Sí, cancelar' }}
-                              </button>
-                            }
-                            <button type="button" class="btn-secondary btn-quick" (click)="cancelarAccionApartado()">
-                              Volver
-                            </button>
-                          </div>
-                        } @else {
-                          <div class="apartado-actions-row">
-                            <div class="apartado-actions-main">
-                              @if (s.liveId && s.estado === 'confirmada') {
-                                <button
-                                  type="button"
-                                  class="btn-primary btn-compact"
-                                  [disabled]="guardandoReservaAccion"
-                                  (click)="prepararAccionApartado(s._id, 'cobro_tradicional')"
-                                >
-                                  Registrar cobro externo
-                                </button>
-                              }
-                              <button
-                                type="button"
-                                class="btn-secondary btn-compact"
-                                (click)="alternarComprobantesReserva(s._id)"
-                                [attr.aria-expanded]="!!comprobantesAbiertosIds[s._id]"
-                              >
-                                {{ comprobantesAbiertosIds[s._id] ? 'Ocultar comprobantes' : 'Comprobantes' }}
-                              </button>
-                            </div>
-                            @if (s.liveId && s.estado === 'confirmada') {
-                              <button
-                                type="button"
-                                class="seg-btn btn-more-icon"
-                                [attr.popovertarget]="'apt-menu-' + s._id"
-                                aria-label="Más opciones del apartado"
-                              >
-                                ⋯
-                              </button>
-                              <div [id]="'apt-menu-' + s._id" popover class="action-popover">
-                                <button
-                                  type="button"
-                                  class="seg-btn action-popover__item action-popover__item--danger"
-                                  [disabled]="guardandoReservaAccion"
-                                  (click)="prepararAccionApartado(s._id, 'cancelar_tradicional')"
-                                >
-                                  Cancelar apartado
-                                </button>
-                              </div>
-                            }
-                          </div>
-                        }
-                      </div>
-
-                      @if (comprobantesAbiertosIds[s._id]) {
-                        <div class="apartado-comprobantes-box">
-                          <mio-comprobantes-reserva
-                            [reservaId]="s._id"
-                            vista="vendedor"
-                            (actualizado)="onComprobanteActualizado()"
-                          />
-                        </div>
-                      }
-                    }
-
-                    @if (s.estado === 'pendiente') {
-                      <div class="apartado-item-card__actions">
-                        @if (decisionApartado?.id === s._id) {
-                          <div class="confirm-inline confirm-inline--full">
-                            <span>
-                              {{
-                                decisionApartado?.accion === 'rechazar'
-                                  ? '¿Rechazar esta solicitud de apartado?'
-                                  : '¿Confirmar apartado y bloquear pieza hasta su vencimiento?'
-                              }}
-                            </span>
-                            <button
-                              type="button"
-                              class="btn-primary btn-quick"
-                              [disabled]="guardandoReservaAccion"
-                              (click)="ejecutarAccionApartado(s)"
-                            >
-                              Sí, continuar
-                            </button>
-                            <button type="button" class="btn-secondary btn-quick" (click)="cancelarAccionApartado()">
-                              Volver
-                            </button>
-                          </div>
-                        } @else {
-                          <div class="apartado-actions-row">
-                            <div class="apartado-actions-main">
-                              <button
-                                type="button"
-                                class="btn-primary btn-compact"
-                                [disabled]="guardandoReservaAccion || !configuracionReserva?.confirmacionPruebaHabilitada"
-                                (click)="prepararAccionApartado(s._id, 'confirmar')"
-                              >
-                                Confirmar reserva
-                              </button>
-                              <button
-                                type="button"
-                                class="btn-danger-ghost btn-compact"
-                                [disabled]="guardandoReservaAccion"
-                                (click)="prepararAccionApartado(s._id, 'rechazar')"
-                              >
-                                Rechazar
-                              </button>
-                            </div>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </article>
+                @for (s of grupo.solicitudes; track s._id) {
+                  <ng-container [ngTemplateOutlet]="detalleReserva" [ngTemplateOutletContext]="{ $implicit: s }" />
                 }
               </div>
             </section>
           }
 
-          @if (pedidosFiltrados.length > 0) {
+          @if (filasArticulos.length > 0) {
+          <h3>Pedidos y reservas confirmadas</h3>
           <div
             class="table-wrapper desktop-table-view"
             tabindex="0"
@@ -851,6 +621,23 @@
               </thead>
               <tbody>
                 @for (item of pedidosPaginados; track item._id) {
+                  @if (item.reserva; as r) {
+                    <tr class="order-row" data-reserva-confirmada>
+                      <td><div class="cell-primary">{{ obtenerNombreCompradorApartado(r) }}</div><div class="cell-sub">{{ obtenerOrigenApartado(r) }}</div>
+                        @if (telefonoEnlace(r.compradorTelefono); as enlace) { <a [href]="enlace">{{ r.compradorTelefono }}</a> }
+                      </td>
+                      <td><strong>{{ r.productoNombre }}</strong> <span class="chip-codigo">{{ r.productoCodigo }}</span>
+                        <div class="cell-sub">Vence: {{ r.venceEn | date:'dd/MM/yyyy, HH:mm' }} · {{ r.plazoReservaDias }} días</div>
+                      </td>
+                      <td class="col-qty">1</td><td class="col-total">L {{ formatearMonto(importeSolicitud(r)) }}</td>
+                      <td><span class="pay-state pay-state--pending">{{ r.estado === 'comprobante_en_revision' ? 'Comprobante en revisión' : r.estado === 'comprobante_rechazado' ? 'Comprobante por corregir' : 'Pendiente de pago' }}</span></td>
+                      <td><span>Pendiente de entrega</span><div class="cell-sub">Sin programar</div></td>
+                      <td><button type="button" class="btn-secondary btn-small" (click)="abrirGestionReserva(r)">{{ detallesApartadosAbiertosIds[r._id] ? 'Cerrar' : r.estado === 'comprobante_en_revision' ? 'Revisar comprobante' : 'Gestionar reserva' }}</button></td>
+                    </tr>
+                    @if (detallesApartadosAbiertosIds[r._id]) {
+                      <tr><td colspan="7"><ng-container [ngTemplateOutlet]="detalleReserva" [ngTemplateOutletContext]="{ $implicit: r }" /></td></tr>
+                    }
+                  } @else {
                   <tr
                     class="order-row"
                     [class.order-row--done]="item.estadoPago === 'pagado' && item.estadoEntrega === 'entregado'"
@@ -862,6 +649,7 @@
                         [attr.title]="esClienteSinRegistro(item.clienteId) ? 'ID original: ' + obtenerId(item.clienteId) : null"
                       >
                         {{ obtenerNombreCliente(item.clienteId) | titlecase }}
+                        @if (telefonoEnlace(telefonoPedido(item)); as enlace) { <a [href]="enlace">{{ telefonoPedido(item) }}</a> }
                       </div>
                       <div class="cell-sub">
                         {{ obtenerOrigenPedido(item) }}
@@ -1144,6 +932,7 @@
                       }
                     </td>
                   </tr>
+                  }
                 }
               </tbody>
             </table>
@@ -1152,6 +941,17 @@
           <!-- TARJETAS MÓVILES DE ARTÍCULOS (< 768px) -->
           <div class="mobile-cards-view" role="region" aria-label="Tarjetas de pedidos en móvil">
             @for (item of pedidosPaginados; track item._id) {
+              @if (item.reserva; as r) {
+                <article class="op-card" data-reserva-confirmada>
+                  <strong>{{ r.productoNombre }}</strong><p>{{ obtenerNombreCompradorApartado(r) }} · {{ obtenerOrigenApartado(r) }}</p>
+                  @if (telefonoEnlace(r.compradorTelefono); as enlace) { <a [href]="enlace">{{ r.compradorTelefono }}</a> }
+                  <p>L {{ formatearMonto(importeSolicitud(r)) }} · 1 pieza</p>
+                  <p>{{ r.estado === 'comprobante_en_revision' ? 'Comprobante en revisión' : r.estado === 'comprobante_rechazado' ? 'Comprobante por corregir' : 'Pendiente de pago' }} · Pendiente de entrega</p>
+                  <p>Vence: {{ r.venceEn | date:'dd/MM/yyyy, HH:mm' }} · {{ r.plazoReservaDias }} días</p>
+                  <button type="button" class="btn-secondary" (click)="abrirGestionReserva(r)">{{ detallesApartadosAbiertosIds[r._id] ? 'Cerrar' : r.estado === 'comprobante_en_revision' ? 'Revisar comprobante' : 'Gestionar reserva' }}</button>
+                  @if (detallesApartadosAbiertosIds[r._id]) { <ng-container [ngTemplateOutlet]="detalleReserva" [ngTemplateOutletContext]="{ $implicit: r }" /> }
+                </article>
+              } @else {
               <article
                 class="op-card"
                 [class.op-card--pending]="item.estadoPago === 'pendiente' || item.estadoEntrega === 'pendiente'"
@@ -1159,6 +959,7 @@
                 <div class="op-card__head">
                   <div>
                     <h4 class="op-card__title">{{ obtenerNombreCliente(item.clienteId) | titlecase }}</h4>
+                    @if (telefonoEnlace(telefonoPedido(item)); as enlace) { <a [href]="enlace">{{ telefonoPedido(item) }}</a> }
                     <p class="op-card__sub">{{ obtenerNombreLive(item.liveId) }}</p>
                   </div>
                   <span class="op-card__amount">L {{ formatearMonto(calcularTotal(item)) }}</span>
@@ -1324,11 +1125,12 @@
                   }
                 </div>
               </article>
+              }
             }
           </div>
 
           <mio-pagination
-            [totalItems]="pedidosFiltrados.length"
+            [totalItems]="filasArticulos.length"
             [page]="paginaActual"
             [pageSize]="elementosPorPagina"
             itemLabel="artículos"
@@ -1718,3 +1520,246 @@
   (seleccionarTodosCliente)="seleccionarTodosMismoCliente()"
   (guardarTelefonoCliente)="guardarTelefonoRapidoCliente($event)"
 />
+
+<ng-template #detalleReserva let-s>
+                  <article
+                    class="apartado-item-card"
+                    [class.apartado-item-card--closed]="s.estado === 'cancelada' || s.estado === 'expirada' || s.estado === 'rechazada'"
+                  >
+                    <div class="apartado-item-card__head">
+                      <div class="apartado-item-card__meta">
+                        <strong class="apartado-item-card__title">{{ s.productoNombre }}</strong>
+                        <span class="apartado-item-card__sub">
+                          {{ obtenerNombreCompradorApartado(s) }} · 1 pieza
+                          @if (telefonoEnlace(s.compradorTelefono); as enlace) { <a [href]="enlace">{{ s.compradorTelefono }}</a> }
+                        </span>
+                      </div>
+                      <strong class="apartado-item-card__price">L {{ formatearMonto(importeSolicitud(s)) }}</strong>
+                    </div>
+
+                    <div class="apartado-item-card__badges">
+                      @if (s.estado === 'confirmada' || s.estado === 'comprobante_en_revision' || s.estado === 'comprobante_rechazado') {
+                        <mio-status-badge tone="warning">
+                          {{ s.estado === 'comprobante_en_revision' ? 'Comprobante en revisión' : s.estado === 'comprobante_rechazado' ? 'Comprobante por corregir' : s.compradorConfirmadoEn ? 'Pendiente de pago' : 'Reserva confirmada' }}
+                        </mio-status-badge>
+                      } @else {
+                        <mio-status-badge [tone]="tonoEstadoApartado(s)">
+                          {{ etiquetaEstadoApartado(s) }}
+                        </mio-status-badge>
+                      }
+                    </div>
+
+                    @if (s.estado !== 'pendiente' && !['cancelada', 'rechazada', 'expirada'].includes(s.estado)) {
+                      <p>Reserva de vitrina. El pedido se genera al aprobar el comprobante o registrar el cobro tradicional.</p>
+                    }
+                    <ul class="apartado-item-card__checks">
+                      @if (s.compradorConfirmadoEn && s.estado === 'confirmada') {
+                        <li>
+                          <svg class="chk-icon chk-icon--ok" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.58 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4Z" clip-rule="evenodd" />
+                          </svg>
+                          <span>Comprador confirmó</span>
+                        </li>
+                      } @else if (s.estado === 'confirmada') {
+                        <li>
+                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7.5" />
+                            <path d="M10 6.5v3.8l2.5 1.5" stroke-linecap="round" />
+                          </svg>
+                          <span>En espera del comprobante de pago</span>
+                        </li>
+                      }
+
+                      @if (s.venceEn && s.estado === 'confirmada') {
+                        <li>
+                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
+                          </svg>
+                          <span>Vence el {{ s.venceEn | date:'dd/MM/yyyy, HH:mm' }}@if (s.plazoReservaDias) { · Plazo: {{ s.plazoReservaDias }} días desde la confirmación de la tienda }</span>
+                        </li>
+                      } @else if (s.expiradoEn && s.estado === 'expirada') {
+                        <li>
+                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
+                          </svg>
+                          <span>Venció el {{ s.expiradoEn | date:"d MMM 'a las' HH:mm" }}</span>
+                        </li>
+                      } @else if (s.canceladoEn && s.estado === 'cancelada') {
+                        <li>
+                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
+                          </svg>
+                          <span>Cancelado el {{ s.canceladoEn | date:"d MMM 'a las' HH:mm" }}</span>
+                        </li>
+                      }
+                    </ul>
+
+                    <button
+                      type="button"
+                      class="seg-btn apartado-details-link"
+                      [attr.aria-expanded]="!!detallesApartadosAbiertosIds[s._id]"
+                      (click)="alternarDetallesApartado(s._id)"
+                    >
+                      {{ detallesApartadosAbiertosIds[s._id] ? 'Ocultar detalles' : 'Ver detalles' }}
+                    </button>
+
+                    @if (detallesApartadosAbiertosIds[s._id]) {
+                      <div class="apartado-details-box">
+                        @if (s.productoCodigo) {
+                          <span>Código: <span class="chip-codigo">{{ s.productoCodigo }}</span></span>
+                        }
+                        <span>Origen: <strong>{{ obtenerOrigenApartado(s) }}</strong></span>
+                        <span>Creado: {{ s.createdAt | date:'dd/MM/yyyy, HH:mm' }}</span>
+                        @if (s.reclamableHasta && s.estado === 'confirmada') {
+                          <span>Recuperación OAuth: {{ s.reclamableHasta | date:'dd/MM/yyyy, HH:mm' }}</span>
+                        }
+                      </div>
+                    }
+
+                    @if (s.estado === 'expirada' && s.inventarioLiberado === false) {
+                      <p class="cell-alert" role="status">
+                        Inventario pendiente de revisión: la pieza no se liberó automáticamente.
+                      </p>
+                    }
+
+                    @if (!['pendiente', 'rechazada', 'cancelada', 'expirada'].includes(s.estado)) {
+                      <div class="apartado-item-card__actions">
+                        @if (decisionApartado?.id === s._id) {
+                          <div class="confirm-inline confirm-inline--full">
+                            @if (decisionApartado?.accion === 'cobro_tradicional') {
+                              <label class="trad-check-inline">
+                                <input type="checkbox" [(ngModel)]="pagoTradicionalConfirmado[s._id]" />
+                                <span>Confirmo haber recibido el pago fuera de MIO (creará pedido único)</span>
+                              </label>
+                              <button
+                                type="button"
+                                class="btn-primary btn-quick"
+                                [disabled]="guardandoReservaAccion || !pagoTradicionalConfirmado[s._id]"
+                                (click)="ejecutarAccionApartado(s)"
+                              >
+                                {{ guardandoReservaAccion ? 'Registrando…' : 'Confirmar cobro' }}
+                              </button>
+                            } @else {
+                              <span>¿Cancelar esta reserva y liberar la pieza en catálogo?</span>
+                              <button
+                                type="button"
+                                class="danger btn-quick"
+                                [disabled]="guardandoReservaAccion"
+                                (click)="ejecutarAccionApartado(s)"
+                              >
+                                {{ guardandoReservaAccion ? 'Cancelando…' : 'Sí, cancelar' }}
+                              </button>
+                            }
+                            <button type="button" class="btn-secondary btn-quick" (click)="cancelarAccionApartado()">
+                              Volver
+                            </button>
+                          </div>
+                        } @else {
+                          <div class="apartado-actions-row">
+                            <div class="apartado-actions-main">
+                              @if (s.liveId && s.estado === 'confirmada') {
+                                <button
+                                  type="button"
+                                  class="btn-primary btn-compact"
+                                  [disabled]="guardandoReservaAccion"
+                                  (click)="prepararAccionApartado(s._id, 'cobro_tradicional')"
+                                >
+                                  Registrar cobro externo
+                                </button>
+                              }
+                              <button
+                                type="button"
+                                class="btn-secondary btn-compact"
+                                (click)="alternarComprobantesReserva(s._id)"
+                                [attr.aria-expanded]="!!comprobantesAbiertosIds[s._id]"
+                              >
+                                {{ comprobantesAbiertosIds[s._id] ? 'Ocultar comprobantes' : 'Comprobantes' }}
+                              </button>
+                            </div>
+                            @if (s.liveId && s.estado === 'confirmada') {
+                              <button
+                                type="button"
+                                class="seg-btn btn-more-icon"
+                                [attr.popovertarget]="'apt-menu-' + s._id"
+                                aria-label="Más opciones del apartado"
+                              >
+                                ⋯
+                              </button>
+                              <div [id]="'apt-menu-' + s._id" popover class="action-popover">
+                                <button
+                                  type="button"
+                                  class="seg-btn action-popover__item action-popover__item--danger"
+                                  [disabled]="guardandoReservaAccion"
+                                  (click)="prepararAccionApartado(s._id, 'cancelar_tradicional')"
+                                >
+                                  Cancelar apartado
+                                </button>
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+
+                      @if (comprobantesAbiertosIds[s._id]) {
+                        <div class="apartado-comprobantes-box">
+                          <mio-comprobantes-reserva
+                            [reservaId]="s._id"
+                            vista="vendedor"
+                            (actualizado)="onComprobanteActualizado()"
+                          />
+                        </div>
+                      }
+                    }
+
+                    @if (s.estado === 'pendiente') {
+                      <div class="apartado-item-card__actions">
+                        @if (decisionApartado?.id === s._id) {
+                          <div class="confirm-inline confirm-inline--full">
+                            <span>
+                              {{
+                                decisionApartado?.accion === 'rechazar'
+                                  ? '¿Rechazar esta solicitud de apartado?'
+                                  : '¿Confirmar apartado y bloquear pieza hasta su vencimiento?'
+                              }}
+                            </span>
+                            <button
+                              type="button"
+                              class="btn-primary btn-quick"
+                              [disabled]="guardandoReservaAccion"
+                              (click)="ejecutarAccionApartado(s)"
+                            >
+                              Sí, continuar
+                            </button>
+                            <button type="button" class="btn-secondary btn-quick" (click)="cancelarAccionApartado()">
+                              Volver
+                            </button>
+                          </div>
+                        } @else {
+                          <div class="apartado-actions-row">
+                            <div class="apartado-actions-main">
+                              <button
+                                type="button"
+                                class="btn-primary btn-compact"
+                                [disabled]="guardandoReservaAccion || !configuracionReserva?.confirmacionPruebaHabilitada"
+                                (click)="prepararAccionApartado(s._id, 'confirmar')"
+                              >
+                                Confirmar reserva
+                              </button>
+                              <button
+                                type="button"
+                                class="btn-danger-ghost btn-compact"
+                                [disabled]="guardandoReservaAccion"
+                                (click)="prepararAccionApartado(s._id, 'rechazar')"
+                              >
+                                Rechazar
+                              </button>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </article>
+</ng-template>

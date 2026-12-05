@@ -20,10 +20,12 @@ export interface PerfilUsuario {
   _id: string;
   nombre: string;
   email?: string;
+  telefono?: string;
   authenticationMode?: 'local' | 'external';
   rol: 'cliente' | 'vendedor' | 'admin';
   roles?: ('cliente' | 'vendedor' | 'admin')[];
   emailVerifiedAt?: string | null;
+  tiktokProfile?: { displayName: string; avatarUrl?: string; observedAt?: string };
 }
 
 const PREFIJOS_RUTAS_PUBLICAS = [
@@ -109,6 +111,11 @@ export class AuthService {
     });
   }
 
+  guardarTelefono(telefono: string) {
+    return this.http.patch<{ telefono: string }>(this.apiUrl + '/me/telefono', { telefono }, {
+      headers: { Authorization: 'Bearer ' + this.getToken() },
+    });
+  }
   obtenerPerfil() {
     return this.http.get<PerfilUsuario>(`${this.apiUrl}/me`, {
       headers: { Authorization: `Bearer ${this.getToken()}` },

@@ -1,12 +1,22 @@
 <mio-modal
   [open]="open"
-  title="Mi bolsa y mis compras"
+  [title]="pagoEnCurso ? 'Enviar comprobante de pago' : 'Mi bolsa y mis compras'"
   subtitle="Compras agrupadas por tienda, priorizando la vitrina que visitas."
   size="lg"
   [error]="error"
-  [closeDisabled]="busy"
-  (closed)="closed.emit()"
+  [closeDisabled]="accionEnCurso"
+  (closed)="cerrar()"
 >
+  @if (pagoEnCurso; as pago) {
+    <section aria-label="Paso de comprobante">
+      <button type="button" class="btn-secondary btn-small" [disabled]="accionEnCurso" (click)="volverACompras()">← Volver a mis compras</button>
+      <p>Paso 2 de 2 · Comprobante de pago</p>
+      <h3>{{ pago.reserva.producto }}</h3><p>Tienda: {{ pago.grupo.tienda }} · L {{ monedaCentavos(pago.reserva.precioCentavos) }}</p>
+      <p>Seleccioná la imagen y confirmá el envío. La tienda revisará el comprobante antes de marcar el pago como aprobado.</p>
+      @if (message) { <p role="status">{{ message }}</p> }
+      <mio-comprobantes-reserva [reservaId]="pago.reserva.reservaId" (actualizado)="comprobanteEnviado()" />
+    </section>
+  } @else {
   @if (open) {
     <mio-buyer-live-link [vendedorId]="vendedorId" (verified)="load()" />
   }
@@ -31,9 +41,7 @@
       <button type="button" class="btn-ghost btn-small" [disabled]="busy" (click)="load()">
         Actualizar
       </button>
-      <a class="btn-secondary btn-small" href="/cliente/perfil" (click)="navegarRuta($event, '/cliente/perfil')">
-        Subir comprobantes
-      </a>
+      <button type="button" class="btn-secondary btn-small" [disabled]="busy" (click)="irAComprobantes()">Subir comprobantes</button>
     </div>
   </div>
 
@@ -43,27 +51,6 @@
 
   @if (busy) {
     <p role="status" class="buyer-loading">Sincronizando tus compras verificadas…</p>
-  }
-
-  <!-- PASO DE CONFIRMACIÓN DE COTIZACIÓN (DESTACADO ARRIBA SIN DESPLAZAR) -->
-  @if (quote; as q) {
-    <section class="quote-card" aria-label="Confirmar selección de reservas">
-      <div class="quote-card__info">
-        <mio-status-badge tone="brand">Revisión lista</mio-status-badge>
-        <h3>Confirmar {{ q.lineas.length }} {{ q.lineas.length === 1 ? 'pieza reservada' : 'piezas reservadas' }}</h3>
-        <p>
-          Total verificado por MIO: <strong>L {{ monedaCentavos(q.totalCentavos) }}</strong> · Confirmar notifica tu intención de compra y pasa las piezas a <em>Pendientes de pago</em> sin ejecutar cobro automático.
-        </p>
-      </div>
-      <div class="quote-card__actions">
-        <button type="button" class="btn-primary btn-small" [disabled]="busy" (click)="confirm()">
-          Confirmar compra
-        </button>
-        <button type="button" class="btn-ghost btn-small" [disabled]="busy" (click)="quote = undefined">
-          Volver
-        </button>
-      </div>
-    </section>
   }
 
   <!-- PESTAÑAS CLARAS: RESERVAS ACTIVAS | PENDIENTES DE PAGO | MI BOLSA | HISTORIAL -->
@@ -128,16 +115,15 @@
     <div class="panel-inner">
       @if (totalActivasCount === 0 && !busy && !error) {
         <div class="buyer-empty">
-          <h4>No tienes reservas activas por confirmar</h4>
+          <h4>No tienes solicitudes pendientes de revisión</h4>
           <p>
-            Las reservas verificadas de tus transmisiones LIVE o apartados aceptados aparecerán aquí agrupadas por vendedor.
+            Las solicitudes esperan revisión de la tienda. Las reservas aceptadas aparecen en Pendientes de pago.
           </p>
         </div>
       }
 
       @for (g of gruposOrdenados; track g.vendedorId) {
-        @let activasTienda = reservasPorConfirmar(g);
-        @if (activasTienda.length > 0 || g.solicitudesPendientes.length > 0) {
+        @if (g.solicitudesPendientes.length > 0) {
           <section
             class="seller-group"
             [class.seller-group--current]="g.vendedorId === vendedorId"
@@ -154,9 +140,7 @@
                   </a>
                 }
               </div>
-              <span class="seller-group__subtotal">
-                Subtotal: <strong>L {{ monedaCentavos(subtotalCentavos(activasTienda)) }}</strong>
-              </span>
+
             </header>
 
             @for (r of g.solicitudesPendientes; track r.solicitudId) {
@@ -195,109 +179,19 @@
               </article>
             }
 
-            @for (r of activasTienda; track r.reservaId) {
-              @let fotoAct = obtenerFotoProducto(r.productoId);
-              <article class="buyer-item-row">
-                <label class="buyer-check-wrap" [attr.aria-label]="'Seleccionar ' + r.producto">
-                  <input
-                    type="checkbox"
-                    [(ngModel)]="selected[r.reservaId]"
-                    (ngModelChange)="selectChanged()"
-                    [disabled]="busy || !eligible(r)"
-                  />
-                </label>
-
-                @if (fotoAct) {
-                  <img
-                    class="buyer-item-thumb"
-                    [src]="fotoAct"
-                    [alt]="r.producto"
-                    loading="lazy"
-                    (error)="marcarFotoRota(r.productoId)"
-                  />
-                } @else {
-                  <div class="buyer-item-thumb buyer-item-thumb--code" aria-hidden="true">
-                    <span>{{ (r.codigo || 'PIEZA').slice(0, 5) }}</span>
-                  </div>
-                }
-
-                <div class="buyer-item-body">
-                  <div class="buyer-item-top">
-                    <strong>{{ r.producto }}</strong>
-                    <mio-status-badge [tone]="tonoEstado(r.etapa)">{{ etiqueta(r.etapa) }}</mio-status-badge>
-                  </div>
-                  <div class="buyer-item-meta">
-                    @if (r.codigo) { <span class="chip-codigo">{{ r.codigo }}</span> }
-                    <span>{{ r.cantidad }} pza.</span>
-                    @if (r.venceEn) {
-                      <span>· Vence <strong>{{ r.venceEn | date: 'dd/MM/yyyy, HH:mm' }}</strong></span>
-                    }
-                    @if (r.liveId) {
-                      <span>· Origen LIVE</span>
-                    }
-                    @if (r.esPrueba) {
-                      <span class="dev-pill">Ensayo DEV</span>
-                    }
-                  </div>
-                </div>
-
-                <div class="buyer-item-end">
-                  <strong class="buyer-item-price">L {{ monedaCentavos(r.precioCentavos) }}</strong>
-                  @if (cancellable(r)) {
-                    @if (confirmandoCancelarKey === r.reservaId) {
-                      <div class="confirm-inline">
-                        <span>¿Liberar pieza?</span>
-                        <button type="button" class="danger btn-small" [disabled]="busy" (click)="cancel(g, r)">Sí</button>
-                        <button type="button" class="btn-secondary btn-small" (click)="abortarCancelacionUi()">No</button>
-                      </div>
-                    } @else {
-                      <button
-                        type="button"
-                        class="btn-danger-ghost btn-small"
-                        [disabled]="busy"
-                        (click)="solicitarCancelacionUi(r.reservaId)"
-                      >
-                        Cancelar
-                      </button>
-                    }
-                  }
-                </div>
-              </article>
-            }
-
-            @if (activasTienda.length > 0) {
-              <footer class="seller-group__footer">
-                <button
-                  type="button"
-                  class="btn-ghost btn-small"
-                  [disabled]="busy"
-                  (click)="seleccionarElegiblesTienda(g)"
-                >
-                  Seleccionar todas ({{ activasTienda.length }})
-                </button>
-                <button
-                  type="button"
-                  class="btn-primary btn-small"
-                  [disabled]="busy || !ids(g).length"
-                  (click)="review(g)"
-                >
-                  Revisar selección ({{ ids(g).length }})
-                </button>
-              </footer>
-            }
           </section>
         }
       }
     </div>
   </div>
 
-  <!-- 2. PANEL: PENDIENTES DE PAGO (CONFIRMADAS POR COMPRADOR / EN COMPROBANTE) -->
+  <!-- 2. PANEL: PENDIENTES DE PAGO (ACEPTADAS POR LA TIENDA / EN COMPROBANTE) -->
   <div role="tabpanel" aria-labelledby="buyer-tab-por_pagar" [hidden]="activeTab !== 'por_pagar'">
     <div class="panel-inner">
       @if (totalPorPagarCount === 0 && !busy) {
         <div class="buyer-empty">
           <h4>Sin reservas pendientes de pago</h4>
-          <p>Cuando confirmes reservas activas aparecerán aquí con su total y acceso para enviar tu comprobante.</p>
+          <p>Cuando la tienda acepte tu reserva aparecerá aquí y podrás enviar el comprobante directamente.</p>
         </div>
       }
 
@@ -353,6 +247,7 @@
 
                 <div class="buyer-item-end">
                   <strong class="buyer-item-price">L {{ monedaCentavos(r.precioCentavos) }}</strong>
+                  @if (porPagar.length > 1) { <button type="button" class="btn-primary btn-small" [disabled]="busy" (click)="abrirComprobante(g, r)">{{ accionComprobante(r) }}</button> }
                   @if (cancellable(r)) {
                     @if (confirmandoCancelarKey === 'pay-' + r.reservaId) {
                       <div class="confirm-inline">
@@ -376,10 +271,10 @@
             }
 
             <footer class="seller-group__footer">
-              <span class="footer-note">Adjunta tu comprobante desde Mi perfil o coordina pago directo con la tienda.</span>
-              <a class="btn-primary btn-small" href="/cliente/perfil" (click)="navegarRuta($event, '/cliente/perfil')">
-                Enviar comprobante →
-              </a>
+              <span class="footer-note">Enviá el comprobante sin salir de esta ventana. La carga no confirma el pago.</span>
+              @if (porPagar.length === 1) {
+                <button type="button" class="btn-primary btn-small" [disabled]="busy" (click)="abrirComprobante(g, porPagar[0])">{{ accionComprobante(porPagar[0]) }}</button>
+              }
             </footer>
           </section>
         }
@@ -519,11 +414,5 @@
     </div>
   </div>
 
-  @if (canRepeat) {
-    <div class="repeat-bar">
-      <button type="button" class="btn-ghost btn-small" [disabled]="busy" (click)="repeat()">
-        Consultar resultado de la última confirmación
-      </button>
-    </div>
   }
 </mio-modal>

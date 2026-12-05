@@ -1,5 +1,5 @@
 import { TitleCasePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
@@ -15,6 +15,8 @@ import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { PaginationComponent, paginarLista } from '../../shared/ui/pagination/pagination';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
 import { CabinaEventos } from './cabina-eventos';
+import { BuscadorArticulos } from '../../shared/buscador-articulos/buscador-articulos';
+import { ProductoForm, productoVacio } from '../../shared/producto-form/producto-form';
 
 const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
 
@@ -31,6 +33,8 @@ export type FiltroPedidosLive = 'todos' | 'por-cobrar' | 'por-entregar';
     PaginationComponent,
     StatusBadgeComponent,
     CabinaEventos,
+    BuscadorArticulos,
+    ProductoForm,
   ],
   templateUrl: './live-activo.html',
   styleUrl: './live-activo.css',
@@ -38,7 +42,7 @@ export type FiltroPedidosLive = 'todos' | 'por-cobrar' | 'por-entregar';
 export class LiveActivo implements OnInit {
   liveActivo: any = null;
   clientes: any[] = [];
-  productos: any[] = [];
+  @ViewChild(BuscadorArticulos) buscador?: BuscadorArticulos;
   pedidos: any[] = [];
   pedidosDelLive: any[] = [];
   resumen: any = null;
@@ -62,6 +66,12 @@ export class LiveActivo implements OnInit {
   };
 
   productoSeleccionadoId = '';
+  articuloSeleccionado: any = null;
+  creandoArticulo = false;
+  guardandoArticulo = false;
+  errorArticulo = '';
+  nuevoArticulo = productoVacio();
+  private operacionArticulo = '';
   accionConfirmando: '' | 'finalizar' | 'cancelar' = '';
   filtroPedidosLive: FiltroPedidosLive = 'todos';
   paginaPedidosLive = 1;
@@ -171,7 +181,6 @@ export class LiveActivo implements OnInit {
 
   cargarDatos() {
     this.listarClientes();
-    this.listarProductos();
     this.listarPedidos();
     this.consultarResumen();
   }
@@ -191,19 +200,7 @@ export class LiveActivo implements OnInit {
   }
 
   listarProductos() {
-    this.productoService.listarProductos().subscribe({
-      next: (respuesta: any) => {
-        this.productos = respuesta.filter(
-          (producto: any) => producto.estado === 'activo'
-        );
-        this.detectorCambios.detectChanges();
-      },
-      error: (error) => {
-        console.error('Error al cargar productos', error);
-        this.error = error.error?.mensaje || 'Error al cargar productos';
-        this.detectorCambios.detectChanges();
-      },
-    });
+    if (this.buscador) this.buscador.buscar(this.buscador.texto, false);
   }
 
   listarPedidos() {
@@ -233,6 +230,7 @@ export class LiveActivo implements OnInit {
   }
 
   seleccionarProducto(producto: any) {
+    this.articuloSeleccionado = producto;
     if (!producto) {
       this.productoSeleccionadoId = '';
       this.pedido.producto = '';
@@ -247,20 +245,8 @@ export class LiveActivo implements OnInit {
     this.productoSeleccionadoId = producto._id;
   }
 
-  seleccionarProductoPorId() {
-    if (!this.productoSeleccionadoId) {
-      this.seleccionarProducto(null);
-      return;
-    }
-
-    const producto = this.productos.find(
-      (productoItem) => productoItem._id === this.productoSeleccionadoId
-    );
-
-    this.seleccionarProducto(producto);
-  }
-
   guardarPedido() {
+    if (this.cargando) return;
     this.mensaje = '';
     this.error = '';
 
@@ -274,17 +260,17 @@ export class LiveActivo implements OnInit {
       return;
     }
 
-    if (!this.pedido.producto) {
-      this.error = 'El producto es obligatorio';
+    if (!this.productoSeleccionadoId) {
+      this.error = 'Selecciona un artículo disponible';
       return;
     }
 
-    if (this.pedido.cantidad < 1) {
-      this.error = 'La cantidad debe ser mayor o igual a 1';
+    if (Number(this.pedido.cantidad) !== 1) {
+      this.error = 'Cada artículo es una pieza única: cantidad 1';
       return;
     }
 
-    if (this.pedido.precio < 0) {
+    if (!Number.isFinite(Number(this.pedido.precio)) || this.pedido.precio < 0) {
       this.error = 'El precio debe ser mayor o igual a 0';
       return;
     }
@@ -321,6 +307,8 @@ export class LiveActivo implements OnInit {
         this.clientes.push(clienteCreado);
         this.clientes = [...this.clientes];
         this.pedido.clienteId = clienteCreado._id;
+        // Si falla el pedido, reutilizar este cliente en el siguiente intento.
+        this.modoCliente = 'existente';
         this.crearPedidoFinal(true);
       },
       error: (error) => {
@@ -335,7 +323,7 @@ export class LiveActivo implements OnInit {
   crearPedidoFinal(clienteRapidoCreado = false) {
     const payload = {
       ...this.pedido,
-      cantidad: this.productoSeleccionadoId ? 1 : Number(this.pedido.cantidad || 1),
+      cantidad: Number(this.pedido.cantidad),
       productoId: this.productoSeleccionadoId || undefined,
     };
 
@@ -346,12 +334,6 @@ export class LiveActivo implements OnInit {
         this.pedidos.unshift(pedidoCreado);
         this.pedidos = [...this.pedidos];
         this.filtrarPedidosDelLive();
-
-        if (productoId) {
-          this.productos = this.productos.filter(
-            (producto) => producto._id !== productoId
-          );
-        }
 
         this.limpiarFormularioPedido();
         this.limpiarClienteRapido();
@@ -371,25 +353,6 @@ export class LiveActivo implements OnInit {
           : error.error?.mensaje || 'Error al crear pedido';
         this.cargando = false;
         this.listarProductos();
-        this.detectorCambios.detectChanges();
-      },
-    });
-  }
-
-  apartarProductoSeleccionado(productoId: string) {
-    this.productoService.cambiarEstado(productoId, 'apartado').subscribe({
-      next: () => {
-        this.productos = this.productos.filter(
-          (producto) => producto._id !== productoId
-        );
-        this.mensaje = 'Pedido agregado al Live correctamente. Producto apartado.';
-        this.detectorCambios.detectChanges();
-      },
-      error: (error) => {
-        console.error('Error al apartar producto', error);
-        this.error =
-          error.error?.mensaje ||
-          'Pedido creado, pero no se pudo marcar el producto como apartado.';
         this.detectorCambios.detectChanges();
       },
     });
@@ -791,6 +754,46 @@ export class LiveActivo implements OnInit {
       observaciones: '',
     };
     this.productoSeleccionadoId = '';
+    this.articuloSeleccionado = null;
+  }
+
+  abrirNuevoArticulo() {
+    this.operacionArticulo = crypto.randomUUID();
+    this.nuevoArticulo = productoVacio();
+    this.errorArticulo = '';
+    this.creandoArticulo = true;
+  }
+
+  cerrarNuevoArticulo() {
+    if (!this.guardandoArticulo) this.creandoArticulo = false;
+  }
+
+  guardarNuevoArticulo() {
+    if (this.guardandoArticulo) return;
+    this.errorArticulo = '';
+    if (!this.nuevoArticulo.nombre.trim() || !Number.isFinite(Number(this.nuevoArticulo.precio)) || this.nuevoArticulo.precio < 0) {
+      this.errorArticulo = 'Ingresa nombre y precio válido';
+      return;
+    }
+    this.guardandoArticulo = true;
+    this.productoService.crearProducto({ ...this.nuevoArticulo }, this.operacionArticulo).subscribe({
+      next: (articulo: any) => {
+        this.guardandoArticulo = false;
+        this.creandoArticulo = false;
+        if (articulo.estado === 'activo') {
+          this.seleccionarProducto(articulo);
+          this.mensaje = 'Artículo guardado y seleccionado';
+        } else {
+          this.mensaje = 'Artículo guardado en catálogo. Actívalo para poder seleccionarlo.';
+        }
+        this.detectorCambios.detectChanges();
+      },
+      error: error => {
+        this.guardandoArticulo = false;
+        this.errorArticulo = error.error?.mensaje || 'No se pudo guardar el artículo';
+        this.detectorCambios.detectChanges();
+      },
+    });
   }
 
   limpiarFormulario() {

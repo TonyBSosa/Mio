@@ -25,7 +25,9 @@ const formatearPerfil = (perfil, vendedor) => {
     facebook: perfil?.facebook || "",
     instagram: perfil?.instagram || "",
     tiktok: perfil?.tiktok || "",
-    whatsapp: perfil?.whatsapp || "",
+    whatsapp: perfil?.mostrarWhatsApp === false ? "" : perfil?.whatsapp || "",
+    mostrarPrecios: perfil?.mostrarPrecios !== false,
+    mostrarWhatsApp: perfil?.mostrarWhatsApp !== false,
     enlaceLive: perfil?.enlaceLive || "",
     modalidadesEntrega: normalizarModalidadesEntrega(perfil?.modalidadesEntrega)
   };
@@ -71,7 +73,10 @@ const obtenerCatalogo = async (vendedorId) => {
     await catalogoPublicoRepository.listarLivesPublicosPorVendedor(vendedorId);
   const policy = require('../live/catalogPolicy');
   const context = await policy.current(vendedorId);
-  let publicados = productos.map(p => ({ ...formatearProducto(p), disponible: true, disponibilidad: 'disponible', cantidad: 1, permiteSolicitud: true }));
+  let publicados = productos.map(p => {
+    const disponible = p.disponible !== undefined ? p.disponible : p.estado === 'activo';
+    return { ...formatearProducto(p), disponible, disponibilidad: p.disponibilidad || (disponible ? 'disponible' : 'reservada'), cantidad: 1, permiteSolicitud: disponible };
+  });
   let operacionLive = null;
   if (context?.cabina) {
     const c = context.cabina;
@@ -95,6 +100,10 @@ const obtenerCatalogo = async (vendedorId) => {
     throw crearError(404, "Catalogo no encontrado");
   }
 
+  if (perfil?.mostrarPrecios === false) {
+    publicados = publicados.map(({ precio, ...producto }) => producto);
+    if (operacionLive?.destacado) { const { precio, ...destacado } = operacionLive.destacado; operacionLive.destacado = destacado; }
+  }
   return {
     urlCanonica: (() => { try { const u = new URL(process.env.APP_URL); return ['https:', 'http:'].includes(u.protocol) ? new URL(`/catalogo/${vendedorId}`, u.origin).href : null; } catch { return null; } })(),
     perfil: formatearPerfil(perfil, vendedor),

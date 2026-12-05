@@ -30,6 +30,7 @@ router.post('/reset-password', restablecerPassword);
 router.post("/register", registrar);
 router.post("/login", login);
 router.get("/me", protegerRuta, obtenerPerfil);
+router.patch('/me/telefono', protegerRuta, require('../middlewares/verificacionMiddleware').sensible, require('../controllers/authController').guardarTelefono);
 router.get('/role-policy', (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({ enabled: require('../config/accountPolicy').roleSwitchingEnabled() });

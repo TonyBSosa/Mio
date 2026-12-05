@@ -32,6 +32,8 @@ const validarId = id => {
 const crear = async (datos, usuario) => {
   if (usuario.rol !== 'cliente') throw error(403, 'Solo los compradores pueden solicitar apartados.');
   if (commerce.requested()) { await commerce.ready(); await commerce.localBuyer(usuario._id); }
+  if (datos?.compartirTelefono !== undefined && typeof datos.compartirTelefono !== 'boolean') throw error(400, 'La autorización de teléfono debe ser un booleano.');
+  if (datos?.compartirTelefono === true && !/^\+[1-9][0-9]{7,14}$/.test(usuario.telefono || '')) throw error(400, 'Guardá un teléfono válido en tu perfil antes de compartirlo.');
   const productoId = datos?.productoId;
   validarId(productoId);
   await expiracion.procesar({ productoId });
@@ -52,6 +54,7 @@ const crear = async (datos, usuario) => {
       vendedorId: producto.vendedorId,
       productoId: producto._id,
       compradorNombre: usuario.nombre,
+      ...(datos.compartirTelefono === true ? { compradorTelefono: usuario.telefono, telefonoCompartidoEn: reloj.ahora() } : {}),
       productoNombre: producto.nombre,
       productoCodigo: producto.codigo || '',
       tiendaNombre: perfil?.nombrePublico || vendedor.nombre,

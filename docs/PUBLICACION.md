@@ -1,5 +1,88 @@
 # Publicar MIO: desarrollo local y produccion
 
+## Beta vigente — servicios existentes, pendiente de publicación autorizada (05/12/2026)
+
+Esta sección sustituye las instrucciones históricas inferiores para la nueva versión. No usar main, crear servicios, resetear bases ni desplegar al configurar estas variables. Candidato único preparado localmente sobre develop 54041ac: mejoras comerciales de mio-saneamiento, ADM-01 con Antigravity y TK-01. No se modificó el worktree de origen. CI del candidato pendiente hasta autorizar su publicación; CI anterior de develop aprobada. No se disparó ningún despliegue.
+
+Servicios que se reutilizan:
+
+- Web: https://mio-web.onrender.com, raíz frontend, build `npm ci && npm run build:deploy`, publicación `dist/mio/browser`, rewrite `/*` → `/index.html`.
+- API: https://mio-api-ahq2.onrender.com, raíz backend, build `npm ci`, start `npm start`, Node 24, health `/`, PORT suministrado por Render.
+- Una sola instancia/proceso API. No hay ngrok ni gateway 3009 en Render. El OAuth comparte el puerto público de la API.
+
+**Antes de cualquier push o cambio de Environment**, desactivar Auto-Deploy en ambos servicios existentes y confirmar su rama configurada. Guardar privadamente la configuración anterior para reversión, sin imprimirla. Los cambios de variables en Render pueden iniciar un despliegue al guardarse: preparar los valores y aplicarlos solo cuando se autorice la publicación. No subir ni cambiar main; posteriormente usar develop y el mismo SHA candidato para ambos servicios mediante despliegue manual.
+
+### Variables definitivas
+
+Solo backend; valores privados indicados entre corchetes se introducen en Environment, nunca en Git/Angular/chat:
+
+```dotenv
+NODE_ENV=production
+MIO_BETA_PROFILE=render-sandbox
+MIO_BETA_DB_HOST=[HOST_APROBADO.mongodb.net]
+MONGO_URI=[URI_PRIVADA.mongodb.net/mio_prod_v2?retryWrites=true&w=majority]
+JWT_SECRET=[SECRETO_NUEVO_ESTABLE_EXCLUSIVO_MINIMO_48_CARACTERES_SIN_ESPACIOS]
+APP_URL=https://mio-web.onrender.com
+CORS_ORIGINS=https://mio-web.onrender.com
+TRUST_PROXY_HOPS=1
+COMMERCE_ENABLED=false
+ACCOUNT_ROLE_SWITCHING_ENABLED=false
+RESERVAS_PRUEBA_HABILITADAS=false
+LIVE_CAPTURE_MODE=off
+LIVE_PURCHASE_DETECTION_ENABLED=false
+BUYER_TIKTOK_LOGIN_ENABLED=false
+BUYER_LINKING_MODE=off
+BUYER_CART_ENABLED=false
+LIVE_CATALOG_POLICY_ENABLED=false
+EMAIL_PROVIDER=brevo
+BREVO_API_KEY=[CLAVE_PRIVADA_EXISTENTE]
+MAIL_FROM=[REMITENTE_VERIFICADO_EXISTENTE]
+BREVO_CLICK_TRACKING_DISABLED=true
+RECOVERY_TOKEN_TTL_MINUTES=30
+EMAIL_VERIFICATION_TTL_HOURS=24
+EMAIL_VERIFICATION_LEGACY_MODE=off
+SUPABASE_URL=[URL_HTTPS_DEL_PROYECTO_EXISTENTE.supabase.co]
+SUPABASE_SERVICE_ROLE_KEY=[CLAVE_PRIVADA_SOLO_SERVIDOR]
+SUPABASE_COMPROBANTES_BUCKET=comprobantes-v2
+TIKTOK_SANDBOX_LOGIN_ENABLED=true
+TIKTOK_SANDBOX_CONFIRMED=true
+TIKTOK_TARGET_USER_CONFIRMED=true
+TIKTOK_CLIENT_KEY=[CLIENT_KEY_DEL_SANDBOX_EXISTENTE]
+TIKTOK_CLIENT_SECRET=[SECRET_DEL_MISMO_SANDBOX]
+TIKTOK_DEVELOPER_NAMESPACE=[NAMESPACE_ESTABLE_EXISTENTE_DE_LA_POC]
+TIKTOK_REDIRECT_URI=https://mio-api-ahq2.onrender.com/auth/tiktok/callback
+MIO_OAUTH_UNTIL=[EPOCH_EN_MILISEGUNDOS_HASTA_8_HORAS]
+```
+
+La URI debe ser mongodb+srv con usuario dedicado limitado a mio_prod_v2; nombre de base y host deben coincidir. No reutilizar por error la URI anterior. El perfil beta rechaza comercio true, multirrol/experimentos activos, otro host/base/origen o callback. No establecer MIO_DEV_PROFILE/MIO_STAGING_PROFILE ni copiar archivos .local a Render. SMTP_* no es necesario con Brevo. TRUST_PROXY_HOPS=1 corresponde al proxy previsto; acreditar la topología e IP efectiva, sin usar true indiscriminado.
+
+Frontend, única variable de build:
+
+```dotenv
+PUBLIC_API_URL=https://mio-api-ahq2.onrender.com/api
+```
+
+La vigencia mantiene la guarda temporal del Sandbox. Generar el valor público de MIO_OAUTH_UNTIL justo antes de la prueba con `[DateTimeOffset]::UtcNow.AddHours(8).ToUnixTimeMilliseconds()` en PowerShell. No guardar ese número de ejemplo en documentación como fecha permanente. Al vencer, el botón y las operaciones OAuth quedan deshabilitados; ADM-01/login local siguen funcionando incluso si se reinicia la API. Renovar la fecha y reiniciar manualmente solo con autorización. Para apagar OAuth, TIKTOK_SANDBOX_LOGIN_ENABLED=false y reiniciar; no elimina usuarios/vínculos. Mantener buyer login experimental false siempre.
+
+### Preparación manual estrictamente necesaria
+
+1. **Atlas:** conservar intacta la base anterior. Crear/confirmar que mio_prod_v2 está vacía, con usuario propio y acceso de red para los rangos de salida del servicio Render existente. Si contiene documentos, detenerse: no vaciarla ni sustituirla. Reutilizar `backend/src/scripts/inicializarMongo.js` desde una sesión aislada con solo NODE_ENV=test, COMMERCE_ENABLED=false, MIO_DB_INIT_DATABASE=mio_prod_v2, MIO_DB_INIT_HOST=[host] y MIO_DB_INIT_URI=[URI privada de esa base]. No heredar MONGO_URI/JWT_SECRET ni variables de proveedores, pues el inicializador las rechaza. Ejecutar `node backend/src/scripts/inicializarMongo.js --initialize mio_prod_v2`. Exigir status PASSED y cleanup DELETED. Crea los 21 modelos/índices consolidados y prueba commit/rollback; no importa datos anteriores. No usar seed/reset/dropDatabase. No se ejecutó contra Atlas en esta tarea.
+2. **Supabase:** en el proyecto existente crear únicamente el bucket `comprobantes-v2`, **privado**. No mover, limpiar ni cambiar el bucket anterior. La API ya comprueba privacidad antes de operar y usa URLs firmadas. No crear proyecto ni configurar Supabase Auth para TikTok.
+3. **Brevo:** reutilizar la clave/remitente y los enlaces directos ya validados. BREVO_CLICK_TRACKING_DISABLED es una confirmación operativa, no cambia la cuenta Brevo. No tratar una aceptación HTTP como entrega ni reenviar automáticamente resultados administrativos ambiguos.
+4. **TikTok:** en el Sandbox existente, Login Kit Web, scope user.info.basic, registrar exactamente `https://mio-api-ahq2.onrender.com/auth/tiktok/callback` (sin /api, query, fragmento o barra final). Añadir solo los Target Users autorizados y Apply changes; conservar la client key y namespace. No activar versión producción ni permisos LIVE. No se precisa ngrok.
+5. **Publicación, únicamente después de autorización:** aplicar las variables anteriores, publicar el candidato de develop, comprobar CI de ese SHA y desplegar manualmente el mismo SHA en API y Web. No iniciar servicios web contra una base sin índices: el backend acredita transacciones e índices en lectura antes de escuchar. La base anterior queda almacenada, pero estas URLs pasan a usar mio_prod_v2. Preparar un administrador autorizado usando el createAdmin existente con las credenciales temporales ADMIN_NOMBRE/ADMIN_EMAIL/ADMIN_PASSWORD y MONGO_URI exclusivamente de mio_prod_v2; verificar su correo y retirar las variables administrativas después. No asignar admin mediante registro/CRUD. No hay administrador automático en una base vacía.
+6. **Prueba prioritaria:** comprobar `/api/auth/tiktok/status` en la API y abrir `https://mio-web.onrender.com/login`. Aceptar términos, permitir popup y autorizar un Target User. Comprobar el nombre autorizado y `_id` en la respuesta propia `/api/auth/me`, cerrar sesión y repetir con el mismo sujeto: mismo `_id`, nueva sesión, sin duplicados. Un usuario ajeno al Sandbox o una autorización denegada no debe crear cuenta/sesión. No copiar tokens ni códigos OAuth a capturas/chat. Con un segundo Target User aún no registrado, probar vínculo desde `/cliente/tiktok` usando comprador local verificado, contraseña y consentimiento; después entrar por TikTok al mismo comprador. No vincular un sujeto previamente registrado a otra cuenta.
+
+El comprador externo nuevo no recibe permisos comerciales adicionales. Vendedores y compradores siguen separados. COMMERCE_ENABLED=false conserva deshabilitadas confirmaciones/comprobantes y operaciones del comercio ampliado fuera de pruebas controladas. Su código se integra, pero no se habilita públicamente ni se amplía la elegibilidad de authenticationMode=external. El comercio original conserva sus permisos existentes; este flag no es un cierre general del sitio ni sustituye autorización.
+
+Pendientes antes de habilitar comercio público: seguridad/mantenimiento documentados en docs/seguridad.md y los bloqueos comerciales existentes; aislamiento de comprobantes entre compradores contra API real; pruebas manuales restantes y correos ADM. Las pruebas automatizadas con Mongo sintético no acreditan OAuth/Brevo/Supabase reales. Render puede reiniciar la API; state OAuth y colas de correo son de memoria: reiniciar login si se corta el flujo, sin duplicar cuentas ni reenviar automáticamente correos ambiguos.
+
+### Validación del candidato
+
+Pruebas afectadas de configuración/proxy/OAuth/guardas, TK-01 y ADM con réplicas desechables; inicializador real local actualizado a 21 modelos por deseos; suites dirigidas de búsqueda, inventario/deseos y comercio. 106 Angular en 15 archivos y build:deploy aprobado con la URL pública real; 12 avisos de tamaño (uno inicial y 11 CSS), sin errores. Sin regresión completa, dependencias nuevas, proveedores reales o despliegue. CI remoto del candidato pendiente de autorización de publicación; la última CI de develop es la de 54041ac, aprobada. Consumo real: N/D.
+
+## Instrucciones históricas (no aplicar a esta beta)
+
 Preparacion local realizada; no se han creado servicios, publicado codigo ni migrado datos.
 
 ## 1. Cuentas y repositorio

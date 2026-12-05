@@ -109,6 +109,12 @@ const guardarMiPerfil = (vendedorId, data = {}) => {
     activo: true
   };
 
+  for (const campo of ['mostrarPrecios', 'mostrarWhatsApp']) {
+    if (data[campo] !== undefined) {
+      if (typeof data[campo] !== 'boolean') throw Object.assign(new Error('Preferencia de vitrina invalida'), { status: 400, mensaje: 'Preferencia de vitrina invalida' });
+      actualizacion[campo] = data[campo];
+    }
+  }
   if (modalidadesEntrega !== undefined) {
     actualizacion.modalidadesEntrega = normalizarModalidadesEntrega(modalidadesEntrega);
   }

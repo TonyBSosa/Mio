@@ -81,10 +81,14 @@ async function run(name, args, cwd, env) {
 (async () => {
   const config = load(),
     env = childEnv(config);
+  env.MIO_INIT_TEST_MONGOD = mongoBinary;
+  env.NG_BUILD_MAX_WORKERS = "2";
   delete env.MONGO_URI;
   const back = path.join(root, "backend"),
     front = path.join(root, "frontend");
   const direct = [
+    "producto-busqueda.test.js",
+    "vitrina-deseos-mongo.test.js",
     "comercio-mongo.test.js",
     "vitrina-mongo.test.js",
     "cabina-mongo.test.js",
@@ -102,6 +106,7 @@ async function run(name, args, cwd, env) {
     "verificacion-mongo.test.js",
   ];
   const wrappers = [
+    "tk01-mongo.test.js",
     "mongo-init.test.js",
     "admin-account.test.js",
     "identidad-global-mongo.test.js",
@@ -127,7 +132,7 @@ async function run(name, args, cwd, env) {
     back,
     env,
   );
-  for (const port of [27182, 27184, 27197, 27196, 27191, 27195, 27198]) await free(port);
+  for (const port of [27182, 27184, 27197, 27196, 27191, 27195, 27198, 27199]) await free(port);
   // Wrappers originales: verifican sus dbpaths, levantan instancias propias y
   // ejecutan los cuatro archivos transaccionales con skipped 0.
   await run(
@@ -144,6 +149,7 @@ async function run(name, args, cwd, env) {
       ...env,
       MIO_IDENTITY_MONGOD: mongoBinary,
       MIO_ADM_MONGOD: mongoBinary,
+      MIO_TK01_MONGOD: mongoBinary,
       MIO_INIT_TEST_MONGOD: mongoBinary,
       MIO_RESERVAS_MONGOD: mongoBinary,
       MIO_CONCURRENCIA_MONGOD: mongoBinary,

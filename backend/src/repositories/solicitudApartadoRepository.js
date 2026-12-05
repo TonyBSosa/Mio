@@ -29,8 +29,8 @@ module.exports = {
     if (!session) { await asegurarIndices(); return Solicitud.create(datos); }
     return (await Solicitud.create([datos], { session }))[0];
   },
-  listar: filtro => Solicitud.find(filtro).sort({ createdAt: -1 }).lean(),
-  buscarPropia: filtro => Solicitud.findOne(filtro).lean(),
+  listar: filtro => Solicitud.find(filtro).select('+compradorTelefono').sort({ createdAt: -1 }).lean(),
+  buscarPropia: filtro => Solicitud.findOne(filtro).select('+compradorTelefono').lean(),
   buscarPedidosPorIds: ids => mongoose.connection.readyState === 1 && Array.isArray(ids) && ids.length
     ? Pedido.find({ _id: { $in: ids }, canceladoEn: null }).select('_id estadoEntrega planEntrega').lean()
     : [],

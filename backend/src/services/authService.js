@@ -83,4 +83,14 @@ const restablecerPassword = async datos => {
   catch { console.error('recuperacion_limpieza_pendiente'); } // Ya inválido; no convertir éxito en fallo.
   return { mensaje: 'Contraseña actualizada. Inicia sesion de nuevo.' };
 };
-module.exports = { registrar, login, logout, solicitarRecuperacion, restablecerPassword };
+const guardarTelefono = async (datos, usuario) => {
+  if (!usuario?._id || !['cliente', 'vendedor'].includes(usuario.rol)) throw fallo(403, 'No tenés acceso a esta configuración.');
+  if (!datos || Object.keys(datos).length !== 1 || !Object.hasOwn(datos, 'telefono') || typeof datos.telefono !== 'string') throw fallo(400, 'Enviá únicamente el teléfono.');
+  const valor = datos.telefono.trim();
+  if (valor && (!/^\+[1-9][0-9 ()-]{6,24}$/.test(valor) || !/^\+[1-9][0-9]{7,14}$/.test(valor.replace(/[ ()-]/g, '')))) throw fallo(400, 'Ingresá un teléfono con código de país, por ejemplo +504 9999 9999.');
+  const telefono = valor.replace(/[ ()-]/g, '');
+  const actualizado = await require('../repositories/userRepository').actualizarPorId(usuario._id, { telefono });
+  if (!actualizado) throw fallo(404, 'Cuenta no disponible.');
+  return { telefono: actualizado.telefono || '' };
+};
+module.exports = { guardarTelefono, registrar, login, logout, solicitarRecuperacion, restablecerPassword };

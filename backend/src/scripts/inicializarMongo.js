@@ -126,4 +126,4 @@ async function run({ args, open = connect, loadModels = models } = {}) {
 if (require.main === module) run().then(result => {
   console.log(JSON.stringify(result)); if (result.status !== 'PASSED') process.exitCode = 1;
 }).catch(() => { console.error('mongo_init: ERROR_INTERNO'); process.exitCode = 1; });
-module.exports = { configuration, run, models };
+module.exports = { configuration, run, models, verifyIndexes };

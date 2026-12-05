@@ -94,7 +94,7 @@
               <span>Confirmada: {{ solicitud.confirmadoEn | date:'dd/MM/yyyy, HH:mm' }}</span>
             }
             @if (solicitud.venceEn) {
-              <span>Vencimiento comercial: <strong>{{ solicitud.venceEn | date:'dd/MM/yyyy, HH:mm' }}</strong></span>
+              <span>@if (solicitud.plazoReservaDias) { Plazo: {{ solicitud.plazoReservaDias }} días desde la confirmación de la tienda. } Vencimiento comercial: <strong>{{ solicitud.venceEn | date:'dd/MM/yyyy, HH:mm' }}</strong></span>
             }
             @if (solicitud.reclamableHasta && solicitud.estado === 'confirmada') {
               <span>Recuperación automática hasta: {{ solicitud.reclamableHasta | date:'dd/MM/yyyy, HH:mm' }} (no libera stock)</span>

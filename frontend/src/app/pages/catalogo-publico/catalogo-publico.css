@@ -88,3 +88,6 @@
   .quick-search-input { flex: 1 1 100%; inline-size: 100% !important; }
   .card-cta-group { grid-template-columns: 1fr; }
 }
+
+.producto-price-row { flex-wrap: wrap; }
+.producto-precio { white-space: nowrap; flex-shrink: 0; }

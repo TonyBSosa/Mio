@@ -5,6 +5,12 @@
     "node": ">=24"
   },
   "scripts": {
+    "staging:start": "node backend/src/scripts/iniciarStaging.js --start-staging",
+    "staging:web": "npm --prefix frontend start -- --host 127.0.0.1 --port 4200 --ssl",
+    "staging:oauth:prepare": "node scripts/staging/oauth.cjs prepare",
+    "staging:oauth:status": "node scripts/staging/oauth.cjs status",
+    "staging:oauth:tunnel": "node scripts/staging/oauth.cjs tunnel",
+    "staging:oauth:off": "node scripts/staging/oauth.cjs off",
     "dev:admin:prepare": "node scripts/dev/prepare-admin.cjs",
     "dev:mailbox": "node scripts/dev/open-mailbox.cjs",
     "dev:smoke:mailbox": "node scripts/dev/smoke-mailbox.cjs",

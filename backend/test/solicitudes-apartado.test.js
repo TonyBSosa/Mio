@@ -56,8 +56,11 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
   for (const id of [vendedor, admin]) assert.equal((await request(id, 'POST', { productoId })).status, 403);
   assert.equal((await request(comprador, 'POST', { productoId: { $ne: null } })).status, 400);
   assert.equal((await request(comprador, 'POST', {})).status, 400);
+  assert.equal((await request(comprador, 'POST', { productoId, compartirTelefono: true })).status, 400);
+  assert.equal((await request(comprador, 'POST', { productoId, compartirTelefono: 'true' })).status, 400);
+  usuarios[comprador].telefono = '+50499998888';
   const respuestas = await Promise.all([1, 2].map(() => request(comprador, 'POST', {
-    productoId, compradorId: otroComprador, vendedorId: otroVendedor, estado: 'pagado', precio: 1,
+    productoId, compartirTelefono: true, compradorTelefono: '+50411112222', compradorId: otroComprador, vendedorId: otroVendedor, estado: 'pagado', precio: 1,
   })));
   assert.deepEqual(respuestas.map(r => r.status).sort(), [201, 409]);
   const creada = await respuestas.find(r => r.status === 201).json();
@@ -65,6 +68,8 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
   assert.equal(creada.vendedorId, vendedor);
   assert.equal(creada.estado, 'pendiente');
   assert.equal(creada.precio, undefined);
+  assert.equal(creada.compradorTelefono, '+50499998888');
+  assert.ok(creada.telefonoCompartidoEn);
   assert.equal(creada.productoNombre, 'Blusa');
   assert.equal(creada.tiendaNombre, 'Mi tienda');
   assert.ok(creada.createdAt);
@@ -78,6 +83,11 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
   assert.equal((await request(admin)).status, 403);
   assert.equal((await request(vendedor, 'PATCH', { estado: 'confirmado' }, '/' + solicitudId)).status, 404);
 
+  registros.length = 0;
+  const sinConsentimiento = await request(comprador, 'POST', { productoId, compradorTelefono: '+50411112222' });
+  assert.equal(sinConsentimiento.status, 201);
+  assert.equal((await sinConsentimiento.json()).compradorTelefono, undefined);
+  assert.equal(registros[0].telefonoCompartidoEn, undefined);
   for (const estado of ['inactivo', 'apartado']) {
     producto.estado = estado;
     assert.equal((await request(otroComprador, 'POST', { productoId })).status, 409);

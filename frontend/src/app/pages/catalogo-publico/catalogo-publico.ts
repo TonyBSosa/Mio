@@ -1,3 +1,5 @@
+import { DeseosService } from '../../services/deseos.service';
+import { Subscription, Observable, of, switchMap } from 'rxjs';
 import { TikTokLogin } from '../../shared/tiktok-login/tiktok-login';
 import {
   ChangeDetectorRef,
@@ -29,6 +31,16 @@ import { formatearMontoEsHn } from '../../shared/utils/formato-comercial';
   styleUrl: './catalogo-publico.css',
 })
 export class CatalogoPublico implements OnInit {
+  private deseosApi = inject(DeseosService);
+  deseos = new Set<string>();
+  soloDeseos = false;
+  get compradorAutenticado() { return this.auth.estaAutenticado() && this.auth.getRol() === 'cliente'; }
+  alternarVistaDeseos() { this.soloDeseos = !this.soloDeseos; this.filtrarProductos(); }
+  cargandoDeseos = false;
+  guardandoDeseos: Record<string, boolean> = {};
+  errorDeseos = '';
+  private contextoDeseos = '';
+  private versionDeseos = 0;
   private readonly destroyRef = inject(DestroyRef);
   perfil: any = null;
   productos: any[] = [];
@@ -41,7 +53,7 @@ export class CatalogoPublico implements OnInit {
   filtroCategoria = '';
   filtroPrecioMaximo: any = '';
   mostrarApartados = true;
-  mostrarVendidos = true;
+  mostrarVendidos = false;
   filtrosAbiertos = false;
   private readonly toast = inject(ToastService);
   private _mensaje = '';
@@ -62,6 +74,11 @@ export class CatalogoPublico implements OnInit {
   guardandoSolicitud = false;
   errorSolicitud = '';
   solicitudesEnviadas = new Set<string>();
+  cargandoSolicitudes = false;
+  errorEstadoSolicitudes = '';
+  private contextoSolicitudes = '';
+  private versionSolicitudes = 0;
+  private consultaSolicitudes?: Subscription;
   fotoLocalError = false;
   operacionLive: any = null;
   urlCanonica = '';
@@ -125,18 +142,21 @@ export class CatalogoPublico implements OnInit {
     this.refreshing = true;
     if (!silencioso) this.cargando = true;
 
+    this.cargarDeseos();
+    this.cargarSolicitudesPropias();
     const sellerAtStart = this.vendedorId;
     this.catalogoPublicoService.obtenerCatalogo(this.vendedorId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (respuesta: any) => {
         if (sellerAtStart !== this.vendedorId) return;
         this.perfil = respuesta.perfil;
+        if(this.perfil?.mostrarPrecios === false) this.filtroPrecioMaximo = '';
         this.productos = respuesta.productos || [];
         const regreso = this.route.snapshot.queryParamMap.get('producto');
         this.operacionLive = respuesta.operacionLive || null;
         this.urlCanonica = respuesta.urlCanonica || '';
         this.qrUrl = `${environment.apiUrl}/public/catalogo/${this.vendedorId}/qr`;
         const productoRegreso = !this.regresoProcesado && this.productos.find(p => p._id === regreso && p.estado === 'activo' && p.permiteSolicitud !== false);
-        if (productoRegreso && this.auth.getRol() === 'cliente') this.productoSolicitud = productoRegreso;
+        if (productoRegreso && this.auth.getRol() === 'cliente' && !this.solicitudesEnviadas.has(productoRegreso._id)) this.prepararContacto(productoRegreso);
         this.fotosConError.clear();
         this.actualizarCategorias();
         this.filtrarProductos();
@@ -164,6 +184,71 @@ export class CatalogoPublico implements OnInit {
         this.refreshing = false;
         // Una respuesta fallida no permite seguir mostrando un catálogo posiblemente restringido.
         if (silencioso) { this.productos = []; this.productosFiltrados = []; this.operacionLive = null; }
+        this.detectorCambios.detectChanges();
+      },
+    });
+  }
+
+  cargarDeseos(reintentar = false) {
+    const usuario = this.auth.estaAutenticado() && this.auth.getRol() === 'cliente' ? String(this.auth.getUsuario()?._id || this.auth.getUsuario()?.id || '') : '';
+    const contexto = usuario ? this.vendedorId + ':' + usuario : '';
+    if (!reintentar && contexto === this.contextoDeseos) return;
+    if (this.cargandoDeseos && contexto === this.contextoDeseos) return;
+    this.contextoDeseos = contexto;
+    this.deseos.clear(); this.errorDeseos = '';
+    const version = ++this.versionDeseos;
+    this.cargandoDeseos = !!contexto;
+    if (!contexto) return;
+    this.deseosApi.listar(this.vendedorId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: r => { if(version !== this.versionDeseos) return; this.deseos = new Set(r.productoIds); this.cargandoDeseos = false; this.filtrarProductos(); this.detectorCambios.detectChanges(); },
+      error: () => { if(version !== this.versionDeseos) return; this.errorDeseos='No pudimos cargar tu lista de deseos.'; this.cargandoDeseos=false; this.detectorCambios.detectChanges(); },
+    });
+  }
+
+  alternarDeseo(producto: any) {
+    if(!this.auth.estaAutenticado()) { this.router.navigate(['/login'],{queryParams:{volver:'/catalogo/'+this.vendedorId+'?deseo='+producto._id}}); return; }
+    if(this.auth.getRol()!=='cliente') { this.errorDeseos='La lista de deseos requiere una cuenta de comprador.'; return; }
+    if(this.cargandoDeseos || this.errorDeseos || this.guardandoDeseos[producto._id]) return;
+    const contexto=this.contextoDeseos;
+    this.guardandoDeseos[producto._id]=true;
+    const accion=this.deseos.has(producto._id)?this.deseosApi.quitar(producto._id):this.deseosApi.guardar(producto._id);
+    accion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next:r=>{this.guardandoDeseos[producto._id]=false;if(contexto!==this.contextoDeseos)return;if(r.guardado)this.deseos.add(producto._id);else this.deseos.delete(producto._id);this.filtrarProductos();this.detectorCambios.detectChanges();},
+      error:()=>{this.guardandoDeseos[producto._id]=false;this.errorDeseos='No se pudo actualizar tu lista de deseos.';this.detectorCambios.detectChanges();}
+    });
+  }
+
+  cargarSolicitudesPropias() {
+    const comprador = this.auth.estaAutenticado() && this.auth.getRol() === 'cliente'
+      ? String(this.auth.getUsuario()?._id || this.auth.getUsuario()?.id || '') : '';
+    const contexto = comprador ? this.vendedorId + ':' + comprador : '';
+    if (this.cargandoSolicitudes && contexto === this.contextoSolicitudes) return;
+    this.consultaSolicitudes?.unsubscribe();
+    const version = ++this.versionSolicitudes;
+    if (contexto !== this.contextoSolicitudes) this.solicitudesEnviadas.clear();
+    this.contextoSolicitudes = contexto;
+    this.errorEstadoSolicitudes = '';
+    this.cargandoSolicitudes = !!contexto;
+    if (!contexto) return;
+    const vendedor = this.vendedorId;
+    const vigente = () => this.auth.estaAutenticado() && version === this.versionSolicitudes && vendedor === this.vendedorId &&
+      this.auth.getRol() === 'cliente' && comprador === String(this.auth.getUsuario()?._id || this.auth.getUsuario()?.id || '');
+    this.consultaSolicitudes = this.solicitudes.listar().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: lista => {
+        if (!vigente()) return;
+        this.solicitudesEnviadas = new Set(lista.filter(s => s.estado === 'pendiente' &&
+          String(s.vendedorId) === vendedor).map(s => String(s.productoId)));
+        if (this.productoSolicitud && this.solicitudesEnviadas.has(this.productoSolicitud._id)) {
+          this.productoSolicitud = null;
+          this.errorSolicitud = '';
+        }
+        this.cargandoSolicitudes = false;
+        this.detectorCambios.detectChanges();
+      },
+      error: () => {
+        if (!vigente()) return;
+        this.cargandoSolicitudes = false;
+        this.errorEstadoSolicitudes = 'No pudimos comprobar tus solicitudes. Reintenta antes de solicitar.';
         this.detectorCambios.detectChanges();
       },
     });
@@ -202,7 +287,7 @@ export class CatalogoPublico implements OnInit {
   etiquetaEstadoProducto(producto: any): string {
     const estado = this.estadoDisponibilidadProducto(producto);
     if (estado === 'vendido') return 'Vendido';
-    if (estado === 'apartado') return 'Apartado';
+    if (estado === 'apartado') return 'Reservada';
     return 'Disponible';
   }
 
@@ -235,13 +320,27 @@ export class CatalogoPublico implements OnInit {
     return mapa;
   }
 
+  whatsappProducto(producto: any): string {
+    if (!this.perfil?.whatsapp || this.perfil?.mostrarWhatsApp === false) return '';
+    try {
+      const url = new URL(this.obtenerEnlaceCanal(this.perfil.whatsapp, 'whatsapp'));
+      if (url.protocol !== 'https:' || !['wa.me','api.whatsapp.com','web.whatsapp.com'].includes(url.hostname)) return '';
+      url.searchParams.set('text', 'Hola, quisiera preguntar por ' + producto.nombre + (producto.codigo ? ' (código ' + producto.codigo + ')' : '') + '.');
+      return url.href;
+    } catch { return ''; }
+  }
+
   formatearPrecio(valor: any): string {
     return formatearMontoEsHn(valor);
   }
 
+  telefonoSolicitud = '';
+  telefonoPerfil = '';
+  compartirTelefono = false;
+  cargandoTelefono = false;
   solicitarApartado(producto: any) {
     if (
-      this.guardandoSolicitud ||
+      this.guardandoSolicitud || this.cargandoSolicitudes || !!this.errorEstadoSolicitudes || this.solicitudesEnviadas.has(producto._id) ||
       !this.esProductoDisponible(producto) ||
       producto.permiteSolicitud === false
     ) {
@@ -252,9 +351,21 @@ export class CatalogoPublico implements OnInit {
       this.router.navigate(['/login'], { queryParams: { volver: this.regresoAlProducto(producto) } });
       return;
     }
-    this.productoSolicitud = producto;
+    this.prepararContacto(producto);
     if (this.auth.getRol() !== 'cliente') {
       this.errorSolicitud = 'Para solicitar un apartado necesitás una cuenta de comprador.';
+    }
+  }
+
+  private prepararContacto(producto: any) {
+    this.productoSolicitud = producto;
+    this.telefonoSolicitud = ''; this.telefonoPerfil = ''; this.compartirTelefono = false;
+    if (this.auth.getRol() === 'cliente') {
+      this.cargandoTelefono = true;
+      this.auth.obtenerPerfil().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: perfil => { if (this.productoSolicitud !== producto) return; this.telefonoPerfil = perfil.telefono || ''; this.telefonoSolicitud = this.telefonoPerfil; this.cargandoTelefono = false; this.detectorCambios.markForCheck(); },
+        error: () => { if (this.productoSolicitud !== producto) return; this.cargandoTelefono = false; this.detectorCambios.markForCheck(); },
+      });
     }
   }
 
@@ -266,11 +377,17 @@ export class CatalogoPublico implements OnInit {
 
   confirmarSolicitud() {
     const producto = this.productoSolicitud;
-    if (!producto || this.guardandoSolicitud || !this.puedeConfirmarSolicitud() || !this.esProductoDisponible(producto) || producto.permiteSolicitud === false) return;
+    if (!producto || this.guardandoSolicitud || this.cargandoSolicitudes || !!this.errorEstadoSolicitudes || this.solicitudesEnviadas.has(producto._id) || !this.puedeConfirmarSolicitud() || !this.esProductoDisponible(producto) || producto.permiteSolicitud === false) return;
     this.guardandoSolicitud = true;
     this.errorSolicitud = '';
-    this.solicitudes.crear(producto._id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    const guardarContacto: Observable<unknown> = this.compartirTelefono && this.telefonoSolicitud !== this.telefonoPerfil
+      ? this.auth.guardarTelefono(this.telefonoSolicitud) : of(null);
+    guardarContacto.pipe(switchMap(() => this.solicitudes.crear(producto._id, this.compartirTelefono)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
+        this.versionSolicitudes++;
+        this.consultaSolicitudes?.unsubscribe();
+        this.cargandoSolicitudes = false;
+        this.errorEstadoSolicitudes = '';
         this.solicitudesEnviadas.add(producto._id);
         this.bolsa.delete(producto._id);
         this.productoSolicitud = null;
@@ -281,6 +398,7 @@ export class CatalogoPublico implements OnInit {
       error: error => {
         this.guardandoSolicitud = false;
         this.errorSolicitud = error.error?.mensaje || 'No pudimos confirmar el envío. Revisá Mis apartados antes de intentar de nuevo.';
+        if (error.status === 409) this.cargarSolicitudesPropias();
         if (error.status === 401) this.auth.descartarSesionVencida(this.regresoAlProducto(producto));
         this.detectorCambios.detectChanges();
       },
@@ -291,7 +409,7 @@ export class CatalogoPublico implements OnInit {
     return `/catalogo/${this.vendedorId}?producto=${producto._id}`;
   }
   agregarBolsa(producto: any) {
-    if (producto.permiteSolicitud !== false && this.esProductoDisponible(producto)) {
+    if (!this.solicitudesEnviadas.has(producto._id) && producto.permiteSolicitud !== false && this.esProductoDisponible(producto)) {
       if (this.bolsa.has(producto._id)) {
         this.bolsa.delete(producto._id);
       } else {
@@ -325,9 +443,10 @@ export class CatalogoPublico implements OnInit {
     const precioMaximo = Number(this.filtroPrecioMaximo);
 
     this.productosFiltrados = this.productos.filter((producto) => {
+      if (this.soloDeseos && !this.deseos.has(producto._id)) return false;
       const estadoVis = this.estadoDisponibilidadProducto(producto);
       if (estadoVis === 'apartado' && !this.mostrarApartados) return false;
-      if (estadoVis === 'vendido' && !this.mostrarVendidos) return false;
+      if (estadoVis === 'vendido' && !this.mostrarVendidos && !this.soloDeseos) return false;
 
       const codigo = String(producto.codigo || '').toLowerCase();
       const nombre = String(producto.nombre || '').toLowerCase();

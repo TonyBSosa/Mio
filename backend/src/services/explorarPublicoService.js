@@ -27,7 +27,7 @@ const formatearPerfil = (perfil, mapaUsuarios) => {
     facebook: perfil.facebook || "",
     instagram: perfil.instagram || "",
     tiktok: perfil.tiktok || "",
-    whatsapp: perfil.whatsapp || "",
+    whatsapp: perfil.mostrarWhatsApp === false ? "" : perfil.whatsapp || "",
     enlaceLive: perfil.enlaceLive || ""
   };
 };

@@ -1,6 +1,8 @@
 const express = require("express");
 
 const {
+  buscarDisponibles,
+  listarCategoriasDisponibles,
   crearProducto,
   obtenerProductos,
   obtenerProductoPorId,
@@ -20,6 +22,8 @@ router.use(require('../middlewares/expirarReservasMiddleware'));
 
 router.post("/", crearProducto);
 router.get("/", obtenerProductos);
+router.get('/disponibles', buscarDisponibles);
+router.get('/categorias-disponibles', listarCategoriasDisponibles);
 router.get("/:id", obtenerProductoPorId);
 router.put("/:id", actualizarProducto);
 router.patch("/:id/estado", actualizarEstadoProducto);

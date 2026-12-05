@@ -2,6 +2,8 @@ const mongoose = require("mongoose");
 
 const perfilVendedorSchema = new mongoose.Schema(
   {
+    mostrarPrecios: { type: Boolean, default: true },
+    mostrarWhatsApp: { type: Boolean, default: true },
     plazoReservaDias: { type: Number, enum: [3, 7], default: 3 },
     aceptacionLive: { type: String, enum: ['manual', 'automatica'], default: 'manual' },
     reclamacionHoras: { type: Number, enum: [12, 24, 48], default: 24 },

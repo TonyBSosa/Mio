@@ -1,23 +1,23 @@
-# Estado compacto de MIO — integración ADM-01
+# Estado compacto de MIO — candidato beta Render
 
-## Integración autorizada (05/12/2026)
+## Base y consolidación (05/12/2026)
 
-ADM-01 y el rediseño de Antigravity integrados localmente en codex/adm-01 desde origin/develop 773e971. Antigravity trabajó en antigravity/adm-01-ux, en este mismo worktree. Commits: núcleo 3b245ae, UX be932ea, lectores/pruebas aa8bf2c y compatibilidad multirrol c89e176. Sin arrastrar ramas antiguas. Publicado en origin/develop como 8b1cca7; GitHub Actions Pruebas MIO aprobado (ejecución 47534776284). CI documental posterior detectó contaminación de sesión en login.spec.ts (NG04002); aislada solo en el test, 149 Angular reaprobadas. Consultar git log -1 y CI por SHA final.
+Candidato único en codex/tk-01 sobre develop 54041ac (ADM-01 + Antigravity). Preparación autorizada para integrar localmente en develop; sin push, despliegue ni cambios remotos. Las mejoras comerciales de mio-saneamiento se trasladaron mediante combinación de tres versiones desde su base común 773e971, conservando TK-01 y ADM-01; el origen permanece intacto. Se incluyen deseos/vitrina/stock, búsqueda/formulario de artículos, teléfono/perfil, reservas/comprobantes/pedidos y cabina manual existentes. No hay captura LIVE ni nuevas funcionalidades.
 
-Listado paginado, búsqueda/filtros, ficha, bloqueo/desbloqueo, suspensión temporal, baneo permanente, revocación total de sesiones, correos e historial con motivo. Rediseño: tabla adaptable, ficha lateral y confirmaciones; contratos HTTP conservados. Apertura tras renderizar y bloqueo de cambio de cuenta durante acciones pendientes verificados. Indicadores derivados solo de los datos completos cargados; no hay API nueva ni ADM-02.
+## Beta implementada
 
-CRUD anterior retirado (405), sin contraseñas directas ni asignación ordinaria de roles. Administradores protegidos. Correo idéntico conserva verificación; capacidades no se truncan. Restricciones conservan User._id, referencias e historial comercial; no cancelan reservas ni liberan inventario. Estado/perfiles/sesiones/auditoría transaccionales. Correos fuera de transacción: aceptación no acredita entrega, resultados ambiguos no autorizan reenvío automático.
+Reutiliza servicios Render existentes https://mio-web.onrender.com y https://mio-api-ahq2.onrender.com. MIO_BETA_PROFILE=render-sandbox valida antes de conectar el host Atlas aprobado y exclusivamente mio_prod_v2. No borra/migra la base anterior. Inicializador existente conservado, ahora acredita 21 modelos por deseos. El arranque comprueba transacciones e índices en lectura antes de escuchar; autoCreate/autoIndex desactivados para este perfil. Brevo reutilizado y bucket privado nuevo comprobantes-v2 pendiente de creación manual en el proyecto Supabase existente.
+
+COMMERCE_ENABLED=false obligatorio en beta, multirrol, reservas experimentales y captura LIVE apagados. Código comercial conservado para pruebas controladas; no habilitado públicamente. Compradores exclusivamente TikTok no reciben permisos adicionales de compra. Vendedor/comprador separados; no fusión ni transferencia de sujetos/reservas.
+
+TK-01 reutiliza adaptador/identidad/sesiones y monta OAuth en el puerto HTTP existente, sin ngrok ni gateway extra. Callback exacto https://mio-api-ahq2.onrender.com/auth/tiktok/callback. Sandbox/Target Users confirmados, user.info.basic, activación explícita de hasta ocho horas; vencimiento apaga OAuth y conserva ADM/login local. Callback prepara y complete consume dos pruebas, consentimiento y state/cookie seguros. Vínculo local exige comprador verificado, contraseña y consentimiento. ADM-01 conserva permisos, auditoría y restricciones.
 
 ## Validación
 
-npm run dev:test aprobado: 325 Node (92 unitarias, 78 transaccionales, 127 anidadas, 28 credenciales), 149 Angular; cero fallos/omisiones. Incluye 11 pruebas del módulo rediseñado. Build productivo aprobado con 12 avisos de presupuesto, sin errores. Ajustadas expectativas antiguas de 19/20 modelos y pérdida de capacidades; wrapper de inicialización local incluido. Ninguna conexión Atlas/proveedor real ni actualización de dependencias. Evidencia y contratos: docs/ADM-01.md y docs/integracion/tests-adm-01.json.
+Pruebas dirigidas aprobadas: configuración/proxy/OAuth/guardas y consumidores combinados; TK-01 9, ADM 16, inicializador/configuración/arranque 23; suites Mongo de inventario/deseos 20, búsqueda 3 y comercio 15 más sus wrappers. 106 Angular en 15 archivos. Build:deploy con URL pública aprobado: 12 avisos de tamaño (uno inicial, 11 CSS), sin errores. Se corrigieron las expectativas del inicializador de 20 a 21 modelos y se acreditó rechazo de arranque ante índice ausente en Mongo sintético. Sin regresión completa ni instalación/actualización de dependencias. Graphify sin índice; búsquedas acotadas, sin indexar datos privados. Consumo real: N/D.
 
-El responsable validó manualmente bloqueo/desbloqueo en DEV. Las demás pruebas manuales y los correos administrativos reales siguen pendientes antes de producción. No se ejecutó smoke sobre las fixtures manuales; consumidores públicos, reservas y vencimientos están cubiertos por los wrappers aislados.
+## Pendientes y publicación
 
-## Preservación y límites
+CI de origin/develop 54041ac aprobada; CI del nuevo candidato pendiente de autorización de publicación. No afirmar CI del candidato sin subir su SHA. Main, servicios Render, Atlas anterior, Brevo y Supabase sin modificaciones en esta tarea. No OAuth real ni lectura de secretos.
 
-Los cambios sin commit de staging, checkout principal y worktree visual anterior permanecen intactos, comprobados mediante huellas de HEAD/status/diff/archivos no rastreados. No se copiaron .env/.local ni se reinició DEV. La publicación integra únicamente ADM-01 y su UX; no publica el trabajo pendiente de staging.
-
-Main, Render y bases productivas independientes. TikTok real detenido; servicios/rutas de identidades externas intactos. ACCOUNT_ROLE_SWITCHING_ENABLED=false conservado. Base saneada e incrementos anteriores registrados en docs/integracion/INCREMENTO-7.8.md y ROLES-COMERCIAL.md. Inicializador descubre 20 modelos; no se inicializó ni migró ninguna base externa.
-
-Siguiente paso: completar validaciones manuales pendientes antes de considerar producción. CI y evidencia: docs/integracion/ci-adm-01.json. No iniciar ADM-02. Consumo entrada/salida/cache y métricas de localización: N/D.
+Procedimiento operativo y variables definitivas: docs/PUBLICACION.md. Auto-Deploy debe desactivarse en ambos servicios antes de push o guardar variables; estas acciones pueden desplegar. Después de configurar credenciales y autorizar publicación: inicializar solo mio_prod_v2 vacía, bucket privado, Sandbox/Target Users, bootstrap admin, CI y despliegue manual del mismo candidato. Prioridad manual: registro/logout/reingreso TikTok con mismo ID; vínculo local seguro con segundo Target User. Compras externas se resolverán después. Otras pruebas manuales ADM/correos e integración de comprobantes siguen pendientes; seguridad/mantenimiento bloquean habilitación comercial pública. No iniciar otro incremento.

@@ -213,7 +213,9 @@ test('Inventario central: replica set real, piezas y canales comerciales simulad
     const first = await start();
     const url = port => `http://127.0.0.1:${port}/api/public/catalogo/${seller._id}`;
     let response = await fetch(url(first.port)); assert.equal(response.status, 200);
-    assert.equal((await response.json()).productos.some(x => x._id === String(p._id)), false);
+    const articuloReservado=(await response.json()).productos.find(x=>x._id===String(p._id));
+    assert.equal(articuloReservado?.disponible,false);
+    assert.equal(articuloReservado?.disponibilidad,'reservada');
     await first.stop();
     await Solicitud.updateOne({ _id: r._id }, { $set: { venceEn: new Date(Date.now() - 1000) } });
     const second = await start();

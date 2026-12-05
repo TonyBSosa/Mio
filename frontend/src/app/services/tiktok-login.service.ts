@@ -3,17 +3,18 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AuthService, AuthResponse } from './auth.service';
+import { AceptacionLegalPayload } from '../legal/legal-metadata';
 @Injectable({providedIn:'root'})
 export class TikTokLoginService {
   private http=inject(HttpClient);
   private auth=inject(AuthService);
   private api=environment.apiUrl+'/auth/tiktok';
-  status(){return this.http.get<{enabled:boolean}>(this.api+'/status');}
+  status(){return this.http.get<{enabled:boolean;linkingEnabled?:boolean}>(this.api+'/status');}
   async link(password:string, autorizar:boolean):Promise<void> {
     if (!autorizar) throw new Error('Autoriza la vinculación para continuar.');
     await this.login('', {password, autorizar});
   }
-  async login(volver:string, linking?:{password:string;autorizar:boolean}):Promise<string> {
+  async login(volver:string, linking?:{password:string;autorizar:boolean}, registration?:AceptacionLegalPayload):Promise<string> {
     // Abrir sin await conserva el gesto del usuario y evita bloqueo de popups.
     const popup=window.open('about:blank','_blank','popup,width=520,height=720');
     if(!popup) throw new Error('Permite la ventana de TikTok para continuar.');
@@ -21,7 +22,7 @@ export class TikTokLoginService {
     const options = linking ? {headers:{Authorization:'Bearer '+this.auth.getToken()}} : {};
     let cleanup=()=>{};
     try {
-      const begin=await firstValueFrom(this.http.post<{id:string;secret:string;url:string;publicOrigin:string}>(this.api+prefix+'/begin',linking || {volver},options));
+      const begin=await firstValueFrom(this.http.post<{id:string;secret:string;url:string;publicOrigin:string}>(this.api+prefix+'/begin',linking || {volver,...registration},options));
       const proof=await new Promise<string>((resolve,reject)=>{
         const timer=setTimeout(()=>reject(new Error('La autenticación venció. Intenta nuevamente.')),300000);
         const closed=setInterval(()=>{if(popup.closed) reject(new Error('Se cerró la ventana de TikTok.'));},500);

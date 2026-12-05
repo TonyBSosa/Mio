@@ -111,6 +111,17 @@ Para documentación/exclusiones, verificar diff, enlaces, índice y consultas;
 no arrancar servicios ni modificar fixtures innecesariamente.
 
 ## Git y cierre
+TK-01: conservar el perfil local existente; recorrido ngrok suspendido. Beta usa
+los servicios HTTPS existentes de Render, MIO_BETA_PROFILE=render-sandbox y solo
+mio_prod_v2, con host Atlas comprobado. COMMERCE_ENABLED=false, experimentos y
+multirrol apagados son obligatorios. Sandbox exige confirmaciones y vigencia
+explícita máxima de ocho horas; expirar deshabilita OAuth, no ADM/autenticación local.
+No crear servicios ni publicar/desplegar sin autorización posterior. Guía operativa:
+docs/PUBLICACION.md. No habilitar flags LIVE ni multirrol para el login.
+Callback prepara; complete consume dos pruebas. Solo compradores separados;
+vincular exige comprador local verificado, contraseña y consentimiento. No cambiar
+reglas comerciales ni transferir identidades/reservas. Guía: docs/TK-01.md.
+
 ADM-01: el CRUD administrativo anterior está retirado. Usar acciones con motivo,
 sesión/rol admin revalidados y auditoría transaccional; proteger cuentas admin.
 Las restricciones conservan referencias y no cancelan reservas ni liberan stock.

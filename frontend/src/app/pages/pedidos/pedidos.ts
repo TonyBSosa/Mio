@@ -1,8 +1,10 @@
-import { DatePipe, TitleCasePipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, Optional, inject } from '@angular/core';
+import { DeseosVendedor } from '../../shared/deseos-vendedor/deseos-vendedor';
+import { DatePipe, TitleCasePipe, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit, Optional, DestroyRef, HostListener, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
+import { forkJoin, of, interval } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { AuthService } from '../../services/auth.service';
 import { CabinaService } from '../../services/cabina.service';
@@ -44,7 +46,7 @@ export type FiltroEstadoComercial =
   | 'cancelado'
   | 'vencido';
 export type FiltroModalidadEntrega = '' | 'sin_programar' | 'local' | 'punto_comun' | 'encomienda';
-export type ModoVistaPedidos = 'articulos' | 'bolsas' | 'jornadas';
+export type ModoVistaPedidos = 'articulos' | 'bolsas' | 'jornadas' | 'deseos';
 
 export interface OpcionCompradorFiltro {
   valor: string;
@@ -93,6 +95,8 @@ export interface JornadaEntregaGrupo {
   selector: 'app-pedidos',
   standalone: true,
   imports: [
+    DeseosVendedor,
+    NgTemplateOutlet,
     FormsModule,
     RouterModule,
     DatePipe,
@@ -108,6 +112,10 @@ export interface JornadaEntregaGrupo {
   styleUrl: './pedidos.css',
 })
 export class Pedidos implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  @HostListener('window:focus') actualizarAlVolver() {
+    this.listarSolicitudesApartado(false); this.listarPedidos();
+  }
   entregaPedido: any = null;
   entregaConfirmando = false;
   articulosConfirmandoLote: any[] = [];
@@ -1234,7 +1242,7 @@ export class Pedidos implements OnInit {
   }
 
   onVistaTabKeydown(event: KeyboardEvent, index: number) {
-    const modos: ModoVistaPedidos[] = ['articulos', 'bolsas', 'jornadas'];
+    const modos: ModoVistaPedidos[] = ['articulos', 'bolsas', 'jornadas', 'deseos'];
     let nextIdx = -1;
     if (event.key === 'ArrowRight') nextIdx = (index + 1) % modos.length;
     else if (event.key === 'ArrowLeft') nextIdx = (index - 1 + modos.length) % modos.length;
@@ -1323,7 +1331,7 @@ export class Pedidos implements OnInit {
   ) {}
 
   get pedidosPaginados(): any[] {
-    const res = paginarLista(this.pedidosFiltrados, this.paginaActual, this.elementosPorPagina);
+    const res = paginarLista(this.filasArticulos, this.paginaActual, this.elementosPorPagina);
     if (res.paginaSegura !== this.paginaActual) {
       this.paginaActual = res.paginaSegura;
     }
@@ -1353,6 +1361,7 @@ export class Pedidos implements OnInit {
       this.formularioExpandido = true;
     }
     this.cargarDatosIniciales();
+    interval(15000).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => { if (document.visibilityState === "visible") this.actualizarAlVolver(); });
   }
 
   cargarDatosIniciales() {
@@ -1365,20 +1374,28 @@ export class Pedidos implements OnInit {
     this.listarSolicitudesApartado();
   }
 
-  listarSolicitudesApartado() {
+  private versionConsultaSolicitudes = 0;
+  listarSolicitudesApartado(configuracion = true) {
     if (!this.solicitudApartadoService) return;
+    const version = ++this.versionConsultaSolicitudes;
     this.solicitudApartadoService.listar().subscribe({
       next: (lista) => {
+        if (version !== this.versionConsultaSolicitudes) return;
+        const anteriores = new Map(this.solicitudesApartado.map(s => [s._id, s.estado]));
         this.solicitudesApartado = Array.isArray(lista) ? lista : [];
+        const nuevos = this.solicitudesApartado.filter(s => s.estado === 'comprobante_en_revision' && anteriores.has(s._id) && anteriores.get(s._id) !== 'comprobante_en_revision');
+        if (nuevos.length) this.toast.info('Recibiste un comprobante de pago. Abrí Revisar comprobante en la reserva correspondiente.');
         this.filtrarPedidos(false);
         this.detectorCambios.detectChanges();
       },
       error: () => {
+        if (version !== this.versionConsultaSolicitudes) return;
         this.solicitudesApartado = [];
         this.filtrarPedidos(false);
         this.detectorCambios.detectChanges();
       },
     });
+    if (!configuracion) return;
     this.solicitudApartadoService.configuracion().subscribe({
       next: (cfg) => {
         this.configuracionReserva = cfg;
@@ -1708,6 +1725,30 @@ export class Pedidos implements OnInit {
     return Number.isFinite(num) ? num : 0;
   }
 
+  abrirGestionReserva(reserva: SolicitudApartado) {
+    this.alternarDetallesApartado(reserva._id);
+    if (this.detallesApartadosAbiertosIds[reserva._id] && reserva.estado === 'comprobante_en_revision') this.comprobantesAbiertosIds[reserva._id] = true;
+  }
+  get reservasEnTabla() {
+    return this.apartadosFiltrados.filter(s => ['confirmada', 'comprobante_en_revision', 'comprobante_rechazado'].includes(s.estado) && !this.esReservaConvertidaEnPedido(s));
+  }
+  get filasArticulos(): any[] {
+    return [...this.reservasEnTabla.map(s => ({ _id: 'reserva-' + s._id, reserva: s })), ...this.pedidosFiltrados];
+  }
+  telefonoPedido(item: any): string {
+    const s = this.solicitudesApartado.find(s => String(s._id) === String(item.reservaSolicitudId || ''));
+    return s?.compradorTelefono || this.obtenerClienteObjeto(item.clienteId)?.telefono || '';
+  }
+  telefonoEnlace(telefono?: string): string | null {
+    return /^\+[1-9][0-9]{7,14}$/.test(telefono || '') ? 'tel:' + telefono : null;
+  }
+  get gruposApartadosVisibles() {
+    return [
+      { titulo: 'Solicitudes pendientes de revisión', solicitudes: this.apartadosFiltrados.filter(s => s.estado === 'pendiente') },
+      { titulo: 'Historial de apartados', solicitudes: this.apartadosFiltrados.filter(s => ['cancelada', 'rechazada', 'expirada'].includes(s.estado)) },
+    ].filter(g => g.solicitudes.length > 0);
+  }
+
   get solicitudesNoConvertidas(): SolicitudApartado[] {
     return this.solicitudesApartado.filter((s) => !this.esReservaConvertidaEnPedido(s));
   }
@@ -1774,7 +1815,7 @@ export class Pedidos implements OnInit {
   get totalSinProgramar(): number {
     return this.pedidos.filter(
       (p) => p.estadoEntrega === 'pendiente' && !this.tieneEntregaCompleta(p),
-    ).length;
+    ).length + this.apartadosActivosNoConvertidos.filter(s => s.estado !== 'pendiente').length;
   }
 
   get totalPendientesPago(): number {
@@ -1786,7 +1827,7 @@ export class Pedidos implements OnInit {
   }
 
   get totalPendientesEntrega(): number {
-    return this.pedidos.filter((p) => p.estadoEntrega === 'pendiente').length;
+    return this.pedidos.filter((p) => p.estadoEntrega === 'pendiente').length + this.apartadosActivosNoConvertidos.filter(s => s.estado !== 'pendiente').length;
   }
 
   get totalEntregados(): number {
@@ -2434,7 +2475,7 @@ export class Pedidos implements OnInit {
     });
 
     this.apartadosFiltrados = this.solicitudesNoConvertidas.filter((s) => {
-      if (this.filtroModalidadEntrega) return false;
+      if (this.filtroModalidadEntrega && this.filtroModalidadEntrega !== 'sin_programar') return false;
 
       let coincideLive = true;
       const sLiveId = String(this.obtenerId(s.liveId) || '');
@@ -2483,6 +2524,8 @@ export class Pedidos implements OnInit {
             coincideEstado = s.estado === 'pagada';
             break;
           case 'por_entregar':
+            coincideEstado = ['confirmada', 'comprobante_en_revision', 'comprobante_rechazado'].includes(s.estado);
+            break;
           case 'entregado':
             coincideEstado = false;
             break;
@@ -2506,7 +2549,9 @@ export class Pedidos implements OnInit {
           'comprobante_en_revision',
           'comprobante_rechazado',
         ].includes(s.estado);
-      } else if (this.filtroOperativo === 'por-entregar' || this.filtroOperativo === 'entregados') {
+      } else if (this.filtroOperativo === 'por-entregar') {
+        coincideEstado = ['confirmada', 'comprobante_en_revision', 'comprobante_rechazado'].includes(s.estado);
+      } else if (this.filtroOperativo === 'entregados') {
         coincideEstado = false;
       } else if (this.filtroOperativo === 'historial') {
         coincideEstado = ['cancelada', 'expirada', 'rechazada'].includes(s.estado);
@@ -2520,7 +2565,7 @@ export class Pedidos implements OnInit {
     } else {
       const totalPaginas = Math.max(
         1,
-        Math.ceil(this.pedidosFiltrados.length / Math.max(1, this.elementosPorPagina)),
+        Math.ceil(this.filasArticulos.length / Math.max(1, this.elementosPorPagina)),
       );
       if (this.paginaActual > totalPaginas) {
         this.paginaActual = totalPaginas;

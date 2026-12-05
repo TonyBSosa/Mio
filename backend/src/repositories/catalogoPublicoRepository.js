@@ -17,7 +17,7 @@ const buscarPerfilPorVendedor = (vendedorId) => {
 };
 
 const listarProductosActivosPorVendedor = vendedorId =>
-  require('../services/inventarioService').listarDisponibles(vendedorId);
+  require('../services/inventarioService').listarVitrina(vendedorId);
 
 const listarLivesPublicosPorVendedor = (vendedorId) => {
   return Live.find({

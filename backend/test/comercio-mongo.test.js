@@ -172,6 +172,24 @@ test('Comercio convencional: configuración production, Mongo local desechable y
     assert.equal(await Pedido.countDocuments({ reservaSolicitudId: c.id }), 1);
     assert.equal((await Solicitud.findById(c.id)).estado, 'pagada');
   });
+  await t.test('reserva aceptada carga comprobante directamente, sin confirmar carrito; solo aprobación crea pedido', async () => {
+    const c = await reserve();
+    const inicial = await Solicitud.findById(c.id).lean();
+    assert.equal(inicial.compradorConfirmadoEn, undefined);
+    assert.equal(inicial.confirmacionCompraId, undefined);
+    assert.equal((await proofs.listar(c.id, buyer)).cargaHabilitada, true);
+    const proof = await upload(c);
+    assert.equal((await Solicitud.findById(c.id)).estado, 'comprobante_en_revision');
+    assert.ok((await requests.listar(seller)).some(r => String(r._id) === c.id && r.estado === 'comprobante_en_revision'));
+    assert.equal(await Confirmation.countDocuments({ 'lineas.reservaId': c.id }), 0);
+    assert.equal(await Pedido.countDocuments({ reservaSolicitudId: c.id }), 0);
+    await assert.rejects(proofs.revisar(c.id, String(proof._id), otherSeller, 'aprobar'), { status: 404 });
+    await proofs.revisar(c.id, String(proof._id), seller, 'aprobar');
+    const pedido = await Pedido.findOne({ reservaSolicitudId: c.id }).lean();
+    assert.equal(pedido.estadoPago, 'pagado');
+    assert.equal(pedido.estadoEntrega, 'pendiente');
+    assert.equal((await Solicitud.findById(c.id)).estado, 'pagada');
+  });
   await t.test('error transaccional conserva reserva/comprobante y no deja pedido parcial', async () => {
     const c = await reserve(), proof = await upload(c);
     const mock = t.mock.method(Pedido, 'create', async () => { throw new Error('Fallo sintético de pedido'); });

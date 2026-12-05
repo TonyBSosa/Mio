@@ -38,6 +38,7 @@ const userSchema = new mongoose.Schema(
     },
 
     telefono: { type: String, trim: true, maxlength: 40 },
+    tiktokProfile: { displayName: { type: String, maxlength: 200 }, avatarUrl: { type: String, maxlength: 2048 }, observedAt: Date },
 
     email: {
       type: String,

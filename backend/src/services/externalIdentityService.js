@@ -38,18 +38,38 @@ const audit = (data, session) => Audit.create([{ ...data, at: new Date() }], { s
  * servidor; nunca callbacks, claims ni booleanos enviados por el navegador.
  * No hay adaptador OAuth ni verificador de desafíos instalado en 7.1.
  * enabled falla cerrado por defecto y no depende de datos del solicitante. */
-function createIdentityService({ enabled = () => false, verifyLoginAssertion, verifySenderLink } = {}) {
+function createIdentityService({ enabled = () => false, verifyLoginAssertion, verifySenderLink, buyerOnly = false } = {}) {
   const gate = () => { if (enabled() !== true) throw fail(503, 'Identidad experimental deshabilitada'); };
-  async function authenticate(assertion) {
+  const preparedLogins = new WeakSet();
+  function assertBuyer(user) {
+    if (buyerOnly && (user.rol !== 'cliente' || require('./accountRoles').roles(user).some(r => r !== 'cliente')))
+      throw fail(403, 'TikTok Sandbox admite únicamente cuentas separadas de comprador');
+  }
+  function verifiedProfile(claim) {
+    if (!claim.tiktokProfile) return undefined;
+    const profile = { displayName: text(claim.tiktokProfile.displayName, 200), observedAt: new Date() };
+    if (claim.tiktokProfile.avatarUrl) {
+      const avatar = new URL(text(claim.tiktokProfile.avatarUrl, 2048));
+      if (avatar.protocol !== 'https:' || avatar.username || avatar.password) throw fail(400, 'Perfil inválido');
+      profile.avatarUrl = avatar.href;
+    }
+    return profile;
+  }
+  async function authenticate(assertion, registration) {
     gate();
     if (typeof verifyLoginAssertion !== 'function') throw fail(503, 'Proveedor no configurado');
     const claim = await verifyLoginAssertion(assertion);
+    return authenticateClaim(claim, registration);
+  }
+  async function authenticateClaim(claim, registration) {
+    gate();
     const proof = evidence(claim?.evidence);
     if (proof.method !== 'provider_verified') throw fail(403, 'Proveedor no verificado');
     const key = { proveedor: text(claim.proveedor, 48), namespace: text(claim.namespace), openId: text(claim.openId, 512) };
     // Nunca aceptar un usuario destino, rol, correo o nickname como instrucción de asociación.
     if (claim.usuarioId || claim.rol) throw fail(403, 'Asociacion de cuenta no autorizada');
     const username = claim.username === undefined ? undefined : text(claim.username);
+    const profile = verifiedProfile(claim);
     if (claim.unionNamespace !== undefined && claim.unionId === undefined) throw fail(400, 'Union ID incompleto');
     const union = claim.unionId === undefined ? {} : {
       unionId: text(claim.unionId, 512), unionNamespace: text(claim.unionNamespace),
@@ -63,6 +83,12 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
           throw fail(409, 'Union ID contradictorio');
         const user = await User.findById(identity.usuarioId).session(session);
         if (!credenciales.vigente(user)) throw fail(403, 'Cuenta no disponible');
+        assertBuyer(user);
+        if (profile) {
+          const updated = await User.updateOne(credenciales.filtroVersion(user), { $set: { tiktokProfile: profile,
+            ...(user.authenticationMode === 'external' ? { nombre: profile.displayName } : {}) } }, { session });
+          if (updated.matchedCount !== 1) throw fail(409, 'La cuenta cambió');
+        }
         if (username !== undefined && username !== identity.username) {
           // Historial solo del username verificado por el proveedor, nunca de candidatos.
           if (identity.username) identity.usernameHistory.push({ username: identity.username, observedAt: identity.verifiedAt });
@@ -77,18 +103,22 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
         // Union ID puede señalar una cuenta existente en otra app. No fusionar: revisión futura.
         if (union.unionId && await Identity.exists({ proveedor: key.proveedor, ...union }).session(session))
           throw fail(409, 'Union ID ya registrado; se requiere flujo de vinculacion');
+        if (buyerOnly && !registration?.legalAcceptance) throw fail(400, 'Aceptación de términos requerida');
         const [user] = await User.create([{ nombre: text(claim.nombre || username || 'Comprador'),
-          authenticationMode: 'external', rol: 'cliente', credentialVersion: credenciales.nuevaVersion() }], { session });
+          authenticationMode: 'external', rol: 'cliente', credentialVersion: credenciales.nuevaVersion(),
+          ...(profile ? { tiktokProfile: profile } : {}),
+          ...(registration?.legalAcceptance ? { legalAcceptance: registration.legalAcceptance } : {}) }], { session });
         [identity] = await Identity.create([{ ...key, ...union, usuarioId: user._id, username,
           linkedAt: new Date(), verifiedAt: proof.verifiedAt, verificationMethod: proof.method,
           status: 'verified' }], { session });
         await audit({ action: 'identity_linked', targetId: identity._id, usuarioId: user._id,
           method: proof.method, evidenceReference: proof.reference }, session);
       }
-      return identity;
+      gate(); return identity;
     });
     const user = await User.findById(identity.usuarioId);
     if (!credenciales.vigente(user)) throw fail(403, 'Cuenta no disponible');
+    assertBuyer(user); gate();
     const token = await generarToken(user, identity);
     if (!token) throw fail(401, 'Sesion no disponible');
     // Mismo sobre de autenticación que login local; guardarSesion no necesita otro formato.
@@ -98,6 +128,15 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
     gate();
     if (typeof verifyLoginAssertion !== 'function') throw fail(503, 'Proveedor no configurado');
     return verifyLoginAssertion(assertion);
+  }
+  async function prepareLogin(assertion) {
+    const claim = await prepareLink(assertion); gate();
+    evidence(claim?.evidence); preparedLogins.add(claim); return claim;
+  }
+  async function completeLogin(claim, registration) {
+    gate();
+    if (!claim || !preparedLogins.delete(claim)) throw fail(403, 'Prueba de login inválida o consumida');
+    return authenticateClaim(claim, registration);
   }
   async function linkAccount(claim, context) {
     gate();
@@ -112,6 +151,8 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
         authenticationMode: { $ne: 'external' }, credentialVersion: context.cv },
         { $inc: { accountGuard: 1 } }, { session, returnDocument: 'after' });
       if (!user || require('./accountRoles').hasRole(user, 'admin') || require('../config/verificacionConfig').pendienteNueva(user)) throw fail(403, 'Cuenta no disponible');
+      assertBuyer(user);
+      if (buyerOnly && !user.emailVerifiedAt) throw fail(403, 'Verifica tu correo local antes de vincular');
       const login = await require('../models/sesion').findOneAndUpdate({ _id: id(context.sid), usuarioId: user._id,
         credentialVersion: context.cv, expiresAt: { $gt: new Date() }, externalIdentityId: { $exists: false } },
         { $inc: { accountGuard: 1 } }, { session, returnDocument: 'after' });
@@ -119,6 +160,8 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
       let identity = await Identity.findOne(key).select('+openId +unionId').session(session);
       if (identity && (String(identity.usuarioId) !== String(user._id) || identity.status !== 'verified' || identity.revokedAt))
         throw fail(409, 'Identidad ya registrada o revocada');
+      if (buyerOnly && !identity && await Identity.exists({ usuarioId: user._id, proveedor: 'tiktok' }).session(session))
+        throw fail(409, 'La cuenta ya tiene una identidad TikTok; cambio fuera de TK-01');
       if (union.unionId && await Identity.exists({ proveedor: 'tiktok', ...union,
         ...(identity ? { _id: { $ne: identity._id } } : {}) }).session(session)) throw fail(409, 'Identidad contradictoria');
       if (identity?.unionId && union.unionId && (identity.unionId !== union.unionId || identity.unionNamespace !== union.unionNamespace))
@@ -130,7 +173,9 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
         await audit({ action: 'identity_linked', targetId: identity._id, usuarioId: user._id,
           actorId: user._id, method: proof.method, evidenceReference: proof.reference }, session);
       }
-      return { linked: true };
+      const profile = verifiedProfile(claim);
+      if (profile) await User.updateOne({ _id: user._id }, { $set: { tiktokProfile: profile } }, { session });
+      gate(); return { linked: true };
     });
   }
   async function revokeIdentity(identityId, actorId) {
@@ -208,6 +253,6 @@ function createIdentityService({ enabled = () => false, verifyLoginAssertion, ve
         actorId, vendedorId: actorId, method: 'seller_revocation' }, session);
     });
   }
-  return Object.freeze({ authenticate, prepareLink, linkAccount, revokeIdentity, observePurchaseSender, getSender, linkSender, revokeSender });
+  return Object.freeze({ authenticate, prepareLogin, completeLogin, prepareLink, linkAccount, assertBuyer, revokeIdentity, observePurchaseSender, getSender, linkSender, revokeSender });
 }
 module.exports = { createIdentityService };

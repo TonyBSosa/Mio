@@ -1,3 +1,4 @@
+import { ProductoForm } from '../../shared/producto-form/producto-form';
 import { TitleCasePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, Optional, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -18,6 +19,7 @@ export type OrdenProductos = 'reciente' | 'nombre-asc' | 'nombre-desc' | 'precio
   selector: 'app-productos',
   imports: [
     FormsModule,
+    ProductoForm,
     RouterModule,
     TitleCasePipe,
     ModalComponent,
@@ -170,6 +172,7 @@ export class Productos implements OnInit {
   }
 
   guardarProducto() {
+    if (this.cargando) return;
     this.mensaje = '';
     this.error = '';
 

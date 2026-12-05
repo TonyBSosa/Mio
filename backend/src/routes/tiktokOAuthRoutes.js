@@ -1,30 +1,41 @@
 const express = require('express');
 const { randomBytes } = require('node:crypto');
 const { rateLimit } = require('express-rate-limit');
-function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled }) {
-  const local=express.Router(), publicApp=express(); publicApp.disable('x-powered-by'); publicApp.set('trust proxy', 'loopback');
+function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled, allowRevoke = true, requireLegalAcceptance = false, authorizeLink = async () => {}, serviceName = 'MIO-DEV Login Kit', trustProxy = 'loopback' }) {
+  const local=express.Router(), publicApp=express(); publicApp.disable('x-powered-by'); publicApp.set('trust proxy', trustProxy);
   const headers=(_,res,next)=> { res.set({ 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Content-Type-Options':'nosniff', 'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'" }); next(); };
   const limited=()=>rateLimit({windowMs:60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false,message:{mensaje:'Espera antes de volver a intentar.'}});
   local.use(headers);
-  local.get('/status',(_,res)=>res.json({enabled:enabled(),publicOrigin:enabled()?publicOrigin:null}));
+  local.get('/status',(_,res)=>res.json({enabled:enabled(),linkingEnabled:enabled(),publicOrigin:enabled()?publicOrigin:null}));
   local.use(express.json({limit:'4kb'}),limited());
+  local.use((req,res,next)=>enabled()?next():res.sendStatus(503));
   local.use((req,res,next)=>req.headers.origin===localOrigin?next():res.sendStatus(403));
   const handle=fn=>async(req,res)=>{try {await fn(req,res);} catch(e) {res.status([400,401,403,409,429,503].includes(e.status)?e.status:503).json({mensaje:'No se pudo completar TikTok Login. Intenta nuevamente.'});}};
-  local.post('/begin',handle((req,res)=>res.json(flow.begin(req.body?.volver))));
+  local.post('/begin',handle((req,res)=>{
+    let registration;
+    if (requireLegalAcceptance) {
+      if (req.body?.terminosAceptados !== true) throw Object.assign(new Error(), {status:400});
+      const legal = require('../config/legalConfig');
+      registration = { legalAcceptance: legal.construirAceptacionLegal({terminosAceptados:true,
+        terminosVersion:legal.TERMINOS_VERSION_ACTUAL,privacidadVersion:legal.PRIVACIDAD_VERSION_ACTUAL}) };
+    }
+    res.json(flow.begin(req.body?.volver,undefined,registration));
+  }));
   local.post('/complete',handle(async(req,res)=>res.json(await flow.complete(req.body))));
   const protect = require('../middlewares/authMiddleware');
   const context = req => ({ usuarioId: String(req.usuario._id), sid: String(req.sesionId),
     cv: require('../services/credentialService').version(req.usuario) });
   local.post('/link/begin', protect, handle(async(req,res)=>{
+    await authorizeLink(req.usuario);
     if(req.body?.autorizar !== true) throw Object.assign(new Error(),{status:403});
     await require('../services/accountService').reauthenticate(req.usuario,req.body.password);
     if(!await require('../models/sesion').exists({_id:req.sesionId,externalIdentityId:{$exists:false}}))
       throw Object.assign(new Error(),{status:403});
     res.json(flow.begin('',context(req)));
   }));
-  local.post('/link/complete', protect, handle(async(req,res)=>res.json(await flow.complete(req.body,context(req)))));
+  local.post('/link/complete', protect, handle(async(req,res)=>{await authorizeLink(req.usuario);res.json(await flow.complete(req.body,context(req)));}));
   // Revocación exclusivamente por el titular autenticado; invalida sesiones externas.
-  local.post('/revoke',require('../middlewares/authMiddleware'),handle(async(req,res)=>{
+  if (allowRevoke) local.post('/revoke',require('../middlewares/authMiddleware'),handle(async(req,res)=>{
     const identities=await require('../models/identidadExterna').find({usuarioId:req.usuario._id,proveedor:'tiktok',status:'verified'});
     const service=require('../services/externalIdentityService').createIdentityService({enabled});
     for(const identity of identities) await service.revokeIdentity(identity._id,req.usuario._id);
@@ -33,7 +44,7 @@ function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled }) {
   publicApp.use(headers);
   publicApp.use((req,res,next)=>req.headers.host===new URL(publicOrigin).host && req.headers['x-forwarded-proto']==='https'?next():res.sendStatus(403));
   publicApp.use(limited());
-  publicApp.get('/health',(_,res)=>res.json({service:'MIO-DEV Login Kit',ready:enabled(),liveReal:false}));
+  publicApp.get('/health',(_,res)=>res.json({service:serviceName,ready:enabled(),liveReal:false}));
   publicApp.get('/auth/tiktok/start',handle((req,res)=>{
     const p=flow.start(req.query.flow);
     res.cookie('__Host-mio_oauth',p.browser,{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:300000});

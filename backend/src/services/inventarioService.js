@@ -24,18 +24,22 @@ const tienePedido = (productoId, vendedorId, session) => Pedido.exists({ product
 const reservaActiva = (productoId, vendedorId, session, excluir) => Solicitud.exists({ productoId, vendedorId,
   estado: { $in: ['confirmada', 'comprobante_en_revision', 'comprobante_rechazado', 'pagada'] },
   ...(excluir ? { _id: { $ne: excluir } } : {}) }).session(session || null);
-async function consultar(productoId, vendedorId, session) {
-  conectado();
-  const producto = await Producto.findOne(clave(productoId, vendedorId)).session(session || null).lean();
-  if (!producto) return null;
-  const pedido = await Pedido.findOne({ productoId, vendedorId, canceladoEn: null }).session(session || null).lean();
-  const reserva = await reservaActiva(productoId, vendedorId, session);
+function disponibilidadDe(producto, pedido, reserva) {
   let disponibilidad = 'disponible';
   if (pedido) disponibilidad = pedido.estadoPago === 'pagado' ? 'vendida' : 'asignada_pedido';
   else if (producto.asignacionPedidoId) disponibilidad = 'bloqueada_revision';
   else if (producto.estado === 'inactivo') disponibilidad = 'inactiva';
   else if (producto.reservaSolicitudId || reserva) disponibilidad = 'reservada';
   else if (producto.estado !== 'activo') disponibilidad = 'bloqueada_revision';
+  return disponibilidad;
+}
+async function consultar(productoId, vendedorId, session) {
+  conectado();
+  const producto = await Producto.findOne(clave(productoId, vendedorId)).session(session || null).lean();
+  if (!producto) return null;
+  const pedido = await Pedido.findOne({ productoId, vendedorId, canceladoEn: null }).session(session || null).lean();
+  const reserva = await reservaActiva(productoId, vendedorId, session);
+  const disponibilidad = disponibilidadDe(producto, pedido, reserva);
   return { producto, disponibilidad, disponible: disponibilidad === 'disponible', unidadesDisponibles: disponibilidad === 'disponible' ? 1 : 0 };
 }
 async function buscarSolicitable(productoId) {
@@ -156,5 +160,19 @@ const listarDisponibles = vendedorId => {
     { $unset: ['_pedidos', '_reservas'] }, { $sort: { createdAt: -1 } },
   ]);
 };
-module.exports = { transaccion, consultar, buscarSolicitable, filtroDisponible, listarDisponibles, tienePedido,
+
+// Vitrina pública: publicar también las piezas reservadas sin ofrecerlas a venta.
+const listarVitrina = vendedorId => {
+  conectado(); referencia(vendedorId);
+  const pipeline = listarDisponibles(vendedorId).pipeline();
+  pipeline[0] = { $match: { vendedorId: new mongoose.Types.ObjectId(String(vendedorId)), estado: { $ne: 'inactivo' } } };
+  const etapas = pipeline.filter(e => !e.$unset && !(e.$match && e.$match['_pedidos.0']));
+  return Producto.aggregate(etapas).then(filas => filas.map(p => {
+    const disponibilidad = disponibilidadDe(p, p._pedidos?.[0], p._reservas?.[0]);
+    const { _pedidos, _reservas, ...producto } = p;
+    return { ...producto, disponibilidad, disponible: disponibilidad === 'disponible' };
+  }));
+};
+
+module.exports = { listarVitrina, transaccion, consultar, buscarSolicitable, filtroDisponible, listarDisponibles, tienePedido,
   reservarSolicitud, liberarSolicitud, asignarPedido, liberarPedido, mantieneReserva, confirmarVenta, editar, crearPieza, eliminar };

@@ -9,6 +9,7 @@ import {
   inject,
   ChangeDetectorRef,
   DestroyRef,
+  ViewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
@@ -17,9 +18,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   CarritoService,
   GrupoCompras,
-  CompraQuote,
   ReservaLinea,
 } from '../../services/carrito.service';
+import { ComprobantesReserva } from '../../shared/comprobantes-reserva/comprobantes-reserva';
 import { ModalComponent } from '../../shared/ui/modal/modal';
 import { BadgeTone, StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
 import {
@@ -33,6 +34,7 @@ export type PestanaComprasComprador = 'activas' | 'por_pagar' | 'bolsa' | 'histo
   selector: 'mio-compras-tienda',
   imports: [
     FormsModule,
+    ComprobantesReserva,
     DatePipe,
     ModalComponent,
     StatusBadgeComponent,
@@ -57,8 +59,8 @@ export class ComprasTienda implements OnChanges {
   private destroy = inject(DestroyRef);
 
   groups: GrupoCompras[] = [];
-  selected: Record<string, boolean> = {};
-  quote?: CompraQuote;
+  pagoEnCurso: { grupo: GrupoCompras; reserva: ReservaLinea } | null = null;
+  @ViewChild(ComprobantesReserva) comprobantes?: ComprobantesReserva;
   busy = false;
   error = '';
   message = '';
@@ -66,25 +68,19 @@ export class ComprasTienda implements OnChanges {
   confirmandoCancelarKey = '';
   fotosRotas = new Set<string>();
   private tabElegidaManual = false;
-  private previous?: { vendedorId: string; reservaIds: string[] };
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['vendedorId']) {
-      this.selected = {};
-      this.quote = undefined;
-      this.previous = undefined;
+      this.pagoEnCurso = null;
       this.groups = [];
       this.confirmandoCancelarKey = '';
       this.tabElegidaManual = false;
     }
+    if (changes['open']) this.pagoEnCurso = null;
     if (this.open && (changes['open'] || changes['vendedorId'])) {
       this.tabElegidaManual = false;
       this.load();
     }
-  }
-
-  get canRepeat() {
-    return !!this.previous;
   }
 
   get gruposOrdenados(): GrupoCompras[] {
@@ -96,16 +92,10 @@ export class ComprasTienda implements OnChanges {
     });
   }
 
-  reservasPorConfirmar(g: GrupoCompras): ReservaLinea[] {
-    return g.reservas.filter(
-      (r) => r.estado === 'confirmada' && !r.compradorConfirmadoEn,
-    );
-  }
-
   reservasPendientesPago(g: GrupoCompras): ReservaLinea[] {
     return g.reservas.filter(
       (r) =>
-        (r.estado === 'confirmada' && Boolean(r.compradorConfirmadoEn)) ||
+        r.estado === 'confirmada' ||
         r.estado === 'comprobante_en_revision' ||
         r.estado === 'comprobante_rechazado',
     );
@@ -117,7 +107,7 @@ export class ComprasTienda implements OnChanges {
 
   get totalActivasCount(): number {
     return this.groups.reduce(
-      (acc, g) => acc + this.reservasPorConfirmar(g).length + g.solicitudesPendientes.length,
+      (acc, g) => acc + g.solicitudesPendientes.length,
       0,
     );
   }
@@ -176,10 +166,10 @@ export class ComprasTienda implements OnChanges {
     return (
       (
         {
-          reserva_activa: 'Reserva activa',
+          reserva_activa: 'Confirmada · Pendiente de pago',
           pendiente_pago: 'Confirmada · Pendiente de pago',
           pendiente: 'Solicitud en revisión',
-          confirmada: 'Reservada',
+          confirmada: 'Confirmada · Pendiente de pago',
           comprobante_en_revision: 'Comprobante en revisión',
           comprobante_rechazado: 'Comprobante por corregir',
           cancelada: 'Cancelada',
@@ -274,54 +264,33 @@ export class ComprasTienda implements OnChanges {
       });
   }
 
-  eligible(r: ReservaLinea) {
-    return (
-      r.estado === 'confirmada' &&
-      !r.compradorConfirmadoEn &&
-      !!r.venceEn &&
-      Date.parse(r.venceEn) > Date.now()
-    );
-  }
+  get accionEnCurso() { return this.busy || !!this.comprobantes?.ocupada(); }
 
-  cancellable(r: ReservaLinea) {
-    return r.estado === 'pendiente' || r.estado === 'confirmada';
+  abrirComprobante(grupo: GrupoCompras, reserva: ReservaLinea) {
+    if (this.accionEnCurso || !grupo.reservas.some(r => r.reservaId === reserva.reservaId) || !this.reservasPendientesPago(grupo).some(r => r.reservaId === reserva.reservaId)) return;
+    this.pagoEnCurso = { grupo, reserva };
+    this.error = ''; this.message = '';
+    this.cd.markForCheck();
   }
-
-  selectChanged() {
-    this.quote = undefined;
-    this.message = '';
+  irAComprobantes() {
+    if (this.accionEnCurso) return;
+    this.cambiarPestana('por_pagar');
+    const opciones = this.gruposOrdenados.flatMap(grupo => this.reservasPendientesPago(grupo).map(reserva => ({ grupo, reserva })));
+    if (opciones.length === 1) this.abrirComprobante(opciones[0].grupo, opciones[0].reserva);
   }
-
-  seleccionarElegiblesTienda(g: GrupoCompras) {
-    const elegibles = this.reservasPorConfirmar(g).filter((r) => this.eligible(r));
-    const todasMarcadas = elegibles.length > 0 && elegibles.every((r) => this.selected[r.reservaId]);
-    for (const r of elegibles) {
-      this.selected[r.reservaId] = !todasMarcadas;
-    }
-    this.selectChanged();
+  volverACompras() {
+    if (this.accionEnCurso) return;
+    this.pagoEnCurso = null; this.cambiarPestana('por_pagar'); this.load();
   }
-
-  ids(g: GrupoCompras) {
-    return g.reservas
-      .filter((r) => this.selected[r.reservaId] && this.eligible(r))
-      .map((r) => r.reservaId);
+  comprobanteEnviado() {
+    this.message = 'Comprobante enviado. El pago está pendiente de revisión de la tienda.';
+    this.load();
   }
-
-  review(g: GrupoCompras) {
-    this.operate('revisar', g.vendedorId, this.ids(g));
+  cerrar() { if (!this.accionEnCurso) this.closed.emit(); }
+  accionComprobante(r: ReservaLinea) {
+    return r.estado === 'comprobante_en_revision' ? 'Ver comprobante' : r.estado === 'comprobante_rechazado' ? 'Corregir comprobante' : 'Siguiente: enviar comprobante';
   }
-
-  confirm() {
-    if (this.quote) {
-      this.previous = { vendedorId: this.quote.vendedorId, reservaIds: this.quote.reservaIds };
-      this.operate('confirmar', this.quote.vendedorId, this.quote.reservaIds);
-    }
-  }
-
-  repeat() {
-    if (this.previous)
-      this.operate('confirmar', this.previous.vendedorId, this.previous.reservaIds);
-  }
+  cancellable(r: ReservaLinea) { return r.estado === 'pendiente' || r.estado === 'confirmada'; }
 
   solicitarCancelacionUi(key: string) {
     this.confirmandoCancelarKey = key;
@@ -344,43 +313,12 @@ export class ComprasTienda implements OnChanges {
     this.operate('cancelar', g.vendedorId, [r.reservaId || r.solicitudId!]);
   }
 
-  private operate(action: 'revisar' | 'confirmar' | 'cancelar', seller: string, ids: string[]) {
-    if (this.busy) return;
-    this.busy = true;
-    this.error = '';
-    this.message = '';
-    this.api
-      .operar(action, seller, ids)
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe({
-        next: (r) => {
-          this.busy = false;
-          if (action === 'revisar') {
-            this.quote = r;
-          } else {
-            this.quote = undefined;
-            this.selected = {};
-            this.message =
-              action === 'confirmar'
-                ? r.estadosReservas?.some((s) => s.estado !== 'confirmada')
-                  ? 'Confirmación histórica consultada. Revisa los estados actuales; no reactiva reservas ni registra un pago.'
-                  : `Confirmación ${r.repetida ? 'ya registrada' : 'registrada'}. Pendiente de pago; los vencimientos se conservan.`
-                : 'Cancelación registrada y disponibilidad actualizada.';
-            if (action === 'confirmar') {
-              this.activeTab = 'por_pagar';
-              this.tabElegidaManual = true;
-            }
-            this.load();
-          }
-          this.cd.markForCheck();
-        },
-        error: (e) => {
-          this.busy = false;
-          this.quote = undefined;
-          this.error =
-            e.error?.mensaje || 'El servidor no confirmó la operación. Actualiza antes de repetir.';
-          this.cd.markForCheck();
-        },
-      });
+  private operate(action: 'cancelar', seller: string, ids: string[]) {
+    if (this.accionEnCurso) return;
+    this.busy = true; this.error = ''; this.message = '';
+    this.api.operar(action, seller, ids).pipe(takeUntilDestroyed(this.destroy)).subscribe({
+      next: () => { this.busy = false; this.message = 'Cancelación registrada y disponibilidad actualizada.'; this.load(); this.cd.markForCheck(); },
+      error: e => { this.busy = false; this.error = e.error?.mensaje || 'El servidor no confirmó la cancelación. Actualiza antes de repetir.'; this.cd.markForCheck(); },
+    });
   }
 }

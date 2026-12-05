@@ -21,6 +21,11 @@ const login = async (req, res) => {
     return res.status(503).json({ mensaje: 'No se pudo iniciar sesion.' });
   }
 };
+const guardarTelefono = async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try { res.json(await service.guardarTelefono(req.body, req.usuario)); }
+  catch (e) { errorSeguro(res, e, 'No se pudo guardar el teléfono.', [400,403,404]); }
+};
 const obtenerPerfil = async (req, res) => res.json(req.usuario);
 const logout = async (req, res) => {
   try {
@@ -36,4 +41,4 @@ const restablecerPassword = async (req, res) => {
   try { return res.json(await service.restablecerPassword(req.body)); }
   catch (error) { return errorSeguro(res, error, 'No se pudo restablecer la contraseña. Solicita otro enlace.'); }
 };
-module.exports = { registrar, login, obtenerPerfil, logout, solicitarRecuperacion, restablecerPassword };
+module.exports = { guardarTelefono, registrar, login, obtenerPerfil, logout, solicitarRecuperacion, restablecerPassword };
