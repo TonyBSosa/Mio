@@ -143,15 +143,15 @@ test("proteccion de integridad referencial en productos, clientes, lives y usuar
 
   // Admin no puede eliminarse ni inactivarse a si mismo, ni eliminar vendedor con tienda activa
   await assert.rejects(userService.eliminarUsuario(ADMIN_ID, ADMIN_ID), {
-    status: 400
+    status: 405
   });
   await assert.rejects(
     userService.actualizarEstadoUsuario(ADMIN_ID, "inactivo", ADMIN_ID),
-    { status: 400 }
+    { status: 405 }
   );
   // La baja ahora conserva las relaciones en vez de impedirla o borrar documentos.
   t.mock.method(userRepository, "eliminarPorId", async () => ({ _id: VENDEDOR_ID, estado: 'inactivo', deletedAt: new Date() }));
-  assert.match((await userService.eliminarUsuario(VENDEDOR_ID, ADMIN_ID)).mensaje, /historial/);
+  await assert.rejects(userService.eliminarUsuario(VENDEDOR_ID, ADMIN_ID), { status: 405 });
 });
 
 test("resumen soporta ventas directas, resumen general y escape seguro en busquedas publicas", async (t) => {

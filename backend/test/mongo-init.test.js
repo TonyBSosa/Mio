@@ -64,7 +64,7 @@ test('guardas rechazan bases, URI y entorno antes de conectar', async t => {
 test('modelos reales: índices, commit, abort y limpieza exclusiva sin datos de negocio', async t => {
   const state = fixture(t); const result = await run(state.options);
   assert.equal(result.status, 'PASSED', JSON.stringify(result)); assert.equal(result.cleanup, 'DELETED');
-  assert.equal(result.collections, 19); assert.equal(state.records.size, 0);
+  assert.equal(result.collections, 20); assert.equal(state.records.size, 0);
   assert.deepEqual(result.checks, ['base_sin_datos', 'colecciones_e_indices', 'transaccion_confirmada', 'transaccion_abortada', 'limpieza_tecnica']);
   assert.ok(state.sessions.every(s => s.ended)); assert.equal(state.closed, true);
   assert.equal(state.filters[0]._id.$in.length, 4); assert.ok(state.filters[0].runId);
@@ -148,6 +148,6 @@ test('MongoDB local desechable: modelos/índices reales, commit, abort y repetic
     const result = await run({ args:['--initialize','mio_staging'], open: () => mongoose.createConnection(
       'mongodb://127.0.0.1:27184/mio_staging?replicaSet=mioInitTest',
       { autoIndex:false, autoCreate:false, serverSelectionTimeoutMS:3000 }).asPromise() });
-    assert.equal(result.status,'PASSED',JSON.stringify(result)); assert.equal(result.cleanup,'DELETED'); assert.equal(result.collections,19);
+    assert.equal(result.status,'PASSED',JSON.stringify(result)); assert.equal(result.cleanup,'DELETED'); assert.equal(result.collections,20);
   }
 });

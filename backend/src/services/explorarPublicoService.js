@@ -52,6 +52,7 @@ const formatearEvento = (live, perfiles, mapaUsuarios) => {
 };
 
 const listarVendedores = async () => {
+  await require('./adminAccountService').expireDue();
   const [perfiles, usuariosActivos] = await Promise.all([
     explorarPublicoRepository.listarPerfilesActivos(),
     explorarPublicoRepository.listarVendedoresUsuariosActivos()
@@ -65,6 +66,7 @@ const listarVendedores = async () => {
 };
 
 const listarEventos = async () => {
+  await require('./adminAccountService').expireDue();
   const [perfiles, eventos, usuariosActivos] = await Promise.all([
     explorarPublicoRepository.listarPerfilesActivos(),
     explorarPublicoRepository.listarEventosPublicos(),
@@ -79,6 +81,7 @@ const listarEventos = async () => {
 };
 
 const buscar = async (texto) => {
+  await require('./adminAccountService').expireDue();
   const textoLimpio = typeof texto === "string" ? texto.trim() : "";
 
   if (!textoLimpio) {

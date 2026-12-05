@@ -6,7 +6,7 @@ const User = require("../models/users");
 const buscarVendedorPorId = async (vendedorId) => {
   if (mongoose.connection.readyState !== 1) { throw Object.assign(new Error("MongoDB no esta conectado"), { status: 503 }); }
 
-  return User.findById(vendedorId);
+  return require('../services/adminAccountService').expireIfNeeded(await User.findById(vendedorId));
 };
 
 const buscarPerfilPorVendedor = (vendedorId) => {

@@ -6,16 +6,16 @@ const auth = require('../src/controllers/authController');
 const admin = require('../src/controllers/userController');
 const res = () => ({ set() { return this; }, statusCode: 200, status(n) { this.statusCode = n; return this; }, json(body) { this.body = body; return this; } });
 
-test('errores internos y E11000 de administración se traducen sin datos privados', async t => {
+test('CRUD administrativo retirado no escribe ni filtra errores de persistencia', async t => {
   t.mock.method(repo, 'buscarPorEmail', async () => null);
   const mock = t.mock.method(repo, 'crearUsuario', async () => { throw Object.assign(new Error('correo-privado'), { code: 11000 }); });
   const req = { body: { nombre: 'Sintético', email: 'sintetico@example.invalid', password: 'Frase sintética de prueba' } };
   const conflicto = res(); await admin.crearUsuario(req, conflicto);
-  assert.equal(conflicto.statusCode, 409); assert.equal(JSON.stringify(conflicto.body).includes('privado'), false);
+  assert.equal(conflicto.statusCode, 405); assert.equal(JSON.stringify(conflicto.body).includes('privado'), false);
   mock.mock.restore();
   t.mock.method(repo, 'crearUsuario', async () => { throw new Error('detalle-interno'); });
   const fallo = res(); await admin.crearUsuario(req, fallo);
-  assert.equal(fallo.statusCode, 500); assert.equal(JSON.stringify(fallo.body).includes('interno'), false);
+  assert.equal(fallo.statusCode, 405); assert.equal(JSON.stringify(fallo.body).includes('interno'), false);
 });
 
 test('login: mismo error para inexistente, inactivo, eliminado y password erróneo', async t => {
@@ -39,8 +39,8 @@ test('registro no admite admin ni campos para elevar privilegios o falsificar ve
   // Una llamada de administrador tampoco puede quitarse a sí mismo ni darse de baja.
   const servicio = require('../src/services/userService');
   const id = '507f1f77bcf86cd799439011';
-  await assert.rejects(servicio.actualizarUsuario(id, { rol: 'cliente' }, id), { status: 400 });
-  await assert.rejects(servicio.eliminarUsuario(id, id), { status: 400 });
+  await assert.rejects(servicio.actualizarUsuario(id, { rol: 'cliente' }, id), { status: 405 });
+  await assert.rejects(servicio.eliminarUsuario(id, id), { status: 405 });
   process.env.JWT_SECRET = 'solo-prueba-registro';
   t.mock.method(require('../src/services/verificacionService'), 'encolar', () => {});
   t.mock.method(User, 'findOne', async () => null);
