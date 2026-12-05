@@ -1,6 +1,6 @@
 # ADM-01 — administración y seguridad de cuentas
 
-Estado al 05/12/2026: ADM-01 y el rediseño integrados en codex/adm-01; publicación en develop autorizada, CI por comprobar. Base: referencia local origin/develop 773e971. Rama codex/adm-01, worktree mio-adm-01/MIO. No se trasladaron modificaciones sin commit del worktree de staging. Los cambios concurrentes de staging permanecen en su worktree; esta integración no los incorpora ni los sustituye.
+Estado al 05/12/2026: ADM-01 y el rediseño publicados en origin/develop; GitHub Actions aprobado. Integración por avance rápido desde codex/adm-01. Base: referencia local origin/develop 773e971. Rama codex/adm-01, worktree mio-adm-01/MIO. No se trasladaron modificaciones sin commit del worktree de staging. Los cambios concurrentes de staging permanecen en su worktree; esta integración no los incorpora ni los sustituye.
 
 ## Alcance y contratos
 
@@ -69,7 +69,7 @@ Prerrequisitos para una futura revisión en otro entorno: Mongo con transaccione
 
 Total: 74 Node y 5 Angular, sin fallos ni omisiones en las ejecuciones finales. No se ejecutaron dev:test, regresión completa, smoke general, build productivo ni revisión visual en navegador. Aviso preexistente de Mongoose sobre opción new en pruebas de verificación. Sin proveedores reales, migraciones ni datos privados. Sin merge/push/despliegue. Consumo de entrada/salida/cache, llamadas, archivos abiertos y tiempo de localización: N/D.
 
-Siguiente paso: comprobar la publicación autorizada en develop y mantener pendientes las pruebas manuales indicadas en el cierre de integración. Identidades externas, gestión OAuth, estadísticas avanzadas y operaciones masivas continúan fuera de alcance.
+Siguiente paso: completar las pruebas manuales indicadas en el cierre de integración antes de considerar producción. Identidades externas, gestión OAuth, estadísticas avanzadas y operaciones masivas continúan fuera de alcance.
 
 ## Integración del rediseño (05/12/2026)
 
@@ -85,4 +85,4 @@ La regresión hizo necesario actualizar la expectativa de 19 a 20 modelos por la
 
 El responsable confirmó bloqueo/desbloqueo manual en DEV. No se repitió esa validación ni se dan por aprobadas las demás pruebas manuales: suspensión/vencimiento, baneo, revocación, verificación y recuperación, además de correos administrativos reales y entrega, continúan pendientes antes de producción. Main, Render, bases productivas, configuración privada y los otros worktrees no se modificaron. Se compararon sus huellas de HEAD, estado, diff y archivos sin seguimiento.
 
-La revisión automática rechazó inicialmente staging amplio y pidió justificar lectores públicos y suites existentes. Se continuó con archivos explícitos y diffs auditados: solo reconciliación de vencimientos y expectativas del CRUD retirado. Tras acreditar que staging permanecía idéntico, se registraron esos ajustes; no quedó alcance bloqueado. CI se comprobará sobre el SHA publicado en origin/develop. Consumo de entrada/salida/cache y tiempos de localización: N/D.
+La revisión automática rechazó inicialmente staging amplio y pidió justificar lectores públicos y suites existentes. Se continuó con archivos explícitos y diffs auditados: solo reconciliación de vencimientos y expectativas del CRUD retirado. Tras acreditar que staging permanecía idéntico, se registraron esos ajustes; no quedó alcance bloqueado. GitHub Actions Pruebas MIO aprobado sobre 8b1cca77578c0ad9a7d085d29745bc5e12241d65: [ejecución 47534776284](https://github.com/TonyBSosa/Mio/actions/runs/47534776284). Evidencia: [ci-adm-01.json](integracion/ci-adm-01.json). El cierre documental se publica aparte y vuelve a ejecutar el mismo workflow. Consumo de entrada/salida/cache y tiempos de localización: N/D.

@@ -2,7 +2,7 @@
 
 ## Integración autorizada (05/12/2026)
 
-ADM-01 y el rediseño de Antigravity integrados localmente en codex/adm-01 desde origin/develop 773e971. Antigravity trabajó en antigravity/adm-01-ux, en este mismo worktree. Commits: núcleo 3b245ae, UX be932ea, lectores/pruebas aa8bf2c y compatibilidad multirrol c89e176. Sin arrastrar ramas antiguas. Publicación autorizada solo a origin/develop; CI del SHA publicado por verificar.
+ADM-01 y el rediseño de Antigravity integrados localmente en codex/adm-01 desde origin/develop 773e971. Antigravity trabajó en antigravity/adm-01-ux, en este mismo worktree. Commits: núcleo 3b245ae, UX be932ea, lectores/pruebas aa8bf2c y compatibilidad multirrol c89e176. Sin arrastrar ramas antiguas. Publicado en origin/develop como 8b1cca7; GitHub Actions Pruebas MIO aprobado (ejecución 47534776284). El cierre documental se registra aparte; consultar git log -1.
 
 Listado paginado, búsqueda/filtros, ficha, bloqueo/desbloqueo, suspensión temporal, baneo permanente, revocación total de sesiones, correos e historial con motivo. Rediseño: tabla adaptable, ficha lateral y confirmaciones; contratos HTTP conservados. Apertura tras renderizar y bloqueo de cambio de cuenta durante acciones pendientes verificados. Indicadores derivados solo de los datos completos cargados; no hay API nueva ni ADM-02.
 
@@ -20,4 +20,4 @@ Los cambios sin commit de staging, checkout principal y worktree visual anterior
 
 Main, Render y bases productivas independientes. TikTok real detenido; servicios/rutas de identidades externas intactos. ACCOUNT_ROLE_SWITCHING_ENABLED=false conservado. Base saneada e incrementos anteriores registrados en docs/integracion/INCREMENTO-7.8.md y ROLES-COMERCIAL.md. Inicializador descubre 20 modelos; no se inicializó ni migró ninguna base externa.
 
-Siguiente paso autorizado: publicar develop y comprobar GitHub Actions. Después, completar validaciones manuales pendientes antes de considerar producción. No iniciar ADM-02. Consumo entrada/salida/cache y métricas de localización: N/D.
+Siguiente paso: completar validaciones manuales pendientes antes de considerar producción. CI y evidencia: docs/integracion/ci-adm-01.json. No iniciar ADM-02. Consumo entrada/salida/cache y métricas de localización: N/D.
