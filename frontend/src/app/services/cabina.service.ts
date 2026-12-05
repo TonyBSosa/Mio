@@ -45,6 +45,7 @@ export interface CabinaReview {
   venceEn?: string;
 }
 export interface CabinaState {
+  observationOnly?: boolean;
   liveId: string;
   estadoLive: string;
   source: 'SIMULATED' | 'TIKTOK_CONTROLLED' | 'TIKTOK_LIVE';
@@ -64,7 +65,7 @@ export interface CabinaState {
     destacadoId?: string;
     productosIds?: string[];
   };
-  connection: { provider: string; state: string; retries: number };
+  connection: { provider: string; state: string; retries: number; errorCode?: string | null };
   stats: {
     comments: number;
     viewers: number;

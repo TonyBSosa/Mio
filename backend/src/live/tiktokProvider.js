@@ -15,6 +15,7 @@ function subject(user = {}) {
 function normalizeTikTok(type, raw, { roomId, vendedorId, liveId, generation, sequence, now = Date.now() }) {
   if (!raw || typeof raw !== 'object' || !stableId(roomId)) return null;
   const eventId = stableId(raw.common?.msgId ?? raw.msgId ?? raw.eventId);
+  if (type !== 'end' && !eventId) return null;
   const senderId = subject(raw.user);
   const content = raw.content ?? raw.comment;
   if (type === 'comment' && (!eventId || !senderId || typeof content !== 'string' || !content.trim() || content.length > 500)) return null;
@@ -34,10 +35,10 @@ function normalizeTikTok(type, raw, { roomId, vendedorId, liveId, generation, se
 // Tokio 0.2.2. El permiso de acceso externo del servidor falla cerrado por defecto.
 // No copia código/dependencias de la POC ni pasa cookies/OAuth al firmador.
 class TikTokLiveProvider extends EventEmitter {
-  constructor({handle,vendedorId,liveId,authorize=()=>false,loadConnector=async()=>({...await import('@tokioapp/connector'),VERSION:require('@tokioapp/connector/package.json').version}),now=Date.now}={}) {
+  constructor({handle,vendedorId,liveId,authorize=()=>false,loadConnector=async()=>({...await import('@tokioapp/connector'),VERSION:require('@tokioapp/connector/package.json').version}),now=Date.now,apiKey=process.env.EULER_API_KEY}={}) {
     super();
     if(!/^[a-zA-Z0-9_.]{1,24}$/.test(handle||'') || ![vendedorId,liveId].every(v=>typeof v==='string'&&/^[a-f0-9]{24}$/i.test(v))) throw failure('INVALID_CONTEXT');
-    Object.assign(this,{handle,vendedorId,liveId,authorize,loadConnector,now});
+    Object.assign(this,{handle,vendedorId,liveId,authorize,loadConnector,now,apiKey});
     this.state='disconnected';this.generation=0;this.retries=0;this.connection=null;this.bindings=new WeakMap();this.sequence=0;this.expectedRoom=null;
   }
   status(){return {provider:'tiktok',state:this.state,retries:this.retries,handleConfigured:true,ownershipVerified:false,errorCode:this.errorCode||null};}
@@ -55,6 +56,7 @@ class TikTokLiveProvider extends EventEmitter {
       if(sdk.VERSION!=='0.2.2'||typeof sdk.TikTokLiveConnection!=='function') throw failure('UNREVIEWED_CONNECTOR_VERSION');
       if(!this.permitted() || generation!==this.generation) throw failure('REAL_PROVIDER_BLOCKED');
       connection=new sdk.TikTokLiveConnection(this.handle,{processInitialData:false,
+        ...(this.apiKey ? {signer:new sdk.EulerSigner({apiKey:this.apiKey})} : {}),
         reconnect:false,requestTimeoutMs:15000,connectTimeoutMs:15000,signTimeoutMs:15000,logger:()=>{}});
       this.connection=connection;this.bindings.set(connection,[]);
       const receive=(type,raw)=>{
@@ -74,7 +76,7 @@ class TikTokLiveProvider extends EventEmitter {
       this.roomId=roomId;this.expectedRoom=roomId;this.state='connected';
       return this.status();
     } catch(error) {
-      if(generation===this.generation){this.state='error';this.errorCode=error.code==='UNREVIEWED_CONNECTOR_VERSION'?error.code:error.code==='ROOM_CHANGED_REQUIRES_NEW_CONTEXT'?error.code:'CONNECTION_FAILED';}
+      if(generation===this.generation){this.state='error';this.errorCode=['UNREVIEWED_CONNECTOR_VERSION','ROOM_CHANGED_REQUIRES_NEW_CONTEXT','OFFLINE','ROOM_NOT_FOUND','RATE_LIMITED','PREMIUM_REQUIRED','SIGN_FAILED','TIMEOUT'].includes(error.code)?error.code:'CONNECTION_FAILED';}
       await this.release(connection);throw failure(this.errorCode||'CONNECTION_CANCELLED');
     }
   }

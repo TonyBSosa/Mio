@@ -27,6 +27,7 @@ function configuration(env = process.env, now = Date.now()) {
       env.RESERVAS_PRUEBA_HABILITADAS !== 'false' || env.TRUST_PROXY_HOPS !== '1' ||
       Object.values(require('./experimentalFlags').experimentalFlags(env)).some(v => v !== false && v !== 'off')) fail();
   allowedEmails(env); // No habilitación comercial sin participantes explícitos.
+  require('./liveObservationConfig').configuration(env, now);
   let uri;
   try { uri = new URL(env.MONGO_URI); } catch { fail(); }
   if (uri.protocol !== 'mongodb+srv:' || !uri.username || !uri.password || uri.port || uri.hash ||

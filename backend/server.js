@@ -23,7 +23,12 @@ connectDatabase(betaConfig ? { autoIndex: false, autoCreate: false } : {}).then(
   phase = 'application_load';
   const expressApp = require("./src/expressApp");
   phase = 'http_listen';
-  expressApp.listen(PORT, '0.0.0.0', () => {
+  const server = require('node:http').createServer(expressApp);
+  const capture = require('./src/live/observationRuntime').install(server, expressApp);
+  if (capture) process.once('SIGTERM', async () => {
+    await capture.close(); await require('mongoose').disconnect();
+  });
+  server.listen(PORT, '0.0.0.0', () => {
     console.log(`Servidor corriendo en puerto ${PORT}`);
   });
 }).catch(async error => {

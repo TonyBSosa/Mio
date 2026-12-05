@@ -23,10 +23,18 @@ const oid = value => {
   return value;
 };
 const room = (seller, live) => `cabina:${seller}:${live}`;
-function createCabinaService({ createProvider, externalAccess = () => false } = {}) {
+function createCabinaService({ createProvider, externalAccess = () => false, observationOnly = false,
+  handleFor = () => undefined } = {}) {
   const bus = new EventEmitter(), runtimes = new Map(), queues = new Map(), stopping = new Set();
   const key = (user, liveId) => room(String(user._id), liveId);
   async function authorize(user, liveId, active = false, session) {
+    if (observationOnly) {
+      if (user?.rol !== 'vendedor' || !externalAccess({vendedorId:String(user._id)})) throw fail(403, 'Vendedor no autorizado para observar LIVE');
+      const live = await Live.findOne({_id:oid(liveId),vendedorId:user._id}).session(session || null);
+      if (!live) throw fail(404, 'Transmisión no disponible');
+      if (active && live.estado !== 'activo') throw fail(409, 'La transmisión debe estar activa');
+      return live;
+    }
     const f = experimentalFlags();
     if (process.env.MIO_CABINA_DEMO_UNTIL && Date.now() > Number(process.env.MIO_CABINA_DEMO_UNTIL)) {
       stop(user, liveId); throw fail(503, 'Venció la habilitación privada de la demostración');
@@ -40,18 +48,18 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
     return live;
   }
   async function serialized(user, liveId, fn) {
-    const k = key(user, liveId), previous = queues.get(k) || Promise.resolve();
+    const k = observationOnly ? 'observation' : key(user, liveId), previous = queues.get(k) || Promise.resolve();
     if (queues.size > 100 && !queues.has(k)) throw fail(429, 'Demasiadas operaciones');
     const next = previous.catch(() => {}).then(fn); queues.set(k, next);
     try { return await next; } finally { if (queues.get(k) === next) queues.delete(k); }
   }
   const runtime = (user, liveId) => runtimes.get(key(user, liveId));
   function fresh(user,live) {
-    const mode=live.cabina?.providerMode||'simulated';
+    const mode=observationOnly?'tiktok':live.cabina?.providerMode||'simulated';
     if(mode==='controlled' && experimentalFlags().BUYER_LINKING_MODE!=='experimental')throw fail(503,'Habilita la demostración académica privada');
-    const context={handle:live.cabina.handle,vendedorId:String(user._id),liveId:String(live._id)};
+    const context={handle:observationOnly?handleFor(String(user._id)):live.cabina.handle,vendedorId:String(user._id),liveId:String(live._id)};
     const provider=createProvider?createProvider(context):mode==='controlled'?new ControlledTikTokProvider(context):mode==='tiktok'?new TikTokLiveProvider({...context,authorize:()=>externalAccess(context)===true}):new SimulatedProvider();
-    return {provider,source:sourceFor(live),comments:[],seen:new Set(),counts:emptyCounts(),startedAt:new Date().toISOString(),sequence:0,pending:0,rate:{at:Date.now(),n:0},tasks:new Set()};
+    return {provider,source:observationOnly?'TIKTOK_LIVE':sourceFor(live),comments:[],seen:new Set(),counts:emptyCounts(),startedAt:new Date().toISOString(),sequence:0,pending:0,rate:{at:Date.now(),n:0},tasks:new Set()};
   }
   function publish(user, liveId, type, data) {
     bus.emit('event', { room: key(user, liveId), type, data, liveId, version: 1 });
@@ -62,6 +70,16 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
   }
   async function snapshot(user, liveId) {
     const live = await authorize(user, liveId);
+    if (observationOnly) {
+      const r = runtime(user, liveId);
+      if (r && live.estado !== 'activo') await stop(user, liveId);
+      return {version:1,observationOnly:true,liveId,estadoLive:live.estado,source:'TIKTOK_LIVE',
+        externalCaptureAllowed:true,config:{providerMode:'tiktok',handle:handleFor(String(user._id)),captura:false},
+        connection:r?.provider.status() || {provider:'tiktok',state:'disconnected',retries:0},
+        startedAt:r?.startedAt || null,comments:r?.comments || [],
+        stats:{...(r?.counts || emptyCounts()),solicitudes:0,reservas:0,reservadoCentavos:0},
+        catalogo:[],productosVendedor:[],solicitudes:[],revisionesIdentidad:[]};
+    }
     await require('../services/expiracionReservasService').procesar({ vendedorId: user._id });
     const enabled = await products(live);
     const catalog = [];
@@ -96,6 +114,7 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
         reservadoCentavos: reserved.reduce((a, x) => a + Math.round(x.precioConfirmado * 100), 0) } };
   }
   async function configure(user, liveId, data) {
+    if (observationOnly) throw fail(403, 'Observación sin cambios comerciales');
     return serialized(user, liveId, async () => {
       await authorize(user, liveId, true);
       if (!experimentalFlags().LIVE_CATALOG_POLICY_ENABLED) throw fail(503, 'Políticas deshabilitadas');
@@ -136,14 +155,21 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
   async function connect(user, liveId) {
     return serialized(user,liveId,async()=>{
       const live=await authorize(user,liveId,true);
-      if(live.cabina.providerMode==='tiktok' && externalAccess({vendedorId:String(user._id),liveId,handle:live.cabina.handle})!==true)throw fail(503,'Captura externa bloqueada: falta una vía de acceso permitida');
+      if (observationOnly) {
+        for (const [k, other] of runtimes) {
+          if (k === key(user,liveId)) continue;
+          if (['connecting','connected'].includes(other.provider.status().state)) throw fail(409,'Ya existe otra captura LIVE conectada');
+          await other.provider.stop(); runtimes.delete(k);
+        }
+      }
+      if(!observationOnly && live.cabina.providerMode==='tiktok' && externalAccess({vendedorId:String(user._id),liveId,handle:live.cabina.handle})!==true)throw fail(503,'Captura externa bloqueada: falta una vía de acceso permitida');
       let r=runtime(user,liveId);
       if(!r){
         if(runtimes.size>=50)throw fail(429,'Límite de transmisiones');
         r=fresh(user,live);runtimes.set(key(user,liveId),r);
         if(r.source!=='SIMULATED'){
           const active=()=>runtime(user,liveId)===r && r.provider.status().state==='connected' && experimentalFlags().BUYER_LINKING_MODE==='experimental' && (!process.env.MIO_CABINA_DEMO_UNTIL || Date.now()<Number(process.env.MIO_CABINA_DEMO_UNTIL));
-          r.bridge=createLiveChallengeBridge({provider:r.provider,vendedorId:String(user._id),liveId,enabled:active,
+          if (!observationOnly) r.bridge=createLiveChallengeBridge({provider:r.provider,vendedorId:String(user._id),liveId,enabled:active,
             validEvent:event=>event.context?.roomId===r.provider.roomId && event.context?.generation===String(r.provider.generation),source:r.source,platform:r.source==='TIKTOK_CONTROLLED'?'controlled':'tiktok',namespace:r.source==='TIKTOK_CONTROLLED'?'webcast-controlled':'webcast-user-id'});
           r.listener=event=>{
             const task=ingest(user,liveId,r,event);r.lastTask=task;r.tasks.add(task);
@@ -154,7 +180,7 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
       }
       try{
         await r.provider.start();
-        if(r.provider.roomId){
+        if(r.provider.roomId && !observationOnly){
           if(live.cabina.roomId && live.cabina.roomId!==r.provider.roomId)throw fail(409,'La sala cambió; crea otro LIVE en MIO');
           const updated=await Live.updateOne({_id:liveId,vendedorId:user._id,estado:'activo',$or:[{'cabina.roomId':null},{'cabina.roomId':r.provider.roomId}]},{$set:{'cabina.roomId':r.provider.roomId}});
           if(updated.matchedCount!==1)throw fail(409,'Cambió el contexto del LIVE');
@@ -164,9 +190,9 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
     });
   }
   function stop(user,liveId,reason='disconnected'){
-    const r=runtime(user,liveId);runtimes.delete(key(user,liveId));
+    const r=runtime(user,liveId);if (!observationOnly) runtimes.delete(key(user,liveId));
     let closing=Promise.resolve();
-    if(r){r.bridge?.close();if(r.listener)r.provider.removeListener('event',r.listener);closing=Promise.resolve(r.provider.stop()).catch(()=>{});stopping.add(closing);closing.finally(()=>stopping.delete(closing));}
+    if(r){r.bridge?.close();if(r.listener && !observationOnly)r.provider.removeListener('event',r.listener);closing=Promise.resolve(r.provider.stop()).catch(()=>{});stopping.add(closing);closing.finally(()=>stopping.delete(closing));}
     publish(user,liveId,'connection',{state:reason});return closing;
   }
   async function disconnect(user,liveId){await authorize(user,liveId);await stop(user,liveId);return snapshot(user,liveId);}
@@ -224,6 +250,7 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
     try{return await serialized(user,liveId,async()=>{
       await authorize(user,liveId,true);
       if(runtime(user,liveId)!==r)throw fail(409,'La conexión cambió');
+      if(observationOnly && !['connected','ended'].includes(r.provider.status().state)) throw fail(409,'Captura desconectada');
       if(r.source!==event.source)throw fail(403,'Procedencia de evento incorrecta');
       if(r.source!=='SIMULATED' && (event.context?.vendedorId!==String(user._id)||event.context?.liveId!==liveId||event.context?.roomId!==r.provider.roomId||event.context?.generation!==String(r.provider.generation)||!Object.isFrozen(event)))throw fail(403,'Evento fuera de contexto');
       if(r.seen.has(event.id))return {duplicate:true};
@@ -232,7 +259,7 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
         if(r.bridge?.isChallenge(event.content)){
           await r.bridge.drain();r.seen.add(event.id);return {accepted:true,challenge:true};
         }
-        result=await comment(user,liveId,event);if(result.duplicate)return result;
+        result=observationOnly?{tipo:'general'}:await comment(user,liveId,event);if(result.duplicate)return result;
         r.counts.comments++;
         r.comments.push({id:event.id,content:event.content,username:event.username,nickname:event.nickname,receivedAt:event.receivedAt,sequence:++r.sequence,tipo:result.tipo,source:event.source});
         if(r.comments.length>100)r.comments.shift();
@@ -243,7 +270,7 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
       if(event.type==='viewers')r.counts.viewers=event.value;
       if(event.type==='error')r.counts.errors++;
       r.seen.add(event.id);if(r.seen.size>5000)r.seen.delete(r.seen.values().next().value);
-      if(event.type==='end'){await require('../services/liveService').actualizarEstadoLive(liveId,'finalizado',user._id);stop(user,liveId,'ended');}
+      if(event.type==='end' && !observationOnly){await require('../services/liveService').actualizarEstadoLive(liveId,'finalizado',user._id);stop(user,liveId,'ended');}
       publish(user,liveId,event.type==='comment'?'comment':'activity',{});
       return {accepted:true,...result};
     });}finally{r.pending--;}
@@ -297,8 +324,23 @@ function createCabinaService({ createProvider, externalAccess = () => false } = 
   }
   async function traditional(user,liveId,requestId,body){await authorize(user,liveId);if(!await Request.exists({_id:oid(requestId),vendedorId:user._id,liveId}))throw fail(404,'Reserva no disponible');await requests.gestionarTradicional(requestId,body,user);publish(user,liveId,'request',{});return snapshot(user,liveId);}
   async function reviewClaim(user,liveId,claimId,body){await authorize(user,liveId);await require('../services/deferredBuyerLinkService').reviewClaim(user,liveId,claimId,body);publish(user,liveId,'request',{});return snapshot(user,liveId);}
+  async function enforceAccess() {
+    if (!observationOnly) return;
+    for (const r of runtimes.values()) {
+      if (!['connecting','connected'].includes(r.provider.status().state)) continue;
+      const {vendedorId,liveId,handle} = r.provider;
+      try {
+        if (!externalAccess({vendedorId,liveId,handle})) throw fail(403,'Acceso vencido');
+        const seller = await require('../models/users').findById(vendedorId);
+        if (!require('../services/credentialService').vigente(seller) ||
+            !require('../services/accountRoles').hasRole(seller,'vendedor') ||
+            !require('../config/renderBetaConfig').accountAllowed(seller)) throw fail(403,'Vendedor no autorizado');
+        await authorize({_id:vendedorId,rol:'vendedor'},liveId,true);
+      } catch { await stop({_id:vendedorId},liveId); }
+    }
+  }
   const close = async () => { const pending=[];for (const r of runtimes.values()){r.bridge?.close();if(r.listener)r.provider.removeListener('event',r.listener);pending.push(Promise.resolve(r.provider.stop()).catch(()=>{}));}runtimes.clear();bus.removeAllListeners();await Promise.all([...pending,...stopping]); };
-  return { authorize, snapshot, configure, connect, disconnect, simulate, controlled, linkingContext, drain, review, reviewClaim, traditional, decide, stop, close, bus,
+  return { observationOnly, enforceAccess, authorize, snapshot, configure, connect, disconnect, simulate, controlled, linkingContext, drain, review, reviewClaim, traditional, decide, stop, close, bus,
     resources: () => ({ providers: runtimes.size, queues: queues.size }) };
 }
 module.exports = { createCabinaService, room };

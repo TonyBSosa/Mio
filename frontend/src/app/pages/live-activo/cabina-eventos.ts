@@ -270,7 +270,7 @@ export class CabinaEventos implements OnInit, OnDestroy {
           }
         },
         error: (e) => {
-          this.disabled = [404, 503].includes(e.status);
+          this.disabled = [403, 404, 503].includes(e.status);
           this.error = e.error?.mensaje || 'No se pudo consultar la Cabina';
           this.cd.markForCheck();
         },

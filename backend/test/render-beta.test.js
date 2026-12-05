@@ -13,6 +13,17 @@ const environment = () => ({ MIO_BETA_PROFILE:'render-sandbox',NODE_ENV:'product
   TIKTOK_CLIENT_KEY:'synthetic-app',TIKTOK_CLIENT_SECRET:'synthetic-secret',TIKTOK_DEVELOPER_NAMESPACE:'synthetic-developer',
   TIKTOK_REDIRECT_URI:settings.API+'/auth/tiktok/callback',MIO_OAUTH_UNTIL:String(Date.now()+3600000) });
 
+test('Render permite observación independiente con experimentos apagados y conserva OAuth/comercio existentes',()=>{
+  const env={...environment(),TIKTOK_LIVE_OBSERVATION_ENABLED:'true',TIKTOK_LIVE_ACCESS_CONFIRMED:'true',
+    TIKTOK_LIVE_OBSERVATION_UNTIL:String(Date.now()+3600000),
+    TIKTOK_LIVE_AUTHORIZED_SELLERS:'{"507f1f77bcf86cd799439101":"authorized.seller"}',
+    LIVE_CAPTURE_MODE:'off',LIVE_PURCHASE_DETECTION_ENABLED:'false'};
+  const config=settings.configuration(env);
+  assert.equal(config.database,'mio_staging');assert.equal(settings.enabled(config,env),true);
+  assert.throws(()=>settings.configuration({...env,LIVE_PURCHASE_DETECTION_ENABLED:'true'}));
+  assert.throws(()=>settings.configuration({...env,TIKTOK_LIVE_ACCESS_CONFIRMED:'false'}));
+});
+
 test('Render beta: recursos staging existentes y comercio con participantes explícitos, sin experimentos',()=>{
   const env=environment(),snapshot=JSON.stringify(env),config=settings.configuration(env);
   assert.equal(config.database,'mio_staging');assert.equal(config.oauth.localOrigin,settings.WEB);

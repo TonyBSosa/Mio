@@ -85,6 +85,21 @@ describe('Cabina integrada: eventos, reservas y errores', () => {
     f.detectChanges();
     return f;
   }
+  it('observación real conserva chat escapado, hora y controles sin opciones comerciales', () => {
+    api.state.mockReturnValue(of({...structuredClone(state),observationOnly:true,source:'TIKTOK_LIVE',
+      config:{providerMode:'tiktok',handle:'authorized.seller'},externalCaptureAllowed:true,
+      connection:{provider:'tiktok',state:'connected',retries:0}}));
+    const f=create(), el=f.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('Observación TikTok LIVE · @authorized.seller');
+    expect(el.textContent).toContain('Solo observación');
+    expect(el.textContent).toContain('@ana.demo');
+    expect(el.querySelector('time')?.textContent).toMatch(/\d{2}:\d{2}:\d{2}/);
+    expect(el.querySelector('script')).toBeNull();
+    expect(el.textContent).not.toContain('Aceptación de nuevas solicitudes');
+    expect(el.textContent).not.toContain('Configuración secundaria');
+    const disconnect=Array.from(el.querySelectorAll('button')).find(b=>b.textContent?.includes('Desconectar canal'));
+    disconnect?.click();expect(api.action).toHaveBeenCalledWith('live','disconnect');
+  });
   it('renderiza simulación, datos escapados y separa reserva de pago', () => {
     const f = create(),
       el = f.nativeElement as HTMLElement;

@@ -25,7 +25,7 @@ test('IDs BigInt/string exactos: nunca redondear, sustituir por username ni acep
  assert.equal(normalizeTikTok('comment',{...raw,content:'a'.repeat(501)},eventContext),null);
 });
 test('normaliza estadísticas presentes sin inventar datos faltantes',()=>{
- assert.equal(normalizeTikTok('viewers',{},eventContext),null);assert.equal(normalizeTikTok('viewers',{total:42n},eventContext).value,42);
+ assert.equal(normalizeTikTok('viewers',{},eventContext),null);assert.equal(normalizeTikTok('viewers',{msgId:'123',total:42n},eventContext).value,42);
  assert.equal(normalizeTikTok('like',{count:-1},eventContext),null);
 });
 test('conector mock: comentarios normalizados y sin forwarding de credenciales',async()=>{
@@ -49,3 +49,12 @@ test('versión no revisada y errores no filtran detalles del proveedor',async()=
 });
 
 test('Tokio instalado exacto: API importable y opciones seguras sin conectar',async()=>{const sdk=await import('@tokioapp/connector');assert.equal(require('@tokioapp/connector/package.json').version,'0.2.2');assert.equal(typeof sdk.TikTokLiveConnection,'function');const c=new sdk.TikTokLiveConnection('cuenta_prueba',{reconnect:false,processInitialData:false,logger:()=>{}});assert.equal(c.state,'idle');await c.disconnect();});
+
+test('Euler opcional: clave solo en signer y errores de acceso sanitizados',async()=>{
+ let key,options;
+ class Signer{constructor(o){key=o.apiKey;}}
+ class Connector extends EventEmitter{constructor(h,o){super();options=o;}connect(){throw Object.assign(new Error('private-url-token'),{code:'RATE_LIMITED'});}disconnect(){}}
+ const p=new TikTokLiveProvider({...context,apiKey:'synthetic-key',authorize:()=>true,loadConnector:async()=>({VERSION:'0.2.2',TikTokLiveConnection:Connector,EulerSigner:Signer})});
+ await assert.rejects(p.start(),{code:'RATE_LIMITED'});assert.equal(key,'synthetic-key');assert.ok(options.signer instanceof Signer);
+ assert.equal(options.session,undefined);assert.equal(JSON.stringify(p.status()).includes('synthetic-key'),false);await p.stop();
+});

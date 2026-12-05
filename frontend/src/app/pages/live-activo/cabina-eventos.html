@@ -35,7 +35,7 @@
             <span class="conn-meta" role="status">{{ s.connection.retries }} reconexiones</span>
           }
         </div>
-        <h2>Conversación y reservas en vivo</h2>
+        <h2>{{ s.observationOnly ? 'Observación TikTok LIVE · @' + s.config.handle : 'Conversación y reservas en vivo' }}</h2>
       </div>
 
       <div class="cabina-top__actions">
@@ -65,6 +65,27 @@
     @if (error) {
       <p class="event-error" role="alert">{{ error }}</p>
     }
+
+    @if (s.observationOnly) {
+      <p role="status">Solo observación. Los comentarios no generan solicitudes ni reservas.</p>
+      @if (s.stats.errors > 0) { <p role="status">Incidencias de captura: {{ s.stats.errors }}</p> }
+      @if (s.connection.errorCode) { <p role="alert">Captura no disponible: {{ s.connection.errorCode }}. Actualiza antes de reintentar.</p> }
+      <dl class="metrics">
+        <div class="metric-tile"><dt>Comentarios</dt><dd>{{ s.stats.comments }}</dd></div>
+        <div class="metric-tile"><dt>Me gusta</dt><dd>{{ s.stats.likes }}</dd></div>
+        <div class="metric-tile"><dt>Nuevos seguidores</dt><dd>{{ s.stats.followers }}</dd></div>
+        <div class="metric-tile"><dt>Eventos de regalo</dt><dd>{{ s.stats.gifts }}</dd></div>
+        <div class="metric-tile"><dt>Espectadores</dt><dd>{{ s.stats.viewers }}</dd></div>
+      </dl>
+      <ol #chatFeed class="feed chat-list" aria-label="Comentarios reales">
+        @for (c of comments; track c.id) {
+          <li class="chat-item"><strong>@{{ c.username }}</strong>
+            <time>{{ c.receivedAt | date: 'HH:mm:ss' }}</time>
+            <p>{{ c.content }}</p>
+          </li>
+        } @empty { <li>Esperando comentarios de la transmisión.</li> }
+      </ol>
+    } @else {
 
     <!-- FRANJA VISIBLE DE MODO DE ACEPTACIÓN (MANUAL VS AUTOMÁTICA) + RECUPERACIÓN -->
     @if (s.estadoLive === 'activo') {
@@ -757,6 +778,7 @@
           </div>
         </div>
       </details>
+    }
     }
   </section>
 } @else if (error) {

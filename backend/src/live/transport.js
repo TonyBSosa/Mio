@@ -3,30 +3,34 @@ const express = require('express');
 const auth = require('../middlewares/authMiddleware');
 const role = require('../middlewares/roleMiddleware');
 const { room } = require('./cabinaService');
-// Solo lo instala el arranque privado DEV después de validar instalación y Mongo.
-// Express de producción no monta estas rutas, ni siquiera con flags manipulados.
-function installCabina(server, app, service, { origins }) {
+// DEV conserva loopback. Render monta explícitamente solo observación autenticada.
+function installCabina(server, app, service, { origins, observationOnly = false }) {
+  if (observationOnly && service.observationOnly !== true) throw new Error('Servicio de observación requerido');
   const local = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) &&
     !req.headers['x-forwarded-for'] && (!req.headers.origin || origins.includes(req.headers.origin));
   const router = express.Router();
-  router.use((req, res, next) => local(req) ? next() : res.sendStatus(403));
+  const permitted = req => observationOnly
+    ? (!req.headers.origin || origins.includes(req.headers.origin)) : local(req);
+  router.use((req, res, next) => permitted(req) ? next() : res.sendStatus(403));
   router.use(auth, role('vendedor'), (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   const handle = fn => async (req, res) => {
     try { res.json(await fn(req)); } catch (e) { res.status(e.status || 503).json({ mensaje: e.status ? e.message : 'Operación no disponible; actualiza el estado' }); }
   };
   router.get('/:liveId', handle(r => service.snapshot(r.usuario, r.params.liveId)));
-  router.patch('/:liveId/config', handle(r => service.configure(r.usuario, r.params.liveId, r.body)));
   router.post('/:liveId/connect', handle(r => service.connect(r.usuario, r.params.liveId)));
   router.post('/:liveId/disconnect', handle(r => service.disconnect(r.usuario, r.params.liveId)));
-  router.post('/:liveId/controlled', handle(r => service.controlled(r.usuario, r.params.liveId, r.body)));
-  router.post('/:liveId/simulate', handle(r => service.simulate(r.usuario, r.params.liveId, r.body)));
-  router.post('/:liveId/reviews/:id', handle(r => service.review(r.usuario, r.params.liveId, r.params.id, r.body)));
-  router.post('/:liveId/requests/:id', handle(r => service.decide(r.usuario, r.params.liveId, r.params.id, r.body?.accion)));
-  router.post('/:liveId/claims/:id', handle(r=>service.reviewClaim(r.usuario,r.params.liveId,r.params.id,r.body)));
-  router.post('/:liveId/traditional/:id',handle(r=>service.traditional(r.usuario,r.params.liveId,r.params.id,r.body)));
+  if (!observationOnly) {
+    router.patch('/:liveId/config', handle(r => service.configure(r.usuario, r.params.liveId, r.body)));
+    router.post('/:liveId/controlled', handle(r => service.controlled(r.usuario, r.params.liveId, r.body)));
+    router.post('/:liveId/simulate', handle(r => service.simulate(r.usuario, r.params.liveId, r.body)));
+    router.post('/:liveId/reviews/:id', handle(r => service.review(r.usuario, r.params.liveId, r.params.id, r.body)));
+    router.post('/:liveId/requests/:id', handle(r => service.decide(r.usuario, r.params.liveId, r.params.id, r.body?.accion)));
+    router.post('/:liveId/claims/:id', handle(r=>service.reviewClaim(r.usuario,r.params.liveId,r.params.id,r.body)));
+    router.post('/:liveId/traditional/:id',handle(r=>service.traditional(r.usuario,r.params.liveId,r.params.id,r.body)));
+  }
   app.use('/api/cabina', router);
   const io = new Server(server, { path: '/cabina-socket', serveClient: false, maxHttpBufferSize: 8192,
-    cors: { origin: origins }, allowRequest: (req, cb) => cb(null, local(req)),
+    cors: { origin: origins }, allowRequest: (req, cb) => cb(null, permitted(req)),
     // Revalidamos sesión y propiedad en cada reconexión; no recuperar salas sin autorización.
     connectionStateRecovery: undefined });
   async function authenticate(socket) {
@@ -68,6 +72,7 @@ function installCabina(server, app, service, { origins }) {
   async function refresh() {
     if (ticking) return; ticking = true;
     try {
+      if (observationOnly) await service.enforceAccess();
       const states = new Map();
       for (const socket of io.sockets.sockets.values()) {
         try {
