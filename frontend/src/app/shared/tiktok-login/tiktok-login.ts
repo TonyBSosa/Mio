@@ -5,12 +5,16 @@ import { construirAceptacionLegalActual } from '../../legal/legal-metadata';
 import { TikTokLoginService } from '../../services/tiktok-login.service';
 import { AuthService } from '../../services/auth.service';
 @Component({selector:'app-tiktok-login',imports:[FormsModule,RouterLink],template: `
+  @if(enabled || !hideWhenDisabled){
   @if(enabled){<label><input type="checkbox" [(ngModel)]="aceptar" [ngModelOptions]="{standalone:true}" [disabled]="busy"> Acepto los <a routerLink="/terminos-y-condiciones">términos</a> y la <a routerLink="/politica-de-privacidad">política de privacidad</a> para continuar con TikTok.</label>}
-  <button type="button" class="btn btn-secondary" [disabled]="!enabled || busy || !aceptar" (click)="login()" [attr.aria-busy]="busy">{{busy?'Conectando con TikTok…':'Continuar con TikTok'}}</button>
+  <button type="button" class="btn btn-secondary" [disabled]="!enabled || busy || !aceptar" (click)="login()" [attr.aria-busy]="busy">{{busy?'Conectando con TikTok…':label}}</button>
   @if(!enabled){<p role="status">TikTok no está habilitado en este entorno.</p>}
   @if(message){<p role="alert">{{message}}</p>}
+  }
 `})
 export class TikTokLogin implements OnInit {
+  @Input() label='Continuar con TikTok';
+  @Input() hideWhenDisabled=false;
   @Input() volver=''; enabled=false; busy=false; message=''; aceptar=false;
   private service=inject(TikTokLoginService); private router=inject(Router);
   private auth=inject(AuthService); private cd=inject(ChangeDetectorRef);

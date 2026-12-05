@@ -18,4 +18,12 @@ describe('TK-01 botón de login',()=>{
     service.status=()=>of({enabled:false});const f=TestBed.createComponent(TikTokLogin),c=f.componentInstance;f.detectChanges();
     c.aceptar=true;await c.login();expect(service.login).not.toHaveBeenCalled();expect(f.nativeElement.querySelector('button').disabled).toBe(true);
   });
+  it('conserva la etiqueta de login y permite ocultar la opción de registro deshabilitada',()=>{
+    const f=TestBed.createComponent(TikTokLogin);f.detectChanges();
+    expect(f.nativeElement.querySelector('button').textContent).toContain('Continuar con TikTok');
+    f.componentRef.setInput('label','Registrarse con TikTok');f.detectChanges();
+    expect(f.nativeElement.querySelector('button').textContent).toContain('Registrarse con TikTok');
+    f.componentInstance.enabled=false;f.componentRef.setInput('hideWhenDisabled',true);f.detectChanges();
+    expect(f.nativeElement.querySelector('button')).toBeNull();
+  });
 });
