@@ -15,14 +15,18 @@ if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
 const beta = process.env.MIO_BETA_PROFILE ? require('./src/config/renderBetaConfig') : null;
 const betaConfig = beta?.configuration(); // Validar destino antes de cargar aplicación o DB.
 const connectDatabase = require("./src/config/db");
+let phase = 'database_connection';
 
 connectDatabase(betaConfig ? { autoIndex: false, autoCreate: false } : {}).then(async () => {
+  phase = 'beta_database_verification';
   if (beta) await beta.verifyDatabase(require('mongoose').connection, betaConfig);
+  phase = 'application_load';
   const expressApp = require("./src/expressApp");
+  phase = 'http_listen';
   expressApp.listen(PORT, '0.0.0.0', () => {
     console.log(`Servidor corriendo en puerto ${PORT}`);
   });
-}).catch(async () => {
-  console.error('MIO_START_FAILED: comprobar configuración y base autorizada.');
+}).catch(async error => {
+  console.error('MIO_START_FAILED', JSON.stringify(beta ? beta.startupDiagnostic(error, phase) : { phase, code: 'STARTUP_OPERATION_FAILED' }));
   await require('mongoose').disconnect(); process.exitCode = 1;
 });

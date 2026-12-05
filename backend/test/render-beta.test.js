@@ -60,6 +60,16 @@ test('Render beta: rechaza base ajena o Mongo sin transacciones antes de leer í
   await assert.rejects(settings.verifyDatabase({name:'mio_staging',db:{admin:()=>({command:async()=>({})})}},config));
 });
 
+test('arranque: diagnóstico técnico sin mensaje, stack, URI ni metadatos de errores desconocidos',()=>{
+  const secret='mongodb+srv://private:PRIVATE_PASSWORD@private.invalid/mio_staging';
+  const error=Object.assign(new Error(secret),{code:'INDEX_VERIFICATION_FAILED',collection:'usuarios',index:'email_present_unique'});
+  assert.deepEqual(settings.startupDiagnostic(error,'beta_database_verification'),{
+    phase:'beta_database_verification',code:'INDEX_VERIFICATION_FAILED',collection:'usuarios',index:'email_present_unique'});
+  const unknown=settings.startupDiagnostic(Object.assign(new Error(secret),{code:secret,collection:'PRIVATE_API_KEY',index:'PRIVATE_PASSWORD'}),'application_load');
+  assert.deepEqual(unknown,{phase:'application_load',code:'STARTUP_OPERATION_FAILED'});
+  assert.doesNotMatch(JSON.stringify(settings.startupDiagnostic(error,'beta_database_verification')),/PRIVATE_PASSWORD|mongodb|stack/);
+});
+
 test('Render beta: OAuth comparte puerto, mantiene consentimiento, cookie segura y permisos ADM sin interceptar API',async t=>{
   const saved={...process.env};Object.assign(process.env,environment());
   t.after(()=>{for(const k of Object.keys(process.env))if(!(k in saved))delete process.env[k];Object.assign(process.env,saved);});

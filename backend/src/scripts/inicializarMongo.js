@@ -45,7 +45,9 @@ async function verifyIndexes(model) {
       canonical(index.partialFilterExpression) === canonical(options.partialFilterExpression) &&
       index.expireAfterSeconds === options.expireAfterSeconds &&
       (!index.collation || canonical(index.collation) === canonical(options.collation)));
-    if (!match) throw new InitError('INDEX_VERIFICATION_FAILED');
+    if (!match) throw Object.assign(new InitError('INDEX_VERIFICATION_FAILED'), {
+      index: options.name || Object.entries(key).map(([field, direction]) => field + '_' + direction).join('_'),
+    });
   }
 }
 async function run({ args, open = connect, loadModels = models } = {}) {

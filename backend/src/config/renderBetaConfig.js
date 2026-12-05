@@ -68,15 +68,32 @@ function enabled(config, env = process.env, now = Date.now()) {
   } catch { return false; }
 }
 async function verifyDatabase(connection, config) {
-  if (connection.name !== config.database) fail();
+  if (connection.name !== config.database) throw Object.assign(new Error(), { code: 'DATABASE_MISMATCH' });
   const hello = await connection.db.admin().command({ hello: 1 });
-  if (!hello.setName && hello.msg !== 'isdbgrid') fail();
+  if (!hello.setName && hello.msg !== 'isdbgrid') throw Object.assign(new Error(), { code: 'TRANSACTIONS_UNAVAILABLE' });
   const fs = require('node:fs'), path = require('node:path');
   const directory = path.join(__dirname, '../models');
   const { verifyIndexes } = require('../scripts/inicializarMongo');
   for (const file of fs.readdirSync(directory).filter(f => f.endsWith('.js')).sort()) {
     const model = require(path.join(directory, file));
-    await verifyIndexes({ schema: model.schema, collection: connection.db.collection(model.collection.name) });
+    try { await verifyIndexes({ schema: model.schema, collection: connection.db.collection(model.collection.name) }); }
+    catch (error) {
+      throw Object.assign(new Error(), { code: error.code === 26 ? 'COLLECTION_MISSING' :
+        error.code === 'INDEX_VERIFICATION_FAILED' ? error.code : 'INDEX_READ_FAILED',
+        collection: model.collection.name, index: error.code === 'INDEX_VERIFICATION_FAILED' ? error.index : undefined });
+    }
   }
+  const legacy = (await connection.db.collection('usuarios').indexes()).find(i =>
+    i.unique && JSON.stringify(i.key) === '{"email":1}' && !i.partialFilterExpression);
+  if (legacy) throw Object.assign(new Error(), { code: 'LEGACY_EMAIL_INDEX', collection: 'usuarios', index: legacy.name });
 }
-module.exports = { configuration, enabled, verifyDatabase, WEB, API, allowedEmails, accountAllowed, identityScope };
+function startupDiagnostic(error, phase) {
+  const codes = ['DATABASE_MISMATCH','TRANSACTIONS_UNAVAILABLE','COLLECTION_MISSING',
+    'INDEX_VERIFICATION_FAILED','INDEX_READ_FAILED','LEGACY_EMAIL_INDEX'];
+  const result = { phase, code: codes.includes(error?.code) ? error.code : 'STARTUP_OPERATION_FAILED' };
+  // Únicamente metadatos técnicos acotados; nunca mensaje, stack, URI ni causa del driver.
+  if (codes.includes(error?.code)) for (const key of ['collection','index'])
+    if (typeof error?.[key] === 'string' && /^[a-zA-Z0-9_.$-]{1,180}$/.test(error[key])) result[key] = error[key];
+  return result;
+}
+module.exports = { configuration, enabled, verifyDatabase, startupDiagnostic, WEB, API, allowedEmails, accountAllowed, identityScope };

@@ -155,6 +155,11 @@ test('MongoDB local desechable: modelos/índices reales, commit, abort y repetic
   try {
     // El arranque beta reutiliza la acreditación de índices sin crearlos ni migrar datos.
     await require('../src/config/renderBetaConfig').verifyDatabase(c,{database:'mio_staging'});
+    await c.db.collection('usuarios').createIndex({email:1},{name:'email_1',unique:true});
+    await assert.rejects(require('../src/config/renderBetaConfig').verifyDatabase(c,{database:'mio_staging'}),
+      {code:'LEGACY_EMAIL_INDEX',collection:'usuarios',index:'email_1'});
+    assert.ok((await c.db.collection('usuarios').indexes()).some(i=>i.name==='email_1'));
+    await c.db.collection('usuarios').dropIndex('email_1'); // Solo la réplica sintética de este test.
     await c.db.collection('deseos').dropIndex('compradorId_1_productoId_1');
     await assert.rejects(require('../src/config/renderBetaConfig').verifyDatabase(c,{database:'mio_staging'}));
   } finally { await c.close(); }
