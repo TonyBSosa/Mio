@@ -2,7 +2,7 @@
 
 ## Integración autorizada (05/12/2026)
 
-ADM-01 y el rediseño de Antigravity integrados localmente en codex/adm-01 desde origin/develop 773e971. Antigravity trabajó en antigravity/adm-01-ux, en este mismo worktree. Commits: núcleo 3b245ae, UX be932ea, lectores/pruebas aa8bf2c y compatibilidad multirrol c89e176. Sin arrastrar ramas antiguas. Publicado en origin/develop como 8b1cca7; GitHub Actions Pruebas MIO aprobado (ejecución 47534776284). El cierre documental se registra aparte; consultar git log -1.
+ADM-01 y el rediseño de Antigravity integrados localmente en codex/adm-01 desde origin/develop 773e971. Antigravity trabajó en antigravity/adm-01-ux, en este mismo worktree. Commits: núcleo 3b245ae, UX be932ea, lectores/pruebas aa8bf2c y compatibilidad multirrol c89e176. Sin arrastrar ramas antiguas. Publicado en origin/develop como 8b1cca7; GitHub Actions Pruebas MIO aprobado (ejecución 47534776284). CI documental posterior detectó contaminación de sesión en login.spec.ts (NG04002); aislada solo en el test, 149 Angular reaprobadas. Consultar git log -1 y CI por SHA final.
 
 Listado paginado, búsqueda/filtros, ficha, bloqueo/desbloqueo, suspensión temporal, baneo permanente, revocación total de sesiones, correos e historial con motivo. Rediseño: tabla adaptable, ficha lateral y confirmaciones; contratos HTTP conservados. Apertura tras renderizar y bloqueo de cambio de cuenta durante acciones pendientes verificados. Indicadores derivados solo de los datos completos cargados; no hay API nueva ni ADM-02.
 
