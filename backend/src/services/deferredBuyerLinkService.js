@@ -5,12 +5,14 @@ const Request=require('../models/solicitudApartado'),Claim=require('../models/re
 const {experimentalFlags}=require('../config/experimentalFlags');
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 const verifiedMethods=['verified_challenge','manual_verified','known_stable_subject'];
-const enabled=()=>experimentalFlags().BUYER_LINKING_MODE==='experimental' && require('./reservasPruebaPolicy').esEntornoPruebasAislado();
+const betaLive=()=>require('../config/liveObservationConfig').reservationsReady();
+const enabled=()=>betaLive() || experimentalFlags().BUYER_LINKING_MODE==='experimental' && require('./reservasPruebaPolicy').esEntornoPruebasAislado();
 async function oauthIdentity(user,sessionId){
  if(user?.rol!=='cliente')throw fail(403,'Solo compradores');
  const s=await Session.findOne({_id:sessionId,usuarioId:user._id,expiresAt:{$gt:new Date()}});
  if(!s?.externalIdentityId)return null;
- return Identity.findOne({_id:s.externalIdentityId,usuarioId:user._id,proveedor:'tiktok',status:'verified',revokedAt:null,revision:s.identityRevision});
+ if(betaLive()){const u=await require('../models/users').findById(user._id);if(!require('./credentialService').vigente(u)||!require('../config/renderBetaConfig').accountAllowed(u)||(s.credentialVersion??null)!==require('./credentialService').version(u)||(s.activeRole||u.rol)!=='cliente')return null;}
+ return Identity.findOne({_id:s.externalIdentityId,usuarioId:user._id,...require('../config/renderBetaConfig').identityScope(),proveedor:'tiktok',status:'verified',revokedAt:null,revision:s.identityRevision});
 }
 async function locate(vendedorId,user,sessionId){
  if(!enabled())return {available:false,linked:false};
@@ -18,7 +20,7 @@ async function locate(vendedorId,user,sessionId){
  const identity=await oauthIdentity(user,sessionId);
  if(!identity)return {available:true,requiresTikTok:true,linked:false};
  if(!await require('../models/users').exists({_id:vendedorId,...require('./accountRoles').roleFilter('vendedor'),estado:'activo',deletedAt:null}))return {available:false,linked:false};
- await Claim.createIndexes();
+ if(!betaLive())await Claim.createIndexes();
  return mongoose.connection.transaction(async session=>{
   // Serializa cambios/revocación de la identidad y búsquedas simultáneas.
   const own=await Identity.findOneAndUpdate({_id:identity._id,status:'verified',revokedAt:null,revision:identity.revision},{$inc:{linkGuard:1}},{session,returnDocument:'after'});

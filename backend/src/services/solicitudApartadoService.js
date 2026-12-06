@@ -134,7 +134,8 @@ const confirmarReserva = async (filtro, plazoReservaDias, opciones = {}) => {
   const ejecutar = async session => {
     const solicitud = await repository.buscarEnTransaccion(filtro, session);
     if (!solicitud || solicitud.estado !== 'pendiente') throw error(409, 'La solicitud ya no está pendiente.');
-    await commerce.reservation(solicitud, session);
+    const liveBeta=require('../config/liveObservationConfig');
+    if (!(liveBeta.reservationsReady() && liveBeta.managed(solicitud))) await commerce.reservation(solicitud, session);
     if (await repository.tienePedido(solicitud.productoId, solicitud.vendedorId, session)) {
       throw error(409, 'La pieza ya está vinculada a un pedido.');
     }
@@ -184,7 +185,8 @@ const resolver = async (id, accion, usuario) => {
   if (!solicitud) throw error(404, 'Solicitud no encontrada.');
   if (solicitud.emisorId) {
     const flags = require('../config/experimentalFlags').experimentalFlags();
-    if (!flags.LIVE_PURCHASE_DETECTION_ENABLED || flags.LIVE_CAPTURE_MODE !== 'simulated' || !policy.esEntornoPruebasAislado())
+    const liveBeta=require('../config/liveObservationConfig');
+    if (!(liveBeta.reservationsReady() && liveBeta.managed(solicitud)) && (!flags.LIVE_PURCHASE_DETECTION_ENABLED || flags.LIVE_CAPTURE_MODE !== 'simulated' || !policy.esEntornoPruebasAislado()))
       throw error(503, 'Solicitudes externas deshabilitadas');
   }
   await expiracion.procesar({ productoId: solicitud.productoId });
@@ -200,7 +202,8 @@ const resolver = async (id, accion, usuario) => {
     return presentar({ ...eliminada, estado: 'rechazada', eliminada: !conservar });
   }
   if (accion !== 'confirmar') throw error(400, 'Acción no válida.');
-  const permiso = commerce.enabled()
+  const liveBeta=require('../config/liveObservationConfig');
+  const permiso = liveBeta.reservationsReady() && liveBeta.managed(solicitud) ? {habilitada:true} : commerce.enabled()
     ? (await commerce.ready(), { habilitada: true, motivo: 'Reservas comerciales convencionales habilitadas' })
     : await policy(usuario._id);
   if (!permiso.habilitada) throw error(503, permiso.motivo);

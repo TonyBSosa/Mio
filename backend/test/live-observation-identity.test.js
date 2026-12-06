@@ -56,3 +56,13 @@ test('perfil OAuth solo actualiza username del mismo sujeto; conserva usuario, v
   assert.equal(f.saved,1);assert.equal(f.identity.username,'new.username');assert.equal(f.identity._id,iid);assert.equal(f.identity.revision,2);
   f.login=null;await assert.rejects(authorization.complete(claim,context),{status:403});
 });
+
+test('reservas LIVE bloquean cuenta, sesión e identidad dentro de la misma transacción',async()=>{
+  fixture();const session={inTransaction:()=>true};let deny='';
+  mock.method(require('../src/config/liveObservationConfig'),'reservationsReady',()=>true);
+  for(const [name,model] of [['user',User],['session',Session],['identity',Identity]])mock.method(model,'updateOne',(filter,update,options)=>{
+    assert.equal(options.session,session);assert.ok(update.$inc);return {matchedCount:deny===name?0:1};
+  });
+  assert.equal((await identities.resolve(actor,{session})).identityId,iid);
+  for(const name of ['user','session','identity']){deny=name;await assert.rejects(identities.resolve(actor,{session}),{status:403});}
+});

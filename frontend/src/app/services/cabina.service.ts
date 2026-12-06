@@ -46,6 +46,7 @@ export interface CabinaReview {
 }
 export interface CabinaState {
   observationOnly?: boolean;
+  reservationsEnabled?: boolean;
   profileRequired?: boolean;
   liveId: string;
   estadoLive: string;

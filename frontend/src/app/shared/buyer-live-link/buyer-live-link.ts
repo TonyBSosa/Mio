@@ -72,9 +72,11 @@ import { StatusBadgeComponent } from '../ui/status-badge/status-badge';
                 Tu reserva conserva su vigencia hasta el vencimiento comercial aunque concluya el plazo de recuperación automática. Puedes pedir revisión a la tienda.
               </p>
               <div class="link-exception__actions">
+                @if (state?.assistedReviewAvailable !== false) {
                 <button type="button" class="btn-secondary btn-small" [disabled]="busy" (click)="review()">
                   Solicitar revisión a la tienda
                 </button>
+                }
                 @if (state?.challengeAvailable && !state?.linked) {
                   <button type="button" class="btn-ghost btn-small" [disabled]="busy" (click)="issue()">
                     Verificación excepcional en el LIVE

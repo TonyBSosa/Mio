@@ -18,6 +18,9 @@ test('Render permite observación independiente con experimentos apagados y cons
     LIVE_CAPTURE_MODE:'off',LIVE_PURCHASE_DETECTION_ENABLED:'false'};
   const config=settings.configuration(env);
   assert.equal(config.database,'mio_staging');assert.equal(settings.enabled(config,env),true);
+  assert.equal(settings.configuration({...env,TIKTOK_LIVE_RESERVATIONS_ENABLED:'true'}).database,'mio_staging');
+  for(const patch of [{TIKTOK_LIVE_OBSERVATION_ENABLED:'false'},{TIKTOK_LIVE_ACCESS_CONFIRMED:'false'},{LIVE_CAPTURE_MODE:'tiktok'},{BUYER_CART_ENABLED:'true'},{BUYER_LINKING_MODE:'experimental'}])assert.throws(()=>settings.configuration({...env,TIKTOK_LIVE_RESERVATIONS_ENABLED:'true',...patch}));
+  assert.throws(()=>settings.configuration({...env,TIKTOK_LIVE_RESERVATIONS_ENABLED:'TRUE'}));
   assert.throws(()=>settings.configuration({...env,LIVE_PURCHASE_DETECTION_ENABLED:'true'}));
   assert.throws(()=>settings.configuration({...env,TIKTOK_LIVE_ACCESS_CONFIRMED:'false'}));
 });

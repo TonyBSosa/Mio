@@ -47,11 +47,12 @@ test('Replica set desechable: reservas, vencimientos, comprobantes y consistenci
   const entorno = { ...process.env, MIO_MONGO_PRUEBAS_URI: 'mongodb://127.0.0.1:27182/mio_pruebas_reservas?replicaSet=mioPruebas' };
   // El proceso hijo tiene su propio runner; no heredar el contexto del runner padre.
   delete entorno.NODE_TEST_CONTEXT;
-  const files = process.env.MIO_RESERVAS_SUITE === 'vitrina-deseos' ? ['test/vitrina-deseos-mongo.test.js','test/inventario-mongo.test.js'] : process.env.MIO_RESERVAS_SUITE === 'busqueda' ? ['test/producto-busqueda.test.js'] : process.env.MIO_RESERVAS_SUITE === 'comercio-solo' ? ['test/comercio-mongo.test.js'] : process.env.MIO_RESERVAS_SUITE === 'comercio' ? [
+  const files = process.env.MIO_RESERVAS_SUITE === 'live-reservations' ? ['test/live-reservations-mongo.test.js','test/cabina-mongo.test.js','test/deferred-link-mongo.test.js'] : process.env.MIO_RESERVAS_SUITE === 'vitrina-deseos' ? ['test/vitrina-deseos-mongo.test.js','test/inventario-mongo.test.js'] : process.env.MIO_RESERVAS_SUITE === 'busqueda' ? ['test/producto-busqueda.test.js'] : process.env.MIO_RESERVAS_SUITE === 'comercio-solo' ? ['test/comercio-mongo.test.js'] : process.env.MIO_RESERVAS_SUITE === 'comercio' ? [
     'test/comercio-mongo.test.js', 'test/reservas-mongo.test.js',
     'test/expiracion-reservas-mongo.test.js', 'test/comprobantes-mongo.test.js',
     'test/inventario-mongo.test.js', 'test/carrito-mongo.test.js',
   ] : process.env.MIO_RESERVAS_SUITE === 'cabina' ? ['test/cabina-mongo.test.js','test/deferred-link-mongo.test.js'] : process.env.MIO_73_DEMO_ONLY === 'true' ? ['test/carrito-mongo.test.js'] : [
+    'test/live-reservations-mongo.test.js',
     'test/comercio-mongo.test.js',
     'test/producto-busqueda.test.js',
     'test/vitrina-deseos-mongo.test.js',

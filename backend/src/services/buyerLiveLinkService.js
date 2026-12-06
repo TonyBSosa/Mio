@@ -16,7 +16,7 @@ function createBuyerLiveLinkService({context,enabled=()=>experimentalFlags().BUY
  async function state(vendedorId,user,sessionId){
   if(!enabled())return {available:false,linked:false};
   const result=await deferred.locate(vendedorId,user,sessionId);
-  try{const c=await current(vendedorId);if(c)return {...result,source:c.source,liveId:c.liveId,challengeAvailable:!result.linked&&!result.requiresTikTok};}
+  try{const c=await current(vendedorId);if(c)return {...result,assistedReviewAvailable:!require('../config/liveObservationConfig').reservationsReady(),source:c.source,liveId:c.liveId,challengeAvailable:!result.linked&&!result.requiresTikTok};}
   catch(e){if(![409,503].includes(e.status))throw e;}
   return {...result,challengeAvailable:false};
  }
@@ -25,6 +25,10 @@ function createBuyerLiveLinkService({context,enabled=()=>experimentalFlags().BUY
   if(!body||Object.keys(body).length)throw fail(400,'No se aceptan usernames ni identificadores manuales');
   const status=await state(vendedorId,user,sessionId);if(status.linked)return {alreadyLinked:true,source:status.source};
   const c=await current(vendedorId);if(!c)throw fail(409,'Solicita revisión asistida a la tienda');
+  if(require('../config/liveObservationConfig').reservationsReady()){
+    const login=await require('../models/sesion').findById(sessionId);
+    return {...await challenges.issue({usuarioId:user._id,identityId:own._id,liveContext:c,sessionId,credentialVersion:login?.credentialVersion}),source:c.source};
+  }
   const candidates=await Sender.find({vendedorId:c.vendedorId,liveId:c.liveId,plataforma:c.platform,namespace:c.namespace,usernameObserved:own.username,status:'unlinked',usuarioId:null,revokedAt:null}).limit(2);
   if(candidates.length!==1)throw fail(409,'No hay un emisor único verificable. Solicita revisión asistida');
   return {...await challenges.issue({usuarioId:user._id,identityId:own._id,senderId:candidates[0]._id}),source:c.source};

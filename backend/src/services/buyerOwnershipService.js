@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const Sender = require('../models/emisorExterno');
 const Solicitud = require('../models/solicitudApartado');
 const { experimentalFlags } = require('../config/experimentalFlags');
-const externalEnabled = () => experimentalFlags().BUYER_CART_ENABLED && require('./reservasPruebaPolicy').esEntornoPruebasAislado();
+const externalEnabled = () => require('../config/liveObservationConfig').reservationsReady() || experimentalFlags().BUYER_CART_ENABLED && require('./reservasPruebaPolicy').esEntornoPruebasAislado();
 const fail = (status, mensaje) => Object.assign(new Error(mensaje), { status });
 const legacy = usuarioId => ({ compradorId: usuarioId, ...(mongoose.connection.readyState === 1 ? { emisorId: null } : {}) });
 async function filtroComprador(usuarioId, session, bloquear = false) {

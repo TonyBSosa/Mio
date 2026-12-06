@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const solicitudSchema = new mongoose.Schema({
-  commercialVersion: { type: String, enum: ['local-v1'], immutable: true },
+  commercialVersion: { type: String, enum: ['local-v1', 'live-beta-v1'], immutable: true },
   compradorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: function () { return !this.emisorId; }, immutable: true },
   emisorId: { type: mongoose.Schema.Types.ObjectId, ref: 'EmisorExterno', immutable: true },
   emisorSubjectKey: { type: String, immutable: true, select: false },

@@ -71,7 +71,7 @@
       <p class="event-error" role="alert">{{ error }}</p>
     }
 
-    @if (s.observationOnly) {
+    @if (s.observationOnly && !s.reservationsEnabled) {
       <p role="status">Solo observación. Los comentarios no generan solicitudes ni reservas.</p>
       @if (s.stats.errors > 0) { <p role="status">Incidencias de captura: {{ s.stats.errors }}</p> }
       @if (s.connection.errorCode) { <p role="alert">Captura no disponible: {{ s.connection.errorCode }}. Actualiza antes de reintentar.</p> }
@@ -441,7 +441,7 @@
                     </button>
                   }
                 </div>
-              } @else if (!r.solicitudId && !r.revisada && (r.tipo === 'ambigua' || r.tipo === 'inexistente')) {
+              } @else if (!s.observationOnly && !r.solicitudId && !r.revisada && (r.tipo === 'ambigua' || r.tipo === 'inexistente')) {
                 <div class="request__review-box">
                   <label>
                     <span>Asignar pieza disponible</span>
@@ -474,7 +474,7 @@
               }
 
               <!-- GESTIÓN TRADICIONAL COMPACTA (CON CONFIRMACIÓN CLARA) -->
-              @if (r.solicitudId && r.estado === 'confirmada' && !r.pedidoId) {
+              @if (!s.observationOnly && r.solicitudId && r.estado === 'confirmada' && !r.pedidoId) {
                 <details class="traditional-drawer">
                   <summary>Gestión tradicional (comprador sin cuenta o cobro externo)</summary>
                   <div class="traditional-drawer__body">
@@ -571,11 +571,14 @@
     <details class="settings">
       <summary>Configuración secundaria: vitrina, proveedor y catálogo del Live ({{ (s.config.productosIds || []).length }} piezas)</summary>
       <div class="settings__body">
+        @if (!s.observationOnly) {
         <p class="hint">
           Configurar un usuario de referencia no verifica titularidad. La captura externa real permanece bloqueada hasta contar con autorización técnica.
         </p>
 
+        }
         <div class="settings-grid">
+          @if (!s.observationOnly) {
           <label class="field-stack">
             <span>Modo de captura</span>
             <select
@@ -604,6 +607,8 @@
             </div>
           </div>
 
+          }
+          @if (!s.observationOnly) {
           <label class="field-stack">
             <span>Visibilidad de la vitrina</span>
             <select
@@ -628,6 +633,7 @@
               <option value="chat_vitrina">Chat y vitrina pública</option>
             </select>
           </label>
+          }
         </div>
 
         <div class="settings-checks">
