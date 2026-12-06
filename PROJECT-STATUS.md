@@ -2,13 +2,14 @@
 
 ## Integración autorizada a main (05/12/2026)
 
-Candidato: TK-01 remoto 85a9a18 más documentos/export de semana 8 de main.
-Conflicto único de bitácora resuelto conservando evidencia de main. Esquemas sin
-cambios frente al snapshot DEV exportado; siguen 15 colecciones de negocio.
-CI general de esta integración pendiente al preparar el candidato: no atribuirle
-el resultado acotado previo de TK-01. Usuario declara esa rama desplegada;
-SHA exacto de Render sin evidencia disponible en GitHub. No se realiza despliegue,
-no se cambian variables, datos ni flags. Consumo N/D.
+TK-01 remoto 85a9a18 más evidencia de semana 8. Bitácora de main conservada;
+export intacto, 15 esquemas cotejados. npm run dev:test aprobado: Node por grupos
+129/89/132/28; Angular 199; cero fallos/omisiones. Build aprobado con 12 avisos
+de presupuesto. Informe: docs/integracion/tests-main-tk01.json. Corrección exclusiva
+de aislamiento de prueba beta; guardas y funcionalidad productiva conservadas.
+CI general aprobada para 7e751ec; cierre documental pendiente del check propio.
+Sin smoke HTTP, para preservar DEV activo. Usuario confirma rama desplegada;
+SHA Render no acreditado aquí. Sin despliegue ni cambios de configuración. Consumo N/D.
 
 ## Base y alcance (05/12/2026)
 
