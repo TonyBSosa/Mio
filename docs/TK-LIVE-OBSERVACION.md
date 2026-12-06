@@ -146,3 +146,55 @@ Render. Angular: cabina-eventos, live-activo y tiktok-login.service. CI ejecuta 
 selección y build en TK-01; otras ramas conservan regresión completa. Sin regresión
 completa, Mongo real ni captura externa en esta tarea. Los dobles de prueba no
 acreditan concesión real del scope ni acceso efectivo a Euler/TikTok.
+
+## Integración de reservas reales autorizada (06/12/2026)
+
+Esta sección sustituye los límites anteriores de solo observación cuando se habilita
+`TIKTOK_LIVE_RESERVATIONS_ENABLED=true`. Es la única variable nueva de Render;
+conservar el resto de la configuración de captura ya validada. Ausente/false mantiene
+observación. La guarda exige beta render-sandbox, producción, mio_staging conectada,
+observación/acceso confirmados y todos los experimentos apagados. El arranque beta
+existente sigue comprobando host, transacciones e índices en lectura.
+
+En la cabina existente seleccionar las piezas, activar detección y «código solo», y
+seleccionar aceptación automática para apartar al recibir el código. El modo manual
+se conserva: produce solicitudes pendientes que el vendedor acepta/rechaza. No se
+cambian políticas ni reservas anteriores. No se permite cambiar proveedor, handle,
+canales ni política de vitrina desde esta habilitación. La conexión conserva el
+consentimiento y la identidad/sesión del vendedor validados por el servidor.
+
+`normalizeTikTok` -> `cabinaService.comment` -> `solicitudOrigenService.crear` ->
+`solicitudApartadoService.confirmarReserva` reutiliza detección conservadora,
+deduplicación persistente por evento/sujeto y bloqueo transaccional de la pieza.
+Se registran observación, solicitud, reserva e inventario juntos. Fallar revierte el
+conjunto; el comentario permanece visible y ese evento puede reintentarse sin duplicar.
+La cabina recibe el snapshot privado existente y actualiza disponibilidad. Las
+preguntas/negaciones no reservan; ambiguos quedan registrados sin reserva automática.
+No se habilita su conversión manual ni cobro tradicional desde este perfil beta.
+
+Las reservas nuevas se marcan `commercialVersion=live-beta-v1, esPrueba=true`, con
+emisor Webcast estable, sin inventar User ni asignar comprador por username. Las
+políticas comerciales convencionales y los pagos no se amplían. El carrito permite
+leer únicamente reservas propias mediante asociaciones verificadas y la marca beta;
+confirmar compra/cancelar/cobrar/comprobantes conservan sus guardas previas.
+
+Para recuperar: iniciar sesión TikTok en MIO y usar la verificación existente en
+«Mis compras» de la tienda. El desafío de 3 minutos se publica desde la misma cuenta
+en el chat; el servidor comprueba sujeto estable, vendedor, LIVE/sala actual, generación,
+identidad, sesión, credenciales, revocación y consumo único dentro de transacción.
+Funciona con OAuth básico sin username. Tras cerrar el LIVE, un desafío observado en
+el siguiente LIVE del mismo vendedor puede acreditar el mismo sujeto del historial.
+Sin captura activa ni prueba independiente, no se entrega titularidad. Una asociación
+estable verificada anterior puede reutilizarse; coincidencias por nombre no autorizan.
+No hay rutas remotas de simulación, inyección ni revisión asistida de username.
+
+El plazo de reclamación no libera stock. El vencimiento comercial usa el servicio
+existente y libera únicamente la referencia exacta sin pedido/comprobante. Como antes,
+se materializa mediante consultas; no se creó scheduler. Apagar el flag detiene nuevas
+reservas/recuperación beta; conserva documentos y bloqueos, sin cancelación masiva.
+
+Pruebas: selección Mongo `MIO_RESERVAS_SUITE=live-reservations` mediante wrapper
+`reservas-aisladas.test.js`; cubre captura normalizada, rollback, replay/reconexión,
+última pieza, modos manual/automático, OAuth básico, identidad/sesión/replay, recuperación
+en LIVE posterior y vencimiento. Las pruebas usan exclusivamente el runner Mongo local
+existente y dobles de conexión/OAuth, sin acceder a proveedores ni datos reales.

@@ -1,63 +1,55 @@
-# Estado compacto de MIO — TK-01 LIVE con identidad vinculada
+# Estado compacto de MIO — TK-01 captura y reservas LIVE
 
-## Base y alcance (05/12/2026)
+## Base y alcance (06/12/2026)
 
-Base origin/codex/tk-01 affd795: observación LIVE publicada con CI aprobada.
-Login comprador/vendedor, TikTok, catálogo y reservas desde vitrina previamente
-validados por el responsable en Render. Se conservan captura manual, ADM-01,
-servicios comerciales, destinos y configuración privada. Main/develop y cambios
-ajenos del checkout principal intactos. Worktree existente reutilizado; sin agentes,
-nuevas dependencias, entornos, puertos, bases ni servicios Render.
+Base origin/codex/tk-01 85a9a18. El responsable confirmó satisfactoriamente la captura
+real de comentarios desde Render y autorizó integrarla con reservas existentes,
+pruebas dirigidas y publicación en esa misma rama. Se reutilizó el worktree LIVE;
+main/develop, checkout principal con cambios ajenos y otros worktrees intactos.
+Sin entornos, servicios, simuladores, dependencias ni configuración privada nuevos.
 
-## Conectar el LIVE propio
+## Integración
 
-El vendedor marca consentimiento y pulsa Conectar LIVE de TikTok. Backend obtiene
-ID MIO y sesión del middleware, valida cuenta/capacidad/rol activo, restricciones
-beta, credentialVersion, vencimiento y la identidad TikTok verificada perteneciente
-a esa misma cuenta y aplicación, con revisión vigente y sin revocación.
-El username procede de la identidad; ningún ID o handle se acepta del navegador.
-Se retiraron lista manual de vendedores y vencimiento individual LIVE en Render.
+TIKTOK_LIVE_RESERVATIONS_ENABLED apagado por defecto habilita únicamente reservas LIVE
+en render-sandbox/mio_staging con captura autorizada. Resto de flags experimentales
+apagados y políticas beta anteriores conservados. No se modificó Render.
+La cabina reutiliza catálogo, código solo, aceptación manual/automática y sockets.
+Backend sigue resolviendo vendedor/identidad desde sesión y revalida con guardas
+transaccionales frente a logout, suspensión, cambios de credenciales o revocación.
+Sin recepción de handle, emisor o eventos enviados desde el navegador.
 
-Si falta username porque el login actual usa user.info.basic, el mismo botón
-solicita user.info.profile con el OAuth existente. El login básico permanece
-intacto. Callback prepara; complete consume dos pruebas, exige misma sesión,
-cuenta, identidad, namespace/open_id y revalida dentro de transacción con guardas.
-Actualiza username/historial y auditoría; no crea cuentas, sustituye vínculos,
-reasigna roles ni persiste access tokens. La aplicación TikTok debe tener permitido
-user.info.profile; la prueba real y su concesión siguen pendientes del responsable.
+Detección -> solicitud de origen -> confirmación e inventario comparten transacción.
+Deduplicación persistente por evento/sujeto y reserva condicional de la pieza impiden
+replay y sobreventa. Rollback conserva el comentario visible y permite reintentar el
+mismo evento. La cabina muestra reservas y actualiza disponibilidad. Preguntas y
+negaciones no reservan; ambiguos permanecen observados. Captura Tokio 0.2.2, límites,
+consentimiento, aislamiento de salas y restricciones de acceso conservados.
 
-TIKTOK_LIVE_OBSERVATION_ENABLED apagado por defecto y
-TIKTOK_LIVE_ACCESS_CONFIRMED general conservados. LIVE_CAPTURE_MODE=off,
-LIVE_PURCHASE_DETECTION_ENABLED=false y BUYER_LINKING_MODE=off. La sesión MIO
-mantiene su vencimiento; la habilitación Sandbox OAuth conserva sus guardas
-generales anteriores. No hay renovación individual LIVE de ocho horas.
+Reservas sin cuenta conservan el sujeto Webcast y marca live-beta-v1/esPrueba=true;
+no crean cuentas ni infieren propiedad de username. Recuperación reutiliza OAuth y
+desafío de 3 minutos, sala actual, sesión/credenciales vigentes, identidad y consumo
+único transaccional. Funciona sin username OAuth y permite recuperar el mismo sujeto
+histórico en un LIVE posterior. Reutilización estable previa conserva sus guardas.
+Carrito de lectura propio habilitado; compra, pagos, comprobantes, cobro tradicional,
+multirrol e inyección/simulación conservan políticas previas. No exposición de API
+DEV ni revisión remota por username. Vencimiento comercial reutiliza el servicio
+existente; vencer reclamación no libera stock. Apagar flag conserva documentos y stock.
 
-## Captura conservada
+## Validación y pendientes
 
-Tokio @tokioapp/connector 0.2.2 MIT, cabina y Socket.IO existentes. Solo lectura,
-conexión y cierre autenticados en el HTTP Render existente; loopback DEV intacto.
-Una captura activa por proceso, pestañas comparten proveedor, reconexión explícita
-limitada, deduplicación sala/msgId y memoria acotada. Comentarios/username/hora y
-estadísticas disponibles, sin detección, desafíos ni reservas por chat. Se revalida
-sesión/identidad también durante captura; logout, revocación, suspensión, cambio de
-identidad, pausa/finalización y desconexión manual detienen proveedor.
-Acceso Euler sigue sujeto a condiciones/cuotas; no se contrató plan ni eludió acceso.
+37 pruebas dirigidas backend/OAuth/configuración/identidad, 46 Mongo transaccional
+local y 24 Angular aprobadas, cero fallos/omisiones. Build CI pendiente: comprobar
+resultado en Actions del SHA publicado.
+Mongo cubre rollback, replay/reconexión, última pieza, manual/automática, compradores
+con mismo username, OAuth básico, logout, expiración de desafío, recuperación posterior,
+vencimiento comercial y captura con flag apagado. Sin pruebas contra Render/Atlas ni
+proveedores reales; el responsable debe validar el flujo integrado tras desplegar.
+Sin regresión general/dev:smoke por alcance explícito de pruebas dirigidas y ausencia
+de perfil DEV en este worktree; no se creó otro. Build Windows falló primero por DNS
+Google Fonts y después por salida nativa 0xC0000005; no acredita compilación aprobada.
 
-## Validación y publicación
-
-35 pruebas dirigidas backend y 25 Angular aprobadas, cero fallos/omisiones.
-Build producción aprobado con 12 avisos de tamaño. Incluyen configuración sin
-listas/plazos, consentimiento, identidad/sesión/sujeto exactos, guardas de perfil,
-OAuth básico conservado, aislamiento HTTP/Socket, deduplicación y consumidores.
-Sin regresión completa, Mongo real ni conexión externa, por alcance autorizado.
-CI TK-01 ejecuta esa selección y build; publicar el mismo SHA solo después de
-aprobar CI. Resultado final verificable en Actions y cierre del chat.
-No se modificaron variables Render ni configuración TikTok Developers.
-
-Guía vigente y requisitos de operación:
-[docs/TK-LIVE-OBSERVACION.md](docs/TK-LIVE-OBSERVACION.md).
-Retirar TIKTOK_LIVE_AUTHORIZED_SELLERS y TIKTOK_LIVE_OBSERVATION_UNTIL.
-Siguiente paso: desplegar el SHA publicado en servicios existentes y probar
-consentimiento/perfil, conexión propia, comentarios y desconexión reales.
-Graphify sin índice: búsquedas acotadas y referencias verificadas en código.
-Métricas reales de entrada/salida/cache, llamadas, archivos y localización: N/D.
+Guía: docs/TK-LIVE-OBSERVACION.md. Única variable nueva Render:
+TIKTOK_LIVE_RESERVATIONS_ENABLED=true. En cabina elegir catálogo, detección/código solo
+y aceptación automática para el recorrido esperado. Sin cambios de variables existentes.
+Graphify: extracción AST local, 336 archivos, consulta acotada y código verificado;
+índice ignorado. Métricas reales de tokens/cache/llamadas/archivos/tiempo: N/D.
