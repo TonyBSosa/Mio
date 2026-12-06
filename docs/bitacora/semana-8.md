@@ -32,3 +32,11 @@ Consumo real: tokens entrada/salida/cache, llamadas, archivos abiertos y tiempo 
 ## Publicación documental
 
 Versión: [semana-8](https://github.com/TonyBSosa/Mio/releases/tag/semana-8), rama `codex/semana-8-seguridad`. El commit incluye únicamente README, estado compacto y los dos documentos de esta entrega. Los cambios funcionales locales de cabina, vitrina y staging quedan fuera: las referencias a esas funciones describen la inspección local, no código agregado por esta etiqueta.
+
+## Modelo de datos — 5 de diciembre de 2026
+
+El titular autorizó consultar exclusivamente la base DEV existente en lectura. El worktree de saneamiento rechazó correctamente una instancia ajena; se identificó el propietario y se reutilizó su propia guarda, sin alterar configuración o servicios.
+
+Se generó [db-export.json](../db-export.json): 15 colecciones de negocio, 44 referencias lógicas (22 entre colecciones exportadas), 0 claves foráneas impuestas por MongoDB, cinco colecciones con datos y productos como mayor conteo (6). Autenticación y metadatos técnicos excluidos; deseos no se cuenta porque su colección no existe. No se escribieron datos ni índices. Cuatro pruebas del exportador aprobadas, cero fallos/omisiones, más comprobación del JSON e índice único real.
+
+Valores, regla protegida por índice, reproducción y límites: [entrega del modelo](../ENTREGA_MODELO_DATOS_SEMANA_8.md). El mínimo académico de 20 tablas no se alcanza. La base DEV y sus esquemas no son la versión funcional de main; publicar este export no equivale a publicar sus funcionalidades.

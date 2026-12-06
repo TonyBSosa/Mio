@@ -326,3 +326,7 @@ Datos ficticios reproducibles para pruebas: vendedor A y B; cliente de A; pieza 
 Se conserva MongoDB para esta entrega, por continuidad del prototipo y evidencia existente. PostgreSQL sigue siendo una opción a evaluar antes de la parte financiera; no hay una migración autorizada ni implementada. El modelo completo hace explícitas las reglas necesarias para decidir con fundamento. La simple cantidad de entidades no decide el motor.
 
 Flujo central comprobado en producción el 1 de noviembre: cliente ficticio + pieza `M3-PIEZA-001`, L300 → pedido directo → consulta tras recarga → confirmación manual ficticia de pago/entrega → resumen con un pedido, L300 vendido/pagado, L0 pendiente y una entrega. La pieza ya no apareció en el selector de activas después de recargar pedidos. [Bitácora de semana 3](bitacora/semana-3.md). No se enviaron pagos reales ni se probó concurrencia en este recorrido.
+
+## Actualización de evidencia — semana 8
+
+La descripción histórica de seis colecciones corresponde a la entrega del módulo 3. Para el snapshot real de DEV del 5 de diciembre de 2026, consultar [la entrega del modelo de semana 8](ENTREGA_MODELO_DATOS_SEMANA_8.md) y [db-export.json](db-export.json). Ese snapshot contiene 15 colecciones de negocio y difiere de la versión funcional de main; no acredita su despliegue ni reemplaza el modelo histórico de producción.

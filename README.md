@@ -105,3 +105,5 @@ La sesión vence en 30 minutos y se revoca en servidor al cerrar sesión. Tras d
 
 La revisión documenta controles existentes y pendientes; no certifica cierre de seguridad
 ni despliegue. Pantalla administrativa de auditoría excluida por decisión del titular.
+
+Modelo de datos de semana 8: [valores, regla y límites](docs/ENTREGA_MODELO_DATOS_SEMANA_8.md), [export DEV](docs/db-export.json).
