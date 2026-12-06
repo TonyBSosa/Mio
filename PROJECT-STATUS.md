@@ -60,8 +60,9 @@ Render API ya desplegada en ffed422 y flag de reservas true; mio-web seguía en
 f81bb8d con cabina de solo observación. Se publica la cabina integrada en el servicio
 web existente (59a12a4, CI aprobada), conservando únicamente frontend/public/verificacion.txt de esa
 revisión aprobada, idéntico al archivo público servido. Sin fusionar ramas, modificar
-credenciales/variables ni activar experimentos. Comprobar despliegue y habilitación
-de catálogo/aceptación en la sesión del vendedor. Pieza P-6D388028B82D seleccionada,
+credenciales/variables ni activar experimentos. Despliegue web 2fff7e5 verificado:
+CI 47652862579 aprobada, 12 pruebas Angular dirigidas y título/consentimiento
+correctos en la sesión del vendedor. Pieza P-6D388028B82D seleccionada,
 código solo y aceptación automática guardados. El proveedor indicó transmisión
 cerrada. Se corrigen título/consentimiento residuales para reflejar reservas activas;
 no se repiten compras ni comentarios por cuenta del comprador.
