@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
+import { TikTokLogin } from '../../shared/tiktok-login/tiktok-login';
 import {
   LEGAL_DOCUMENT_META,
   construirAceptacionLegalActual,
@@ -11,7 +12,7 @@ import {
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [FormsModule, RouterModule],
+  imports: [FormsModule, RouterModule, TikTokLogin],
   templateUrl: './register.html',
   styleUrl: './register.css',
 })
@@ -26,7 +27,7 @@ export class Register implements OnInit {
   mensaje = '';
   cargando = false;
   mostrarPassword = false;
-  rolRegistro = 'vendedor';
+  rolRegistro: 'vendedor' | 'cliente' = 'vendedor';
   titulo = 'Crear cuenta de vendedor';
   readonly versionTerminos = LEGAL_DOCUMENT_META.terminosVersion;
 

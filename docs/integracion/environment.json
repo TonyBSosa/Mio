@@ -1,0 +1,19 @@
+{
+  "environment": "MIO-DEV-7.0",
+  "mongoVersion": "8.2.7",
+  "replica": "mioDev7",
+  "isWritablePrimary": true,
+  "database": "mio_pruebas_integracion7",
+  "providers": {
+    "smtp": "SIMULATED",
+    "storage": "SIMULATED"
+  },
+  "flags": {
+    "LIVE_CAPTURE_MODE": "off",
+    "LIVE_PURCHASE_DETECTION_ENABLED": false,
+    "BUYER_TIKTOK_LOGIN_ENABLED": false,
+    "BUYER_LINKING_MODE": "off",
+    "BUYER_CART_ENABLED": false,
+    "LIVE_CATALOG_POLICY_ENABLED": false
+  }
+}

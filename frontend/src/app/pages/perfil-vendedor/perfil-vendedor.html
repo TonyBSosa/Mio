@@ -10,9 +10,14 @@
     </div>
   </mio-page-header>
 
+  @if (usuario?.authenticationMode === 'external') {
+    <p>Acceso mediante TikTok</p>
+  } @else {
   <p>{{ usuario?.emailVerifiedAt ? 'Correo verificado' : 'Correo pendiente de verificación' }}
     @if (!usuario?.emailVerifiedAt) { <a routerLink="/registro-pendiente">Verificar mi correo</a> }
   </p>
+  <p><a routerLink="/perfil-vendedor/tiktok">Vincular TikTok a mi cuenta de vendedor</a></p>
+  }
   @if (error) {
     <p class="mensaje error" role="alert">{{ error }}</p>
   }
@@ -20,6 +25,11 @@
   <div class="perfil-workspace">
     <!-- FORMULARIO PRINCIPAL EN UNA SUPERFICIE LIMPIA -->
     <form class="perfil-form" (ngSubmit)="guardarPerfil()" novalidate>
+      <fieldset class="form-section">
+        <legend>Opciones de la vitrina</legend>
+        <label><input type="checkbox" name="mostrarPrecios" [(ngModel)]="perfil.mostrarPrecios" [disabled]="cargando" /> Mostrar precios en la vitrina</label>
+        <label><input type="checkbox" name="mostrarWhatsApp" [(ngModel)]="perfil.mostrarWhatsApp" [disabled]="cargando" /> Mostrar contacto directo de WhatsApp</label>
+      </fieldset>
       <!-- GRUPO 1: IDENTIDAD COMERCIAL -->
       <div class="form-section">
         <h3>Identidad comercial</h3>

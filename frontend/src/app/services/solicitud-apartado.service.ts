@@ -7,11 +7,24 @@ import { AuthService } from './auth.service';
 export interface SolicitudApartado {
   _id: string;
   productoId: string;
+  vendedorId?: string;
   productoNombre: string;
   productoCodigo: string;
+  compradorId?: string;
   compradorNombre: string;
+  compradorTelefono?: string;
+  telefonoCompartidoEn?: string;
+  usernameObservado?: string;
   tiendaNombre: string;
+  liveId?: string;
+  canalOrigen?: 'manual' | 'vitrina' | 'live';
   estado: 'pendiente' | 'confirmada' | 'rechazada' | 'expirada' | 'comprobante_en_revision' | 'comprobante_rechazado' | 'pagada' | 'cancelada';
+  compradorConfirmadoEn?: string | null;
+  confirmacionCompraId?: string | null;
+  canceladoEn?: string;
+  aceptacionModo?: 'manual' | 'automatica';
+  reclamacionHoras?: 12 | 24 | 48;
+  reclamableHasta?: string;
   precioRegistrado?: number;
   precioConfirmado?: number;
   confirmadoEn?: string;
@@ -23,8 +36,11 @@ export interface SolicitudApartado {
   inventarioLiberado?: boolean;
   calculadoEn?: string;
   tiempoRestanteSegundos?: number | null;
+  comprobanteRecibidoEn?: string;
+  comprobanteActualId?: string;
   corregirHasta?: string;
   pagadoEn?: string;
+  pedidoId?: string;
   estadoEntrega?: 'pendiente' | 'entregado';
   planEntrega?: {
     tipo: 'local' | 'zona_comun' | 'punto_comun' | 'encomienda';
@@ -57,8 +73,8 @@ export class SolicitudApartadoService {
   private readonly url = `${environment.apiUrl}/solicitudes-apartado`;
   private opciones() { return { headers: { Authorization: `Bearer ${this.auth.getToken()}` } }; }
 
-  crear(productoId: string) {
-    return this.http.post<SolicitudApartado>(this.url, { productoId }, this.opciones()).pipe(timeout(15000));
+  crear(productoId: string, compartirTelefono = false) {
+    return this.http.post<SolicitudApartado>(this.url, { productoId, ...(compartirTelefono ? { compartirTelefono: true } : {}) }, this.opciones()).pipe(timeout(15000));
   }
   listar() {
     return this.http.get<SolicitudApartado[]>(this.url, this.opciones()).pipe(timeout(15000));

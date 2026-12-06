@@ -1,0 +1,27 @@
+{
+  "measuredAt": "2026-12-01T15:10:27.529Z",
+  "result": "PASSED",
+  "transport": "CONTROLLED_PROTOCOL_EVENTS",
+  "oauth": "MOCK_PROVIDER_ASSERTION",
+  "database": "REAL_ISOLATED_REPLICA_SET",
+  "http": "REAL_LOOPBACK",
+  "externalCapture": false,
+  "checks": [
+    "seller_connect",
+    "exact_webcast_id",
+    "purchase_detection",
+    "deduplication",
+    "reservation_acceptance",
+    "oversell_prevention",
+    "oauth_session_required",
+    "challenge_copy_rejected",
+    "same_sender_challenge_link",
+    "own_cart_only",
+    "buyer_confirmation_idempotent_unpaid",
+    "seller_sees_confirmation",
+    "disconnect_reconnect",
+    "seller_isolation",
+    "live_end_persistence_inventory",
+    "resource_cleanup"
+  ]
+}

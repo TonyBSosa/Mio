@@ -1,0 +1,418 @@
+<mio-modal
+  [open]="open"
+  [title]="pagoEnCurso ? 'Enviar comprobante de pago' : 'Mi bolsa y mis compras'"
+  subtitle="Compras agrupadas por tienda, priorizando la vitrina que visitas."
+  size="lg"
+  [error]="error"
+  [closeDisabled]="accionEnCurso"
+  (closed)="cerrar()"
+>
+  @if (pagoEnCurso; as pago) {
+    <section aria-label="Paso de comprobante">
+      <button type="button" class="btn-secondary btn-small" [disabled]="accionEnCurso" (click)="volverACompras()">← Volver a mis compras</button>
+      <p>Paso 2 de 2 · Comprobante de pago</p>
+      <h3>{{ pago.reserva.producto }}</h3><p>Tienda: {{ pago.grupo.tienda }} · L {{ monedaCentavos(pago.reserva.precioCentavos) }}</p>
+      <p>Seleccioná la imagen y confirmá el envío. La tienda revisará el comprobante antes de marcar el pago como aprobado.</p>
+      @if (message) { <p role="status">{{ message }}</p> }
+      <mio-comprobantes-reserva [reservaId]="pago.reserva.reservaId" (actualizado)="comprobanteEnviado()" />
+    </section>
+  } @else {
+  @if (open) {
+    <mio-buyer-live-link [vendedorId]="vendedorId" (verified)="load()" />
+  }
+
+  <!-- BARRA SUPERIOR DE RESUMEN Y ACCESO A COMPROBANTES -->
+  <div class="buyer-summary-bar">
+    <div class="buyer-summary-metrics">
+      <span class="summary-chip">
+        Bolsa (sin reserva): <strong>{{ bag.length }}</strong>
+      </span>
+      <span class="summary-chip summary-chip--brand">
+        Reservado activo: <strong>L {{ monedaCentavos(totalReservasActivasCentavos) }}</strong>
+      </span>
+      @if (totalPorPagarCentavos > 0) {
+        <span class="summary-chip summary-chip--warn">
+          Por pagar: <strong>L {{ monedaCentavos(totalPorPagarCentavos) }}</strong>
+        </span>
+      }
+    </div>
+
+    <div class="buyer-summary-links">
+      <button type="button" class="btn-ghost btn-small" [disabled]="busy" (click)="load()">
+        Actualizar
+      </button>
+      <button type="button" class="btn-secondary btn-small" [disabled]="busy" (click)="irAComprobantes()">Subir comprobantes</button>
+    </div>
+  </div>
+
+  @if (message) {
+    <p role="status" class="buyer-notice">{{ message }}</p>
+  }
+
+  @if (busy) {
+    <p role="status" class="buyer-loading">Sincronizando tus compras verificadas…</p>
+  }
+
+  <!-- PESTAÑAS CLARAS: RESERVAS ACTIVAS | PENDIENTES DE PAGO | MI BOLSA | HISTORIAL -->
+  <div class="view-switcher-bar buyer-tabs">
+    <div class="view-tablist" role="tablist" aria-label="Secciones de tus compras">
+      <button
+        type="button"
+        role="tab"
+        id="buyer-tab-activas"
+        class="seg-btn view-tab"
+        [attr.aria-selected]="activeTab === 'activas'"
+        [attr.tabindex]="activeTab === 'activas' ? 0 : -1"
+        (click)="cambiarPestana('activas')"
+        (keydown)="onTabKeydown($event, 0)"
+      >
+        Reservas activas <span class="view-tab__count">{{ totalActivasCount }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="buyer-tab-por_pagar"
+        class="seg-btn view-tab"
+        [attr.aria-selected]="activeTab === 'por_pagar'"
+        [attr.tabindex]="activeTab === 'por_pagar' ? 0 : -1"
+        (click)="cambiarPestana('por_pagar')"
+        (keydown)="onTabKeydown($event, 1)"
+      >
+        Pendientes de pago <span class="view-tab__count">{{ totalPorPagarCount }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="buyer-tab-bolsa"
+        class="seg-btn view-tab"
+        [attr.aria-selected]="activeTab === 'bolsa'"
+        [attr.tabindex]="activeTab === 'bolsa' ? 0 : -1"
+        (click)="cambiarPestana('bolsa')"
+        (keydown)="onTabKeydown($event, 2)"
+      >
+        Mi bolsa <span class="view-tab__count">{{ bag.length }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="buyer-tab-historial"
+        class="seg-btn view-tab"
+        [attr.aria-selected]="activeTab === 'historial'"
+        [attr.tabindex]="activeTab === 'historial' ? 0 : -1"
+        (click)="cambiarPestana('historial')"
+        (keydown)="onTabKeydown($event, 3)"
+      >
+        Historial <span class="view-tab__count">{{ totalHistorialCount }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. PANEL: RESERVAS ACTIVAS Y SOLICITUDES POR TIENDA -->
+  <div role="tabpanel" aria-labelledby="buyer-tab-activas" [hidden]="activeTab !== 'activas'">
+    <div class="panel-inner">
+      @if (totalActivasCount === 0 && !busy && !error) {
+        <div class="buyer-empty">
+          <h4>No tienes solicitudes pendientes de revisión</h4>
+          <p>
+            Las solicitudes esperan revisión de la tienda. Las reservas aceptadas aparecen en Pendientes de pago.
+          </p>
+        </div>
+      }
+
+      @for (g of gruposOrdenados; track g.vendedorId) {
+        @if (g.solicitudesPendientes.length > 0) {
+          <section
+            class="seller-group"
+            [class.seller-group--current]="g.vendedorId === vendedorId"
+            [attr.aria-label]="g.tienda"
+          >
+            <header class="seller-group__head">
+              <div class="seller-group__title">
+                <h3>{{ g.tienda }}</h3>
+                @if (g.vendedorId === vendedorId) {
+                  <mio-status-badge tone="brand" [dot]="true">Tienda que visitas</mio-status-badge>
+                } @else {
+                  <a class="visit-store-link" [href]="'/catalogo/' + g.vendedorId" (click)="navegarRuta($event, '/catalogo/' + g.vendedorId)">
+                    Ir a tienda →
+                  </a>
+                }
+              </div>
+
+            </header>
+
+            @for (r of g.solicitudesPendientes; track r.solicitudId) {
+              <article class="buyer-item-row">
+                <div class="buyer-item-thumb buyer-item-thumb--code" aria-hidden="true">
+                  <span>{{ (r.codigo || 'MIO').slice(0, 5) }}</span>
+                </div>
+                <div class="buyer-item-body">
+                  <div class="buyer-item-top">
+                    <strong>{{ r.producto }}</strong>
+                    <mio-status-badge tone="warning">Solicitud en revisión</mio-status-badge>
+                  </div>
+                  <div class="buyer-item-meta">
+                    @if (r.codigo) { <span class="chip-codigo">{{ r.codigo }}</span> }
+                    <span>Solicitada {{ r.solicitadoEn | date: 'dd/MM/yyyy, HH:mm' }} · Aún no aparta inventario</span>
+                  </div>
+                </div>
+                <div class="buyer-item-end">
+                  @if (confirmandoCancelarKey === 'sol-' + r.solicitudId) {
+                    <div class="confirm-inline">
+                      <span>¿Cancelar?</span>
+                      <button type="button" class="danger btn-small" [disabled]="busy" (click)="cancel(g, r)">Sí</button>
+                      <button type="button" class="btn-secondary btn-small" (click)="abortarCancelacionUi()">No</button>
+                    </div>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn-ghost btn-small"
+                      [disabled]="busy"
+                      (click)="solicitarCancelacionUi('sol-' + r.solicitudId)"
+                    >
+                      Cancelar
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+
+          </section>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- 2. PANEL: PENDIENTES DE PAGO (ACEPTADAS POR LA TIENDA / EN COMPROBANTE) -->
+  <div role="tabpanel" aria-labelledby="buyer-tab-por_pagar" [hidden]="activeTab !== 'por_pagar'">
+    <div class="panel-inner">
+      @if (totalPorPagarCount === 0 && !busy) {
+        <div class="buyer-empty">
+          <h4>Sin reservas pendientes de pago</h4>
+          <p>Cuando la tienda acepte tu reserva aparecerá aquí y podrás enviar el comprobante directamente.</p>
+        </div>
+      }
+
+      @for (g of gruposOrdenados; track g.vendedorId) {
+        @let porPagar = reservasPendientesPago(g);
+        @if (porPagar.length > 0) {
+          <section
+            class="seller-group"
+            [class.seller-group--current]="g.vendedorId === vendedorId"
+            [attr.aria-label]="'Pendientes de pago en ' + g.tienda"
+          >
+            <header class="seller-group__head">
+              <div class="seller-group__title">
+                <h3>{{ g.tienda }}</h3>
+                @if (g.vendedorId === vendedorId) {
+                  <mio-status-badge tone="brand">Tienda que visitas</mio-status-badge>
+                }
+              </div>
+              <span class="seller-group__subtotal">
+                Por pagar: <strong>L {{ monedaCentavos(subtotalCentavos(porPagar)) }}</strong>
+              </span>
+            </header>
+
+            @for (r of porPagar; track r.reservaId) {
+              @let fotoPag = obtenerFotoProducto(r.productoId);
+              <article class="buyer-item-row">
+                @if (fotoPag) {
+                  <img
+                    class="buyer-item-thumb"
+                    [src]="fotoPag"
+                    [alt]="r.producto"
+                    loading="lazy"
+                    (error)="marcarFotoRota(r.productoId)"
+                  />
+                } @else {
+                  <div class="buyer-item-thumb buyer-item-thumb--code" aria-hidden="true">
+                    <span>{{ (r.codigo || 'PIEZA').slice(0, 5) }}</span>
+                  </div>
+                }
+
+                <div class="buyer-item-body">
+                  <div class="buyer-item-top">
+                    <strong>{{ r.producto }}</strong>
+                    <mio-status-badge [tone]="tonoEstado(r.etapa)">{{ etiqueta(r.etapa) }}</mio-status-badge>
+                  </div>
+                  <div class="buyer-item-meta">
+                    @if (r.codigo) { <span class="chip-codigo">{{ r.codigo }}</span> }
+                    @if (r.venceEn) {
+                      <span>Vencimiento comercial: <strong>{{ r.venceEn | date: 'dd/MM/yyyy, HH:mm' }}</strong></span>
+                    }
+                  </div>
+                </div>
+
+                <div class="buyer-item-end">
+                  <strong class="buyer-item-price">L {{ monedaCentavos(r.precioCentavos) }}</strong>
+                  @if (porPagar.length > 1) { <button type="button" class="btn-primary btn-small" [disabled]="busy" (click)="abrirComprobante(g, r)">{{ accionComprobante(r) }}</button> }
+                  @if (cancellable(r)) {
+                    @if (confirmandoCancelarKey === 'pay-' + r.reservaId) {
+                      <div class="confirm-inline">
+                        <span>¿Cancelar?</span>
+                        <button type="button" class="danger btn-small" [disabled]="busy" (click)="cancel(g, r)">Sí</button>
+                        <button type="button" class="btn-secondary btn-small" (click)="abortarCancelacionUi()">No</button>
+                      </div>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn-danger-ghost btn-small"
+                        [disabled]="busy"
+                        (click)="solicitarCancelacionUi('pay-' + r.reservaId)"
+                      >
+                        Cancelar
+                      </button>
+                    }
+                  }
+                </div>
+              </article>
+            }
+
+            <footer class="seller-group__footer">
+              <span class="footer-note">Enviá el comprobante sin salir de esta ventana. La carga no confirma el pago.</span>
+              @if (porPagar.length === 1) {
+                <button type="button" class="btn-primary btn-small" [disabled]="busy" (click)="abrirComprobante(g, porPagar[0])">{{ accionComprobante(porPagar[0]) }}</button>
+              }
+            </footer>
+          </section>
+        }
+      }
+    </div>
+  </div>
+
+  <!-- 3. PANEL: MI BOLSA DE VISITA (SIN RESERVA) -->
+  <div role="tabpanel" aria-labelledby="buyer-tab-bolsa" [hidden]="activeTab !== 'bolsa'">
+    <div class="panel-inner">
+      <p class="bag-disclaimer">
+        Bolsa · sin reserva: guarda piezas de interés en esta tienda sin bloquear inventario.
+      </p>
+
+      @for (p of bag; track p._id) {
+        @let fotoBag = obtenerFotoProducto(p._id, p);
+        <article class="buyer-item-row buyer-item-row--card">
+          @if (fotoBag) {
+            <img
+              class="buyer-item-thumb"
+              [src]="fotoBag"
+              [alt]="p.nombre || 'Producto'"
+              loading="lazy"
+              (error)="marcarFotoRota(p._id)"
+            />
+          } @else {
+            <div class="buyer-item-thumb buyer-item-thumb--code" aria-hidden="true">
+              <span>{{ (p.codigo || 'BOLSA').slice(0, 5) }}</span>
+            </div>
+          }
+
+          <div class="buyer-item-body">
+            <div class="buyer-item-top">
+              <strong>{{ p.nombre || 'Producto ya no disponible' }}</strong>
+              <mio-status-badge [tone]="p.permiteSolicitud ? 'neutral' : 'warning'">
+                {{ p.permiteSolicitud ? 'Sin reserva' : 'No disponible' }}
+              </mio-status-badge>
+            </div>
+            <div class="buyer-item-meta">
+              @if (p.codigo) { <span class="chip-codigo">{{ p.codigo }}</span> }
+              <span>1 pieza · Sujeta a disponibilidad actual</span>
+            </div>
+          </div>
+
+          <div class="buyer-item-end">
+            @if (p.precio !== undefined) {
+              <strong class="buyer-item-price">L {{ monedaLempiras(p.precio) }}</strong>
+            }
+            <div class="bag-item-btns">
+              <button
+                type="button"
+                class="btn-primary btn-small"
+                [disabled]="busy || !p.permiteSolicitud"
+                (click)="solicitar.emit(p)"
+              >
+                Solicitar apartado
+              </button>
+              <button type="button" class="btn-ghost btn-small" [disabled]="busy" (click)="quitar.emit(p._id)">
+                Quitar
+              </button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <div class="buyer-empty">
+          <h4>Tu bolsa de esta visita está vacía</h4>
+          <p>Usa «+ Mi bolsa» en cualquier pieza disponible de la vitrina para guardarla aquí.</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- 4. PANEL: HISTORIAL CERRADO POR VENDEDOR -->
+  <div role="tabpanel" aria-labelledby="buyer-tab-historial" [hidden]="activeTab !== 'historial'">
+    <div class="panel-inner">
+      @if (totalHistorialCount === 0 && !busy) {
+        <div class="buyer-empty">
+          <h4>Aún no tienes compras ni reservas cerradas</h4>
+          <p>Las piezas pagadas, entregadas, canceladas o vencidas quedarán registradas aquí por tienda.</p>
+        </div>
+      }
+
+      @for (g of gruposOrdenados; track g.vendedorId) {
+        @if (g.historico.length > 0) {
+          <section class="seller-group" [class.seller-group--current]="g.vendedorId === vendedorId">
+            <header class="seller-group__head">
+              <div class="seller-group__title">
+                <h3>{{ g.tienda }}</h3>
+                @if (g.vendedorId === vendedorId) {
+                  <mio-status-badge tone="brand">Tienda que visitas</mio-status-badge>
+                }
+              </div>
+              <span class="seller-group__subtotal">{{ g.historico.length }} en historial</span>
+            </header>
+
+            @for (r of g.historico; track r.reservaId) {
+              @let fotoHist = obtenerFotoProducto(r.productoId);
+              <article class="buyer-item-row">
+                @if (fotoHist) {
+                  <img
+                    class="buyer-item-thumb"
+                    [src]="fotoHist"
+                    [alt]="r.producto"
+                    loading="lazy"
+                    (error)="marcarFotoRota(r.productoId)"
+                  />
+                } @else {
+                  <div class="buyer-item-thumb buyer-item-thumb--code" aria-hidden="true">
+                    <span>{{ (r.codigo || 'HIST').slice(0, 5) }}</span>
+                  </div>
+                }
+
+                <div class="buyer-item-body">
+                  <div class="buyer-item-top">
+                    <strong>{{ r.producto }}</strong>
+                    <mio-status-badge [tone]="tonoEstado(r.estado)">{{ etiqueta(r.estado) }}</mio-status-badge>
+                  </div>
+                  <div class="buyer-item-meta">
+                    @if (r.codigo) { <span class="chip-codigo">{{ r.codigo }}</span> }
+                    <span>{{ traducirPago(r.estadoPago) }}</span>
+                    @if (r.estadoEntrega) {
+                      <span>· {{ traducirEntrega(r.estadoEntrega) }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="buyer-item-end">
+                  @if (r.precioCentavos !== null && r.precioCentavos !== undefined) {
+                    <strong class="buyer-item-price">L {{ monedaCentavos(r.precioCentavos) }}</strong>
+                  }
+                </div>
+              </article>
+            }
+          </section>
+        }
+      }
+    </div>
+  </div>
+
+  }
+</mio-modal>

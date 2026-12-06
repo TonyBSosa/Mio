@@ -1,0 +1,18 @@
+{
+  "measuredAt": "2026-11-30T22:00:59.559Z",
+  "https": "REAL_NGROK",
+  "oauthProvider": "REAL_AUTHORIZE_REDIRECT_ONLY",
+  "personalLogin": "PENDING_USER",
+  "liveReal": false,
+  "passed": 7,
+  "failed": 0,
+  "checks": [
+    "local_login_enabled",
+    "real_https_gateway_ready_live_disabled",
+    "private_admin_simulator_routes_not_exposed",
+    "local_origin_enforced",
+    "real_tiktok_authorize_redirect_exact_callback",
+    "secure_browser_cookie",
+    "invalid_callback_rejected_before_provider"
+  ]
+}

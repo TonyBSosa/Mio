@@ -11,10 +11,10 @@ const listarVendedoresUsuariosActivos = async () => {
   if (mongoose.connection.readyState !== 1) { throw Object.assign(new Error("MongoDB no esta conectado"), { status: 503 }); }
 
   return User.find({
-    rol: "vendedor",
+    ...require('../services/accountRoles').roleFilter('vendedor'),
     estado: "activo", deletedAt: null,
     $or: [{ emailVerificationRequired: { $ne: true } }, { emailVerifiedAt: { $type: 'date' } }]
-  }).select("_id nombre estado rol");
+  }).select("_id nombre estado rol roles");
 };
 
 const listarPerfilesActivos = () => {

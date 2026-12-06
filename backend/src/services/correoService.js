@@ -58,7 +58,7 @@ async function enviarIntento(config, mensaje, { createTransport = nodemailer.cre
 }
 
 async function enviarRecuperacion(email, token, { minutos = expiracionMinutos(),
-  expiresAt = new Date(Date.now() + minutos * 60000), createTransport, sleep = esperar, deadlineMs } = {}) {
+  expiresAt = new Date(Date.now() + minutos * 60000), createTransport, fetchImpl, sleep = esperar, deadlineMs } = {}) {
   try {
     const config = await diagnostico.ejecutar('configuracion_correo', () => configuracion(), 'configuracion');
     if (!validoEmail(email) || typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token)) throw falloPublico();
@@ -68,10 +68,16 @@ async function enviarRecuperacion(email, token, { minutos = expiracionMinutos(),
     const mensaje = { from: config.from, to: email, subject: 'Recuperar acceso a MIO',
       messageId: `<${randomUUID()}@${config.from.split('@')[1]}>`,
       text: `Abre este enlace para cambiar tu contraseña. El enlace dura ${minutos} minutos desde su emisión y solo puede usarse una vez: ${url.href}\nSi no solicitaste el cambio, ignora este mensaje.` };
-    return await enviarMensaje(config, mensaje, expiresAt, { createTransport, sleep, deadlineMs });
+    return await enviarMensaje(config, mensaje, expiresAt, { createTransport, fetchImpl, sleep, deadlineMs });
   } catch (error) { throw diagnostico.marcar(error, 'preparar_correo'); }
 }
-async function enviarMensaje(config, mensaje, expiresAt, { createTransport, sleep = esperar, deadlineMs } = {}) {
+async function enviarMensaje(config, mensaje, expiresAt, { createTransport, fetchImpl, sleep = esperar, deadlineMs } = {}) {
+    if (config.provider === 'brevo') {
+      if (+expiresAt <= Date.now()) throw falloPublico();
+      // Timeout/red ambiguos: no reenviar ni cambiar de proveedor automáticamente.
+      return diagnostico.ejecutar('brevo_envio', () =>
+        require('./brevoService').enviarBrevo(config, mensaje, { fetchImpl, deadlineMs }));
+    }
     for (let intento = 0; intento < 3; intento++) {
       if (+expiresAt <= Date.now()) throw falloPublico();
       try { return await enviarIntento(config, mensaje, { createTransport, deadlineMs }); }
@@ -98,6 +104,7 @@ async function enviarVerificacion(email, token, { horas = 24, expiresAt = new Da
 }
 async function verificarSMTP(opciones = {}) {
   const config = await diagnostico.ejecutar('configuracion_correo', () => configuracion(), 'configuracion');
+  if (config.provider !== 'smtp') throw diagnostico.marcar(new Error(), 'smtp_verificacion', 'configuracion');
   return diagnostico.ejecutar('smtp_verificacion', () => enviarIntento(config, undefined, { ...opciones, verificar: true }));
 }
 module.exports = { enviarRecuperacion, enviarIntento, reintentable, verificarSMTP, enviarVerificacion };

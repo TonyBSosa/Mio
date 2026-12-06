@@ -2,6 +2,9 @@ const mongoose = require("mongoose");
 
 const productoSchema = new mongoose.Schema(
   {
+    registroOperacion: { type: String, select: false },
+    registroHuella: { type: String, select: false },
+    asignacionPedidoId: { type: mongoose.Schema.Types.ObjectId, ref: 'Pedido' },
     reservaSolicitudId: { type: mongoose.Schema.Types.ObjectId, ref: 'SolicitudApartado' },
     vendedorId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -54,6 +57,15 @@ const productoSchema = new mongoose.Schema(
     collection: "productos"
   }
 );
+
+productoSchema.index({ vendedorId: 1, registroOperacion: 1 }, {
+  unique: true, partialFilterExpression: { registroOperacion: { $type: 'string' } },
+});
+productoSchema.set('toJSON', { transform: (_doc, objeto) => {
+  delete objeto.registroOperacion;
+  delete objeto.registroHuella;
+  return objeto;
+} });
 
 productoSchema.index(
   { vendedorId: 1, codigo: 1 },

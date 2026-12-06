@@ -1,13 +1,12 @@
 const mongoose = require("mongoose");
 const Live = require("../models/lives");
 const PerfilVendedor = require("../models/perfilVendedor");
-const Producto = require("../models/productos");
 const User = require("../models/users");
 
 const buscarVendedorPorId = async (vendedorId) => {
   if (mongoose.connection.readyState !== 1) { throw Object.assign(new Error("MongoDB no esta conectado"), { status: 503 }); }
 
-  return User.findById(vendedorId);
+  return require('../services/adminAccountService').expireIfNeeded(await User.findById(vendedorId));
 };
 
 const buscarPerfilPorVendedor = (vendedorId) => {
@@ -17,13 +16,8 @@ const buscarPerfilPorVendedor = (vendedorId) => {
   });
 };
 
-const listarProductosActivosPorVendedor = (vendedorId) => {
-  return Producto.find({
-    vendedorId,
-    estado: "activo",
-    reservaSolicitudId: null
-  }).sort({ createdAt: -1 });
-};
+const listarProductosActivosPorVendedor = vendedorId =>
+  require('../services/inventarioService').listarVitrina(vendedorId);
 
 const listarLivesPublicosPorVendedor = (vendedorId) => {
   return Live.find({

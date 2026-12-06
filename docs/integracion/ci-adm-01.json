@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-12-05T15:13:49.667Z",
+  "workflow": "Pruebas MIO",
+  "runId": 47534776284,
+  "headSha": "8b1cca77578c0ad9a7d085d29745bc5e12241d65",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/TonyBSosa/Mio/actions/runs/47534776284",
+  "jobs": [
+    {
+      "name": "Pruebas y build",
+      "conclusion": "success"
+    }
+  ],
+  "scope": "CI sobre el código integrado; la regresión Mongo completa está en tests-adm-01.json. Las pruebas Mongo sin wrapper se omiten en este workflow estándar.",
+  "incidents": [
+    {
+      "runId": 47535017437,
+      "headSha": "c41268280ba45cda2c1efb608d105ab1ec245f40",
+      "conclusion": "failure",
+      "error": "NG04002: navegación a dashboard por sesión heredada en login.spec.ts",
+      "correction": "AuthService no autenticado y estado TikTok simulado en el test de enlaces; sin cambios de producción",
+      "localAngularPassed": 149
+    }
+  ],
+  "currentDevelopWorkflow": "https://github.com/TonyBSosa/Mio/actions/workflows/pruebas.yml?query=branch%3Adevelop"
+}

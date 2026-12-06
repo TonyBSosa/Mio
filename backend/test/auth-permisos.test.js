@@ -16,7 +16,7 @@ test('HTTP: roles desde base, propiedad de tienda, logout, caducidad y recuperac
   let activa = true;
   t.mock.method(User, 'findById', async () => usuario);
   t.mock.method(User, 'exists', async () => true);
-  t.mock.method(Sesion, 'exists', async () => activa);
+  t.mock.method(Sesion, 'findOne', async () => activa);
   t.mock.method(Sesion, 'deleteOne', async () => { activa = false; });
   t.mock.method(Producto, 'find', filtro => {
     assert.equal(filtro.vendedorId, id);

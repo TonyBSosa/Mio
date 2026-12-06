@@ -9,12 +9,27 @@ module.exports = async (req, res, next) => {
     if (typeof authorization !== 'string' || !authorization.startsWith('Bearer ')) return rechazar();
     const decoded = jwt.verify(authorization.slice(7), process.env.JWT_SECRET, { algorithms: ['HS256'] });
     if (decoded.scope !== undefined || !decoded.sid || !decoded.id) return rechazar();
-    const usuario = await User.findById(decoded.id);
+    const usuario = await require('../services/adminAccountService').expireIfNeeded(await User.findById(decoded.id));
     if (!vigente(usuario) || require('../config/verificacionConfig').pendienteNueva(usuario) || (decoded.cv ?? null) !== version(usuario)) return rechazar();
-    if (!await Sesion.exists({ _id: decoded.sid, usuarioId: decoded.id,
-      credentialVersion: version(usuario), expiresAt: { $gt: new Date() } })) return rechazar();
+    const beta = require('../config/renderBetaConfig');
+    if (!beta.accountAllowed(usuario)) return rechazar();
+    const sesion = await Sesion.findOne({ _id: decoded.sid, usuarioId: decoded.id,
+      credentialVersion: version(usuario), expiresAt: { $gt: new Date() } });
+    if (!sesion) return rechazar();
+    if (sesion.externalIdentityId && !await require('../models/identidadExterna').exists({
+      _id: sesion.externalIdentityId, usuarioId: usuario._id, status: 'verified',
+      revision: sesion.identityRevision, revokedAt: null,
+      ...beta.identityScope(),
+    })) return rechazar();
+    if (usuario.authenticationMode === 'external' && !sesion.externalIdentityId) return rechazar();
+    const projected = usuario.toJSON ? usuario : { ...usuario };
+    const available = require('../services/accountRoles').roles(usuario);
+    const active = sesion.activeRole || usuario.rol;
+    if (!available.includes(active)) return rechazar();
+    projected.roles = available;
+    projected.rol = active; // Proyección de sesión: nunca guardar este documento.
     req.sesionId = decoded.sid;
-    req.usuario = usuario;
+    req.usuario = projected;
     next();
   } catch { return rechazar(); }
 };

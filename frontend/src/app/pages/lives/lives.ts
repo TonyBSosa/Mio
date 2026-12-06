@@ -1,6 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { CabinaEventos } from '../live-activo/cabina-eventos';
+import { ChangeDetectorRef, Component, OnInit, Optional, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
 import { LiveService } from '../../services/live.service';
@@ -15,7 +16,7 @@ export type FiltroLives = 'todos' | 'proximos' | 'historial';
 @Component({
   selector: 'app-lives',
   imports: [
-    FormsModule,
+    FormsModule, CabinaEventos,
     RouterModule,
     ModalComponent,
     PageHeaderComponent,
@@ -27,6 +28,7 @@ export type FiltroLives = 'todos' | 'proximos' | 'historial';
 })
 export class Lives implements OnInit {
   lives: any[] = [];
+  revisionLiveId='';
 
   live = {
     nombre: '',
@@ -61,7 +63,13 @@ export class Lives implements OnInit {
     private liveService: LiveService,
     private router: Router,
     private detectorCambios: ChangeDetectorRef,
+    @Optional() private route?: ActivatedRoute,
   ) {}
+
+  get liveEnRevision(): any | null {
+    if (!this.revisionLiveId) return null;
+    return this.lives.find((l) => String(l._id) === String(this.revisionLiveId)) || null;
+  }
 
   get liveDestacado(): any | null {
     return (
@@ -114,6 +122,11 @@ export class Lives implements OnInit {
   }
 
   ngOnInit() {
+    const rev = this.route?.snapshot?.queryParamMap?.get('revisar');
+    if (rev) {
+      this.revisionLiveId = rev;
+      this.filtroEstado = 'historial';
+    }
     this.listarLives();
   }
 

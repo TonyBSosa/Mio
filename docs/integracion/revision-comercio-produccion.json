@@ -1,0 +1,86 @@
+{
+  "baseCommit": "b6be60d65cf107dce13401542f744d36dab6c299",
+  "workingTree": true,
+  "fullRegression": {
+    "command": "npm run dev:test",
+    "result": "PASSED",
+    "groups": [
+      {
+        "name": "backend-unit",
+        "exitCode": 0,
+        "tests": 76,
+        "passed": 76,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "backend-mongo-transactions",
+        "exitCode": 0,
+        "tests": 48,
+        "passed": 48,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "backend-reservations-nested",
+        "tests": 127,
+        "passed": 127,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "backend-mongo-credentials",
+        "exitCode": 0,
+        "tests": 28,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "angular-tests",
+        "exitCode": 0,
+        "passed": 138
+      },
+      {
+        "name": "angular-build",
+        "exitCode": 0,
+        "cssBudgetWarnings": 11
+      }
+    ],
+    "backendNodeRecords": 279,
+    "frontendPassed": 138
+  },
+  "affectedRetest": {
+    "command": "MIO_RESERVAS_SUITE=comercio-solo node --test backend/test/reservas-aisladas.test.js",
+    "nodeRecords": 14,
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "includesRunnerContainer": false,
+    "purpose": "Revisión final tras corrección de estado/rol del titular; mantenimiento dos veces"
+  },
+  "isolation": {
+    "mongo": "DISPOSABLE_LOOPBACK_REPLICA_SET",
+    "storage": "SIMULATED",
+    "productionConnections": false
+  },
+  "externalValidation": {
+    "status": "PENDING",
+    "reason": "No se identificó infraestructura staging autorizada ni bucket Supabase de pruebas"
+  },
+  "findings": {
+    "flagOffRequests": "No reciben commercialVersion. Al activar: consultar/cancelar/rechazar en rutas históricas; confirmar y carrito rechazados. Cancelar/rechazar y recrear permite salir.",
+    "historicalUnmarked": "Excluidos del permiso nuevo. Confirmadas sin marca no se cancelan/vencen automáticamente: resolución previa a activación requiere decisión explícita.",
+    "flagOffAfterActivation": "Congela operaciones marcadas y mantenimiento; no libera stock ni revierte datos.",
+    "fixedOwnerStateRole": "Estado/rol administrativo del titular no impide al vendedor resolver reservas; actor comprador sigue activo y autorizado.",
+    "fixedRunner": "Suite comercial clasificada como Mongo e incluida en wrapper por defecto, sin omisiones en dev:test"
+  },
+  "reviewWithoutCommitPushDeploy": true,
+  "releaseAuthorization": {
+    "target": "origin/develop",
+    "commerceEnabled": false,
+    "flagOffPendingRequestsDecision": "APPROVED_CANCEL_AND_RECREATE",
+    "automaticHistoricalMigration": false,
+    "activationBlocker": "Pendiente separar admisión de nuevas operaciones y resolución segura de compromisos existentes al deshabilitar el flag, sin bloqueos indefinidos."
+  }
+}

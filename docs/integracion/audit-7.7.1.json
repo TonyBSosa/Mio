@@ -1,0 +1,83 @@
+{
+  "measuredAt": "2026-12-01T15:12:01.475Z",
+  "database": "REAL_DEV_READ_ONLY",
+  "scope": "sellerA_and_sellerB",
+  "checked": {
+    "requests": 17,
+    "products": 31,
+    "orders": 7,
+    "senders": 9,
+    "confirmations": 7
+  },
+  "problems": [],
+  "identity": {
+    "exactStableSubjectReused": true,
+    "platform": "controlled",
+    "namespace": "webcast-controlled",
+    "initialMethod": "verified_challenge",
+    "initialProofAt": "2026-12-01T03:46:18.637Z",
+    "recoveryMethod": "known_stable_subject",
+    "recoveredAt": "2026-12-01T14:42:24.629Z",
+    "ownerReferenceMatches": true,
+    "sellerBLiveFormallyEnded": true,
+    "fixtureSubjectsDifferent": true,
+    "internalSenderIdsDifferent": true,
+    "priorLinkAuditReferenceMatches": true,
+    "recoveryEvidenceReferenceKind": "TitularEmisor",
+    "scenarioReuse": "Previously verified CONTROLLED subject reused; not a new Webcast identity proof"
+  },
+  "sellerB": {
+    "reservations": [
+      {
+        "state": "pagada",
+        "buyerConfirmed": false,
+        "paidOrder": true,
+        "traditionalAudit": true,
+        "delivery": "entregado"
+      },
+      {
+        "state": "cancelada",
+        "buyerConfirmed": false,
+        "paidOrder": false,
+        "traditionalAudit": false,
+        "delivery": null
+      }
+    ]
+  },
+  "authorization": {
+    "afterFormalLiveEnd": true,
+    "sellerBOwnedRows": 2,
+    "unlinkedRowsLeaked": false,
+    "fixtureRowsLeaked": false
+  },
+  "baseCommit": "79a3f07",
+  "result": "PASSED",
+  "scopeLimit": "Read-only snapshot of sellerA/sellerB academic DEV data; no real LIVE capture",
+  "manualValidation": {
+    "source": "USER_REPORTED",
+    "accepted": true,
+    "oauth": "REAL_TIKTOK_SANDBOX",
+    "liveComments": "CONTROLLED",
+    "payments": "FICTITIOUS",
+    "checks": [
+      "automatic_reservations",
+      "oversell_prevention",
+      "multiple_reservations",
+      "oauth_login",
+      "purchase_recovery",
+      "persistence",
+      "cancellation",
+      "traditional_collection",
+      "delivery"
+    ]
+  },
+  "validation": {
+    "directed": "PASSED",
+    "directedNewCases": 2,
+    "nodeRecords": 237,
+    "angularPassed": 116,
+    "cssBudgetWarnings": 8
+  },
+  "functionalCorrections": 0,
+  "visualChanges": 0
+}

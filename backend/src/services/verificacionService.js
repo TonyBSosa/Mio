@@ -8,15 +8,17 @@ const diagnostico = require('./diagnosticoRecuperacion');
 const hash = token => crypto.createHash('sha256').update(token).digest('hex');
 const inicial = () => ({ emailVerifiedAt: null, emailVerificationRequired: true,
   registrationPendingUntil: new Date(Date.now() + 7 * 86400000) });
-async function procesar(email) {
+async function procesar(email, expected) {
   const horas = config.horas();
-  const u = await User.findOne({ email, estado: 'activo', deletedAt: null });
-  if (!credenciales.vigente(u) || u.emailVerifiedAt) return;
+  await require('./adminAccountService').expireIfNeeded(await User.findOne({ email }));
+  const u = await User.findOne({ email, estado: 'activo', deletedAt: null,
+    ...(expected ? { _id: expected.usuarioId, credentialVersion: expected.credentialVersion } : {}) });
+  if (!credenciales.vigente(u) || u.authenticationMode === 'external' || u.emailVerifiedAt) return { estado: 'omitido', detalle: 'cuenta_no_disponible_o_verificada' };
   // Registros abandonados no se borran ni liberan automáticamente.
-  if (u.registrationPendingUntil && u.registrationPendingUntil <= new Date()) return;
+  if (u.registrationPendingUntil && u.registrationPendingUntil <= new Date()) return { estado: 'omitido', detalle: 'registro_vencido' };
   const now = new Date(), antes = u.verificationRequest;
   const ventana = antes?.windowStartedAt && now - antes.windowStartedAt < 3600000;
-  if (antes?.nextAllowedAt > now || (ventana && antes.count >= 3)) return;
+  if (antes?.nextAllowedAt > now || (ventana && antes.count >= 3)) return { estado: 'omitido', detalle: 'limite_de_envios' };
   const token = String(u._id) + '.' + crypto.randomBytes(32).toString('hex');
   const expiresAt = new Date(Math.min(+now + horas * 3600000, u.registrationPendingUntil ? +u.registrationPendingUntil : Infinity));
   const aceptado = await User.findOneAndUpdate({ ...credenciales.filtroVersion(u), email,
@@ -25,16 +27,18 @@ async function procesar(email) {
     verificationRequest: { slot: crypto.randomUUID(), windowStartedAt: ventana ? antes.windowStartedAt : now,
       count: ventana ? antes.count + 1 : 1, nextAllowedAt: new Date(+now + 60000) },
   } }, { returnDocument: 'after', writeConcern: { w: 'majority', wtimeout: 5000 } });
-  if (!aceptado) return;
+  if (!aceptado) return { estado: 'omitido', detalle: 'cuenta_o_cuota_cambio' };
   if (!await User.exists({ ...credenciales.filtroVersion(u), email, emailVerifiedAt: null,
-    'emailVerification.hash': hash(token) })) return;
-  await correo.enviarVerificacion(email, token, { horas, expiresAt });
+    'emailVerification.hash': hash(token) })) return { estado: 'omitido', detalle: 'cuenta_cambio' };
+  const result = await correo.enviarVerificacion(email, token, { horas, expiresAt });
+  if (result?.simulated === true) return { estado: 'simulado', detalle: 'bandeja_dev_sin_envio_real' };
+  return { estado: result?.accepted?.includes(email) ? 'aceptado' : 'desconocido', detalle: 'respuesta_del_proveedor' };
 }
 async function pruebaVigente(token) {
   if (typeof token !== 'string' || !/^[a-f0-9]{24}\.[a-f0-9]{64}$/.test(token)) return null;
   const u = await User.findById(token.split('.')[0]);
   const prueba = u?.emailVerification;
-  if (!credenciales.vigente(u) || u.emailVerifiedAt || !prueba || prueba.hash !== hash(token) ||
+  if (!credenciales.vigente(u) || u.authenticationMode === 'external' || u.emailVerifiedAt || !prueba || prueba.hash !== hash(token) ||
       prueba.email !== u.email || (prueba.credentialVersion ?? null) !== credenciales.version(u)) return null;
   if (+prueba.expiresAt <= Date.now()) return null;
   return u;

@@ -22,7 +22,7 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
     [admin]: { _id: admin, nombre: 'Admin', rol: 'admin', estado: 'activo' },
   };
   t.mock.method(User, 'findById', async id => usuarios[id]);
-  t.mock.method(Sesion, 'exists', async () => true);
+  t.mock.method(Sesion, 'findOne', async () => true);
   let producto = { _id: productoId, vendedorId: vendedor, nombre: 'Blusa', codigo: 'BL-01', estado: 'activo' };
   t.mock.method(repository, 'buscarProducto', async () => producto);
   t.mock.method(repository, 'buscarVendedor', async id => usuarios[id]?.estado === 'activo' ? usuarios[id] : null);
@@ -56,8 +56,11 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
   for (const id of [vendedor, admin]) assert.equal((await request(id, 'POST', { productoId })).status, 403);
   assert.equal((await request(comprador, 'POST', { productoId: { $ne: null } })).status, 400);
   assert.equal((await request(comprador, 'POST', {})).status, 400);
+  assert.equal((await request(comprador, 'POST', { productoId, compartirTelefono: true })).status, 400);
+  assert.equal((await request(comprador, 'POST', { productoId, compartirTelefono: 'true' })).status, 400);
+  usuarios[comprador].telefono = '+50499998888';
   const respuestas = await Promise.all([1, 2].map(() => request(comprador, 'POST', {
-    productoId, compradorId: otroComprador, vendedorId: otroVendedor, estado: 'pagado', precio: 1,
+    productoId, compartirTelefono: true, compradorTelefono: '+50411112222', compradorId: otroComprador, vendedorId: otroVendedor, estado: 'pagado', precio: 1,
   })));
   assert.deepEqual(respuestas.map(r => r.status).sort(), [201, 409]);
   const creada = await respuestas.find(r => r.status === 201).json();
@@ -65,6 +68,8 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
   assert.equal(creada.vendedorId, vendedor);
   assert.equal(creada.estado, 'pendiente');
   assert.equal(creada.precio, undefined);
+  assert.equal(creada.compradorTelefono, '+50499998888');
+  assert.ok(creada.telefonoCompartidoEn);
   assert.equal(creada.productoNombre, 'Blusa');
   assert.equal(creada.tiendaNombre, 'Mi tienda');
   assert.ok(creada.createdAt);
@@ -78,6 +83,11 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
   assert.equal((await request(admin)).status, 403);
   assert.equal((await request(vendedor, 'PATCH', { estado: 'confirmado' }, '/' + solicitudId)).status, 404);
 
+  registros.length = 0;
+  const sinConsentimiento = await request(comprador, 'POST', { productoId, compradorTelefono: '+50411112222' });
+  assert.equal(sinConsentimiento.status, 201);
+  assert.equal((await sinConsentimiento.json()).compradorTelefono, undefined);
+  assert.equal(registros[0].telefonoCompartidoEn, undefined);
   for (const estado of ['inactivo', 'apartado']) {
     producto.estado = estado;
     assert.equal((await request(otroComprador, 'POST', { productoId })).status, 409);
@@ -95,7 +105,7 @@ test('solicitudes HTTP: creación segura, duplicados concurrentes, aislamiento y
 test('Mongo: índice parcial único y espera de su construcción antes de crear', async t => {
   const indice = Solicitud.schema.indexes().find(([campos]) => campos.compradorId === 1 && campos.productoId === 1);
   assert.equal(indice[1].unique, true);
-  assert.deepEqual(indice[1].partialFilterExpression, { estado: 'pendiente' });
+  assert.deepEqual(indice[1].partialFilterExpression, { compradorId: { $type: 'objectId' }, estado: 'pendiente' });
   let confirmarIndices;
   t.mock.method(Solicitud, 'createIndexes', () => new Promise(resolve => { confirmarIndices = resolve; }));
   const crear = t.mock.method(Solicitud, 'create', async datos => datos);

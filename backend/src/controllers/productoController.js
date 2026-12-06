@@ -18,7 +18,8 @@ const crearProducto = async (req, res) => {
   try {
     const producto = await productoService.crearProducto(
       req.body,
-      obtenerVendedorId(req)
+      obtenerVendedorId(req),
+      req.get('Idempotency-Key')
     );
 
     res.status(201).json(producto);
@@ -35,6 +36,19 @@ const obtenerProductos = async (req, res) => {
   } catch (error) {
     responderError(res, error, "Error al obtener productos");
   }
+};
+
+const buscarDisponibles = async (req, res) => {
+  try {
+    res.json(await productoService.buscarDisponibles(obtenerVendedorId(req), req.query));
+  } catch (error) {
+    responderError(res, error, 'Error al buscar articulos disponibles');
+  }
+};
+
+const listarCategoriasDisponibles = async (req, res) => {
+  try { res.json(await productoService.listarCategoriasDisponibles(obtenerVendedorId(req))); }
+  catch (error) { responderError(res, error, 'Error al cargar categorias disponibles'); }
 };
 
 const obtenerProductoPorId = async (req, res) => {
@@ -93,6 +107,8 @@ const eliminarProducto = async (req, res) => {
 };
 
 module.exports = {
+  listarCategoriasDisponibles,
+  buscarDisponibles,
   crearProducto,
   obtenerProductos,
   obtenerProductoPorId,

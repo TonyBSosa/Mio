@@ -39,7 +39,7 @@ describe('Gestión de entregas: bolsas, jornadas, local sin fecha fija y aviso c
     localStorage.clear();
   });
 
-  function crearComponenteConDatos(pedidosIniciales: any[]) {
+  function crearComponenteConDatos(pedidosIniciales: any[], apartadosIniciales: any[] = []) {
     const fixture = TestBed.createComponent(Pedidos);
     fixture.detectChanges();
 
@@ -60,6 +60,12 @@ describe('Gestión de entregas: bolsas, jornadas, local sin fecha fija y aviso c
     http.expectOne(`${environment.apiUrl}/lives`).flush([]);
     http.expectOne(`${environment.apiUrl}/productos`).flush([]);
     http.expectOne(`${environment.apiUrl}/pedidos`).flush(pedidosIniciales);
+    http.expectOne(`${environment.apiUrl}/solicitudes-apartado`).flush(apartadosIniciales);
+    http.expectOne(`${environment.apiUrl}/solicitudes-apartado/configuracion`).flush({
+      plazoReservaDias: 3,
+      confirmacionPruebaHabilitada: true,
+      motivo: 'Entorno de prueba',
+    });
     fixture.detectChanges();
     return fixture;
   }
@@ -257,5 +263,67 @@ describe('Gestión de entregas: bolsas, jornadas, local sin fecha fija y aviso c
     expect(reqRevBolsa.request.body).toEqual({ estadoPago: 'pendiente' });
     reqRevBolsa.flush({ ...p1, estadoPago: 'pendiente' });
     expect(comp.pedidos[0].estadoPago).toBe('pendiente');
+  });
+
+  it('centraliza apartados activos sin esconderlos en <details> y evita duplicar importes convertidos en pedidos', () => {
+    const pedidoConvertido = {
+      _id: '507f1f77bcf86cd799439091',
+      clienteId: clienteMelissa._id,
+      reservaSolicitudId: '507f1f77bcf86cd799439095',
+      producto: 'Vestido Lino',
+      cantidad: 1,
+      precio: 650,
+      totalImporte: 650,
+      estadoPago: 'pagado',
+      estadoEntrega: 'pendiente',
+    };
+    const apartadoConvertido = {
+      _id: '507f1f77bcf86cd799439095',
+      pedidoId: '507f1f77bcf86cd799439091',
+      productoId: 'p-vestido',
+      productoNombre: 'Vestido Lino',
+      productoCodigo: 'VES-01',
+      compradorNombre: 'Melissa Ochoa',
+      tiendaNombre: "Sofia's Store",
+      estado: 'pagada',
+      precioConfirmado: 650,
+      createdAt: '2026-12-01T10:00:00Z',
+    };
+    const apartadoActivoConfirmadoComprador = {
+      _id: '507f1f77bcf86cd799439096',
+      productoId: 'p-bolso',
+      productoNombre: 'Bolso Cuero',
+      productoCodigo: 'BOL-02',
+      compradorNombre: 'Melissa Ochoa',
+      tiendaNombre: "Sofia's Store",
+      canalOrigen: 'live',
+      estado: 'confirmada',
+      compradorConfirmadoEn: '2026-12-01T11:00:00Z',
+      precioConfirmado: 450,
+      venceEn: '2026-12-04T10:00:00Z',
+      createdAt: '2026-12-01T10:30:00Z',
+    };
+
+    const fixture = crearComponenteConDatos(
+      [pedidoConvertido],
+      [apartadoConvertido, apartadoActivoConfirmadoComprador],
+    );
+    const comp = fixture.componentInstance;
+
+    // Sin secciones <details> ocultas para apartados activos
+    expect(fixture.nativeElement.querySelector('details.solicitudes-panel')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Bolso Cuero');
+    expect(fixture.nativeElement.textContent).toContain('Confirmado por comprador');
+
+    // No duplica los L 650 del apartado convertido en pedido: 650 + 450 = 1100
+    expect(comp.apartadosActivosNoConvertidos.length).toBe(1);
+    expect(comp.totalImporteFiltrado).toBe(1100);
+    expect(comp.importePendienteCobroConsolidado).toBe(450);
+
+    // Agrupa el apartado activo y el pedido bajo la misma compradora Melissa Ochoa
+    const bolsaMelissa = comp.bolsasComerciales.find((b) => b.clienteNombre === 'Melissa Ochoa')!;
+    expect(bolsaMelissa.pedidos.length).toBe(1);
+    expect(bolsaMelissa.apartados?.length).toBe(1);
+    expect(bolsaMelissa.totalConsolidado).toBe(1100);
   });
 });

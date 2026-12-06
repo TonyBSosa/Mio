@@ -1,0 +1,23 @@
+{
+  "measuredAt": "2026-11-30T11:35:20.957Z",
+  "source": "SIMULATED",
+  "mongodb": "REAL_DEV_REPLICA_SET",
+  "http": "REAL_LOOPBACK",
+  "tiktok": "DISABLED",
+  "checks": [
+    "unauthenticated_http_rejected",
+    "seller_isolation_http",
+    "configuration_and_featured_product_persisted",
+    "simulated_provider_connected",
+    "comment_normalized_and_event_deduplicated",
+    "existing_inventory_reservation_accepted",
+    "second_buyer_cannot_reserve_same_piece",
+    "original_buyer_second_product_reserved",
+    "controlled_provider_reconnect",
+    "live_end_cleans_provider_and_preserves_reservations",
+    "reservations_survive_live_end_and_actual_dev_restart"
+  ],
+  "passed": 11,
+  "failed": 0,
+  "restartVerifiedAt": "2026-11-30T11:36:13.892Z"
+}

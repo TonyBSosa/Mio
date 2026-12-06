@@ -1,6 +1,7 @@
 import { environment } from '../../environments/environment';
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { tap } from 'rxjs';
 
 import { AuthService } from './auth.service';
 
@@ -9,6 +10,7 @@ import { AuthService } from './auth.service';
 })
 export class LiveService {
   private apiUrl = `${environment.apiUrl}/lives`;
+  readonly tieneLiveActivo = signal(false);
 
   constructor(
     private http: HttpClient,
@@ -30,7 +32,13 @@ export class LiveService {
   }
 
   obtenerLiveActivo() {
-    return this.http.get(`${this.apiUrl}/activo/actual`, this.getHeaders());
+    return this.http.get(`${this.apiUrl}/activo/actual`, this.getHeaders()).pipe(
+      tap({
+        next: (live: any) =>
+          this.tieneLiveActivo.set(Boolean(live && (!live.estado || live.estado === 'activo'))),
+        error: () => this.tieneLiveActivo.set(false),
+      }),
+    );
   }
 
   crearLive(live: any) {
@@ -42,11 +50,13 @@ export class LiveService {
   }
 
   cambiarEstado(id: string, estado: string) {
-    return this.http.patch(
-      `${this.apiUrl}/${id}/estado`,
-      { estado },
-      this.getHeaders(),
-    );
+    return this.http
+      .patch(`${this.apiUrl}/${id}/estado`, { estado }, this.getHeaders())
+      .pipe(
+        tap((live: any) =>
+          this.tieneLiveActivo.set(Boolean(live && live.estado === 'activo')),
+        ),
+      );
   }
 
   eliminarLive(id: string) {

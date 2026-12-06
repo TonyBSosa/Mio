@@ -1,0 +1,33 @@
+{
+  "observedAt": "2026-11-30T22:14:47.543Z",
+  "source": "READ_ONLY_INSTALLED_POC_ARTIFACTS",
+  "connector": {
+    "version": "2.5.0",
+    "declaredLicense": "AGPL-3.0-only",
+    "licenseSha256": "dcf7980cd048cf1d9ec1177cdf73d5c3e363150653f43b8ef8eafd28c83928e2",
+    "additionalSections": [
+      18,
+      19,
+      20,
+      21
+    ]
+  },
+  "sdk": {
+    "version": "0.4.0-beta1",
+    "license": "MIT"
+  },
+  "protobuf": {
+    "version": "0.2.4",
+    "declaredLicense": "AGPL-3.0-only",
+    "licenseSha256": "dcf7980cd048cf1d9ec1177cdf73d5c3e363150653f43b8ef8eafd28c83928e2"
+  },
+  "network": {
+    "defaultSigningEndpoint": "https://api.eulerstream.com",
+    "authenticatedWebSocket": false,
+    "sessionForwarding": false,
+    "connectionAttempted": false,
+    "quotaConsumed": false
+  },
+  "activation": "BLOCKED_PENDING_LICENSE_AND_PRIVATE_TEST_CONDITIONS",
+  "remoteExposure": "PROPOSAL_ONLY_NO_TUNNEL_CHANGE"
+}

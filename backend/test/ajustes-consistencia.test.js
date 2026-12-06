@@ -7,6 +7,7 @@ const productos = require('../src/repositories/productoRepository');
 const servicio = require('../src/services/pedidoService');
 
 test('sin vendedores activos no se publican perfiles ni eventos, tampoco en busqueda', async t => {
+  t.mock.method(require('../src/services/adminAccountService'), 'expireDue', async () => {});
   const perfil = { vendedorId: 'inactivo', nombrePublico: 'Tienda' };
   const evento = { vendedorId: 'inactivo', nombre: 'Live' };
   for (const metodo of ['listarPerfilesActivos', 'buscarPerfiles']) t.mock.method(repo, metodo, async () => [perfil]);

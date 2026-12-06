@@ -30,6 +30,16 @@ router.post('/reset-password', restablecerPassword);
 router.post("/register", registrar);
 router.post("/login", login);
 router.get("/me", protegerRuta, obtenerPerfil);
+router.patch('/me/telefono', protegerRuta, require('../middlewares/verificacionMiddleware').sensible, require('../controllers/authController').guardarTelefono);
+router.get('/role-policy', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ enabled: require('../config/accountPolicy').roleSwitchingEnabled() });
+});
+router.post('/role', limite, protegerRuta, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try { res.json(await require('../services/accountService').switchRole(req.usuario, req.sesionId, req.body)); }
+  catch (e) { res.status([400,401,403,409].includes(e.status) ? e.status : 503).json({ mensaje: e.mensaje || 'No se pudo cambiar el rol' }); }
+});
 
 const verificacion = require('../controllers/verificacionController');
 const { identidad } = require('../middlewares/verificacionMiddleware');

@@ -1,3 +1,6 @@
+@if (!isProduction && developmentLabel) {
+  <div class="development-environment" role="note">{{ developmentLabel }} · Comercio de prueba · LIVE real deshabilitado</div>
+}
 <div
   class="app-shell"
   [class.app-shell--workspace]="esModoWorkspace()"
@@ -103,6 +106,14 @@
               <span>Ver catálogo público</span>
             </a>
           }
+          <a routerLink="/ayuda" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="10" cy="10" r="7.5" />
+              <path d="M8 8a2 2 0 1 1 2.8 1.85c-.55.25-.8.65-.8 1.25v.4" stroke-linecap="round" />
+              <circle cx="10" cy="14.2" r="0.6" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Centro de ayuda</span>
+          </a>
         </div>
       </nav>
 
@@ -146,6 +157,7 @@
           </a>
 
           <div class="workspace-breadcrumb">
+            @if (accountPolicy.enabled()) { <a routerLink="/cuenta">Mi cuenta</a> }
             <span class="workspace-breadcrumb__root">Tienda</span>
             <span class="workspace-breadcrumb__sep" aria-hidden="true">/</span>
             <span class="workspace-breadcrumb__current">{{ tituloSeccionActual() }}</span>
@@ -153,13 +165,35 @@
         </div>
 
         <div class="workspace-topbar__end">
+          @if (!guiaService.noVolverAMostrar()) {
+            <button
+              type="button"
+              class="topbar-action topbar-action--guide"
+              (click)="abrirGuia('vendedor')"
+              aria-label="Abrir guía de primeros pasos"
+            >
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <circle cx="10" cy="10" r="7.5" />
+                <path d="M8 8a2 2 0 1 1 2.8 1.85c-.55.25-.8.65-.8 1.25v.4" stroke-linecap="round" />
+                <circle cx="10" cy="14.2" r="0.6" fill="currentColor" stroke="none" />
+              </svg>
+              <span class="topbar-action__label">Primeros pasos</span>
+            </button>
+          }
           @if (enlaceCatalogoPublico()) {
             <a class="topbar-action topbar-action--ghost" [routerLink]="enlaceCatalogoPublico()">
               Ver vitrina
             </a>
           }
-          <a class="topbar-action topbar-action--live" routerLink="/live-activo" routerLinkActive="is-active">
-            <span class="live-dot" aria-hidden="true"></span>
+          <a
+            class="topbar-action"
+            [class.topbar-action--live]="liveService.tieneLiveActivo()"
+            [class.topbar-action--live-off]="!liveService.tieneLiveActivo()"
+            routerLink="/live-activo"
+            routerLinkActive="is-active"
+            [attr.aria-label]="liveService.tieneLiveActivo() ? 'Ir al Live activo' : 'Cabina Live (sin transmisión activa)'"
+          >
+            <span class="live-dot" [class.live-dot--off]="!liveService.tieneLiveActivo()" aria-hidden="true"></span>
             <span>Live activo</span>
           </a>
         </div>
@@ -194,6 +228,7 @@
             @if (enlaceCatalogoPublico()) {
               <a [routerLink]="enlaceCatalogoPublico()" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="cerrarMenuMovil()">Ver mi catálogo público →</a>
             }
+            <a routerLink="/ayuda" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="cerrarMenuMovil()">Centro de ayuda</a>
           </nav>
 
           <div class="mobile-drawer__footer">
@@ -266,11 +301,28 @@
             <nav class="cliente-nav" aria-label="Área del comprador">
               <a class="topbar-action" routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
               <a class="topbar-action" routerLink="/cliente/perfil" routerLinkActive="active" ariaCurrentWhenActive="page">Mi perfil</a>
+              <a class="topbar-action" routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page">Ayuda</a>
+              @if (!guiaService.noVolverAMostrar()) {
+                <button
+                  type="button"
+                  class="topbar-action topbar-action--guide"
+                  (click)="abrirGuia('cliente')"
+                  aria-label="Abrir guía de primeros pasos"
+                >
+                  <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7.5" />
+                    <path d="M8 8a2 2 0 1 1 2.8 1.85c-.55.25-.8.65-.8 1.25v.4" stroke-linecap="round" />
+                    <circle cx="10" cy="14.2" r="0.6" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span class="topbar-action__label">Primeros pasos</span>
+                </button>
+              }
             </nav>
           } @else {
             <a class="topbar-action topbar-action--ghost" routerLink="/bienvenida">Inicio público</a>
           }
           @if (usuario()) {
+            @if (accountPolicy.enabled()) { <a routerLink="/cuenta">Roles y TikTok</a> }
             <span class="topbar-user-chip" [class.buyer-identity]="esWorkspaceCliente()">{{ usuario()?.nombre }}@if (esWorkspaceCliente()) {<small>Comprador</small>}</span>
             <button type="button" class="topbar-logout-btn" (click)="cerrarSesion()">
               Cerrar sesión
@@ -287,7 +339,7 @@
     </div>
   } @else {
     <!-- SHELL PÚBLICO / STOREFRONT / AUTENTICACIÓN -->
-    <header class="app-header">
+    <header class="app-header" [class.app-header--scrolled]="headerConSombra()">
       <div class="app-header__inner">
         <a class="brand" routerLink="/bienvenida" aria-label="MIO, inicio">
           <span class="brand-mark" aria-hidden="true">m</span>
@@ -297,19 +349,60 @@
           </span>
         </a>
 
+        <button
+          id="public-menu-trigger"
+          type="button"
+          class="public-menu-btn"
+          [attr.aria-expanded]="menuPublicoAbierto()"
+          aria-controls="public-mobile-menu"
+          [attr.aria-label]="menuPublicoAbierto() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+          (click)="alternarMenuPublico()"
+        >
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            @if (menuPublicoAbierto()) {
+              <path d="M5 5l10 10M15 5 5 15" stroke-linecap="round" />
+            } @else {
+              <path d="M3 5.5h14M3 10h14M3 14.5h14" stroke-linecap="round" />
+            }
+          </svg>
+        </button>
+
         <nav class="app-nav" aria-label="Navegación principal">
-          <a routerLink="/bienvenida" routerLinkActive="active" ariaCurrentWhenActive="page">Inicio</a>
-          <a routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
+          <a class="nav-link" routerLink="/bienvenida" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Inicio</a>
+          <a class="nav-link" routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
+          <a class="nav-link" routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page">Ayuda</a>
           @if (estaAutenticado()) {
-            <button type="button" class="account-link account-link--primary" (click)="irAMiEspacio()">
+            @if (accountPolicy.enabled()) { <a class="nav-link" routerLink="/cuenta">Roles y TikTok</a> }
+            <button type="button" class="nav-cta-primary" (click)="irAMiEspacio()">
               Ir a mi espacio
             </button>
           } @else {
-            <a routerLink="/register-vendedor" routerLinkActive="active">Abrir mi tienda</a>
-            <a class="account-link" routerLink="/login" routerLinkActive="active">Mi cuenta</a>
+            <a class="nav-cta-secondary" routerLink="/login" routerLinkActive="active">Mi cuenta</a>
+            <a class="nav-cta-primary" routerLink="/register-vendedor" routerLinkActive="active">Abrir mi tienda</a>
           }
         </nav>
       </div>
+
+      @if (menuPublicoAbierto()) {
+        <div class="public-menu-backdrop" (click)="cerrarMenuPublico(true)" aria-hidden="true"></div>
+        <div id="public-mobile-menu" class="public-mobile-menu" role="dialog" aria-modal="true" aria-label="Menú de navegación">
+          <div class="public-mobile-menu__head">
+            <strong>Menú</strong>
+            <button type="button" class="public-menu-close" (click)="cerrarMenuPublico(true)" aria-label="Cerrar menú">✕</button>
+          </div>
+          <nav class="public-mobile-menu__nav" aria-label="Navegación móvil">
+            <a class="nav-link" routerLink="/bienvenida" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Inicio</a>
+            <a class="nav-link" routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Explorar tiendas</a>
+            <a class="nav-link" routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Ayuda</a>
+            @if (estaAutenticado()) {
+              <button type="button" class="nav-cta-primary" (click)="irAMiEspacio()">Ir a mi espacio</button>
+            } @else {
+              <a class="nav-cta-primary" routerLink="/register-vendedor" (click)="cerrarMenuPublico()">Abrir mi tienda</a>
+              <a class="nav-cta-secondary" routerLink="/login" (click)="cerrarMenuPublico()">Mi cuenta</a>
+            }
+          </nav>
+        </div>
+      }
     </header>
 
     <main id="contenido" class="app-content" tabindex="-1">
@@ -319,19 +412,69 @@
     <footer class="app-footer">
       <div class="app-footer__inner">
         <div class="app-footer__brand">
-          <a class="brand-footer-link" routerLink="/bienvenida">MIO</a>
-          <p>Catálogos digitales, ventas en vivo y control comercial para tiendas y emprendedores.</p>
+          <a class="brand brand--compact" routerLink="/bienvenida" aria-label="MIO, inicio">
+            <span class="brand-mark brand-mark--sm" aria-hidden="true">m</span>
+            <span class="brand-text">
+              <strong>MIO</strong>
+              <small>Tiendas y ventas en vivo</small>
+            </span>
+          </a>
+          <p>Catálogos digitales, apartados y control comercial para tiendas y emprendedores de Honduras.</p>
+          <p class="app-footer__trust">MIO no procesa pagos ni custodia dinero.</p>
         </div>
-        <nav class="app-footer__links" aria-label="Enlaces del pie de página">
-          <a routerLink="/cliente/inicio">Explorar catálogos</a>
-          <a routerLink="/register-vendedor">Abre tu cuenta de vendedor</a>
-          <a routerLink="/login">Iniciar sesión</a>
-          <a routerLink="/terminos-y-condiciones">Términos y condiciones</a>
-          <a routerLink="/politica-de-privacidad">Política de privacidad</a>
+
+        <nav class="app-footer__cols" [class.app-footer__cols--4]="tieneContactoPublico" aria-label="Enlaces del pie de página">
+          <div class="app-footer__col">
+            <h2>Plataforma</h2>
+            <ul>
+              <li><a routerLink="/bienvenida">Inicio</a></li>
+              <li><a routerLink="/cliente/inicio">Explorar tiendas</a></li>
+              <li><a routerLink="/register-vendedor">Abrir mi tienda</a></li>
+              <li><a routerLink="/login">Iniciar sesión</a></li>
+            </ul>
+          </div>
+
+          <div class="app-footer__col">
+            <h2>Soporte y ayuda</h2>
+            <ul>
+              <li><a routerLink="/ayuda">Centro de ayuda</a></li>
+              <li><a routerLink="/ayuda/vendedor-primeros-pasos">Guía para vendedores</a></li>
+              <li><a routerLink="/ayuda/comprador-primeros-pasos">Guía para compradores</a></li>
+            </ul>
+          </div>
+
+          @if (tieneContactoPublico) {
+            <div class="app-footer__col">
+              <h2>Contacto</h2>
+              <ul>
+                @if (contactoPublico.contactoCorreo) {
+                  <li><a [href]="'mailto:' + contactoPublico.contactoCorreo">{{ contactoPublico.contactoCorreo }}</a></li>
+                }
+                @if (contactoPublico.contactoWhatsApp) {
+                  <li>
+                    @if (contactoPublico.contactoWhatsAppUrl) {
+                      <a [href]="contactoPublico.contactoWhatsAppUrl" target="_blank" rel="noopener noreferrer">WhatsApp: {{ contactoPublico.contactoWhatsApp }}</a>
+                    } @else {
+                      <span>WhatsApp: {{ contactoPublico.contactoWhatsApp }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          <div class="app-footer__col">
+            <h2>Legal</h2>
+            <ul>
+              <li><a routerLink="/terminos-y-condiciones">Términos y condiciones</a></li>
+              <li><a routerLink="/politica-de-privacidad">Política de privacidad</a></li>
+            </ul>
+          </div>
         </nav>
       </div>
     </footer>
   }
 
   <mio-toast-host [conSidebar]="esWorkspaceVendedor()" />
+  <mio-guia-bienvenida />
 </div>

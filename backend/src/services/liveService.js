@@ -187,6 +187,7 @@ const actualizarLive = async (id, data, vendedorId) => {
     throw crearError(404, "Live no encontrado");
   }
 
+  require('../live/lifecycle').changed(live);
   return live;
 };
 
@@ -224,6 +225,7 @@ const actualizarEstadoLive = async (id, estado, vendedorId) => {
     throw crearError(404, "Live no encontrado");
   }
 
+  require('../live/lifecycle').changed(live);
   return live;
 };
 

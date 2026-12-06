@@ -8,7 +8,19 @@ const Sesion = require('../src/models/sesion');
 const Recuperacion = require('../src/models/recuperacion');
 const Perfil = require('../src/models/perfilVendedor');
 const controller = require('../src/controllers/authController');
-const usuarios = require('../src/services/userService');
+const retiredAdmin = require('../src/services/userService');
+const repo = require('../src/repositories/userRepository');
+// Fixtures internos para verificar versiones en standalone. La API administrativa
+// real y sus transacciones se ejercitan en admin-account.test.js con replica set.
+const usuarios = {
+  actualizarUsuario: async (id, data) => repo.actualizarPorId(id, { password: await require('../src/services/passwordPolicy').hashPassword(data.password) }),
+  actualizarEstadoUsuario: async (id, estado) => {
+    const u = await repo.actualizarPorId(id, { estado });
+    if (!u) throw Object.assign(new Error('Cuenta no disponible'), { status: 404 });
+    return u;
+  },
+  eliminarUsuario: id => repo.eliminarPorId(id),
+};
 const proteger = require('../src/middlewares/authMiddleware');
 const correo = require('../src/services/correoService');
 const crypto = require('node:crypto');
@@ -139,12 +151,12 @@ test('MongoDB standalone desechable: credenciales, carreras, baja y compatibilid
     assert.ok(await User.exists({ _id: u._id, deletedAt: { $ne: null } }));
   });
 
-  await t.test('registro y administración comparten política; errores E11000 no filtran detalles', async () => {
+  await t.test('registro valida política; CRUD administrativo retirado; E11000 no filtra detalles', async () => {
     for (const password of ['corta', 'á'.repeat(40), 'passwordpassword']) {
       assert.equal((await llamar(controller.registrar, { nombre: 'Test', email: 'test@example.invalid', password })).statusCode, 400);
-      await assert.rejects(usuarios.crearUsuario({ nombre: 'Test', email: 'test@example.invalid', password }), { status: 400 });
+      await assert.rejects(retiredAdmin.crearUsuario({ nombre: 'Test', email: 'test@example.invalid', password }), { status: 405 });
       const u = await fixture();
-      await assert.rejects(usuarios.actualizarUsuario(u.id, { password }, admin), { status: 400 });
+      await assert.rejects(retiredAdmin.actualizarUsuario(u.id, { password }, admin), { status: 405 });
     }
     const mock = t.mock.method(User, 'create', async () => { throw Object.assign(new Error('email-privado'), { code: 11000 }); });
     const r = await llamar(controller.registrar, { nombre: 'Test', email: 'duplicado@example.invalid', password: clave });
