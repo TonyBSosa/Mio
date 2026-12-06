@@ -1,0 +1,2773 @@
+{
+  "generado_at": "2026-12-06T01:11:30.479Z",
+  "motor": "MongoDB",
+  "ambiente": "DEV aislado",
+  "alcance": "Metadatos y conteos de fixtures DEV existentes; no producción ni registros personales.",
+  "origen_columnas": "Esquemas Mongoose locales; no validadores impuestos por MongoDB.",
+  "lectura": "Secuencial; conteos exactos por consulta, sin snapshot transaccional global.",
+  "tablas": [
+    {
+      "nombre": "auditorias_administrativas",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "actorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "actorTipo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "accion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "anterior.estado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "anterior.hasta",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "posterior.estado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "posterior.hasta",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "detalle",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "finalizadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "usuarioId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "actorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "usuarioId_1_fecha_-1__id_-1",
+          "columnas": {
+            "usuarioId": 1,
+            "fecha": -1,
+            "_id": -1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/auditoriaAdministrativa.js",
+      "esquema_sha256": "30821f9b9d9cce6fcfb31f8ee2e637cfbd17ed00bb648a7f8ec852b3033c29da",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/adminAccountService.js",
+      "verificacion_sha256": "d5902a026219d7ecf4e2ade010b5bdfbbb11f0cbab006d09865c398bc9a64415"
+    },
+    {
+      "nombre": "auditorias_comerciales",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "tipo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "actorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "entidadId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "reservaIds",
+          "tipo": "Array",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "actorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "reservaIds",
+          "tabla_referencia": "solicitudes_apartado",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_fecha_-1",
+          "columnas": {
+            "vendedorId": 1,
+            "fecha": -1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/auditoriaComercial.js",
+      "esquema_sha256": "1b0c56a1a27b3a81a657818196df725cdbc0d83e805df4384fcae756d1ce6e4f"
+    },
+    {
+      "nombre": "auditorias_identidad",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "action",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "targetId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "actorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "method",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "evidenceReference",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "at",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "usuarioId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "actorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_targetId_1_at_1",
+          "columnas": {
+            "vendedorId": 1,
+            "targetId": 1,
+            "at": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/auditoriaIdentidad.js",
+      "esquema_sha256": "84fa6462851e3126e087b57f22bd305ea61a9ac7bb39bd71fd661842a99cdf55"
+    },
+    {
+      "nombre": "clientes",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "emisorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "direccion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "emisorId",
+          "tabla_referencia": "emisores_externos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "usuarioId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_usuarioId_1",
+          "columnas": {
+            "vendedorId": 1,
+            "usuarioId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "usuarioId": {
+              "$type": "objectId"
+            }
+          }
+        },
+        {
+          "nombre": "vendedorId_1_emisorId_1",
+          "columnas": {
+            "vendedorId": 1,
+            "emisorId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "emisorId": {
+              "$type": "objectId"
+            }
+          }
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/clientes.js",
+      "esquema_sha256": "a1fb6181ed288167cf1ba680933ab4eb6a1f029c262ac52cc4cde5905bce7526",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/repositories/clienteRepository.js",
+      "verificacion_sha256": "012151aa7dbe0707cef57863e759f0247a4ca17a64c69117fcf72ed5b60bed73"
+    },
+    {
+      "nombre": "comprobantes",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "reservaId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "compradorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "clavePrivada",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "tamano",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "finalizaCargaEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "recibidoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "revisadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "revisadoPor",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "limpiezaPendiente",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "ultimaLimpiezaEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "corregirHasta",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "reservaId",
+          "tabla_referencia": "solicitudes_apartado",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "compradorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "revisadoPor",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "carga_en_curso_unica",
+          "columnas": {
+            "reservaId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "estado": "preparando"
+          }
+        },
+        {
+          "nombre": "reservaId_1_createdAt_-1",
+          "columnas": {
+            "reservaId": 1,
+            "createdAt": -1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "estado_1_finalizaCargaEn_1",
+          "columnas": {
+            "estado": 1,
+            "finalizaCargaEn": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "estado_1_limpiezaPendiente_1_ultimaLimpiezaEn_1",
+          "columnas": {
+            "estado": 1,
+            "limpiezaPendiente": 1,
+            "ultimaLimpiezaEn": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/comprobante.js",
+      "esquema_sha256": "60ff64dd449451ab8fb1c31c20c0e35d9dd8f32347c9b6a881c719608abd0973",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/comprobanteService.js",
+      "verificacion_sha256": "06f8b7794018d63bdfcbb8b1165a9558ef1886e9f3c78587fabc143445db3fe6"
+    },
+    {
+      "nombre": "confirmaciones_compra",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "compradorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "conjuntoKey",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "lineas",
+          "tipo": "Array",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "lineas.reservaId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "lineas.cantidad",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "lineas.precioCentavos",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "totalCentavos",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "confirmadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "compradorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "lineas.reservaId",
+          "tabla_referencia": "solicitudes_apartado",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "confirmacion_conjunto_unico",
+          "columnas": {
+            "compradorId": 1,
+            "vendedorId": 1,
+            "conjuntoKey": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/confirmacionCompra.js",
+      "esquema_sha256": "bc3c7693d424f30f8d8ad68709f6a362fd3b8abb50ce417d154634109ed23ef4"
+    },
+    {
+      "nombre": "emisores_externos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "plataforma",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "namespace",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "externalId",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "liveId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "usernameObserved",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "usernameHistory",
+          "tipo": "Array",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "usernameHistory.username",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "usernameHistory.observedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "firstObservedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "lastObservedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "status",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "evidence.method",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "evidence.confidence",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "evidence.reference",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "evidence.verifiedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "revokedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "revision",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "liveId",
+          "tabla_referencia": "lives",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "usuarioId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "sender_context_unique",
+          "columnas": {
+            "vendedorId": 1,
+            "plataforma": 1,
+            "namespace": 1,
+            "externalId": 1,
+            "liveId": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/emisorExterno.js",
+      "esquema_sha256": "fcc3f0b58270b56885c13b74934546f6063440d69c6679e139edf6a4cddbefa5"
+    },
+    {
+      "nombre": "lives",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "cabina.providerMode",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.roomId",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.handle",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.catalogo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.canales",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.mostrarAgotados",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.codigoSolo",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.usarDestacado",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.captura",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.productosIds",
+          "tipo": "Array",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.publicadosIds",
+          "tipo": "Array",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.destacadoId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "cabina.revision",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "cabina.productosIds",
+          "tabla_referencia": "productos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "cabina.publicadosIds",
+          "tabla_referencia": "productos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "cabina.destacadoId",
+          "tabla_referencia": "productos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "live_activo_unico_por_vendedor",
+          "columnas": {
+            "vendedorId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "estado": "activo"
+          }
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/lives.js",
+      "esquema_sha256": "2cdff735b30f6bee5db36035de0bf75f007dba9a6d4471595ee7b9e7fdb001a2"
+    },
+    {
+      "nombre": "observaciones_live",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "liveId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "eventKey",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "emisorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "username",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "content",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "productoContextoId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "productoId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "solicitudId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "revisada",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "source",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_liveId_1_eventKey_1",
+          "columnas": {
+            "vendedorId": 1,
+            "liveId": 1,
+            "eventKey": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_liveId_1_createdAt_-1",
+          "columnas": {
+            "vendedorId": 1,
+            "liveId": 1,
+            "createdAt": -1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/observacionLive.js",
+      "esquema_sha256": "c9ca138794096f07d7ad4c01491dcd10b9f0db3ed55a122021e0900765d249e9"
+    },
+    {
+      "nombre": "pedidos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "confirmacionCompraId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "inventarioLiberadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "canceladoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "reservaSolicitudId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "comprobanteId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "clienteId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "liveId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "productoId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "producto",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "cantidad",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "precio",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "estadoPago",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "estadoEntrega",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega",
+          "tipo": "Embedded",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.tipo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "planEntrega.soloModalidad",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.lugar",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.fecha",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.googleMapsUrl",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.fotoLocalUrl",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.horario",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.instrucciones",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.empresaEnvio",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.costoEnvio",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.estadoCobroEnvio",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.numeroGuia",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "planEntrega.notificadoEn",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "confirmacionCompraId",
+          "tabla_referencia": "confirmaciones_compra",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "reservaSolicitudId",
+          "tabla_referencia": "solicitudes_apartado",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "comprobanteId",
+          "tabla_referencia": "comprobantes",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "clienteId",
+          "tabla_referencia": "clientes",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "liveId",
+          "tabla_referencia": "lives",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "productoId",
+          "tabla_referencia": "productos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "reservaSolicitudId_1",
+          "columnas": {
+            "reservaSolicitudId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "reservaSolicitudId": {
+              "$type": "objectId"
+            }
+          }
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/pedidos.js",
+      "esquema_sha256": "e40731f8f6fd5b5498c44df3bb6d8d2d09c41c4cb98e75b03f6ace6c26e3e89f",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/repositories/pedidoRepository.js",
+      "verificacion_sha256": "703b7cea413e6e54a022acc0d2d07aec77229b35856d64867b8148e045032506"
+    },
+    {
+      "nombre": "perfiles_vendedores",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "mostrarPrecios",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "mostrarWhatsApp",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "plazoReservaDias",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "aceptacionLive",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "reclamacionHoras",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "nombrePublico",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "facebook",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "instagram",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "tiktok",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "whatsapp",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "enlaceLive",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.local.activo",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.local.direccion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.local.googleMapsUrl",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.local.fotoUrl",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.local.horario",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.local.referencia",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.encomienda.activo",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.encomienda.empresas",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.encomienda.costoReferencia",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.encomienda.notas",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.puntoComun.activo",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.puntoComun.zonasFrecuentes",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "modalidadesEntrega.puntoComun.notas",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1",
+          "columnas": {
+            "vendedorId": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/perfilVendedor.js",
+      "esquema_sha256": "560645b8993b25356b94e449cd9d89b78f769021146bc0e16cee96cb91de7d27"
+    },
+    {
+      "nombre": "productos",
+      "filas": 6,
+      "columnas": [
+        {
+          "nombre": "registroOperacion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "registroHuella",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "asignacionPedidoId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "reservaSolicitudId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "foto",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "precio",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "asignacionPedidoId",
+          "tabla_referencia": "pedidos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "reservaSolicitudId",
+          "tabla_referencia": "solicitudes_apartado",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_codigo_1",
+          "columnas": {
+            "vendedorId": 1,
+            "codigo": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "codigo": {
+              "$type": "string"
+            }
+          }
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/productos.js",
+      "esquema_sha256": "47eb7c5b9ecc90d1e906680d637aafd4431ea79d65861a884c5b0896d9551146",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/repositories/productoRepository.js",
+      "verificacion_sha256": "1e584957cb3542e674adfa813a4f58fbcdfa897b6f4f92abfa4391bc9b98db37"
+    },
+    {
+      "nombre": "reclamaciones_reserva",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "identityId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "reservaId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "emisorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "liveId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "usernameAutenticado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "method",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "confidence",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "locatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "reviewEvidence",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "revisadaEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "identityId_1_reservaId_1",
+          "columnas": {
+            "identityId": 1,
+            "reservaId": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_estado_1",
+          "columnas": {
+            "vendedorId": 1,
+            "estado": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/reclamacionReserva.js",
+      "esquema_sha256": "cfd18f38c0230518fa038287348e2acad33c070144a6f80a2204ea5ec01ee284"
+    },
+    {
+      "nombre": "solicitudes_apartado",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "commercialVersion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "compradorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "emisorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "emisorSubjectKey",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "origenEventKey",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "usernameObservado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "liveId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "canalOrigen",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "compradorConfirmadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "confirmacionCompraId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "canceladoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "productoId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "compradorTelefono",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "telefonoCompartidoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "compradorNombre",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "productoNombre",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "productoCodigo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "tiendaNombre",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "precioRegistrado",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "precioConfirmado",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "confirmadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "aceptacionModo",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "reclamacionHoras",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "reclamableHasta",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "comentarioId",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "comentadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "rechazadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "expiradoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "inventarioLiberado",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "motivoLiberacion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "comprobanteRecibidoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "comprobanteActualId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "corregirHasta",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "pagadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "pedidoId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "plazoReservaDias",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "esPrueba",
+          "tipo": "Boolean",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "compradorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "emisorId",
+          "tabla_referencia": "emisores_externos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "liveId",
+          "tabla_referencia": "lives",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "confirmacionCompraId",
+          "tabla_referencia": "confirmaciones_compra",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "productoId",
+          "tabla_referencia": "productos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "comprobanteActualId",
+          "tabla_referencia": "comprobantes",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "pedidoId",
+          "tabla_referencia": "pedidos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "solicitud_pendiente_unica_v73",
+          "columnas": {
+            "compradorId": 1,
+            "productoId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "compradorId": {
+              "$type": "objectId"
+            },
+            "estado": "pendiente"
+          }
+        },
+        {
+          "nombre": "compradorId_1_createdAt_-1",
+          "columnas": {
+            "compradorId": 1,
+            "createdAt": -1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "solicitud_activa_unica_v73",
+          "columnas": {
+            "compradorId": 1,
+            "productoId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "compradorId": {
+              "$type": "objectId"
+            },
+            "estado": {
+              "$in": [
+                "pendiente",
+                "confirmada"
+              ]
+            }
+          }
+        },
+        {
+          "nombre": "vendedorId_1_createdAt_-1",
+          "columnas": {
+            "vendedorId": 1,
+            "createdAt": -1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "solicitud_ciclo_activo_unica_v73",
+          "columnas": {
+            "compradorId": 1,
+            "productoId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "compradorId": {
+              "$type": "objectId"
+            },
+            "estado": {
+              "$in": [
+                "pendiente",
+                "confirmada",
+                "comprobante_en_revision"
+              ]
+            }
+          }
+        },
+        {
+          "nombre": "estado_1_esPrueba_1_venceEn_1",
+          "columnas": {
+            "estado": 1,
+            "esPrueba": 1,
+            "venceEn": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "solicitud_financiera_unica_v73",
+          "columnas": {
+            "compradorId": 1,
+            "productoId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "compradorId": {
+              "$type": "objectId"
+            },
+            "estado": {
+              "$in": [
+                "pendiente",
+                "confirmada",
+                "comprobante_en_revision",
+                "comprobante_rechazado",
+                "pagada"
+              ]
+            }
+          }
+        },
+        {
+          "nombre": "estado_1_esPrueba_1_corregirHasta_1",
+          "columnas": {
+            "estado": 1,
+            "esPrueba": 1,
+            "corregirHasta": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "origen_evento_unico_v73",
+          "columnas": {
+            "vendedorId": 1,
+            "origenEventKey": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "origenEventKey": {
+              "$type": "string"
+            }
+          }
+        },
+        {
+          "nombre": "emisor_producto_activo_v73",
+          "columnas": {
+            "vendedorId": 1,
+            "emisorSubjectKey": 1,
+            "productoId": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "emisorSubjectKey": {
+              "$type": "string"
+            },
+            "estado": {
+              "$in": [
+                "pendiente",
+                "confirmada",
+                "comprobante_en_revision",
+                "comprobante_rechazado",
+                "pagada"
+              ]
+            }
+          }
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/solicitudApartado.js",
+      "esquema_sha256": "48a0ff6d65bbb6f157bf7130d0cccf71980294370874bf4bd3700eef606e935e",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/solicitudApartadoService.js",
+      "verificacion_sha256": "25e5344f3534c79b7f6a7d7f14231590bacb24e383bdbfe89aa4eb99d5d30b52"
+    },
+    {
+      "nombre": "titulares_emisor",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "plataforma",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "namespace",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "externalId",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "sender_owner_unique",
+          "columnas": {
+            "plataforma": 1,
+            "namespace": 1,
+            "externalId": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/titularEmisor.js",
+      "esquema_sha256": "8b5276f62c55065746dd61c68d9f9b544889159f5cd21f27c398acf87ac4310c"
+    }
+  ],
+  "resumen": {
+    "tablas": 15,
+    "relaciones": 44,
+    "claves_foraneas_impuestas_por_motor": 0,
+    "tablas_con_datos": 5,
+    "tabla_con_mas_filas": "productos",
+    "filas_maximas": 6,
+    "relaciones_entre_tablas_exportadas": 22
+  },
+  "exclusiones": {
+    "autenticacion": [
+      "desafios_identidad",
+      "identidades_externas",
+      "recuperaciones",
+      "sesiones",
+      "usuarios"
+    ],
+    "modelos_sin_coleccion": [
+      "deseos"
+    ],
+    "tecnicas": [
+      "_dev_metadata"
+    ]
+  },
+  "notas": [
+    "Las referencias a usuarios se conservan como vínculos lógicos externos; usuarios no cuenta como tabla del negocio.",
+    "La ausencia de RLS de MongoDB se documenta con control_acceso servidor solo donde se enlaza código verificado.",
+    "No se crean tablas para cumplir mínimos académicos. La pantalla de auditoría continúa fuera del alcance acordado."
+  ],
+  "origen_codigo": {
+    "commit": "54b8617628157e13d6876e0659e45f4d58b0c8b0",
+    "modelos_modificados": false
+  }
+}
