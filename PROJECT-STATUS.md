@@ -12,7 +12,7 @@ Sin entornos, servicios, simuladores, dependencias ni configuración privada nue
 
 TIKTOK_LIVE_RESERVATIONS_ENABLED apagado por defecto habilita únicamente reservas LIVE
 en render-sandbox/mio_staging con captura autorizada. Resto de flags experimentales
-apagados y políticas beta anteriores conservados. No se modificó Render.
+apagados y políticas beta anteriores conservados. Habilitado en Render por autorización posterior.
 La cabina reutiliza catálogo, código solo, aceptación manual/automática y sockets.
 Backend sigue resolviendo vendedor/identidad desde sesión y revalida con guardas
 transaccionales frente a logout, suspensión, cambios de credenciales o revocación.
@@ -66,3 +66,15 @@ correctos en la sesión del vendedor. Pieza P-6D388028B82D seleccionada,
 código solo y aceptación automática guardados. El proveedor indicó transmisión
 cerrada. Se corrigen título/consentimiento residuales para reflejar reservas activas;
 no se repiten compras ni comentarios por cuenta del comprador.
+
+## Corrección de reservas sin nombre público (06/12/2026)
+
+Captura real comprobada en Venta de domingo, pieza habilitada y aceptación automática.
+El comentario nuevo produjo incidencia: el actor mínimo del transporte no incluye
+nombre y el perfil público vacío dejaba Solicitud.tiendaNombre obligatorio sin valor.
+Solicitud de origen ahora consulta el nombre persistido del vendedor al validar
+su cuenta, conservando preferencia por nombre público y transacción existente.
+Regresión Mongo: 46 aprobadas, cero fallos/omisiones; cubre perfil vacío con actor
+mínimo, preferencia pública, deduplicación y última pieza. Sin variables nuevas.
+Pendiente desplegar API y comprobar reserva con comentario nuevo; no reproducir
+eventos anteriores ni finalizar el LIVE del vendedor. Métricas de consumo: N/D.

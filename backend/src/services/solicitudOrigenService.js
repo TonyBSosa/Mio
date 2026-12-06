@@ -31,7 +31,8 @@ function createSolicitudOrigenService({ enabled = () => {
     if (!contexto.session) await Solicitud.createIndexes();
     try {
       const ejecutar = async session => {
-        if (!await User.exists({ _id: vendedor._id, ...require('./accountRoles').roleFilter('vendedor'), estado: 'activo', deletedAt: null }).session(session)) throw fail(403, 'Vendedor no autorizado');
+        const seller = await User.findOne({ _id: vendedor._id, ...require('./accountRoles').roleFilter('vendedor'), estado: 'activo', deletedAt: null }).select('nombre').session(session);
+        if (!seller) throw fail(403, 'Vendedor no autorizado');
         const sender = await Sender.findOne({ _id: emisorId, vendedorId: vendedor._id }).select('+externalId').session(session);
         if (!sender) throw fail(404, 'Emisor no encontrado');
         if (sender.status === 'revoked' || sender.revokedAt) throw fail(403, 'Emisor revocado');
@@ -58,7 +59,7 @@ function createSolicitudOrigenService({ enabled = () => {
           ...(betaLive ? {commercialVersion:real.VERSION,esPrueba:true} : {}),
           productoId, vendedorId: vendedor._id, liveId: datos.liveId, canalOrigen: datos.canalOrigen,
           productoNombre: estado.producto.nombre, productoCodigo: estado.producto.codigo || '',
-          tiendaNombre: perfil?.nombrePublico || vendedor.nombre, precioRegistrado: estado.producto.precio, estado: 'pendiente',
+          tiendaNombre: perfil?.nombrePublico || seller.nombre, precioRegistrado: estado.producto.precio, estado: 'pendiente',
         }], { session });
         await Audit.create([{ tipo: 'solicitud_origen', actorId: vendedor._id, vendedorId: vendedor._id,
           entidadId: request._id, reservaIds: [request._id], fecha: new Date() }], { session });

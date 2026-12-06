@@ -23,7 +23,7 @@ test('LIVE beta: captura normalizada, reservas transaccionales y recuperación c
   const users=await User.create(['vendedor','cliente','cliente'].map((rol,i)=>({rol,nombre:'Fixture '+i,email:'livebeta'+i+'@example.invalid',password:'fixture',emailVerifiedAt:new Date()})));
   const [seller,buyer,other]=users;
   const actor={_id:seller._id,rol:'vendedor',liveSessionId:new mongoose.Types.ObjectId().toString()};
-  await require('../src/models/perfilVendedor').create({vendedorId:seller._id,nombrePublico:'Fixture',aceptacionLive:'automatica'});
+  await require('../src/models/perfilVendedor').create({vendedorId:seller._id,nombrePublico:'',aceptacionLive:'automatica'});
   let live=await Live.create({vendedorId:seller._id,nombre:'Fixture',estado:'activo'});
   const ps=await Product.create(['P001','P002','P003','P004'].map(codigo=>({vendedorId:seller._id,nombre:codigo,codigo,precio:100})));
   class CapturedConnection extends EventEmitter{
@@ -51,9 +51,18 @@ test('LIVE beta: captura normalizada, reservas transaccionales y recuperación c
     const state=await service.snapshot(actor,live.id);assert.equal(state.reservationsEnabled,true);assert.equal(state.source,'TIKTOK_LIVE');
     await assert.rejects(service.simulate(actor,live.id,{content:'P001'}),{status:409});
   });
-  await t.test('código solo crea reserva sin cuenta, bloquea inventario y aparece en cabina',async()=>{
-    await emit('1001','7001','P001');
-    const r=await Request.findOne({productoId:ps[0]._id});assert.equal(r.estado,'confirmada');assert.equal(r.aceptacionModo,'automatica');
+  await t.test('perfil sin nombre público: código solo reserva con actor mínimo y nombre persistido',async()=>{
+    let validationFields=[];
+    const originalCreate=Request.create;
+    const probe=t.mock.method(Request,'create',async function(...args){
+      try{return await originalCreate.apply(this,args);}catch(error){validationFields=Object.keys(error.errors||{});throw error;}
+    });
+    await emit('1001','7001','P001');probe.mock.restore();
+    const r=await Request.findOne({productoId:ps[0]._id});
+    assert.ok(r,'No se creó reserva; campos de validación: '+validationFields.join(','));
+    assert.equal(r.tiendaNombre,seller.nombre);
+    await require('../src/models/perfilVendedor').updateOne({vendedorId:seller._id},{$set:{nombrePublico:'Fixture'}});
+    assert.equal(r.estado,'confirmada');assert.equal(r.aceptacionModo,'automatica');
     await assert.rejects(require('../src/services/comercioPolicy').reservation(r),{status:503});
     assert.equal(r.compradorId,undefined);assert.equal(r.commercialVersion,settings.VERSION);assert.equal(await User.countDocuments(),3);
     const p=await Product.findById(ps[0]._id);assert.equal(p.estado,'apartado');assert.equal(String(p.reservaSolicitudId),r.id);
@@ -66,6 +75,7 @@ test('LIVE beta: captura normalizada, reservas transaccionales y recuperación c
     assert.equal(await Request.countDocuments({productoId:ps[0]._id}),1);
     await Promise.all([emit('1003','7002','P002'),emit('1004','7003','P002')]);
     assert.equal(await Request.countDocuments({productoId:ps[1]._id,estado:'confirmada'}),1);
+    assert.equal((await Request.findOne({productoId:ps[1]._id})).tiendaNombre,'Fixture');
     assert.equal((await service.snapshot(actor,live.id)).stats.reservas,2);
     await emit('1005','7001','¿P003?');await emit('1006','7001','No quiero P003');await emit('1007','7001','P003 P004');
     assert.equal(await Request.countDocuments({productoId:ps[2]._id}),0);
