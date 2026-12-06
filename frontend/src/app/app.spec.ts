@@ -1,3 +1,4 @@
+import { AccountPolicyService } from './services/account-policy.service';
 import { vi } from 'vitest';
 import { of } from 'rxjs';
 import { ResumenService } from './services/resumen.service';
@@ -10,6 +11,10 @@ import { Productos } from './pages/productos/productos';
 import { CatalogoPublico } from './pages/catalogo-publico/catalogo-publico';
 import { PerfilVendedor } from './pages/perfil-vendedor/perfil-vendedor';
 import { Bienvenida } from './pages/bienvenida/bienvenida';
+import { Ayuda } from './pages/ayuda/ayuda';
+import { GuiaBienvenida } from './shared/guia-bienvenida/guia-bienvenida';
+import { GuiaBienvenidaService } from './shared/guia-bienvenida/guia-bienvenida.service';
+import { InicioCliente } from './pages/cliente/inicio-cliente/inicio-cliente';
 import { Lives } from './pages/lives/lives';
 import { Clientes } from './pages/clientes/clientes';
 import { Pedidos } from './pages/pedidos/pedidos';
@@ -28,6 +33,10 @@ describe('App', () => {
         provideHttpClient(),
         provideRouter([
           { path: 'bienvenida', component: DummyComponent },
+          { path: 'ayuda', component: DummyComponent },
+          { path: 'ayuda/:slug', component: DummyComponent },
+          { path: 'terminos-y-condiciones', component: DummyComponent },
+          { path: 'politica-de-privacidad', component: DummyComponent },
           { path: 'dashboard', component: DummyComponent },
           { path: 'pedidos', component: DummyComponent },
           { path: 'live-activo', component: DummyComponent },
@@ -40,6 +49,18 @@ describe('App', () => {
         ]),
       ],
     }).compileComponents();
+  });
+
+  it('oculta todos los accesos multirrol en ambos espacios comerciales', async () => {
+    const policy=TestBed.inject(AccountPolicyService);
+    vi.spyOn(policy,'load').mockReturnValue(of(false));
+    for(const rol of ['cliente','vendedor']) {
+      localStorage.setItem('token','x.'+btoa(JSON.stringify({exp:Math.floor(Date.now()/1000)+1800}))+'.x');
+      localStorage.setItem('usuario',JSON.stringify({_id:'same-user',nombre:'Cuenta',rol}));
+      const fixture=TestBed.createComponent(App);fixture.detectChanges();await fixture.whenStable();
+      expect(fixture.nativeElement.querySelector('a[href="/cuenta"]')).toBeNull();
+      fixture.destroy();
+    }
   });
 
   it('should create the app', () => {
@@ -215,41 +236,129 @@ describe('App', () => {
     expect(perfilComp.contarCanalesActivos()).toBe(3);
   });
 
-  it('should switch interactive hero demo views in Bienvenida via click, keyboard arrows, and pause controls', () => {
+  it('should render Bienvenida with trust line, 4-card cap + expand toggle, accessible FAQ accordion, and no unaccredited photos', () => {
     const fixture = TestBed.createComponent(Bienvenida);
     const comp = fixture.componentInstance;
     fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
 
-    expect(comp.vistaActiva).toBe('catalogo');
-    expect(comp.indiceVistaActiva).toBe(0);
+    expect(el.textContent).toContain('Lo que puedes hacer hoy en MIO');
+    expect(el.textContent).toContain('Todo lo que ves aquí ya funciona');
+    expect(el.textContent).toContain('Sin comisiones por venta');
+    expect(el.querySelectorAll('.func-card').length).toBe(8);
+    expect(el.querySelector('img[src*="/imagens/"]')).toBeNull();
 
-    // Keyboard navigation ArrowRight -> pedidos
-    comp.manejarTecladoTabs(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    expect(comp.vistaActiva).toBe('pedidos');
-    expect(comp.indiceVistaActiva).toBe(1);
+    const expandBtn = el.querySelector<HTMLButtonElement>('button[aria-controls="funcionalidades"]');
+    expect(expandBtn?.getAttribute('aria-expanded')).toBe('false');
+    comp.alternarFunciones();
+    fixture.detectChanges();
+    expect(expandBtn?.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelectorAll('.func-card').length).toBe(10);
 
-    // Keyboard navigation ArrowRight -> vitrina
-    comp.manejarTecladoTabs(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
-    expect(comp.vistaActiva).toBe('vitrina');
-    expect(comp.indiceVistaActiva).toBe(2);
+    const faqBtns = el.querySelectorAll<HTMLButtonElement>('.faq__trigger');
+    expect(faqBtns.length).toBeGreaterThanOrEqual(8);
+    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('false');
+    faqBtns[0].click();
+    fixture.detectChanges();
+    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('true');
+    faqBtns[1].click();
+    fixture.detectChanges();
+    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('false');
+    expect(faqBtns[1].getAttribute('aria-expanded')).toBe('true');
+  });
 
-    // Keyboard navigation ArrowLeft -> pedidos
-    comp.manejarTecladoTabs(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
-    expect(comp.vistaActiva).toBe('pedidos');
+  it('should filter tutorials and FAQs in Ayuda by search query and category', () => {
+    const fixture = TestBed.createComponent(Ayuda);
+    const comp = fixture.componentInstance;
+    fixture.detectChanges();
 
-    // Manual selection and interaction pause/resume
-    comp.seleccionarVista('catalogo');
-    expect(comp.vistaActiva).toBe('catalogo');
-    comp.pausarPorInteraccion();
-    expect(comp.pausadoInteraccion).toBe(true);
-    comp.reanudarPorInteraccion();
-    // Keyboard selection retains focus: leaving hover must not resume rotation.
-    expect(comp.pausadoInteraccion).toBe(true);
-    (document.activeElement as HTMLElement)?.blur();
-    comp.reanudarPorInteraccion('foco');
-    expect(comp.pausadoInteraccion).toBe(false);
-    comp.alternarAutoplayManual();
-    expect(comp.pausadoManual).toBe(true);
+    expect(comp.articulos().length).toBe(comp.total);
+    comp.consulta.set('apartar');
+    expect(comp.articulos().some((a) => a.slug === 'comprador-apartar')).toBe(true);
+    comp.elegirCategoria('live');
+    expect(comp.articulos().every((a) => a.categoria === 'live')).toBe(true);
+    comp.limpiar();
+    expect(comp.articulos().length).toBe(comp.total);
+  });
+
+  it('should persist GuiaBienvenida progress and "No volver a mostrar" locally per user and role, distinguishing Cerrar', () => {
+    localStorage.setItem('usuario', JSON.stringify({ _id: 'user-a', rol: 'vendedor' }));
+    const guia = TestBed.inject(GuiaBienvenidaService);
+    const fixture = TestBed.createComponent(GuiaBienvenida);
+
+    guia.abrir('vendedor');
+    fixture.detectChanges();
+
+    expect(guia.abierta()).toBe(true);
+    expect(guia.hechos()).toBe(0);
+    guia.marcar('perfil', true);
+    expect(guia.hechos()).toBe(1);
+
+    // "Cerrar" closes without setting noVolverAMostrar
+    guia.cerrar();
+    expect(guia.abierta()).toBe(false);
+    expect(guia.noVolverAMostrar()).toBe(false);
+
+    // "No volver a mostrar" persists for user-a + vendedor
+    guia.abrir('vendedor');
+    guia.noMostrarMas();
+    expect(guia.abierta()).toBe(false);
+    expect(guia.noVolverAMostrar()).toBe(true);
+
+    // Different role for same user keeps its own preference
+    guia.sincronizar('cliente');
+    expect(guia.noVolverAMostrar()).toBe(false);
+    expect(guia.hechos()).toBe(0);
+
+    // Different user keeps its own preference for vendedor
+    localStorage.setItem('usuario', JSON.stringify({ _id: 'user-b', rol: 'vendedor' }));
+    guia.sincronizar('vendedor');
+    expect(guia.noVolverAMostrar()).toBe(false);
+    expect(guia.hechos()).toBe(0);
+
+    // Original user-a + vendedor retains persisted preference and progress
+    localStorage.setItem('usuario', JSON.stringify({ _id: 'user-a', rol: 'vendedor' }));
+    guia.sincronizar('vendedor');
+    expect(guia.noVolverAMostrar()).toBe(true);
+    expect(guia.hechos()).toBe(1);
+  });
+
+  it('should not render invasive GuiaBienvenida in Dashboard or InicioCliente, and should reopen from Ayuda with reserved video space', () => {
+    const dashFixture = TestBed.createComponent(Dashboard);
+    dashFixture.detectChanges();
+    expect((dashFixture.nativeElement as HTMLElement).querySelector('mio-guia-bienvenida')).toBeNull();
+
+    const buyerFixture = TestBed.createComponent(InicioCliente);
+    buyerFixture.detectChanges();
+    expect((buyerFixture.nativeElement as HTMLElement).querySelector('mio-guia-bienvenida')).toBeNull();
+
+    localStorage.setItem('usuario', JSON.stringify({ _id: 'user-v1', rol: 'vendedor' }));
+    const guia = TestBed.inject(GuiaBienvenidaService);
+    guia.abrir('vendedor');
+    guia.noMostrarMas();
+    expect(guia.noVolverAMostrar()).toBe(true);
+    expect(guia.abierta()).toBe(false);
+
+    const ayudaFixture = TestBed.createComponent(Ayuda);
+    ayudaFixture.detectChanges();
+    const ayudaEl = ayudaFixture.nativeElement as HTMLElement;
+    expect(ayudaEl.querySelector('video, iframe')).toBeNull();
+    expect(ayudaEl.textContent).toContain('Video tutoriales');
+    expect(ayudaEl.textContent).toContain('Próximamente');
+
+    const reopenBtn = Array.from(ayudaEl.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Abrir guía de primeros pasos'),
+    );
+    expect(reopenBtn).toBeTruthy();
+    reopenBtn!.click();
+    expect(guia.abierta()).toBe(true);
+
+    const guiaFixture = TestBed.createComponent(GuiaBienvenida);
+    guiaFixture.detectChanges();
+    const guiaEl = guiaFixture.nativeElement as HTMLElement;
+    expect(guiaEl.querySelector('video, iframe')).toBeNull();
+    expect(guiaEl.textContent).toContain('Video tutoriales');
+    expect(guiaEl.textContent).toContain('Próximamente');
   });
 
   it('should isolate active Live in spotlight, filter agenda cleanly, and toggle form in Lives', () => {
@@ -419,5 +528,62 @@ describe('App', () => {
     expect(comp.estadisticasLiveActivo?.ventas).toBe(600);
     expect(comp.estadisticasLiveActivo?.pedidos).toBe(1);
     expect(comp.serieLives.length).toBe(2);
+  });
+
+  it('should disable GO LIVE and highlight Programar Live when no scheduled Live exists, and mute topbar Live activo when inactive', async () => {
+    const dashFixture = TestBed.createComponent(Dashboard);
+    const dashComp = dashFixture.componentInstance;
+    vi.spyOn(dashComp, 'ngOnInit').mockImplementation(() => {});
+    dashComp.cargando = false;
+    dashComp.liveActivo = null;
+    dashComp.lives = [];
+    dashFixture.detectChanges();
+
+    const dashEl = dashFixture.nativeElement as HTMLElement;
+    const goLiveBtn = Array.from(dashEl.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('GO LIVE'),
+    );
+    const programarLink = Array.from(dashEl.querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Programar Live'),
+    );
+    expect(dashEl.textContent).toContain('Aún no tienes eventos Live listos');
+    expect(goLiveBtn?.disabled).toBe(true);
+    expect(goLiveBtn?.classList.contains('btn-go-live')).toBe(false);
+    expect(programarLink?.classList.contains('btn-primary')).toBe(true);
+
+    // With a scheduled Live selected, GO LIVE turns red and enabled
+    const dashFixture2 = TestBed.createComponent(Dashboard);
+    const dashComp2 = dashFixture2.componentInstance;
+    vi.spyOn(dashComp2, 'ngOnInit').mockImplementation(() => {});
+    dashComp2.cargando = false;
+    dashComp2.liveActivo = null;
+    dashComp2.lives = [{ _id: 'l1', nombre: 'Live Sábado', estado: 'programado', fecha: '2026-12-10T18:00:00Z' }];
+    dashFixture2.detectChanges();
+    await dashFixture2.whenStable();
+    dashComp2.liveSeleccionadoId = 'l1';
+    dashFixture2.changeDetectorRef.markForCheck();
+    dashFixture2.detectChanges(false);
+    const dashEl2 = dashFixture2.nativeElement as HTMLElement;
+    const goLiveBtn2 = Array.from(dashEl2.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('GO LIVE'),
+    );
+    const programarLink2 = Array.from(dashEl2.querySelectorAll('a')).find((a) =>
+      a.textContent?.includes('Programar Live'),
+    );
+    expect(goLiveBtn2?.disabled).toBe(false);
+    expect(goLiveBtn2?.classList.contains('btn-go-live')).toBe(true);
+    expect(programarLink2?.classList.contains('btn-secondary')).toBe(true);
+
+    // Topbar "Live activo" is muted when no Live is active
+    localStorage.setItem('token', 'token-vendedor');
+    localStorage.setItem('usuario', JSON.stringify({ _id: 'v1', nombre: 'Tienda Test', rol: 'vendedor' }));
+    const router = TestBed.inject(Router);
+    const appFixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/dashboard');
+    appFixture.detectChanges();
+    const appEl = appFixture.nativeElement as HTMLElement;
+    const topbarLive = appEl.querySelector('.workspace-topbar__end a[href="/live-activo"]');
+    expect(topbarLive?.classList.contains('topbar-action--live-off')).toBe(true);
+    expect(topbarLive?.querySelector('.live-dot')?.classList.contains('live-dot--off')).toBe(true);
   });
 });

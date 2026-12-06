@@ -1,0 +1,52 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const express = require('express');
+const {EventEmitter} = require('node:events');
+const jwt = require('jsonwebtoken');
+const {io} = require('../../frontend/node_modules/socket.io-client');
+const {installCabina} = require('../src/live/transport');
+const sellerId='507f1f77bcf86cd799439101', liveId='507f1f77bcf86cd799439102';
+const WEB='https://mio-web.onrender.com';
+test('transporte observación: sesión/rol/propiedad, salas privadas y sin rutas comerciales; DEV conserva loopback',async t=>{
+  const previous=process.env.JWT_SECRET;process.env.JWT_SECRET='synthetic-transport-secret';
+  t.after(()=>{if(previous===undefined)delete process.env.JWT_SECRET;else process.env.JWT_SECRET=previous;});
+  t.mock.method(require('../src/models/users'),'findById',async id=>({_id:id,rol:id===sellerId?'vendedor':'cliente',estado:'activo'}));
+  t.mock.method(require('../src/models/sesion'),'findOne',async()=>({}));
+  t.mock.method(require('../src/services/adminAccountService'),'expireIfNeeded',async u=>u);
+  t.mock.method(require('../src/config/renderBetaConfig'),'accountAllowed',()=>true);
+  t.mock.method(require('../src/config/verificacionConfig'),'pendienteNueva',()=>false);
+  let connects=0;
+  const state={liveId,comments:[{id:'one',content:'comment'}]};
+  const service={observationOnly:true,bus:new EventEmitter(),close:async()=>{},enforceAccess:async()=>{},
+    snapshot:async(user,id)=>{if(String(user._id)!==sellerId || id!==liveId)throw Object.assign(new Error('No disponible'),{status:404});return state;},
+    connect:async()=>{connects++;return state;},disconnect:async()=>state};
+  const app=express(),server=http.createServer(app);app.use(express.json());
+  const transport=installCabina(server,app,service,{origins:[WEB],observationOnly:true});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>transport.close());
+  const url='http://127.0.0.1:'+server.address().port;
+  const token=id=>jwt.sign({id,sid:'507f1f77bcf86cd799439105'},process.env.JWT_SECRET,{algorithm:'HS256'});
+  const request=(path,method='GET',id=sellerId,origin=WEB)=>new Promise((resolve,reject)=>{
+    const req=http.request(url+'/api/cabina/'+path,{method,headers:{Origin:origin,'X-Forwarded-For':'198.51.100.1',...(id?{Authorization:'Bearer '+token(id)}:{})}},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});req.on('error',reject);req.end();
+  });
+  assert.equal(await request(liveId),200);
+  assert.equal(await request(liveId,'GET',null),401);
+  assert.equal(await request(liveId,'GET','507f1f77bcf86cd799439109'),403);
+  assert.equal(await request('507f1f77bcf86cd799439109'),404);
+  assert.equal(await request(liveId,'GET',sellerId,'https://evil.invalid'),403);
+  assert.equal(await request(liveId+'/connect','POST'),200);assert.equal(connects,1);
+  for(const path of ['simulate','controlled','requests/id','reviews/id','claims/id','traditional/id']) assert.equal(await request(liveId+'/'+path,'POST'),404);
+  assert.equal(await request(liveId+'/config','PATCH'),404);
+  const socket=io(url,{path:'/cabina-socket',transports:['websocket'],extraHeaders:{Origin:WEB},auth:{token:token(sellerId)},reconnection:false});
+  t.after(()=>socket.disconnect());
+  await new Promise((resolve,reject)=>{socket.once('connect',resolve);socket.once('connect_error',reject);});
+  const ack=await socket.timeout(2000).emitWithAck('cabina:join',{liveId});
+  assert.equal(ack.ok,true);assert.deepEqual(ack.state,state);
+  const serverSocket=[...transport.io.sockets.sockets.values()][0];
+  assert.equal(serverSocket.rooms.has(`cabina:${sellerId}:${liveId}`),true);
+  const appDev=express(),serverDev=http.createServer(appDev);
+  const dev=installCabina(serverDev,appDev,service,{origins:[WEB]});
+  await new Promise(r=>serverDev.listen(0,'127.0.0.1',r));t.after(()=>dev.close());
+  const denied=await fetch('http://127.0.0.1:'+serverDev.address().port+'/api/cabina/'+liveId,{headers:{'X-Forwarded-For':'198.51.100.1'}});
+  assert.equal(denied.status,403);
+});

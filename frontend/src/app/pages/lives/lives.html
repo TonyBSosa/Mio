@@ -318,6 +318,16 @@
                     @if (item.descripcion) {
                       <div class="cell-sub">{{ item.descripcion }}</div>
                     }
+                    @if (item.estado === 'finalizado' || item.estado === 'cancelado') {
+                      <div class="post-live-links">
+                        <a class="post-live-link" [routerLink]="['/pedidos']" [queryParams]="{ liveId: item._id }">
+                          Pedidos y cobros →
+                        </a>
+                        <button type="button" class="post-live-btn" (click)="revisionLiveId = item._id">
+                          Revisar reservas e identidad
+                        </button>
+                      </div>
+                    }
                   </td>
                   <td class="cell-date">{{ mostrarFecha(item.fecha) }}</td>
                   <td>
@@ -470,6 +480,16 @@
                 <div>
                   <h4 class="op-card__title">{{ item.nombre }}</h4>
                   <p class="op-card__sub">{{ mostrarFecha(item.fecha) }}</p>
+                  @if (item.estado === 'finalizado' || item.estado === 'cancelado') {
+                    <div class="post-live-links">
+                      <a class="post-live-link" [routerLink]="['/pedidos']" [queryParams]="{ liveId: item._id }">
+                        Pedidos y cobros →
+                      </a>
+                      <button type="button" class="post-live-btn" (click)="revisionLiveId = item._id">
+                        Revisar reservas
+                      </button>
+                    </div>
+                  }
                 </div>
                 <mio-status-badge
                   [tone]="obtenerTonoEstado(item.estado)"
@@ -623,3 +643,23 @@
     </section>
   }
 </div>
+
+<mio-modal
+  [open]="!!revisionLiveId"
+  [title]="liveEnRevision ? 'Revisión post-LIVE · ' + liveEnRevision.nombre : 'Revisión de reservas post-LIVE'"
+  subtitle="Consulta reservas capturadas, aprueba verificaciones de identidad con evidencia independiente o registra cobros tradicionales."
+  size="lg"
+  (closed)="revisionLiveId = ''"
+>
+  @if (revisionLiveId) {
+    <div class="revision-modal-toolbar">
+      <a class="btn-primary btn-small" [routerLink]="['/pedidos']" [queryParams]="{ liveId: revisionLiveId }" (click)="revisionLiveId = ''">
+        Ir a Pedidos y entregas de este Live →
+      </a>
+      <button type="button" class="btn-secondary btn-small" (click)="revisionLiveId = ''">
+        Cerrar revisión
+      </button>
+    </div>
+    <mio-cabina-eventos [liveId]="revisionLiveId" />
+  }
+</mio-modal>

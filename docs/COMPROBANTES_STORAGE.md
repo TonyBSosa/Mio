@@ -1,6 +1,6 @@
 # Configuración de comprobantes privados — incremento 2D
 
-Estado: integración preparada y probada con almacenamiento simulado; no se creó un proyecto ni bucket real. No se modificó `.env`, Render ni Atlas. Las escrituras de comprobantes siguen limitadas al entorno de pruebas aislado de 2C hasta validar la configuración externa completa.
+Estado: Storage real validado por el responsable en mio-staging, bucket privado comprobantes: status PASSED, cleanup DELETED y siete comprobaciones satisfactorias. No se repitió la prueba externa. Sigue pendiente validar autorización entre compradores mediante la API de MIO en staging integral. COMMERCE_ENABLED=false; producción no modificada.
 
 ## Elección
 
@@ -51,4 +51,67 @@ Una carga en curso tiene una concesión máxima de 2 minutos y no pausa el venci
 
 Con imágenes ficticias, comprobar carga y vista previa, recepción, acceso privado del comprador y vendedor, rechazo de cuenta ajena, URL firmada vencida y fallo si el bucket se vuelve público. Aprobar un pago de prueba y comprobar un solo pedido/totales, rechazar y reenviar dentro de 24 horas, verificar expiración al finalizar la corrección y ejecutar el barrido externo. Registrar los resultados sin publicar archivos, claves o URLs firmadas.
 
-Todavía no se ejecutó esta prueba contra Supabase real ni se habilitó producción. La integración requiere ese cierre operativo y una decisión explícita sobre activación, retención de comprobantes y recuperación de errores. No se implementaron conexión bancaria, OCR, pasarela, correos ni fotografías de chat/live.
+La prueba aislada de Storage real ya fue satisfactoria; este recorrido integral de API sigue pendiente y producción no se habilitó. La integración requiere ese cierre operativo y una decisión explícita sobre activación, retención de comprobantes y recuperación de errores. No se implementaron conexión bancaria, OCR, pasarela, correos ni fotografías de chat/live.
+
+
+## Ejecutor manual aislado de Storage real (procedimiento vigente)
+
+Plantilla versionable sin credenciales: backend/supabase-staging.env.example.
+Copiar manualmente a .local/supabase-staging.env y completar exclusivamente la
+Project URL, referencia de 20 caracteres y sb_secret_ del proyecto mio-staging.
+El archivo privado está ignorado por Git; no copiar el entorno de producción.
+Mantener NODE_ENV=test, COMMERCE_ENABLED=false y bucket comprobantes. No incluir
+MONGO_URI, JWT_SECRET ni MIO_DEV_PROFILE; también se rechazan si vienen heredadas.
+
+Desde la raíz del worktree, ejecutar solo cuando se autorice la conexión real:
+
+```powershell
+node --env-file=.local/supabase-staging.env backend/src/scripts/probarStorageSupabase.js --run-staging
+```
+
+El ejecutor no carga dotenv, servidor, adaptadores DEV, servicios comerciales ni
+MongoDB. Genera una imagen ficticia en memoria y la normaliza con el validador
+existente a WebP. No acepta archivos ni rutas de usuario. Proyecto/bucket quedan
+acotados por configuración y las tres partes de la clave son identificadores
+sintéticos aleatorios, sin registros Mongo. No cambia la privacidad del bucket.
+
+Reutiliza el adaptador existente para subir, firmar y eliminar. Verifica bucket
+privado, rechazo de acceso público, descarga firmada con hash idéntico, espera
+65 segundos y rechazo de URL vencida; una URL nueva debe seguir leyendo el mismo
+objeto. El error controlado consulta un nombre aleatorio de bucket inexistente
+en el mismo proyecto, sin crearlo ni escribir en él. Finalmente elimina solo
+el objeto de su ejecución y confirma ausencia por listado autorizado del SDK,
+sin depender de caché de URLs firmadas. Nunca imprime claves, tokens, URLs ni
+errores crudos. Las solicitudes tienen timeout de 15 segundos.
+
+La prueba dura al menos 65 segundos más la red. PASSED y cleanup=DELETED indican
+éxito; cualquier fallo deja código de salida 1. Si falla la limpieza, cleanup=PENDING
+incluye solo la referencia sintética para borrado manual en staging. Ctrl+C intenta
+limpiar; una terminación forzada del proceso puede impedirlo, por lo que la ruta
+sintética también se muestra al inicio. No hay borrados masivos ni reintentos ciegos.
+
+Verificación local realizada: node --test backend/test/supabase-staging.test.js
+backend/test/comprobante-imagen-storage.test.js; 11 aprobadas, cero fallos/omisiones,
+red y espera simuladas. No equivale a validar permisos entre usuarios de MIO; eso
+requiere una prueba posterior de API con Mongo aislado y cuentas ficticias.
+
+## Evidencia externa confirmada (03/12/2026)
+
+Fuente: confirmación del responsable en este chat, después de ejecutar manualmente
+el ejecutor con su configuración privada de mio-staging / comprobantes.
+Resultado comunicado: status=PASSED, cleanup=DELETED, siete comprobaciones aprobadas:
+
+1. privacidad_y_carga: bucket privado y carga de imagen ficticia.
+2. acceso_publico_rechazado: objeto inaccesible mediante URL pública.
+3. url_firmada_y_contenido: descarga autorizada con contenido idéntico.
+4. url_vencida_rechazada: enlace anterior rechazado después de la espera.
+5. objeto_existe_con_url_nueva: renovación permite descargar el mismo objeto.
+6. error_controlado: fallo de almacenamiento gestionado sin revelar secretos.
+7. eliminacion_confirmada: archivo ficticio eliminado y ausencia comprobada.
+
+No se registran credenciales, URLs firmadas, tokens ni archivos privados.
+No se volvió a ejecutar la prueba real ni las pruebas locales para este registro.
+COMMERCE_ENABLED permanece false. La clave administrativa de Supabase no prueba
+la autorización entre compradores: queda pendiente probar propietario autorizado
+y rechazo de otro comprador mediante la API de MIO, con Mongo aislado, cuentas
+ficticias y bucket privado, durante las pruebas integrales de staging.

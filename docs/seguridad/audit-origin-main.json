@@ -1,0 +1,23 @@
+{
+  "scope": "origin/main",
+  "base": "046e105",
+  "sourceSnapshot": "08dd6a4",
+  "reachableCommits": 48,
+  "reachableBlobs": 4024,
+  "objectTypes": {
+    "commit": 48,
+    "tree": 679,
+    "blob": 4024
+  },
+  "binaryBlobsIncludedInByteScan": 1602,
+  "compressed": [],
+  "privateValueComparisons": 6,
+  "findings": [],
+  "method": "Read every reachable commit and blob; high-confidence credential patterns plus exact private DEV and POC-value comparison in memory. No values recorded. Source/configuration/literal candidates reviewed separately.",
+  "limitations": [
+    "Pattern scan and byte comparison are not proof of absence of all secrets.",
+    "Binary byte scan does not OCR historical images.",
+    "origin/main historical caches remain reachable; only current candidate tree excludes them.",
+    "No credential validity was tested against any external service."
+  ]
+}

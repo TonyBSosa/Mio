@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
+import { TikTokLoginService } from '../../services/tiktok-login.service';
 
 import { Login } from './login';
 
@@ -11,7 +13,12 @@ describe('Login', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
-      providers: [provideHttpClient(), provideRouter([])],
+      providers: [
+        provideRouter([]),
+        // Esta prueba de enlaces no depende de sesiones guardadas por otros tests.
+        { provide: AuthService, useValue: { estaAutenticado: () => false } },
+        { provide: TikTokLoginService, useValue: { status: () => of({ enabled: false }) } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);

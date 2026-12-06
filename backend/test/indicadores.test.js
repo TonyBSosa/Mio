@@ -65,7 +65,7 @@ test('HTTP indicadores: requiere sesión y vendedor; usa identidad del servidor 
   let rol = 'vendedor';
   process.env.JWT_SECRET = 'solo-prueba-indicadores';
   t.mock.method(User, 'findById', async () => ({ _id: id, rol, estado: 'activo' }));
-  t.mock.method(Sesion, 'exists', async () => true);
+  t.mock.method(Sesion, 'findOne', async () => true);
   t.mock.method(repo, 'listarTodosPedidosPorVendedor', async vendedor => { assert.equal(vendedor, id); return []; });
   t.mock.method(repo, 'listarLivesPorVendedor', async vendedor => { assert.equal(vendedor, id); return []; });
   const server = app.listen(0, '127.0.0.1');

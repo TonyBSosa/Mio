@@ -1,0 +1,7298 @@
+[
+  {
+    "project": "backend",
+    "package": "@emnapi/runtime",
+    "version": "1.11.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/colour",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-darwin-arm64",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-darwin-x64",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-freebsd-wasm32",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-darwin-arm64",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-darwin-x64",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-linux-arm",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-linux-arm64",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-linux-ppc64",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-linux-riscv64",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-linux-s390x",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-linux-x64",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-linuxmusl-arm64",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-libvips-linuxmusl-x64",
+    "version": "1.3.4",
+    "license": "LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-linux-arm",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-linux-arm64",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-linux-ppc64",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-linux-riscv64",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-linux-s390x",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-linux-x64",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-linuxmusl-arm64",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-linuxmusl-x64",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-wasm32",
+    "version": "0.35.5",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-webcontainers-wasm32",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-win32-arm64",
+    "version": "0.35.5",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-win32-ia32",
+    "version": "0.35.5",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@img/sharp-win32-x64",
+    "version": "0.35.5",
+    "license": "Apache-2.0 AND LGPL-3.0-or-later",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "@mongodb-js/saslprep",
+    "version": "1.6.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@socket.io/component-emitter",
+    "version": "3.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@standard-schema/spec",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@supabase/auth-js",
+    "version": "2.119.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@supabase/functions-js",
+    "version": "2.119.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@supabase/phoenix",
+    "version": "0.4.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@supabase/postgrest-js",
+    "version": "2.119.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@supabase/realtime-js",
+    "version": "2.119.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@supabase/storage-js",
+    "version": "2.119.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@supabase/supabase-js",
+    "version": "2.119.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@tokioapp/connector",
+    "version": "0.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@types/cors",
+    "version": "2.8.19",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@types/node",
+    "version": "26.6.11",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@types/webidl-conversions",
+    "version": "7.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@types/whatwg-url",
+    "version": "13.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "@types/ws",
+    "version": "8.18.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "accepts",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ansi-regex",
+    "version": "5.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ansi-styles",
+    "version": "4.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "anymatch",
+    "version": "3.1.3",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "append-field",
+    "version": "1.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "balanced-match",
+    "version": "4.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "bcryptjs",
+    "version": "3.0.3",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "binary-extensions",
+    "version": "2.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "body-parser",
+    "version": "2.4.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "body-parser/node_modules/content-type",
+    "version": "2.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "brace-expansion",
+    "version": "5.0.12",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "braces",
+    "version": "3.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "bson",
+    "version": "7.3.4",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "buffer-equal-constant-time",
+    "version": "1.0.1",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "busboy",
+    "version": "1.6.0",
+    "license": "MIT",
+    "evidence": [
+      "node_modules/busboy/LICENSE"
+    ],
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "bytes",
+    "version": "3.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "call-bind-apply-helpers",
+    "version": "1.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "call-bound",
+    "version": "1.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "camelcase",
+    "version": "5.3.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "chokidar",
+    "version": "3.6.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "cliui",
+    "version": "6.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "color-convert",
+    "version": "2.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "color-name",
+    "version": "1.1.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "content-disposition",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "content-type",
+    "version": "1.0.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "cookie",
+    "version": "0.7.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "cookie-signature",
+    "version": "1.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "cors",
+    "version": "2.8.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "debug",
+    "version": "4.4.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "decamelize",
+    "version": "1.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "depd",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "detect-libc",
+    "version": "2.1.2",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "dijkstrajs",
+    "version": "1.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "dotenv",
+    "version": "17.4.2",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "dunder-proto",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ecdsa-sig-formatter",
+    "version": "1.0.11",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ee-first",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "emoji-regex",
+    "version": "8.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "encodeurl",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "engine.io",
+    "version": "6.6.13",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "engine.io-parser",
+    "version": "5.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "engine.io/node_modules/accepts",
+    "version": "1.3.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "engine.io/node_modules/mime-db",
+    "version": "1.52.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "engine.io/node_modules/mime-types",
+    "version": "2.1.35",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "engine.io/node_modules/negotiator",
+    "version": "0.6.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "es-define-property",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "es-errors",
+    "version": "1.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "es-object-atoms",
+    "version": "1.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "escape-html",
+    "version": "1.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "etag",
+    "version": "1.8.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "express",
+    "version": "5.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "express-rate-limit",
+    "version": "8.7.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "fill-range",
+    "version": "7.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "finalhandler",
+    "version": "2.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "find-up",
+    "version": "4.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "forwarded",
+    "version": "0.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "fresh",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "fsevents",
+    "version": "2.3.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "backend",
+    "package": "function-bind",
+    "version": "1.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "get-caller-file",
+    "version": "2.0.5",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "get-intrinsic",
+    "version": "1.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "get-proto",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "glob-parent",
+    "version": "5.1.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "gopd",
+    "version": "1.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "has-flag",
+    "version": "3.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "has-symbols",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "hasown",
+    "version": "2.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "http-errors",
+    "version": "2.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "iceberg-js",
+    "version": "0.8.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "iconv-lite",
+    "version": "0.7.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ignore-by-default",
+    "version": "1.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "inherits",
+    "version": "2.0.4",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ip-address",
+    "version": "10.7.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ipaddr.js",
+    "version": "1.9.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "is-binary-path",
+    "version": "2.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "is-extglob",
+    "version": "2.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "is-fullwidth-code-point",
+    "version": "3.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "is-glob",
+    "version": "4.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "is-number",
+    "version": "7.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "is-promise",
+    "version": "4.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "jsonwebtoken",
+    "version": "9.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "jwa",
+    "version": "2.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "jws",
+    "version": "4.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "kareem",
+    "version": "3.4.1",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "locate-path",
+    "version": "5.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "lodash.includes",
+    "version": "4.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "lodash.isboolean",
+    "version": "3.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "lodash.isinteger",
+    "version": "4.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "lodash.isnumber",
+    "version": "3.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "lodash.isplainobject",
+    "version": "4.0.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "lodash.isstring",
+    "version": "4.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "lodash.once",
+    "version": "4.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "math-intrinsics",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "media-typer",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "memory-pager",
+    "version": "1.5.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "merge-descriptors",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "mime-db",
+    "version": "1.54.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "mime-types",
+    "version": "3.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "minimatch",
+    "version": "10.2.6",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "mongodb",
+    "version": "7.8.0",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "mongodb-connection-string-url",
+    "version": "7.0.2",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "mongoose",
+    "version": "9.12.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "mpath",
+    "version": "0.9.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "mquery",
+    "version": "6.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ms",
+    "version": "2.1.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "multer",
+    "version": "2.5.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "multer/node_modules/media-typer",
+    "version": "0.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "multer/node_modules/mime-db",
+    "version": "1.52.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "multer/node_modules/mime-types",
+    "version": "2.1.35",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "multer/node_modules/type-is",
+    "version": "1.6.18",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "negotiator",
+    "version": "1.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "nodemailer",
+    "version": "10.3.1",
+    "license": "MIT-0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "nodemon",
+    "version": "3.1.14",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "normalize-path",
+    "version": "3.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "object-assign",
+    "version": "4.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "object-inspect",
+    "version": "1.13.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "on-finished",
+    "version": "2.4.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "once",
+    "version": "1.4.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "p-limit",
+    "version": "2.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "p-locate",
+    "version": "4.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "p-try",
+    "version": "2.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "parseurl",
+    "version": "1.3.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "path-exists",
+    "version": "4.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "path-to-regexp",
+    "version": "8.4.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "picomatch",
+    "version": "2.3.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "pngjs",
+    "version": "5.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "proxy-addr",
+    "version": "2.0.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "pstree.remy",
+    "version": "1.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "punycode",
+    "version": "2.3.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "qrcode",
+    "version": "1.5.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "qs",
+    "version": "6.17.1",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "range-parser",
+    "version": "1.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "raw-body",
+    "version": "3.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "readdirp",
+    "version": "3.6.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "require-directory",
+    "version": "2.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "require-main-filename",
+    "version": "2.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "router",
+    "version": "2.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "safe-buffer",
+    "version": "5.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "safer-buffer",
+    "version": "2.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "semver",
+    "version": "7.8.6",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "send",
+    "version": "1.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "serve-static",
+    "version": "2.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "set-blocking",
+    "version": "2.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "setprototypeof",
+    "version": "1.2.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "sharp",
+    "version": "0.35.5",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "side-channel",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "side-channel-list",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "side-channel-map",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "side-channel-weakmap",
+    "version": "1.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "sift",
+    "version": "17.1.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "simple-update-notifier",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "socket.io",
+    "version": "4.8.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "socket.io-adapter",
+    "version": "2.5.9",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "socket.io-parser",
+    "version": "4.2.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "socket.io/node_modules/accepts",
+    "version": "1.3.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "socket.io/node_modules/mime-db",
+    "version": "1.52.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "socket.io/node_modules/mime-types",
+    "version": "2.1.35",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "socket.io/node_modules/negotiator",
+    "version": "0.6.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "sparse-bitfield",
+    "version": "3.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "statuses",
+    "version": "2.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "streamsearch",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": [
+      "node_modules/streamsearch/LICENSE"
+    ],
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "string-width",
+    "version": "4.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "strip-ansi",
+    "version": "6.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "supports-color",
+    "version": "5.5.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "to-regex-range",
+    "version": "5.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "toidentifier",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "touch",
+    "version": "3.1.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "tr46",
+    "version": "5.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "tslib",
+    "version": "2.8.1",
+    "license": "0BSD",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "type-is",
+    "version": "2.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "type-is/node_modules/content-type",
+    "version": "2.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "undefsafe",
+    "version": "2.0.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "undici-types",
+    "version": "8.9.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "unpipe",
+    "version": "1.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "vary",
+    "version": "1.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "webidl-conversions",
+    "version": "7.0.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "whatwg-url",
+    "version": "14.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "which-module",
+    "version": "2.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "wrap-ansi",
+    "version": "6.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "wrappy",
+    "version": "1.0.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "ws",
+    "version": "8.23.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "y18n",
+    "version": "4.0.3",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "yargs",
+    "version": "15.4.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "backend",
+    "package": "yargs-parser",
+    "version": "18.1.3",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@acemir/cssom",
+    "version": "0.9.31",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/abtesting",
+    "version": "1.14.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/client-abtesting",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/client-analytics",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/client-common",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/client-insights",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/client-personalization",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/client-query-suggestions",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/client-search",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/ingestion",
+    "version": "1.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/monitoring",
+    "version": "1.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/recommend",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/requester-browser-xhr",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/requester-fetch",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@algolia/requester-node-http",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@ampproject/remapping",
+    "version": "2.3.0",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular-devkit/architect",
+    "version": "0.2102.14",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular-devkit/core",
+    "version": "21.2.14",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular-devkit/schematics",
+    "version": "21.2.14",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/build",
+    "version": "21.2.14",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/cli",
+    "version": "21.2.14",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/common",
+    "version": "21.2.16",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/compiler",
+    "version": "21.2.16",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/compiler-cli",
+    "version": "21.2.16",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/core",
+    "version": "21.2.16",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/forms",
+    "version": "21.2.16",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/platform-browser",
+    "version": "21.2.16",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@angular/router",
+    "version": "21.2.16",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@asamuzakjp/css-color",
+    "version": "5.1.11",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@asamuzakjp/dom-selector",
+    "version": "6.8.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@asamuzakjp/dom-selector/node_modules/lru-cache",
+    "version": "11.5.1",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@asamuzakjp/generational-cache",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@asamuzakjp/nwsapi",
+    "version": "2.3.9",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/code-frame",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/compat-data",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/core",
+    "version": "7.29.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/core/node_modules/convert-source-map",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/core/node_modules/semver",
+    "version": "6.3.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/generator",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-annotate-as-pure",
+    "version": "7.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-compilation-targets",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-compilation-targets/node_modules/semver",
+    "version": "6.3.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-globals",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-module-imports",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-module-transforms",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-split-export-declaration",
+    "version": "7.24.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-string-parser",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-validator-identifier",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helper-validator-option",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/helpers",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/parser",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/template",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/traverse",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@babel/types",
+    "version": "7.29.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@bramus/specificity",
+    "version": "2.4.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@csstools/color-helpers",
+    "version": "6.0.2",
+    "license": "MIT-0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@csstools/css-calc",
+    "version": "3.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@csstools/css-color-parser",
+    "version": "4.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@csstools/css-parser-algorithms",
+    "version": "4.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@csstools/css-syntax-patches-for-csstree",
+    "version": "1.1.5",
+    "license": "MIT-0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@csstools/css-tokenizer",
+    "version": "4.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@emnapi/core",
+    "version": "1.10.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@emnapi/runtime",
+    "version": "1.10.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@emnapi/wasi-threads",
+    "version": "1.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/aix-ppc64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/android-arm",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/android-arm64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/android-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/darwin-arm64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/darwin-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/freebsd-arm64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/freebsd-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-arm",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-arm64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-ia32",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-loong64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-mips64el",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-ppc64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-riscv64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-s390x",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/linux-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/netbsd-arm64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/netbsd-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/openbsd-arm64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/openbsd-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/openharmony-arm64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/sunos-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/win32-arm64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/win32-ia32",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@esbuild/win32-x64",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@exodus/bytes",
+    "version": "1.15.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@gar/promise-retry",
+    "version": "1.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@harperfast/extended-iterable",
+    "version": "1.0.3",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@hono/node-server",
+    "version": "1.19.14",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/ansi",
+    "version": "1.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/checkbox",
+    "version": "4.3.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/confirm",
+    "version": "5.1.21",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/core",
+    "version": "10.3.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/editor",
+    "version": "4.2.23",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/expand",
+    "version": "4.0.23",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/external-editor",
+    "version": "1.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/figures",
+    "version": "1.0.15",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/input",
+    "version": "4.3.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/number",
+    "version": "3.0.23",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/password",
+    "version": "4.0.23",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/prompts",
+    "version": "7.10.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/rawlist",
+    "version": "4.1.11",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/search",
+    "version": "3.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/select",
+    "version": "4.4.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@inquirer/type",
+    "version": "3.0.10",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@isaacs/fs-minipass",
+    "version": "4.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@istanbuljs/schema",
+    "version": "0.1.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@jridgewell/gen-mapping",
+    "version": "0.3.13",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@jridgewell/remapping",
+    "version": "2.3.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@jridgewell/resolve-uri",
+    "version": "3.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@jridgewell/sourcemap-codec",
+    "version": "1.5.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@jridgewell/trace-mapping",
+    "version": "0.3.31",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@listr2/prompt-adapter-inquirer",
+    "version": "3.0.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@lmdb/lmdb-darwin-arm64",
+    "version": "3.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@lmdb/lmdb-darwin-x64",
+    "version": "3.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@lmdb/lmdb-linux-arm",
+    "version": "3.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@lmdb/lmdb-linux-arm64",
+    "version": "3.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@lmdb/lmdb-linux-x64",
+    "version": "3.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@lmdb/lmdb-win32-arm64",
+    "version": "3.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@lmdb/lmdb-win32-x64",
+    "version": "3.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@modelcontextprotocol/sdk",
+    "version": "1.26.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@msgpackr-extract/msgpackr-extract-darwin-arm64",
+    "version": "3.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@msgpackr-extract/msgpackr-extract-darwin-x64",
+    "version": "3.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@msgpackr-extract/msgpackr-extract-linux-arm",
+    "version": "3.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@msgpackr-extract/msgpackr-extract-linux-arm64",
+    "version": "3.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@msgpackr-extract/msgpackr-extract-linux-x64",
+    "version": "3.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@msgpackr-extract/msgpackr-extract-win32-x64",
+    "version": "3.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-android-arm-eabi",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-android-arm64",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-darwin-arm64",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-darwin-x64",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-freebsd-x64",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-linux-arm-gnueabihf",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-linux-arm64-gnu",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-linux-arm64-musl",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-linux-ppc64-gnu",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-linux-riscv64-gnu",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-linux-s390x-gnu",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-linux-x64-gnu",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-linux-x64-musl",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-openharmony-arm64",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-win32-arm64-msvc",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-win32-ia32-msvc",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/nice-win32-x64-msvc",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@napi-rs/wasm-runtime",
+    "version": "1.1.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/agent",
+    "version": "4.0.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/agent/node_modules/lru-cache",
+    "version": "11.5.1",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/fs",
+    "version": "5.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/git",
+    "version": "7.0.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/git/node_modules/isexe",
+    "version": "4.0.0",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/git/node_modules/lru-cache",
+    "version": "11.5.1",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/git/node_modules/which",
+    "version": "6.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/installed-package-contents",
+    "version": "4.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/node-gyp",
+    "version": "5.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/package-json",
+    "version": "7.0.5",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/promise-spawn",
+    "version": "9.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/promise-spawn/node_modules/isexe",
+    "version": "4.0.0",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/promise-spawn/node_modules/which",
+    "version": "6.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/redact",
+    "version": "4.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@npmcli/run-script",
+    "version": "10.0.4",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@oxc-project/types",
+    "version": "0.113.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-android-arm64",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-darwin-arm64",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-darwin-x64",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-freebsd-x64",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-linux-arm-glibc",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-linux-arm-musl",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-linux-arm64-glibc",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-linux-arm64-musl",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-linux-x64-glibc",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-linux-x64-musl",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-win32-arm64",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-win32-ia32",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher-win32-x64",
+    "version": "2.5.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@parcel/watcher/node_modules/node-addon-api",
+    "version": "7.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-android-arm64",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-darwin-arm64",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-darwin-x64",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-freebsd-x64",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-linux-arm-gnueabihf",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-linux-arm64-gnu",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-linux-arm64-musl",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-linux-x64-gnu",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-linux-x64-musl",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-openharmony-arm64",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-wasm32-wasi",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-win32-arm64-msvc",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/binding-win32-x64-msvc",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rolldown/pluginutils",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-android-arm-eabi",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-android-arm64",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-darwin-arm64",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-darwin-x64",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-freebsd-arm64",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-freebsd-x64",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-arm-gnueabihf",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-arm-musleabihf",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-arm64-gnu",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-arm64-musl",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-loong64-gnu",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-loong64-musl",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-ppc64-gnu",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-ppc64-musl",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-riscv64-gnu",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-riscv64-musl",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-s390x-gnu",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-x64-gnu",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-linux-x64-musl",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-openbsd-x64",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-openharmony-arm64",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-win32-arm64-msvc",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-win32-ia32-msvc",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-win32-x64-gnu",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@rollup/rollup-win32-x64-msvc",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@schematics/angular",
+    "version": "21.2.14",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@sigstore/bundle",
+    "version": "4.0.0",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@sigstore/core",
+    "version": "3.2.1",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@sigstore/protobuf-specs",
+    "version": "0.5.1",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@sigstore/sign",
+    "version": "4.1.1",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@sigstore/tuf",
+    "version": "4.0.2",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@sigstore/verify",
+    "version": "3.1.1",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@socket.io/component-emitter",
+    "version": "3.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@standard-schema/spec",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@tufjs/canonical-json",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@tufjs/models",
+    "version": "4.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@tybys/wasm-util",
+    "version": "0.10.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "@types/chai",
+    "version": "5.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@types/deep-eql",
+    "version": "4.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@types/estree",
+    "version": "1.0.9",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitejs/plugin-basic-ssl",
+    "version": "2.1.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitest/expect",
+    "version": "4.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitest/mocker",
+    "version": "4.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitest/pretty-format",
+    "version": "4.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitest/runner",
+    "version": "4.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitest/snapshot",
+    "version": "4.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitest/spy",
+    "version": "4.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitest/utils",
+    "version": "4.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@vitest/utils/node_modules/convert-source-map",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "@yarnpkg/lockfile",
+    "version": "1.1.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "abbrev",
+    "version": "4.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "accepts",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "agent-base",
+    "version": "7.1.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ajv",
+    "version": "8.18.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ajv-formats",
+    "version": "3.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "algoliasearch",
+    "version": "5.48.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ansi-escapes",
+    "version": "7.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ansi-regex",
+    "version": "6.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ansi-styles",
+    "version": "6.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "assertion-error",
+    "version": "2.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "balanced-match",
+    "version": "4.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "baseline-browser-mapping",
+    "version": "2.10.34",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "beasties",
+    "version": "0.4.1",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "bidi-js",
+    "version": "1.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "body-parser",
+    "version": "2.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "boolbase",
+    "version": "1.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "brace-expansion",
+    "version": "5.0.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "browserslist",
+    "version": "4.28.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "buffer-from",
+    "version": "1.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "bytes",
+    "version": "3.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cacache",
+    "version": "20.0.4",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cacache/node_modules/lru-cache",
+    "version": "11.5.1",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "call-bind-apply-helpers",
+    "version": "1.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "call-bound",
+    "version": "1.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "caniuse-lite",
+    "version": "1.0.30001797",
+    "license": "CC-BY-4.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "chai",
+    "version": "6.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "chalk",
+    "version": "5.6.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "chardet",
+    "version": "2.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "chokidar",
+    "version": "5.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "chownr",
+    "version": "3.0.0",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cli-cursor",
+    "version": "5.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cli-spinners",
+    "version": "3.4.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cli-truncate",
+    "version": "5.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cli-width",
+    "version": "4.1.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cliui",
+    "version": "9.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cliui/node_modules/string-width",
+    "version": "7.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cliui/node_modules/wrap-ansi",
+    "version": "9.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "color-convert",
+    "version": "2.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "color-name",
+    "version": "1.1.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "colorette",
+    "version": "2.0.20",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "content-disposition",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "content-type",
+    "version": "1.0.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "convert-source-map",
+    "version": "1.9.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cookie",
+    "version": "0.7.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cookie-signature",
+    "version": "1.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cors",
+    "version": "2.8.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cross-spawn",
+    "version": "7.0.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "css-select",
+    "version": "6.0.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "css-tree",
+    "version": "3.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "css-what",
+    "version": "7.0.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cssstyle",
+    "version": "6.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "cssstyle/node_modules/lru-cache",
+    "version": "11.5.1",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "data-urls",
+    "version": "7.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "debug",
+    "version": "4.4.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "decimal.js",
+    "version": "10.6.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "depd",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "detect-libc",
+    "version": "2.1.2",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "dom-serializer",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "domelementtype",
+    "version": "2.3.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "domhandler",
+    "version": "5.0.3",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "domutils",
+    "version": "3.2.2",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "dunder-proto",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ee-first",
+    "version": "1.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "electron-to-chromium",
+    "version": "1.5.368",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "emoji-regex",
+    "version": "10.6.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "encodeurl",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "engine.io-client",
+    "version": "6.6.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "engine.io-parser",
+    "version": "5.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "entities",
+    "version": "4.5.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "env-paths",
+    "version": "2.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "environment",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "err-code",
+    "version": "2.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "es-define-property",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "es-errors",
+    "version": "1.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "es-module-lexer",
+    "version": "2.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "es-object-atoms",
+    "version": "1.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "esbuild",
+    "version": "0.27.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "escalade",
+    "version": "3.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "escape-html",
+    "version": "1.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "estree-walker",
+    "version": "3.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "etag",
+    "version": "1.8.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "eventemitter3",
+    "version": "5.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "eventsource",
+    "version": "3.0.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "eventsource-parser",
+    "version": "3.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "expect-type",
+    "version": "1.3.0",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "exponential-backoff",
+    "version": "3.1.3",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "express",
+    "version": "5.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "express-rate-limit",
+    "version": "8.5.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "fast-deep-equal",
+    "version": "3.1.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "fast-uri",
+    "version": "3.1.2",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "fdir",
+    "version": "6.5.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "finalhandler",
+    "version": "2.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "forwarded",
+    "version": "0.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "fresh",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "fs-minipass",
+    "version": "3.0.3",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "fsevents",
+    "version": "2.3.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "function-bind",
+    "version": "1.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "gensync",
+    "version": "1.0.0-beta.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "get-caller-file",
+    "version": "2.0.5",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "get-east-asian-width",
+    "version": "1.6.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "get-intrinsic",
+    "version": "1.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "get-proto",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "glob",
+    "version": "13.0.6",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "glob-to-regexp",
+    "version": "0.4.1",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "gopd",
+    "version": "1.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "graceful-fs",
+    "version": "4.2.11",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "has-symbols",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "hasown",
+    "version": "2.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "hono",
+    "version": "4.12.23",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "hosted-git-info",
+    "version": "9.0.3",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "hosted-git-info/node_modules/lru-cache",
+    "version": "11.5.1",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "html-encoding-sniffer",
+    "version": "6.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "htmlparser2",
+    "version": "10.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "htmlparser2/node_modules/entities",
+    "version": "7.0.1",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "http-cache-semantics",
+    "version": "4.2.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "http-errors",
+    "version": "2.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "http-proxy-agent",
+    "version": "7.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "https-proxy-agent",
+    "version": "7.0.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "iconv-lite",
+    "version": "0.7.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ignore-walk",
+    "version": "8.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "immutable",
+    "version": "5.1.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "inherits",
+    "version": "2.0.4",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ini",
+    "version": "6.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ip-address",
+    "version": "10.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ipaddr.js",
+    "version": "1.9.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "is-extglob",
+    "version": "2.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "is-fullwidth-code-point",
+    "version": "5.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "is-glob",
+    "version": "4.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "is-interactive",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "is-potential-custom-element-name",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "is-promise",
+    "version": "4.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "is-unicode-supported",
+    "version": "2.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "isexe",
+    "version": "2.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "istanbul-lib-coverage",
+    "version": "3.2.2",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "istanbul-lib-instrument",
+    "version": "6.0.3",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "jose",
+    "version": "6.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "js-tokens",
+    "version": "4.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "jsdom",
+    "version": "28.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "jsesc",
+    "version": "3.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "json-parse-even-better-errors",
+    "version": "5.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "json-schema-traverse",
+    "version": "1.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "json-schema-typed",
+    "version": "8.0.2",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "json5",
+    "version": "2.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "jsonc-parser",
+    "version": "3.3.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "jsonparse",
+    "version": "1.3.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "listr2",
+    "version": "9.0.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "listr2/node_modules/string-width",
+    "version": "7.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "listr2/node_modules/wrap-ansi",
+    "version": "9.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "lmdb",
+    "version": "3.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "log-symbols",
+    "version": "7.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "log-update",
+    "version": "6.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "log-update/node_modules/slice-ansi",
+    "version": "7.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "log-update/node_modules/string-width",
+    "version": "7.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "log-update/node_modules/wrap-ansi",
+    "version": "9.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "lru-cache",
+    "version": "5.1.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "magic-string",
+    "version": "0.30.21",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "make-fetch-happen",
+    "version": "15.0.6",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "math-intrinsics",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "mdn-data",
+    "version": "2.27.1",
+    "license": "CC0-1.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "media-typer",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "merge-descriptors",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "mime-db",
+    "version": "1.54.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "mime-types",
+    "version": "3.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "mimic-function",
+    "version": "5.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minimatch",
+    "version": "10.2.5",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass",
+    "version": "7.1.3",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-collect",
+    "version": "2.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-fetch",
+    "version": "5.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-flush",
+    "version": "1.0.7",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-flush/node_modules/minipass",
+    "version": "3.3.6",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-flush/node_modules/yallist",
+    "version": "4.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-pipeline",
+    "version": "1.2.4",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-pipeline/node_modules/minipass",
+    "version": "3.3.6",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-pipeline/node_modules/yallist",
+    "version": "4.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minipass-sized",
+    "version": "2.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "minizlib",
+    "version": "3.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "mrmime",
+    "version": "2.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ms",
+    "version": "2.1.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "msgpackr",
+    "version": "1.11.13",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "msgpackr-extract",
+    "version": "3.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "mute-stream",
+    "version": "2.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "nanoid",
+    "version": "3.3.12",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "negotiator",
+    "version": "1.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "node-addon-api",
+    "version": "6.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "node-gyp",
+    "version": "12.4.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "node-gyp-build-optional-packages",
+    "version": "5.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "node-gyp/node_modules/isexe",
+    "version": "4.0.0",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "node-gyp/node_modules/undici",
+    "version": "6.26.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "node-gyp/node_modules/which",
+    "version": "6.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "node-releases",
+    "version": "2.0.47",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "nopt",
+    "version": "9.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "npm-bundled",
+    "version": "5.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "npm-install-checks",
+    "version": "8.0.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "npm-normalize-package-bin",
+    "version": "5.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "npm-package-arg",
+    "version": "13.0.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "npm-packlist",
+    "version": "10.0.4",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "npm-pick-manifest",
+    "version": "11.0.3",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "npm-registry-fetch",
+    "version": "19.1.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "nth-check",
+    "version": "2.1.1",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "object-assign",
+    "version": "4.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "object-inspect",
+    "version": "1.13.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "obug",
+    "version": "2.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "on-finished",
+    "version": "2.4.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "once",
+    "version": "1.4.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "onetime",
+    "version": "7.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ora",
+    "version": "9.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ordered-binary",
+    "version": "1.6.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "p-map",
+    "version": "7.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "pacote",
+    "version": "21.3.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "parse5",
+    "version": "8.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "parse5-html-rewriting-stream",
+    "version": "8.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "parse5-html-rewriting-stream/node_modules/entities",
+    "version": "6.0.1",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "parse5-sax-parser",
+    "version": "8.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "parse5/node_modules/entities",
+    "version": "8.0.0",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "parseurl",
+    "version": "1.3.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "path-key",
+    "version": "3.1.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "path-scurry",
+    "version": "2.0.2",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "path-scurry/node_modules/lru-cache",
+    "version": "11.5.1",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "path-to-regexp",
+    "version": "8.4.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "pathe",
+    "version": "2.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "picocolors",
+    "version": "1.1.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "picomatch",
+    "version": "4.0.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "piscina",
+    "version": "5.1.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "pkce-challenge",
+    "version": "5.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "postcss",
+    "version": "8.5.15",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "postcss-media-query-parser",
+    "version": "0.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "postcss-safe-parser",
+    "version": "7.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "prettier",
+    "version": "3.8.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "proc-log",
+    "version": "6.1.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "promise-retry",
+    "version": "2.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "proxy-addr",
+    "version": "2.0.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "punycode",
+    "version": "2.3.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "qs",
+    "version": "6.15.2",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "range-parser",
+    "version": "1.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "raw-body",
+    "version": "3.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "readdirp",
+    "version": "5.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "reflect-metadata",
+    "version": "0.2.2",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "require-from-string",
+    "version": "2.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "restore-cursor",
+    "version": "5.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "retry",
+    "version": "0.12.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "rfdc",
+    "version": "1.4.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "rolldown",
+    "version": "1.0.0-rc.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "rollup",
+    "version": "4.61.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "router",
+    "version": "2.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "rxjs",
+    "version": "7.8.2",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "safer-buffer",
+    "version": "2.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "sass",
+    "version": "1.97.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "sass/node_modules/chokidar",
+    "version": "4.0.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "sass/node_modules/readdirp",
+    "version": "4.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "saxes",
+    "version": "6.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "semver",
+    "version": "7.7.4",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "send",
+    "version": "1.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "serve-static",
+    "version": "2.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "setprototypeof",
+    "version": "1.2.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "shebang-command",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "shebang-regex",
+    "version": "3.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "side-channel",
+    "version": "1.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "side-channel-list",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "side-channel-map",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "side-channel-weakmap",
+    "version": "1.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "siginfo",
+    "version": "2.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "signal-exit",
+    "version": "4.1.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "sigstore",
+    "version": "4.1.1",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "slice-ansi",
+    "version": "8.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "smart-buffer",
+    "version": "4.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "socket.io-client",
+    "version": "4.8.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "socket.io-parser",
+    "version": "4.2.7",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "socks",
+    "version": "2.8.9",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "socks-proxy-agent",
+    "version": "8.0.5",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "source-map",
+    "version": "0.7.6",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "source-map-js",
+    "version": "1.2.1",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "source-map-support",
+    "version": "0.5.21",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "source-map-support/node_modules/source-map",
+    "version": "0.6.1",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "spdx-exceptions",
+    "version": "2.5.0",
+    "license": "CC-BY-3.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "spdx-expression-parse",
+    "version": "4.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "spdx-license-ids",
+    "version": "3.0.23",
+    "license": "CC0-1.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ssri",
+    "version": "13.0.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "stackback",
+    "version": "0.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "statuses",
+    "version": "2.0.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "std-env",
+    "version": "4.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "stdin-discarder",
+    "version": "0.3.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "string-width",
+    "version": "8.2.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "strip-ansi",
+    "version": "7.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "symbol-tree",
+    "version": "3.2.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tar",
+    "version": "7.5.16",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tar/node_modules/yallist",
+    "version": "5.0.0",
+    "license": "BlueOak-1.0.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tinybench",
+    "version": "2.9.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tinyexec",
+    "version": "1.2.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tinyglobby",
+    "version": "0.2.15",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tinyrainbow",
+    "version": "3.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tldts",
+    "version": "7.4.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tldts-core",
+    "version": "7.4.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "toidentifier",
+    "version": "1.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tough-cookie",
+    "version": "6.0.1",
+    "license": "BSD-3-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tr46",
+    "version": "6.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tslib",
+    "version": "2.8.1",
+    "license": "0BSD",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "tuf-js",
+    "version": "4.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "type-is",
+    "version": "2.1.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "type-is/node_modules/content-type",
+    "version": "2.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "typescript",
+    "version": "5.9.3",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "undici",
+    "version": "7.24.4",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "unpipe",
+    "version": "1.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "update-browserslist-db",
+    "version": "1.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "validate-npm-package-name",
+    "version": "7.0.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "vary",
+    "version": "1.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "vite",
+    "version": "7.3.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "vitest",
+    "version": "4.1.8",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "w3c-xmlserializer",
+    "version": "5.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "watchpack",
+    "version": "2.5.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "weak-lru-cache",
+    "version": "1.2.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": true
+  },
+  {
+    "project": "frontend",
+    "package": "webidl-conversions",
+    "version": "8.0.1",
+    "license": "BSD-2-Clause",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "whatwg-mimetype",
+    "version": "5.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "whatwg-url",
+    "version": "16.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "which",
+    "version": "2.0.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "why-is-node-running",
+    "version": "2.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "wrap-ansi",
+    "version": "6.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "wrap-ansi/node_modules/ansi-regex",
+    "version": "5.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "wrap-ansi/node_modules/ansi-styles",
+    "version": "4.3.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "wrap-ansi/node_modules/emoji-regex",
+    "version": "8.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "wrap-ansi/node_modules/is-fullwidth-code-point",
+    "version": "3.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "wrap-ansi/node_modules/string-width",
+    "version": "4.2.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "wrap-ansi/node_modules/strip-ansi",
+    "version": "6.0.1",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "wrappy",
+    "version": "1.0.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "ws",
+    "version": "8.21.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "xml-name-validator",
+    "version": "5.0.0",
+    "license": "Apache-2.0",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "xmlchars",
+    "version": "2.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "xmlhttprequest-ssl",
+    "version": "2.1.2",
+    "license": "MIT",
+    "evidence": [
+      "node_modules/xmlhttprequest-ssl/LICENSE"
+    ],
+    "developmentOnly": false,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "y18n",
+    "version": "5.0.8",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "yallist",
+    "version": "3.1.1",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "yargs",
+    "version": "18.0.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "yargs-parser",
+    "version": "22.0.0",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "yargs/node_modules/string-width",
+    "version": "7.2.0",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "yoctocolors",
+    "version": "2.1.2",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "yoctocolors-cjs",
+    "version": "2.1.3",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "zod",
+    "version": "4.3.6",
+    "license": "MIT",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  },
+  {
+    "project": "frontend",
+    "package": "zod-to-json-schema",
+    "version": "3.25.2",
+    "license": "ISC",
+    "evidence": "package-lock.json",
+    "developmentOnly": true,
+    "optional": false
+  }
+]

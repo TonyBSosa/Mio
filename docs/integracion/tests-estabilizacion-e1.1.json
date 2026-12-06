@@ -1,0 +1,52 @@
+{
+  "measuredAt": "2026-12-02T21:06:33.376Z",
+  "baseCommit": "bf262dee7bf68fadb1398336a7609da18accab2c",
+  "mongo": "REAL_LOCAL_ONLY",
+  "externalProviders": "SIMULATED",
+  "groups": [
+    {
+      "name": "backend-unit",
+      "exitCode": 0,
+      "tests": 66,
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-transactions",
+      "exitCode": 0,
+      "tests": 48,
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-reservations-nested",
+      "tests": 113,
+      "passed": 113,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-credentials",
+      "exitCode": 0,
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "angular-tests",
+      "exitCode": 0,
+      "passed": 128
+    },
+    {
+      "name": "angular-build",
+      "exitCode": 0,
+      "cssBudgetWarnings": 8
+    }
+  ],
+  "result": "PASSED",
+  "scope": "Final E1.1 working tree, including Windows supervisor cleanup, on baseCommit; no production providers",
+  "backendRecords": 255
+}

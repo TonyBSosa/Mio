@@ -1,9 +1,9 @@
 const { randomUUID } = require('node:crypto');
 const datos = new WeakMap();
-const codigos = new Set(['EAUTH','ETLS','ESOCKET','ECONNECTION','ECONNREFUSED','ETIMEDOUT','EDELIVERYTIMEOUT','EDNS','ENOTFOUND','EAI_AGAIN','CERT_HAS_EXPIRED','DEPTH_ZERO_SELF_SIGNED_CERT','ERR_TLS_CERT_ALTNAME_INVALID','UNABLE_TO_VERIFY_LEAF_SIGNATURE','EENVELOPE','EMESSAGE']);
+const codigos = new Set(['ERATELIMIT','EPROVIDER','EAUTH','ETLS','ESOCKET','ECONNECTION','ECONNREFUSED','ETIMEDOUT','EDELIVERYTIMEOUT','EDNS','ENOTFOUND','EAI_AGAIN','CERT_HAS_EXPIRED','DEPTH_ZERO_SELF_SIGNED_CERT','ERR_TLS_CERT_ALTNAME_INVALID','UNABLE_TO_VERIFY_LEAF_SIGNATURE','EENVELOPE','EMESSAGE']);
 function clasificar(error) {
   const codigo = codigos.has(error?.code) ? error.code : 'NO_CLASIFICADO';
-  const categoria = codigo === 'EAUTH' ? 'autenticacion' : /TLS|CERT|SELF_SIGNED|VERIFY/.test(codigo) ? 'tls' : /TIMEOUT|TIMEDOUT/.test(codigo) ? 'timeout' : ['ESOCKET','ECONNECTION','ECONNREFUSED','EDNS','ENOTFOUND','EAI_AGAIN'].includes(codigo) ? 'conexion' : 'procesamiento';
+  const categoria = codigo === 'EAUTH' ? 'autenticacion' : codigo === 'ERATELIMIT' ? 'cuota' : codigo === 'EPROVIDER' ? 'proveedor' : /TLS|CERT|SELF_SIGNED|VERIFY/.test(codigo) ? 'tls' : /TIMEOUT|TIMEDOUT/.test(codigo) ? 'timeout' : ['ESOCKET','ECONNECTION','ECONNREFUSED','EDNS','ENOTFOUND','EAI_AGAIN'].includes(codigo) ? 'conexion' : 'procesamiento';
   return { categoria, codigo };
 }
 function marcar(error, etapa, categoria) {
@@ -19,4 +19,10 @@ function registrar(error, evento = 'recuperacion_trabajo_fallido') {
   // Nunca serializar el error original ni sus mensajes o campos arbitrarios.
   console.error(evento === 'verificacion_trabajo_fallido' ? evento : 'recuperacion_trabajo_fallido', JSON.stringify({ ...(datos.get(error) || { etapa: 'trabajo', ...clasificar(error) }), correlacion: randomUUID() }));
 }
-module.exports = { ejecutar, marcar, registrar };
+function resultadoAdministrativo(error) {
+  const info = datos.get(error) || clasificar(error);
+  // Timeout o fallo de conexión después de enviar puede significar aceptación.
+  const rechazado = ['EAUTH', 'ERATELIMIT'].includes(info.codigo) || info.categoria === 'configuracion';
+  return { estado: rechazado ? 'fallido' : 'desconocido', detalle: info.codigo || 'NO_CLASIFICADO' };
+}
+module.exports = { ejecutar, marcar, registrar, resultadoAdministrativo };

@@ -1,9 +1,23 @@
 <div class="pedidos-page">
   <mio-page-header
-    kicker="Operación de ventas"
+    kicker="Operación comercial"
     title="Pedidos y apartados"
-    subtitle="Registra apartados, cobra saldos y coordina entregas por artículo, bolsa de cliente o jornada."
+    subtitle="Centraliza reservas activas, cobros pendientes y entregas por artículo, comprador o jornada sin duplicar importes."
   >
+    @if (configuracionReserva; as cfg) {
+      <label class="plazo-inline-control" title="Plazo comercial para nuevos apartados de vitrina">
+        <span>Plazo vitrina:</span>
+        <select
+          aria-label="Plazo comercial para futuras reservas"
+          [value]="cfg.plazoReservaDias"
+          [disabled]="guardandoReservaAccion"
+          (change)="cambiarPlazoReservaVitrina($any($event.target).value)"
+        >
+          <option value="3">3 días</option>
+          <option value="7">7 días</option>
+        </select>
+      </label>
+    }
     <button
       type="button"
       class="btn-primary btn-small"
@@ -13,13 +27,6 @@
       + Nuevo pedido
     </button>
   </mio-page-header>
-
-  <details class="solicitudes-panel" (toggle)="solicitudesAbiertas = $any($event.target).open">
-    <summary>Solicitudes de apartado de compradores</summary>
-    @if (solicitudesAbiertas) {
-      <mio-solicitudes-apartado vista="vendedor" />
-    }
-  </details>
 
   @if (liveActivo) {
     <div class="live-context-bar" role="region" aria-label="Transmisión activa vinculada">
@@ -33,24 +40,62 @@
     </div>
   }
 
+  @if (liveFiltradoObjeto && liveFiltradoObjeto.estado !== 'activo') {
+    <div class="post-live-bar" role="region" aria-label="Cierre comercial post-LIVE">
+      <div class="post-live-bar__info">
+        <mio-status-badge tone="brand">Cierre post-LIVE</mio-status-badge>
+        <div>
+          <strong>{{ liveFiltradoObjeto.nombre }}</strong>
+          <span>
+            · {{ apartadosFiltrados.length }} {{ apartadosFiltrados.length === 1 ? 'apartado' : 'apartados' }}
+            · {{ pedidosFiltrados.length }} {{ pedidosFiltrados.length === 1 ? 'pedido' : 'pedidos' }}
+            · Total sin duplicar: <strong>L {{ formatearMonto(totalImporteFiltrado) }}</strong>
+          </span>
+        </div>
+      </div>
+      <div class="post-live-bar__actions">
+        <a class="btn-secondary btn-small" [routerLink]="['/lives']" [queryParams]="{ revisar: liveFiltradoObjeto._id }">
+          Revisar identidad / reclamos
+        </a>
+        <button type="button" class="btn-ghost btn-small" (click)="filtroLiveId = ''; filtrarPedidos(true)">
+          Ver toda la tienda
+        </button>
+      </div>
+    </div>
+  }
+
   @if (error && !(formularioExpandido || editando)) {
     <p class="mensaje error" role="alert">{{ error }}</p>
   }
 
-  <!-- KPI STRIP DE 4 COLUMNAS BALANCEADAS (SIN TARJETA HUÉRFANA EN 2DA FILA) -->
-  <div class="pedidos-kpi-strip" role="region" aria-label="Resumen operativo de pedidos">
+  <!-- KPI STRIP EJECUTIVO: RESERVAS + PEDIDOS + SALDOS POR COBRAR SIN DUPLICAR -->
+  <div class="pedidos-kpi-strip" role="region" aria-label="Resumen comercial de apartados y pedidos">
     <button
       type="button"
       class="seg-btn kpi-pill"
-      [class.kpi-pill--selected]="filtroOperativo === ''"
-      [attr.aria-pressed]="filtroOperativo === ''"
+      [class.kpi-pill--selected]="filtroOperativo === '' && !filtroEstadoComercial"
+      [attr.aria-pressed]="filtroOperativo === '' && !filtroEstadoComercial"
       (click)="seleccionarKpiOperativo('')"
     >
       <div class="kpi-pill__meta">
-        <span>Pedidos activos</span>
-        <small>En operación actual</small>
+        <span>En gestión activa</span>
+        <small>{{ totalPedidosActivos }} ped. · {{ apartadosActivosNoConvertidos.length }} apart.</small>
       </div>
-      <strong>{{ totalPedidosActivos }}</strong>
+      <strong>{{ totalOperacionActiva }}</strong>
+    </button>
+
+    <button
+      type="button"
+      class="seg-btn kpi-pill kpi-pill--brand"
+      [class.kpi-pill--selected]="filtroOperativo === 'apartados'"
+      [attr.aria-pressed]="filtroOperativo === 'apartados'"
+      (click)="seleccionarKpiOperativo('apartados')"
+    >
+      <div class="kpi-pill__meta">
+        <span>Apartados activos</span>
+        <small>L {{ formatearMonto(importeApartadosActivos) }} · {{ totalApartadosConfirmadosComprador }} conf.</small>
+      </div>
+      <strong>{{ apartadosActivosNoConvertidos.length }}</strong>
     </button>
 
     <button
@@ -61,8 +106,8 @@
       (click)="seleccionarKpiOperativo('por-cobrar')"
     >
       <div class="kpi-pill__meta">
-        <span>Por cobrar</span>
-        <small>Pago pendiente</small>
+        <span>Pendiente de cobro</span>
+        <small>L {{ formatearMonto(importePendienteCobroConsolidado) }} ({{ totalUnidadesPendientesCobro }} pzas.)</small>
       </div>
       <strong>{{ totalPendientesPago }}</strong>
     </button>
@@ -84,15 +129,15 @@
     <button
       type="button"
       class="seg-btn kpi-pill"
-      [class.kpi-pill--selected]="filtroOperativo === 'entregados'"
-      [attr.aria-pressed]="filtroOperativo === 'entregados'"
-      (click)="seleccionarKpiOperativo('entregados')"
+      [class.kpi-pill--selected]="filtroOperativo === 'entregados' || filtroOperativo === 'historial'"
+      [attr.aria-pressed]="filtroOperativo === 'entregados' || filtroOperativo === 'historial'"
+      (click)="seleccionarKpiOperativo('historial')"
     >
       <div class="kpi-pill__meta">
-        <span>Entregados</span>
-        <small>Historial cerrado</small>
+        <span>Historial cerrado</span>
+        <small>{{ totalEntregados }} entregados</small>
       </div>
-      <strong>{{ totalEntregados }}</strong>
+      <strong>{{ totalCerradosHistorial }}</strong>
     </button>
   </div>
 
@@ -312,8 +357,8 @@
   </mio-modal>
 
   <!-- SECCIÓN PRINCIPAL: BARRA DE FILTROS + SELECTOR DE VISTA + RESULTADOS -->
-  <section id="listado-pedidos" class="pedidos-list-section" aria-label="Listado y gestión de entregas">
-    <search class="orders-toolbar" aria-label="Filtrar y buscar pedidos">
+  <section id="listado-pedidos" class="pedidos-list-section" aria-label="Listado centralizado de reservas y pedidos">
+    <search class="orders-toolbar" aria-label="Filtrar y buscar reservas y pedidos">
       <div class="search-field">
         <svg class="search-field__icon" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />
@@ -323,8 +368,8 @@
           id="filtro-producto"
           type="search"
           class="search-field__input"
-          placeholder="Buscar producto, SKU, cliente o lugar..."
-          aria-label="Buscar por producto, SKU, cliente o lugar"
+          placeholder="Buscar producto, código, comprador o lugar…"
+          aria-label="Buscar por producto, código, comprador o lugar"
           [(ngModel)]="filtroProducto"
           name="filtroProducto"
           (input)="filtrarPedidos(true)"
@@ -343,6 +388,58 @@
 
       <div class="toolbar-selects">
         <select
+          id="filtro-estado-comercial"
+          class="toolbar-select"
+          aria-label="Filtrar por estado comercial"
+          [(ngModel)]="filtroEstadoComercial"
+          name="filtroEstadoComercial"
+          (change)="onCambioEstadoComercial()"
+        >
+          <option value="">Estado: Activos</option>
+          <option value="reservado">Reservado</option>
+          <option value="confirmado_comprador">Confirmado por comprador</option>
+          <option value="pendiente_pago">Pendiente de pago</option>
+          <option value="pagado">Pagado</option>
+          <option value="por_entregar">Por entregar</option>
+          <option value="entregado">Entregado</option>
+          <option value="cancelado">Cancelado</option>
+          <option value="vencido">Vencido</option>
+        </select>
+
+        <select
+          id="filtro-cliente"
+          class="toolbar-select"
+          aria-label="Filtrar por comprador"
+          [(ngModel)]="filtroClienteId"
+          name="filtroClienteId"
+          (change)="filtrarPedidos(true)"
+        >
+          <option value="">Todos los compradores</option>
+          @for (comp of opcionesCompradorFiltro; track comp.valor) {
+            <option [value]="comp.valor">{{ comp.etiqueta }}</option>
+          }
+        </select>
+
+        <select
+          id="filtro-live"
+          class="toolbar-select"
+          aria-label="Filtrar por origen"
+          [(ngModel)]="filtroLiveId"
+          name="filtroLiveId"
+          (change)="filtrarPedidos(true)"
+        >
+          <option value="">Todos los orígenes</option>
+          <option value="directa">Venta directa</option>
+          <option value="vitrina">Vitrina pública</option>
+          <option value="todos_live">Transmisiones LIVE (todas)</option>
+          @for (live of lives; track live._id) {
+            <option [value]="live._id">
+              LIVE: {{ live.nombre }} ({{ live.estado === 'activo' ? 'En vivo' : live.estado === 'finalizado' ? 'Finalizado' : live.estado }})
+            </option>
+          }
+        </select>
+
+        <select
           id="filtro-modalidad"
           class="toolbar-select"
           aria-label="Filtrar por modalidad de entrega"
@@ -357,60 +454,27 @@
           <option value="encomienda">Encomienda</option>
         </select>
 
-        <select
-          id="filtro-live"
-          class="toolbar-select"
-          aria-label="Filtrar por origen o Live"
-          [(ngModel)]="filtroLiveId"
-          name="filtroLiveId"
-          (change)="filtrarPedidos(true)"
-        >
-          <option value="">Todos los orígenes</option>
-          <option value="directa">Solo ventas directas</option>
-          @for (live of lives; track live._id) {
-            <option [value]="live._id">{{ live.nombre }}</option>
-          }
-        </select>
-
-        <select
-          id="filtro-cliente"
-          class="toolbar-select"
-          aria-label="Filtrar por cliente"
-          [(ngModel)]="filtroClienteId"
-          name="filtroClienteId"
-          (change)="filtrarPedidos(true)"
-        >
-          <option value="">Todos los clientes</option>
-          @for (cliente of clientes; track cliente._id) {
-            <option [value]="cliente._id">{{ cliente.nombre | titlecase }}</option>
-          }
-        </select>
-
         @if (tieneFiltrosActivos) {
           <button type="button" class="btn-ghost btn-small" (click)="limpiarFiltros()">
-            Limpiar
+            Limpiar filtros
           </button>
         }
       </div>
 
       <div class="toolbar-summary">
         <span class="orders-counter">
-          @if (tieneFiltrosActivos) {
-            {{ pedidosFiltrados.length }} de {{ pedidos.length }}
-          } @else {
-            {{ pedidosFiltrados.length }} {{ pedidosFiltrados.length === 1 ? 'artículo' : 'artículos' }}
-          }
+          {{ totalUnidadesFiltradas }} {{ totalUnidadesFiltradas === 1 ? 'pieza' : 'piezas' }}
         </span>
-        <span class="orders-amount-pill" title="Importe total de los artículos filtrados">
+        <span class="orders-amount-pill" title="Importe consolidado sin duplicar reservas convertidas en pedidos">
           Total: <strong>L {{ formatearMonto(totalImporteFiltrado) }}</strong>
         </span>
       </div>
     </search>
 
-    <!-- CONMUTADOR DE VISTA OPERATIVA: ARTÍCULOS | BOLSAS POR CLIENTE | JORNADAS -->
-    @if (pedidosFiltrados.length > 0) {
+    <!-- CONMUTADOR DE VISTA OPERATIVA: ARTÍCULOS Y APARTADOS | POR COMPRADOR | JORNADAS -->
+    @if (!cargando) {
       <div class="view-switcher-bar">
-        <div class="view-tablist" role="tablist" aria-label="Modo de visualización de pedidos y entregas">
+        <div class="view-tablist" role="tablist" aria-label="Modo de visualización comercial">
           <button
             type="button"
             role="tab"
@@ -421,7 +485,7 @@
             (click)="cambiarModoVista('articulos')"
             (keydown)="onVistaTabKeydown($event, 0)"
           >
-            Artículos <span class="view-tab__count">{{ pedidosFiltrados.length }}</span>
+            Artículos y apartados <span class="view-tab__count">{{ pedidosFiltrados.length + apartadosFiltrados.length }}</span>
           </button>
 
           <button
@@ -434,7 +498,7 @@
             (click)="cambiarModoVista('bolsas')"
             (keydown)="onVistaTabKeydown($event, 1)"
           >
-            Bolsas por cliente <span class="view-tab__count">{{ bolsasEntrega.length }}</span>
+            Por comprador <span class="view-tab__count">{{ bolsasComerciales.length }}</span>
           </button>
 
           <button
@@ -449,47 +513,94 @@
           >
             Jornadas y rutas <span class="view-tab__count">{{ jornadasEntrega.length }}</span>
           </button>
+<button type="button" role="tab" id="vista-tab-deseos" class="seg-btn view-tab" [attr.aria-selected]="modoVista==='deseos'" [attr.tabindex]="modoVista==='deseos'?0:-1" (click)="cambiarModoVista('deseos')" (keydown)="onVistaTabKeydown($event,3)">Listas de deseos</button>
         </div>
 
         <span class="view-switcher-hint">
-          @if (modoVista === 'bolsas') {
-            Paquetes consolidados por cliente
+          @if (modoVista === 'deseos') {
+            Interés de compradores, sin reservar inventario
+          } @else if (modoVista === 'bolsas') {
+            Reservas y pedidos agrupados por comprador
           } @else if (modoVista === 'jornadas') {
-            Salidas agrupadas por fecha y punto
+            Entregas agrupadas por fecha y punto
           } @else {
-            Detalle individual por artículo
+            Vista centralizada de reservas y pedidos
           }
         </span>
       </div>
     }
 
+    @if (modoVista === 'deseos') { <div role="tabpanel" aria-labelledby="vista-tab-deseos"><mio-deseos-vendedor /></div> }
     @if (cargando) {
-      <p class="estado-carga" role="status">Actualizando pedidos...</p>
+      <p class="estado-carga" role="status">Actualizando pedidos y apartados…</p>
     }
 
-    @if (!cargando && pedidos.length === 0) {
+    @if (modoVista !== 'deseos' && !cargando && pedidos.length === 0 && solicitudesNoConvertidas.length === 0) {
       <div class="empty-orders-box">
-        <h4>Aún no tienes pedidos registrados</h4>
-        <p>Registra tu primer pedido desde el botón superior o desde tu Cabina Live.</p>
+        <h4>Aún no tienes apartados ni pedidos registrados</h4>
+        <p>Las reservas capturadas en tus transmisiones LIVE o en la vitrina pública aparecerán aquí automáticamente.</p>
       </div>
     }
 
-    @if (!cargando && pedidos.length > 0 && pedidosFiltrados.length === 0) {
+    @if (modoVista !== 'deseos' && !cargando && (pedidos.length > 0 || solicitudesNoConvertidas.length > 0) && pedidosFiltrados.length === 0 && apartadosFiltrados.length === 0) {
       <div class="empty-orders-box">
-        <h4>No se encontraron pedidos con los filtros actuales</h4>
-        <p>Intenta limpiar la búsqueda o cambiar el criterio seleccionado.</p>
+        <h4>Sin registros con los filtros actuales</h4>
+        <p>Prueba cambiando el estado, origen o comprador seleccionado.</p>
         <button type="button" class="btn-secondary btn-small" (click)="limpiarFiltros()">
-          Mostrar pedidos activos
+          Mostrar operación activa
         </button>
       </div>
     }
 
-    @if (pedidosFiltrados.length > 0) {
+    @if (pedidosFiltrados.length > 0 || apartadosFiltrados.length > 0) {
       <!-- =================================================================
-           MODO 1: TABLA LIMPIA DE ARTÍCULOS (ESCRITORIO + TARJETAS MÓVIL)
+           MODO 1: ARTÍCULOS Y APARTADOS VISIBLES (SIN ACORDEÓN OCULTO)
            ================================================================= -->
       @if (modoVista === 'articulos') {
-        <div role="tabpanel" aria-labelledby="vista-tab-articulos">
+        <div role="tabpanel" aria-labelledby="vista-tab-articulos" class="unified-stream">
+          @for (grupo of gruposApartadosVisibles; track grupo.titulo) {
+            <section class="apartados-open-board" aria-label="Apartados y solicitudes sin convertir en pedido">
+              <div class="board-head">
+                <div class="board-head__title">
+                  <h3>
+                    @if (filtroEstadoComercial === 'cancelado' || filtroEstadoComercial === 'vencido' || filtroOperativo === 'historial') {
+                      Historial de apartados
+                    } @else {
+                      {{ grupo.titulo }}
+                    }
+                  </h3>
+                  <span class="board-count-pill">{{ grupo.solicitudes.length }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-ghost btn-small"
+                  [disabled]="guardandoReservaAccion"
+                  (click)="listarSolicitudesApartado(); listarPedidos()"
+                >
+                  Actualizar apartados
+                </button>
+              </div>
+
+              @if (hayApartadosDePrueba) {
+                <div class="apartados-prueba-banner" role="note">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7.5" />
+                    <path d="M10 9v4.2M10 6.5h.01" stroke-linecap="round" />
+                  </svg>
+                  <span>Entorno de prueba · Sin cobros reales</span>
+                </div>
+              }
+
+              <div class="apartados-cards-grid">
+                @for (s of grupo.solicitudes; track s._id) {
+                  <ng-container [ngTemplateOutlet]="detalleReserva" [ngTemplateOutletContext]="{ $implicit: s }" />
+                }
+              </div>
+            </section>
+          }
+
+          @if (filasArticulos.length > 0) {
+          <h3>Pedidos y reservas confirmadas</h3>
           <div
             class="table-wrapper desktop-table-view"
             tabindex="0"
@@ -499,7 +610,7 @@
             <table>
               <thead>
                 <tr>
-                  <th>Cliente y origen</th>
+                  <th>Comprador y origen</th>
                   <th>Producto</th>
                   <th class="col-qty">Cant.</th>
                   <th class="col-total">Total</th>
@@ -510,6 +621,23 @@
               </thead>
               <tbody>
                 @for (item of pedidosPaginados; track item._id) {
+                  @if (item.reserva; as r) {
+                    <tr class="order-row" data-reserva-confirmada>
+                      <td><div class="cell-primary">{{ obtenerNombreCompradorApartado(r) }}</div><div class="cell-sub">{{ obtenerOrigenApartado(r) }}</div>
+                        @if (telefonoEnlace(r.compradorTelefono); as enlace) { <a [href]="enlace">{{ r.compradorTelefono }}</a> }
+                      </td>
+                      <td><strong>{{ r.productoNombre }}</strong> <span class="chip-codigo">{{ r.productoCodigo }}</span>
+                        <div class="cell-sub">Vence: {{ r.venceEn | date:'dd/MM/yyyy, HH:mm' }} · {{ r.plazoReservaDias }} días</div>
+                      </td>
+                      <td class="col-qty">1</td><td class="col-total">L {{ formatearMonto(importeSolicitud(r)) }}</td>
+                      <td><span class="pay-state pay-state--pending">{{ r.estado === 'comprobante_en_revision' ? 'Comprobante en revisión' : r.estado === 'comprobante_rechazado' ? 'Comprobante por corregir' : 'Pendiente de pago' }}</span></td>
+                      <td><span>Pendiente de entrega</span><div class="cell-sub">Sin programar</div></td>
+                      <td><button type="button" class="btn-secondary btn-small" (click)="abrirGestionReserva(r)">{{ detallesApartadosAbiertosIds[r._id] ? 'Cerrar' : r.estado === 'comprobante_en_revision' ? 'Revisar comprobante' : 'Gestionar reserva' }}</button></td>
+                    </tr>
+                    @if (detallesApartadosAbiertosIds[r._id]) {
+                      <tr><td colspan="7"><ng-container [ngTemplateOutlet]="detalleReserva" [ngTemplateOutletContext]="{ $implicit: r }" /></td></tr>
+                    }
+                  } @else {
                   <tr
                     class="order-row"
                     [class.order-row--done]="item.estadoPago === 'pagado' && item.estadoEntrega === 'entregado'"
@@ -521,8 +649,14 @@
                         [attr.title]="esClienteSinRegistro(item.clienteId) ? 'ID original: ' + obtenerId(item.clienteId) : null"
                       >
                         {{ obtenerNombreCliente(item.clienteId) | titlecase }}
+                        @if (telefonoEnlace(telefonoPedido(item)); as enlace) { <a [href]="enlace">{{ telefonoPedido(item) }}</a> }
                       </div>
-                      <div class="cell-sub">{{ obtenerNombreLive(item.liveId) }}</div>
+                      <div class="cell-sub">
+                        {{ obtenerOrigenPedido(item) }}
+                        @if (item.reservaSolicitudId) {
+                          <span class="converted-tag" title="Reserva convertida en pedido único; importe contabilizado una sola vez">· Reserva convertida</span>
+                        }
+                      </div>
                     </td>
 
                     <td>
@@ -798,6 +932,7 @@
                       }
                     </td>
                   </tr>
+                  }
                 }
               </tbody>
             </table>
@@ -806,6 +941,17 @@
           <!-- TARJETAS MÓVILES DE ARTÍCULOS (< 768px) -->
           <div class="mobile-cards-view" role="region" aria-label="Tarjetas de pedidos en móvil">
             @for (item of pedidosPaginados; track item._id) {
+              @if (item.reserva; as r) {
+                <article class="op-card" data-reserva-confirmada>
+                  <strong>{{ r.productoNombre }}</strong><p>{{ obtenerNombreCompradorApartado(r) }} · {{ obtenerOrigenApartado(r) }}</p>
+                  @if (telefonoEnlace(r.compradorTelefono); as enlace) { <a [href]="enlace">{{ r.compradorTelefono }}</a> }
+                  <p>L {{ formatearMonto(importeSolicitud(r)) }} · 1 pieza</p>
+                  <p>{{ r.estado === 'comprobante_en_revision' ? 'Comprobante en revisión' : r.estado === 'comprobante_rechazado' ? 'Comprobante por corregir' : 'Pendiente de pago' }} · Pendiente de entrega</p>
+                  <p>Vence: {{ r.venceEn | date:'dd/MM/yyyy, HH:mm' }} · {{ r.plazoReservaDias }} días</p>
+                  <button type="button" class="btn-secondary" (click)="abrirGestionReserva(r)">{{ detallesApartadosAbiertosIds[r._id] ? 'Cerrar' : r.estado === 'comprobante_en_revision' ? 'Revisar comprobante' : 'Gestionar reserva' }}</button>
+                  @if (detallesApartadosAbiertosIds[r._id]) { <ng-container [ngTemplateOutlet]="detalleReserva" [ngTemplateOutletContext]="{ $implicit: r }" /> }
+                </article>
+              } @else {
               <article
                 class="op-card"
                 [class.op-card--pending]="item.estadoPago === 'pendiente' || item.estadoEntrega === 'pendiente'"
@@ -813,6 +959,7 @@
                 <div class="op-card__head">
                   <div>
                     <h4 class="op-card__title">{{ obtenerNombreCliente(item.clienteId) | titlecase }}</h4>
+                    @if (telefonoEnlace(telefonoPedido(item)); as enlace) { <a [href]="enlace">{{ telefonoPedido(item) }}</a> }
                     <p class="op-card__sub">{{ obtenerNombreLive(item.liveId) }}</p>
                   </div>
                   <span class="op-card__amount">L {{ formatearMonto(calcularTotal(item)) }}</span>
@@ -978,42 +1125,53 @@
                   }
                 </div>
               </article>
+              }
             }
           </div>
 
           <mio-pagination
-            [totalItems]="pedidosFiltrados.length"
+            [totalItems]="filasArticulos.length"
             [page]="paginaActual"
             [pageSize]="elementosPorPagina"
             itemLabel="artículos"
             (pageChange)="paginaActual = $event"
             (pageSizeChange)="elementosPorPagina = $event; paginaActual = 1"
           />
+          }
         </div>
       }
 
       <!-- =================================================================
-           MODO 2: VISTA AGRUPADA POR BOLSAS DE CLIENTE
+           MODO 2: VISTA AGRUPADA POR COMPRADOR (PEDIDOS + APARTADOS)
            ================================================================= -->
       @if (modoVista === 'bolsas') {
         <div class="bags-grid" role="tabpanel" aria-labelledby="vista-tab-bolsas">
-          @for (bolsa of bolsasEntrega; track bolsa.clave) {
+          @for (bolsa of bolsasComerciales; track bolsa.clave) {
             <article class="bag-card">
               <header class="bag-card__header">
                 <div class="bag-card__identity">
                   <span class="bag-avatar" aria-hidden="true">{{ bolsa.iniciales }}</span>
                   <div class="bag-card__client">
                     <div class="bag-card__name-row">
-                      <h3>{{ bolsa.clienteNombre | titlecase }}</h3>
-                      <span class="bag-count-chip">
-                        {{ bolsa.pedidos.length }} {{ bolsa.pedidos.length === 1 ? 'artículo' : 'artículos' }}
-                      </span>
+                      <h3>{{ bolsa.clienteNombre }}</h3>
+                      @if (bolsa.pedidos.length > 0) {
+                        <span class="bag-count-chip">
+                          {{ bolsa.pedidos.length }} {{ bolsa.pedidos.length === 1 ? 'pedido' : 'pedidos' }}
+                        </span>
+                      }
+                      @if (bolsa.apartados?.length) {
+                        <span class="bag-count-chip bag-count-chip--brand">
+                          {{ bolsa.apartados!.length }} {{ bolsa.apartados!.length === 1 ? 'apartado' : 'apartados' }}
+                        </span>
+                      }
                     </div>
                     <div class="bag-card__sub">
                       @if (bolsa.telefono) {
                         <span>{{ bolsa.telefono }}</span>
-                      } @else {
+                      } @else if (bolsa.pedidos.length > 0) {
                         <span>Sin teléfono registrado</span>
+                      } @else {
+                        <span>Reserva sin pedido generado aún</span>
                       }
                       @if (bolsa.todosAvisados) {
                         <span class="delivery-notified-tag">· ✓ Cliente avisado</span>
@@ -1023,10 +1181,10 @@
                 </div>
 
                 <div class="bag-card__totals">
-                  <strong class="bag-card__amount">L {{ formatearMonto(bolsa.totalImporte) }}</strong>
-                  @if (bolsa.montoPendientePago > 0) {
+                  <strong class="bag-card__amount">L {{ formatearMonto(bolsa.totalConsolidado ?? bolsa.totalImporte) }}</strong>
+                  @if ((bolsa.montoPorCobrarConsolidado ?? bolsa.montoPendientePago) > 0) {
                     <mio-status-badge tone="warning">
-                      Por cobrar: L {{ formatearMonto(bolsa.montoPendientePago) }}
+                      Por cobrar: L {{ formatearMonto(bolsa.montoPorCobrarConsolidado ?? bolsa.montoPendientePago) }}
                     </mio-status-badge>
                   } @else {
                     <mio-status-badge tone="success">Pagado</mio-status-badge>
@@ -1034,25 +1192,27 @@
                 </div>
               </header>
 
-              <!-- FRANJA CLICABLE DE ENTREGA DE LA BOLSA -->
-              <button
-                type="button"
-                class="seg-btn bag-card__delivery-bar"
-                (click)="abrirProgramarBolsa(bolsa)"
-                [disabled]="cargando"
-                title="Configurar o editar entrega de esta bolsa"
-              >
-                <span class="bag-card__delivery-info">
-                  <strong class="bag-card__mode">{{ bolsa.resumenModalidad }}</strong>
-                  @if (bolsa.resumenDetalle && bolsa.pedidos[0]?.planEntrega?.tipo !== 'local') {
-                    <span class="bag-card__place">· {{ bolsa.resumenDetalle }}</span>
-                  }
-                </span>
-                <span class="bag-card__edit-hint">Configurar ›</span>
-              </button>
+              @if (bolsa.pedidos.length > 0) {
+                <!-- FRANJA CLICABLE DE ENTREGA DE LA BOLSA -->
+                <button
+                  type="button"
+                  class="seg-btn bag-card__delivery-bar"
+                  (click)="abrirProgramarBolsa(bolsa)"
+                  [disabled]="cargando"
+                  title="Configurar o editar entrega de esta bolsa"
+                >
+                  <span class="bag-card__delivery-info">
+                    <strong class="bag-card__mode">{{ bolsa.resumenModalidad }}</strong>
+                    @if (bolsa.resumenDetalle && bolsa.pedidos[0]?.planEntrega?.tipo !== 'local') {
+                      <span class="bag-card__place">· {{ bolsa.resumenDetalle }}</span>
+                    }
+                  </span>
+                  <span class="bag-card__edit-hint">Configurar ›</span>
+                </button>
+              }
 
-              <!-- LISTA COMPACTA DE ARTÍCULOS DENTRO DE LA BOLSA -->
-              <ul class="bag-items-list" aria-label="Artículos en esta bolsa">
+              <!-- LISTA COMPACTA DE ARTÍCULOS Y APARTADOS DENTRO DEL COMPRADOR -->
+              <ul class="bag-items-list" aria-label="Artículos y apartados de este comprador">
                 @for (art of bolsa.pedidos; track art._id) {
                   <li class="bag-item-row">
                     <div class="bag-item-row__main">
@@ -1060,12 +1220,12 @@
                       @if (art.cantidad > 1) {
                         <span class="bag-item-row__qty">×{{ art.cantidad }}</span>
                       }
-                      <span class="bag-item-row__origin">· {{ obtenerNombreLive(art.liveId) }}</span>
+                      <span class="bag-item-row__origin">· {{ obtenerOrigenPedido(art) }}</span>
                     </div>
                     <div class="bag-item-row__end">
                       <span class="bag-item-row__price">L {{ formatearMonto(calcularTotal(art)) }}</span>
                       @if (art.reservaSolicitudId) {
-                        <span class="bag-item-dot bag-item-dot--paid" title="Pago respaldado por comprobante">
+                        <span class="bag-item-dot bag-item-dot--paid" title="Reserva convertida y pagada">
                           Pagado
                         </span>
                       } @else {
@@ -1083,6 +1243,24 @@
                           </span>
                         </button>
                       }
+                    </div>
+                  </li>
+                }
+
+                @for (apt of bolsa.apartados || []; track apt._id) {
+                  <li class="bag-item-row bag-item-row--apartado">
+                    <div class="bag-item-row__main">
+                      <strong>{{ apt.productoNombre }}</strong>
+                      @if (apt.productoCodigo) {
+                        <span class="chip-codigo">{{ apt.productoCodigo }}</span>
+                      }
+                      <span class="bag-item-row__origin">· {{ obtenerOrigenApartado(apt) }}</span>
+                    </div>
+                    <div class="bag-item-row__end">
+                      <span class="bag-item-row__price">L {{ formatearMonto(importeSolicitud(apt)) }}</span>
+                      <mio-status-badge [tone]="tonoEstadoApartado(apt)">
+                        {{ etiquetaEstadoApartado(apt) }}
+                      </mio-status-badge>
                     </div>
                   </li>
                 }
@@ -1111,52 +1289,63 @@
                       Maps ↗
                     </a>
                   }
+                  @if (bolsa.apartados?.length) {
+                    <button
+                      type="button"
+                      class="btn-ghost btn-small btn-quick"
+                      (click)="cambiarModoVista('articulos')"
+                    >
+                      Gestionar apartados
+                    </button>
+                  }
                 </div>
 
-                <div class="bag-card__actions-end">
-                  <div class="row-pill-group">
-                    @if (bolsa.montoPendientePago > 0) {
-                      <button
-                        type="button"
-                        class="seg-btn row-pill-btn row-pill-btn--pay"
-                        (click)="cobrarBolsaCompleta(bolsa)"
-                        [disabled]="cargando"
-                      >
-                        Cobrar L {{ formatearMonto(bolsa.montoPendientePago) }}
-                      </button>
-                    } @else if (puedeRevertirPagoBolsa(bolsa)) {
-                      <button
-                        type="button"
-                        class="seg-btn row-pill-btn row-pill-btn--plan"
-                        (click)="revertirCobroBolsa(bolsa)"
-                        [disabled]="cargando"
-                        title="Revertir el cobro de esta bolsa a pendiente"
-                      >
-                        ↺ Revertir cobro
-                      </button>
-                    }
+                @if (bolsa.pedidos.length > 0) {
+                  <div class="bag-card__actions-end">
+                    <div class="row-pill-group">
+                      @if (bolsa.montoPendientePago > 0) {
+                        <button
+                          type="button"
+                          class="seg-btn row-pill-btn row-pill-btn--pay"
+                          (click)="cobrarBolsaCompleta(bolsa)"
+                          [disabled]="cargando"
+                        >
+                          Cobrar L {{ formatearMonto(bolsa.montoPendientePago) }}
+                        </button>
+                      } @else if (puedeRevertirPagoBolsa(bolsa)) {
+                        <button
+                          type="button"
+                          class="seg-btn row-pill-btn row-pill-btn--plan"
+                          (click)="revertirCobroBolsa(bolsa)"
+                          [disabled]="cargando"
+                          title="Revertir el cobro de esta bolsa a pendiente"
+                        >
+                          ↺ Revertir cobro
+                        </button>
+                      }
 
-                    @if (bolsa.listosParaConfirmar.length > 0) {
-                      <button
-                        type="button"
-                        class="seg-btn row-pill-btn row-pill-btn--ready"
-                        (click)="abrirConfirmarBolsa(bolsa)"
-                        [disabled]="cargando"
-                      >
-                        {{ bolsa.listosParaConfirmar.length > 1 ? 'Entregar (' + bolsa.listosParaConfirmar.length + ')' : 'Entregar' }}
-                      </button>
-                    } @else if (bolsa.pendientesEntrega.length > 0) {
-                      <button
-                        type="button"
-                        class="seg-btn row-pill-btn row-pill-btn--plan"
-                        (click)="abrirProgramarBolsa(bolsa)"
-                        [disabled]="cargando"
-                      >
-                        Programar
-                      </button>
-                    }
+                      @if (bolsa.listosParaConfirmar.length > 0) {
+                        <button
+                          type="button"
+                          class="seg-btn row-pill-btn row-pill-btn--ready"
+                          (click)="abrirConfirmarBolsa(bolsa)"
+                          [disabled]="cargando"
+                        >
+                          {{ bolsa.listosParaConfirmar.length > 1 ? 'Entregar (' + bolsa.listosParaConfirmar.length + ')' : 'Entregar' }}
+                        </button>
+                      } @else if (bolsa.pendientesEntrega.length > 0) {
+                        <button
+                          type="button"
+                          class="seg-btn row-pill-btn row-pill-btn--plan"
+                          (click)="abrirProgramarBolsa(bolsa)"
+                          [disabled]="cargando"
+                        >
+                          Programar
+                        </button>
+                      }
+                    </div>
                   </div>
-                </div>
+                }
               </footer>
             </article>
           }
@@ -1331,3 +1520,246 @@
   (seleccionarTodosCliente)="seleccionarTodosMismoCliente()"
   (guardarTelefonoCliente)="guardarTelefonoRapidoCliente($event)"
 />
+
+<ng-template #detalleReserva let-s>
+                  <article
+                    class="apartado-item-card"
+                    [class.apartado-item-card--closed]="s.estado === 'cancelada' || s.estado === 'expirada' || s.estado === 'rechazada'"
+                  >
+                    <div class="apartado-item-card__head">
+                      <div class="apartado-item-card__meta">
+                        <strong class="apartado-item-card__title">{{ s.productoNombre }}</strong>
+                        <span class="apartado-item-card__sub">
+                          {{ obtenerNombreCompradorApartado(s) }} · 1 pieza
+                          @if (telefonoEnlace(s.compradorTelefono); as enlace) { <a [href]="enlace">{{ s.compradorTelefono }}</a> }
+                        </span>
+                      </div>
+                      <strong class="apartado-item-card__price">L {{ formatearMonto(importeSolicitud(s)) }}</strong>
+                    </div>
+
+                    <div class="apartado-item-card__badges">
+                      @if (s.estado === 'confirmada' || s.estado === 'comprobante_en_revision' || s.estado === 'comprobante_rechazado') {
+                        <mio-status-badge tone="warning">
+                          {{ s.estado === 'comprobante_en_revision' ? 'Comprobante en revisión' : s.estado === 'comprobante_rechazado' ? 'Comprobante por corregir' : s.compradorConfirmadoEn ? 'Pendiente de pago' : 'Reserva confirmada' }}
+                        </mio-status-badge>
+                      } @else {
+                        <mio-status-badge [tone]="tonoEstadoApartado(s)">
+                          {{ etiquetaEstadoApartado(s) }}
+                        </mio-status-badge>
+                      }
+                    </div>
+
+                    @if (s.estado !== 'pendiente' && !['cancelada', 'rechazada', 'expirada'].includes(s.estado)) {
+                      <p>Reserva de vitrina. El pedido se genera al aprobar el comprobante o registrar el cobro tradicional.</p>
+                    }
+                    <ul class="apartado-item-card__checks">
+                      @if (s.compradorConfirmadoEn && s.estado === 'confirmada') {
+                        <li>
+                          <svg class="chk-icon chk-icon--ok" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.7-9.3a1 1 0 0 0-1.4-1.4L9 10.58 7.7 9.3a1 1 0 0 0-1.4 1.4l2 2a1 1 0 0 0 1.4 0l4-4Z" clip-rule="evenodd" />
+                          </svg>
+                          <span>Comprador confirmó</span>
+                        </li>
+                      } @else if (s.estado === 'confirmada') {
+                        <li>
+                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <circle cx="10" cy="10" r="7.5" />
+                            <path d="M10 6.5v3.8l2.5 1.5" stroke-linecap="round" />
+                          </svg>
+                          <span>En espera del comprobante de pago</span>
+                        </li>
+                      }
+
+                      @if (s.venceEn && s.estado === 'confirmada') {
+                        <li>
+                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
+                          </svg>
+                          <span>Vence el {{ s.venceEn | date:'dd/MM/yyyy, HH:mm' }}@if (s.plazoReservaDias) { · Plazo: {{ s.plazoReservaDias }} días desde la confirmación de la tienda }</span>
+                        </li>
+                      } @else if (s.expiradoEn && s.estado === 'expirada') {
+                        <li>
+                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
+                          </svg>
+                          <span>Venció el {{ s.expiradoEn | date:"d MMM 'a las' HH:mm" }}</span>
+                        </li>
+                      } @else if (s.canceladoEn && s.estado === 'cancelada') {
+                        <li>
+                          <svg class="chk-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                            <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+                            <path d="M3 8.5h14M7 2.8v2.6M13 2.8v2.6" stroke-linecap="round" />
+                          </svg>
+                          <span>Cancelado el {{ s.canceladoEn | date:"d MMM 'a las' HH:mm" }}</span>
+                        </li>
+                      }
+                    </ul>
+
+                    <button
+                      type="button"
+                      class="seg-btn apartado-details-link"
+                      [attr.aria-expanded]="!!detallesApartadosAbiertosIds[s._id]"
+                      (click)="alternarDetallesApartado(s._id)"
+                    >
+                      {{ detallesApartadosAbiertosIds[s._id] ? 'Ocultar detalles' : 'Ver detalles' }}
+                    </button>
+
+                    @if (detallesApartadosAbiertosIds[s._id]) {
+                      <div class="apartado-details-box">
+                        @if (s.productoCodigo) {
+                          <span>Código: <span class="chip-codigo">{{ s.productoCodigo }}</span></span>
+                        }
+                        <span>Origen: <strong>{{ obtenerOrigenApartado(s) }}</strong></span>
+                        <span>Creado: {{ s.createdAt | date:'dd/MM/yyyy, HH:mm' }}</span>
+                        @if (s.reclamableHasta && s.estado === 'confirmada') {
+                          <span>Recuperación OAuth: {{ s.reclamableHasta | date:'dd/MM/yyyy, HH:mm' }}</span>
+                        }
+                      </div>
+                    }
+
+                    @if (s.estado === 'expirada' && s.inventarioLiberado === false) {
+                      <p class="cell-alert" role="status">
+                        Inventario pendiente de revisión: la pieza no se liberó automáticamente.
+                      </p>
+                    }
+
+                    @if (!['pendiente', 'rechazada', 'cancelada', 'expirada'].includes(s.estado)) {
+                      <div class="apartado-item-card__actions">
+                        @if (decisionApartado?.id === s._id) {
+                          <div class="confirm-inline confirm-inline--full">
+                            @if (decisionApartado?.accion === 'cobro_tradicional') {
+                              <label class="trad-check-inline">
+                                <input type="checkbox" [(ngModel)]="pagoTradicionalConfirmado[s._id]" />
+                                <span>Confirmo haber recibido el pago fuera de MIO (creará pedido único)</span>
+                              </label>
+                              <button
+                                type="button"
+                                class="btn-primary btn-quick"
+                                [disabled]="guardandoReservaAccion || !pagoTradicionalConfirmado[s._id]"
+                                (click)="ejecutarAccionApartado(s)"
+                              >
+                                {{ guardandoReservaAccion ? 'Registrando…' : 'Confirmar cobro' }}
+                              </button>
+                            } @else {
+                              <span>¿Cancelar esta reserva y liberar la pieza en catálogo?</span>
+                              <button
+                                type="button"
+                                class="danger btn-quick"
+                                [disabled]="guardandoReservaAccion"
+                                (click)="ejecutarAccionApartado(s)"
+                              >
+                                {{ guardandoReservaAccion ? 'Cancelando…' : 'Sí, cancelar' }}
+                              </button>
+                            }
+                            <button type="button" class="btn-secondary btn-quick" (click)="cancelarAccionApartado()">
+                              Volver
+                            </button>
+                          </div>
+                        } @else {
+                          <div class="apartado-actions-row">
+                            <div class="apartado-actions-main">
+                              @if (s.liveId && s.estado === 'confirmada') {
+                                <button
+                                  type="button"
+                                  class="btn-primary btn-compact"
+                                  [disabled]="guardandoReservaAccion"
+                                  (click)="prepararAccionApartado(s._id, 'cobro_tradicional')"
+                                >
+                                  Registrar cobro externo
+                                </button>
+                              }
+                              <button
+                                type="button"
+                                class="btn-secondary btn-compact"
+                                (click)="alternarComprobantesReserva(s._id)"
+                                [attr.aria-expanded]="!!comprobantesAbiertosIds[s._id]"
+                              >
+                                {{ comprobantesAbiertosIds[s._id] ? 'Ocultar comprobantes' : 'Comprobantes' }}
+                              </button>
+                            </div>
+                            @if (s.liveId && s.estado === 'confirmada') {
+                              <button
+                                type="button"
+                                class="seg-btn btn-more-icon"
+                                [attr.popovertarget]="'apt-menu-' + s._id"
+                                aria-label="Más opciones del apartado"
+                              >
+                                ⋯
+                              </button>
+                              <div [id]="'apt-menu-' + s._id" popover class="action-popover">
+                                <button
+                                  type="button"
+                                  class="seg-btn action-popover__item action-popover__item--danger"
+                                  [disabled]="guardandoReservaAccion"
+                                  (click)="prepararAccionApartado(s._id, 'cancelar_tradicional')"
+                                >
+                                  Cancelar apartado
+                                </button>
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+
+                      @if (comprobantesAbiertosIds[s._id]) {
+                        <div class="apartado-comprobantes-box">
+                          <mio-comprobantes-reserva
+                            [reservaId]="s._id"
+                            vista="vendedor"
+                            (actualizado)="onComprobanteActualizado()"
+                          />
+                        </div>
+                      }
+                    }
+
+                    @if (s.estado === 'pendiente') {
+                      <div class="apartado-item-card__actions">
+                        @if (decisionApartado?.id === s._id) {
+                          <div class="confirm-inline confirm-inline--full">
+                            <span>
+                              {{
+                                decisionApartado?.accion === 'rechazar'
+                                  ? '¿Rechazar esta solicitud de apartado?'
+                                  : '¿Confirmar apartado y bloquear pieza hasta su vencimiento?'
+                              }}
+                            </span>
+                            <button
+                              type="button"
+                              class="btn-primary btn-quick"
+                              [disabled]="guardandoReservaAccion"
+                              (click)="ejecutarAccionApartado(s)"
+                            >
+                              Sí, continuar
+                            </button>
+                            <button type="button" class="btn-secondary btn-quick" (click)="cancelarAccionApartado()">
+                              Volver
+                            </button>
+                          </div>
+                        } @else {
+                          <div class="apartado-actions-row">
+                            <div class="apartado-actions-main">
+                              <button
+                                type="button"
+                                class="btn-primary btn-compact"
+                                [disabled]="guardandoReservaAccion || !configuracionReserva?.confirmacionPruebaHabilitada"
+                                (click)="prepararAccionApartado(s._id, 'confirmar')"
+                              >
+                                Confirmar reserva
+                              </button>
+                              <button
+                                type="button"
+                                class="btn-danger-ghost btn-compact"
+                                [disabled]="guardandoReservaAccion"
+                                (click)="prepararAccionApartado(s._id, 'rechazar')"
+                              >
+                                Rechazar
+                              </button>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </article>
+</ng-template>

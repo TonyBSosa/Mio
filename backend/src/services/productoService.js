@@ -1,9 +1,15 @@
 const mongoose = require("mongoose");
-const { randomBytes } = require("node:crypto");
+const { randomBytes, createHash } = require("node:crypto");
 
 const productoRepository = require("../repositories/productoRepository");
 
 const ESTADOS_PRODUCTO = ["activo", "inactivo", "apartado"];
+const validarCamposInventario = datos => {
+  if (['stock', 'cantidad', 'existencias', 'cantidadDisponible', 'cantidadReservada', 'unidadesVendidas',
+    'reservaSolicitudId', 'asignacionPedidoId'].some(campo => datos?.[campo] !== undefined)) {
+    throw crearError(400, 'Las asignaciones y cantidades de inventario no se editan desde productos');
+  }
+};
 
 const crearError = (status, mensaje) => {
   const error = new Error(mensaje);
@@ -58,7 +64,8 @@ const validarEstadoProducto = (estado) => {
   }
 };
 
-const crearProducto = async (data, vendedorId) => {
+const crearProducto = async (data, vendedorId, operacion) => {
+  validarCamposInventario(data);
   const { nombre, descripcion, categoria, foto, precio, estado } = data;
   const nombreLimpio = typeof nombre === "string" ? nombre.trim() : "";
 
@@ -74,8 +81,22 @@ const crearProducto = async (data, vendedorId) => {
     validarEstadoProducto(estado);
   }
 
-  const codigo = normalizarCodigo(data.codigo) || `P-${randomBytes(6).toString("hex").toUpperCase()}`;
-  return guardarConCodigo(() => productoRepository.crearProducto({
+  if (operacion !== undefined && !/^[a-f0-9-]{36}$/i.test(operacion)) throw crearError(400, 'Clave de registro invalida');
+  const codigoSolicitado = normalizarCodigo(data.codigo);
+  const registroHuella = createHash('sha256').update(JSON.stringify({ codigo: codigoSolicitado || '', nombre: nombreLimpio,
+    descripcion: descripcion || '', categoria: categoria || '', foto: foto || '', precio: Number(precio), estado: estado || 'activo' })).digest('hex');
+  const recuperar = async () => {
+    const existente = await productoRepository.buscarRegistro(vendedorId, operacion);
+    if (existente && existente.registroHuella !== registroHuella) throw crearError(409, 'El registro anterior tiene otros datos; abre un nuevo articulo');
+    return existente;
+  };
+  if (operacion) {
+    const existente = await recuperar();
+    if (existente) return existente;
+  }
+  const codigo = codigoSolicitado || `P-${randomBytes(6).toString("hex").toUpperCase()}`;
+  return guardarConCodigo(async () => {
+    try { return await productoRepository.crearProducto({
     vendedorId,
     codigo,
     nombre: nombreLimpio,
@@ -83,12 +104,52 @@ const crearProducto = async (data, vendedorId) => {
     categoria,
     foto,
     precio,
-    estado
-  }));
+    estado,
+    ...(operacion ? { registroOperacion: operacion, registroHuella } : {}),
+    }); } catch (error) {
+      if (operacion && error.code === 11000) {
+        const existente = await recuperar();
+        if (existente) return existente;
+      }
+      throw error;
+    }
+  });
 };
 
 const listarProductos = (vendedorId) => {
   return productoRepository.listarPorVendedor(vendedorId);
+};
+
+const normalizarBusqueda = texto => texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const patronBusqueda = texto => {
+  const grupos = { a: '[aáàâäãå]', e: '[eéèêë]', i: '[iíìîï]', o: '[oóòôöõ]', u: '[uúùûü]', n: '[nñ]', c: '[cç]' };
+  return Array.from(normalizarBusqueda(texto))
+    .map(letra => (grupos[letra] || letra.replace(/[\^$.*+?()[\]{}|\\]/g, '\\$&')) + '[\u0300-\u036f]*').join('');
+};
+const buscarDisponibles = async (vendedorId, query = {}) => {
+  if ((query.q !== undefined && typeof query.q !== 'string') ||
+      (query.categoria !== undefined && typeof query.categoria !== 'string')) throw crearError(400, 'Busqueda invalida');
+  const texto = (query.q || '').trim();
+  const categoria = (query.categoria || '').trim();
+  const pagina = query.pagina === undefined ? 1 : Number(query.pagina);
+  if (texto.length > 100 || categoria.length > 1000 || !Number.isSafeInteger(pagina) || pagina < 1 || pagina > 100000) {
+    throw crearError(400, 'Busqueda o pagina invalida');
+  }
+  const patron = patronBusqueda(texto);
+  const filas = await productoRepository.buscarDisponibles(vendedorId, {
+    patron, exacto: texto ? '^' + patron + '$' : '(?!)', pagina,
+    categoriaPatron: categoria ? '^\\s*' + patronBusqueda(categoria) + '\\s*$' : undefined,
+  });
+  return { articulos: filas.slice(0, 5), hayMas: filas.length > 5, pagina };
+};
+const listarCategoriasDisponibles = async vendedorId => {
+  const filas = await productoRepository.listarCategoriasDisponibles(vendedorId);
+  const categorias = new Map();
+  for (const fila of filas) {
+    const categoria = fila.categoria?.trim();
+    if (categoria) categorias.set(normalizarBusqueda(categoria), categoria);
+  }
+  return { categorias: [...categorias.values()].sort((a, b) => a.localeCompare(b, 'es')) };
 };
 
 const obtenerProductoPorId = async (id, vendedorId) => {
@@ -104,6 +165,7 @@ const obtenerProductoPorId = async (id, vendedorId) => {
 };
 
 const actualizarProducto = async (id, data, vendedorId) => {
+  validarCamposInventario(data);
   validarIdProducto(id);
 
   const { nombre, descripcion, categoria, foto, precio, estado } = data;
@@ -195,6 +257,8 @@ const eliminarProducto = async (id, vendedorId) => {
 };
 
 module.exports = {
+  listarCategoriasDisponibles,
+  buscarDisponibles,
   crearProducto,
   listarProductos,
   obtenerProductoPorId,

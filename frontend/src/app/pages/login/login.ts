@@ -1,3 +1,4 @@
+import { TikTokLogin } from '../../shared/tiktok-login/tiktok-login';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -6,11 +7,12 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterModule],
+  imports: [FormsModule, RouterModule, TikTokLogin],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
 export class Login implements OnInit {
+  get volverTikTok() { return this.route.snapshot.queryParamMap.get('volver') || ''; }
   email = '';
   password = '';
   mensaje = '';
@@ -85,8 +87,9 @@ export class Login implements OnInit {
 
   private continuar() {
     const volver = this.route.snapshot.queryParamMap.get('volver') || '';
-    // Solo una ruta interna de catálogo y producto; nunca redirecciones externas.
-    if (this.authService.getRol() === 'cliente' && /^\/catalogo\/[a-f\d]{24}\?producto=[a-f\d]{24}$/i.test(volver)) {
+    // Dos destinos internos acotados: producto o compras. Sin redirects externos
+    // ni parámetros arbitrarios que puedan alterar el contexto comercial.
+    if (this.authService.getRol() === 'cliente' && /^\/catalogo\/[a-f\d]{24}\?(?:producto=[a-f\d]{24}|compras=1)$/i.test(volver)) {
       this.router.navigateByUrl(volver);
     } else {
       this.authService.redirigirPorRol();

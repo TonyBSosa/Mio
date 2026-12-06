@@ -31,6 +31,7 @@
   }
 
   @if (liveActivo) {
+    <mio-cabina-eventos [liveId]="liveActivo._id" (disponibilidadCambiada)="listarProductos()" (estadoCambiado)="liveActivo.estado = $event" />
     <!-- BARRA DE CONTROL DE TRANSMISIÓN (Estado inequívoco + Acciones protegidas) -->
     <section
       class="live-control-strip"
@@ -85,28 +86,40 @@
         <span class="cabin-secondary-hint">
           @if (liveActivo.estado === 'activo') {
             Recibiendo pedidos en tiempo real.
+          } @else if (liveActivo.estado === 'finalizado') {
+            Transmisión finalizada. Las reservas siguen vigentes; continúa cobros y entregas en Pedidos y apartados.
           } @else {
             La captura de pedidos está detenida mientras el Live está en pausa.
           }
         </span>
 
         <div class="cabin-End-actions">
-          <button
-            type="button"
-            class="btn-finish btn-small"
-            (click)="solicitarConfirmacion('finalizar')"
-            [disabled]="cargando"
-          >
-            Finalizar Live
-          </button>
-          <button
-            type="button"
-            class="btn-danger-ghost btn-small"
-            (click)="solicitarConfirmacion('cancelar')"
-            [disabled]="cargando"
-          >
-            Cancelar Live
-          </button>
+          @if (liveActivo.estado === 'finalizado') {
+            <a
+              class="btn-primary btn-small"
+              [routerLink]="['/pedidos']"
+              [queryParams]="{ liveId: liveActivo._id }"
+            >
+              Gestionar pedidos y apartados de este Live →
+            </a>
+          } @else {
+            <button
+              type="button"
+              class="btn-finish btn-small"
+              (click)="solicitarConfirmacion('finalizar')"
+              [disabled]="cargando"
+            >
+              Finalizar Live
+            </button>
+            <button
+              type="button"
+              class="btn-danger-ghost btn-small"
+              (click)="solicitarConfirmacion('cancelar')"
+              [disabled]="cargando"
+            >
+              Cancelar Live
+            </button>
+          }
         </div>
 
         @if (accionConfirmando === 'finalizar') {
@@ -144,15 +157,15 @@
         </article>
         <article class="live-kpi live-kpi--highlight">
           <span>Vendido</span>
-          <strong>L {{ resumen.totalVendido }}</strong>
+          <strong>L {{ formatearMonto(resumen.totalVendido) }}</strong>
         </article>
         <article class="live-kpi live-kpi--success">
           <span>Cobrado</span>
-          <strong>L {{ resumen.totalPagado }}</strong>
+          <strong>L {{ formatearMonto(resumen.totalPagado) }}</strong>
         </article>
         <article class="live-kpi live-kpi--warn">
           <span>Por cobrar</span>
-          <strong>L {{ resumen.totalPendientePago }}</strong>
+          <strong>L {{ formatearMonto(resumen.totalPendientePago) }}</strong>
         </article>
         <article class="live-kpi">
           <span>Entregados</span>
@@ -175,12 +188,10 @@
               <h3>Captura rápida de pedido</h3>
               <p>Asigna una pieza a una compradora sin salir de la transmisión.</p>
             </div>
-            @if (pedido.precio > 0) {
               <div class="cabin-total-badge">
                 <span>Total</span>
-                <strong>L {{ calcularTotal(pedido) }}</strong>
+                <strong>L {{ formatearMonto(calcularTotal(pedido)) }}</strong>
               </div>
-            }
           </div>
 
           <!-- Selector táctil de modo de cliente (2 opciones -> Segmented Control) -->
@@ -256,83 +267,26 @@
             </div>
           }
 
-          <!-- Selección rápida de pieza disponible -->
-          <div class="form-group">
-            <label for="live-producto-select">2 · Pieza disponible en catálogo ({{ productos.length }})</label>
-            <select
-              id="live-producto-select"
-              [(ngModel)]="productoSeleccionadoId"
-              name="productoSeleccionadoId"
-              (change)="seleccionarProductoPorId()"
-            >
-              <option value="">-- Escribir artículo manualmente --</option>
-              @for (producto of productos; track producto._id) {
-                <option [value]="producto._id">
-                  {{ producto.codigo ? '[' + producto.codigo + '] ' : '' }}{{ producto.nombre }} — L {{ producto.precio }}
-                </option>
-              }
-            </select>
+          <div class="article-section-heading">
+            <span>2 · Artículo</span>
+            <button type="button" class="btn-secondary btn-small" (click)="abrirNuevoArticulo()" [disabled]="cargando">+ Nuevo artículo</button>
           </div>
-
-          @if (productos.length > 0) {
-            <div class="quick-pieces-tray" aria-label="Toque rápido de piezas disponibles">
-              @for (prod of productos.slice(0, 6); track prod._id) {
-                <button
-                  type="button"
-                  class="btn-sugerencia-item quick-piece-chip"
-                  [class.quick-piece-chip--selected]="productoSeleccionadoId === prod._id"
-                  (click)="seleccionarProducto(prod)"
-                >
-                  @if (prod.codigo) {
-                    <span class="chip-codigo">{{ prod.codigo }}</span>
-                  }
-                  <span class="quick-piece-chip__name">{{ prod.nombre }}</span>
-                  <strong>L {{ prod.precio }}</strong>
-                </button>
-              }
-            </div>
+          @if (articuloSeleccionado; as articulo) {
+            <article class="selected-article" aria-label="Artículo seleccionado">
+              <div class="selected-article__heading">
+                <div><strong>{{ articulo.nombre }}</strong><span class="chip-codigo">{{ articulo.codigo || 'Sin código' }}</span></div>
+                <button type="button" class="btn-secondary btn-small" (click)="seleccionarProducto(null)" [disabled]="cargando" aria-label="Quitar artículo seleccionado">Quitar</button>
+              </div>
+              <p>Disponible · Pieza única</p>
+              <dl class="selected-article__details">
+                <div><dt>Precio unitario</dt><dd>L {{ formatearMonto(pedido.precio) }}</dd></div>
+                <div><dt>Cantidad</dt><dd>1</dd></div>
+                <div><dt>Subtotal</dt><dd>L {{ formatearMonto(calcularTotal(pedido)) }}</dd></div>
+              </dl>
+            </article>
+          } @else {
+            <mio-buscador-articulos (seleccionado)="seleccionarProducto($event)" />
           }
-
-          <div class="form-group">
-            <label for="live-producto-nombre">Nombre del producto / prenda *</label>
-            <input
-              id="live-producto-nombre"
-              type="text"
-              placeholder="Ej. Vestido midi olivo"
-              [(ngModel)]="pedido.producto"
-              name="producto"
-              [readonly]="!!productoSeleccionadoId"
-              required
-            />
-          </div>
-
-          <div class="cabin-grid-2">
-            <div class="form-group">
-              <label for="live-cantidad">Cantidad *</label>
-              <input
-                id="live-cantidad"
-                type="number"
-                min="1"
-                [(ngModel)]="pedido.cantidad"
-                name="cantidad"
-                [readonly]="!!productoSeleccionadoId"
-                required
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="live-precio">Precio unitario (L) *</label>
-              <input
-                id="live-precio"
-                type="number"
-                min="0"
-                step="0.01"
-                [(ngModel)]="pedido.precio"
-                name="precio"
-                required
-              />
-            </div>
-          </div>
 
           <div class="cabin-grid-2">
             <div class="form-group">
@@ -374,7 +328,7 @@
           <button
             type="submit"
             class="btn-primary cabin-submit-btn"
-            [disabled]="cargando || liveActivo.estado !== 'activo'"
+            [disabled]="cargando || !productoSeleccionadoId || liveActivo.estado !== 'activo'"
           >
             {{ liveActivo.estado === 'activo' ? '+ Agregar pedido al Live' : 'Reanuda el Live para registrar pedidos' }}
           </button>
@@ -735,3 +689,12 @@
     </mio-modal>
   }
 </div>
+
+<mio-modal [open]="creandoArticulo" title="Registrar nuevo artículo" size="lg"
+  subtitle="Si dejas el código vacío, MIO asignará un código único automáticamente al guardar."
+  [error]="errorArticulo" [closeDisabled]="guardandoArticulo" (closed)="cerrarNuevoArticulo()">
+  @if (creandoArticulo) {
+    <mio-producto-form [producto]="nuevoArticulo" [cargando]="guardandoArticulo"
+      etiquetaGuardar="Guardar y seleccionar artículo" (guardar)="guardarNuevoArticulo()" (cancelar)="cerrarNuevoArticulo()" />
+  }
+</mio-modal>

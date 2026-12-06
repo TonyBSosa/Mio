@@ -134,6 +134,7 @@ const crearPedido = async (data, vendedorId) => {
     await expiracion.procesar({ productoId: data.productoId, vendedorId });
   }
 
+  const pedidoId = new mongoose.Types.ObjectId();
   return pedidoRepository.transaccion(async session => {
   await validarClienteYLive(clienteId, liveId, vendedorId, true, session);
   let pieza;
@@ -143,14 +144,14 @@ const crearPedido = async (data, vendedorId) => {
     }
     pieza = await pedidoRepository.buscarProductoPorIdYVendedor(data.productoId, vendedorId, session);
     if (!pieza) throw crearError(404, "Producto no encontrado");
-    if (pieza.estado !== "activo" || pieza.reservaSolicitudId) throw crearError(409, "La pieza no esta disponible");
+    if (pieza.estado !== "activo" || pieza.reservaSolicitudId || pieza.asignacionPedidoId) throw crearError(409, "La pieza no esta disponible");
     if (cantidad !== undefined && Number(cantidad) !== 1) {
       throw crearError(400, "Una pieza unica debe tener cantidad 1");
     }
 
     const piezaApartada = await pedidoRepository.apartarProductoPorIdYVendedor(
       pieza._id || data.productoId,
-      vendedorId, session
+      vendedorId, session, pedidoId
     );
 
     if (!piezaApartada) {
@@ -159,6 +160,7 @@ const crearPedido = async (data, vendedorId) => {
   }
 
   return await pedidoRepository.crearPedido({
+      _id: pedidoId,
       clienteId,
       liveId: liveId || undefined,
       productoId: pieza?._id,
@@ -393,7 +395,7 @@ const eliminarPedido = async (id, vendedorId) => {
   if (pedido.productoId) {
     const liberado = await pedidoRepository.liberarProductoPorIdYVendedor(
       pedido.productoId,
-      vendedorId, session
+      vendedorId, session, pedido._id
     );
     if (!liberado) throw crearError(409, "No se pudo liberar la pieza del pedido");
   }

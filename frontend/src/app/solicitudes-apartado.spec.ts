@@ -1,3 +1,9 @@
+import { By } from '@angular/platform-browser';
+import { ModalComponent } from './shared/ui/modal/modal';
+import { BuyerLiveLinkService } from './services/buyer-live-link.service';
+import { of as buyerLinkOf } from 'rxjs';
+import { TikTokLoginService } from './services/tiktok-login.service';
+import { of as oauthOf } from 'rxjs';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -27,7 +33,7 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([
+    TestBed.configureTestingModule({ providers: [{provide:BuyerLiveLinkService,useValue:{state:()=>buyerLinkOf({available:false,linked:false})}},{provide:TikTokLoginService,useValue:{status:()=>oauthOf({enabled:false})}},provideHttpClient(), provideHttpClientTesting(), provideRouter([
       { path: 'catalogo/:vendedorId', component: CatalogoPublico },
       { path: 'login', component: Login },
       { path: 'cliente/inicio', component: InicioPrueba },
@@ -37,12 +43,15 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
   });
   afterEach(() => { http.verify(); localStorage.clear(); });
 
-  async function catalogo(query = '') {
+  async function catalogo(query = '', previas: any[] = []) {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl(`/catalogo/${vendedorId}${query}`, CatalogoPublico);
     http.expectOne(`${environment.apiUrl}/public/catalogo/${vendedorId}`).flush({
       perfil: { nombrePublico: 'Tienda de prueba' }, productos: [producto], lives: [],
     });
+    http.match(r => r.url === url && r.method === 'GET').forEach(r => r.flush(previas));
+    http.match(r=>r.url===environment.apiUrl+'/deseos').forEach(r=>r.flush({productoIds:[]}));
+    http.match(r => r.url === environment.apiUrl + '/auth/me').forEach(r => r.flush(cuenta));
     harness.detectChanges();
     return { harness, component };
   }
@@ -50,6 +59,7 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
   it('envía al visitante a login y regresa al mismo producto tras autenticarse, sin solicitar automáticamente', async () => {
     const { component, harness } = await catalogo();
     component.solicitarApartado(producto);
+    http.match(r => r.url === environment.apiUrl + '/auth/me').forEach(r => r.flush(cuenta));
     const router = TestBed.inject(Router);
     await harness.fixture.whenStable();
     const login = harness.routeDebugElement?.componentInstance as Login;
@@ -62,6 +72,9 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     http.expectOne(`${environment.apiUrl}/public/catalogo/${vendedorId}`).flush({ perfil: {}, productos: [producto], lives: [] });
+    http.expectOne(url).flush([]);
+    http.expectOne(r=>r.url===environment.apiUrl+'/deseos').flush({productoIds:[]});
+    http.match(r => r.url === environment.apiUrl + '/auth/me').forEach(r => r.flush(cuenta));
     expect(router.url).toBe(`/catalogo/${vendedorId}?producto=${productoId}`);
     http.expectNone(url);
   });
@@ -70,6 +83,7 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
     sesion();
     const { component, harness } = await catalogo();
     component.solicitarApartado(producto);
+    http.match(r => r.url === environment.apiUrl + '/auth/me').forEach(r => r.flush(cuenta));
     http.expectNone(url);
     component.confirmarSolicitud();
     component.confirmarSolicitud();
@@ -78,8 +92,42 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
     expect(request.request.headers.get('Authorization')).toBe('Bearer test-token');
     request.flush({ _id: 'solicitud', estado: 'pendiente' });
     harness.detectChanges();
-    expect(harness.routeNativeElement?.textContent).toContain('Solicitud enviada');
+    expect(harness.routeNativeElement?.textContent).toContain('Solicitud pendiente');
     expect(producto.estado).toBe('activo');
+  });
+
+  it('consulta el teléfono guardado sin compartirlo hasta autorizar y persiste el cambio antes de solicitar', async () => {
+    sesion();
+    const { component, harness } = await catalogo();
+    component.solicitarApartado(producto);
+    http.expectOne(environment.apiUrl + '/auth/me').flush({ ...cuenta, telefono: '+50499998888' });
+    harness.detectChanges();
+    expect(harness.routeDebugElement!.queryAll(By.directive(ModalComponent)).some(d => d.componentInstance.open)).toBe(true);
+    expect(component.telefonoSolicitud).toBe('+50499998888');
+    expect(component.compartirTelefono).toBe(false);
+    component.compartirTelefono = true; component.telefonoSolicitud = '+504 8888 7777';
+    component.confirmarSolicitud();
+    const guardar = http.expectOne(environment.apiUrl + '/auth/me/telefono');
+    expect(guardar.request.body).toEqual({ telefono: '+504 8888 7777' });
+    http.expectNone(url);
+    guardar.flush({ telefono: '+50488887777' });
+    const solicitud = http.expectOne(url);
+    expect(solicitud.request.body).toEqual({ productoId, compartirTelefono: true });
+    solicitud.flush({ _id: 's1', estado: 'pendiente' });
+  });
+
+  it('permite guardar o quitar el teléfono desde el perfil sin modificar otros datos', () => {
+    sesion(); const f = TestBed.createComponent(PerfilCliente);
+    http.expectOne(environment.apiUrl + '/auth/me').flush(cuenta);
+    f.componentInstance.telefono = '+50499998888'; f.componentInstance.guardarTelefono();
+    const guardar = http.expectOne(environment.apiUrl + '/auth/me/telefono');
+    expect(guardar.request.method).toBe('PATCH');
+    expect(guardar.request.body).toEqual({ telefono: '+50499998888' });
+    guardar.flush({ telefono: '+50499998888' });
+    expect(f.componentInstance.usuario()?.telefono).toBe('+50499998888');
+    f.componentInstance.telefono = ''; f.componentInstance.guardarTelefono();
+    http.expectOne(environment.apiUrl + '/auth/me/telefono').flush({ telefono: '' });
+    expect(f.componentInstance.usuario()?.telefono).toBe('');
   });
 
   it('recupera el producto desde la URL y permite confirmar explícitamente', async () => {
@@ -95,11 +143,75 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
     component.solicitarApartado({ ...producto, estado: 'apartado' });
     expect(component.productoSolicitud).toBeNull();
     component.solicitarApartado(producto);
+    http.match(r => r.url === environment.apiUrl + '/auth/me').forEach(r => r.flush(cuenta));
     component.confirmarSolicitud();
     http.expectOne(url).flush({ mensaje: 'Ya tenés una solicitud pendiente para este producto.' }, { status: 409, statusText: 'Conflict' });
+    http.expectOne(url).flush([{ _id: 's1', vendedorId, productoId, estado: 'pendiente' }]);
     harness.detectChanges();
-    expect(harness.routeNativeElement?.textContent).toContain('Ya tenés una solicitud pendiente');
+    expect(harness.routeNativeElement?.textContent).toContain('Solicitud pendiente');
+    expect(component.solicitudesEnviadas.has(productoId)).toBe(true);
+  });
+
+
+  it('restaura la solicitud pendiente desde el servidor al abrir de nuevo la vitrina', async () => {
+    sesion();
+    const { component, harness } = await catalogo('', [{ _id: 's1', vendedorId, productoId, estado: 'pendiente' }]);
+    expect(harness.routeNativeElement?.textContent).toContain('Solicitud pendiente');
+    expect(harness.routeNativeElement?.textContent).not.toContain('Solicitar apartado');
+    component.solicitarApartado(producto); component.confirmarSolicitud();
+    expect(component.productoSolicitud).toBeNull(); http.expectNone(url);
+    expect(producto.estado).toBe('activo');
+  });
+
+  it('bloquea el envío hasta conocer las solicitudes del comprador', async () => {
+    sesion();
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/catalogo/' + vendedorId, CatalogoPublico);
+    http.expectOne(environment.apiUrl + '/public/catalogo/' + vendedorId).flush({ perfil: {}, productos: [producto], lives: [] });
+    http.match(r=>r.url===environment.apiUrl+'/deseos').forEach(r=>r.flush({productoIds:[]}));
+    const consulta = http.expectOne(url);
+    expect(consulta.request.method).toBe('GET');
+    expect(consulta.request.headers.get('Authorization')).toBe('Bearer test-token');
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Comprobando solicitud');
+    component.solicitarApartado(producto); expect(component.productoSolicitud).toBeNull();
+    http.expectNone(url); consulta.flush([]);
+    harness.detectChanges(); expect(harness.routeNativeElement?.textContent).toContain('Solicitar apartado');
+  });
+
+  it('permite volver a solicitar después de cancelar y no mezcla pendientes de otra tienda', async () => {
+    sesion();
+    const { component, harness } = await catalogo('', [{ _id: 's1', vendedorId, productoId, estado: 'pendiente' }]);
+    component.cargarCatalogo(true);
+    http.expectOne(environment.apiUrl + '/public/catalogo/' + vendedorId).flush({ perfil: {}, productos: [producto], lives: [] });
+    http.expectOne(url).flush([
+      { _id: 's1', vendedorId, productoId, estado: 'cancelada' },
+      { _id: 's2', vendedorId: 'otra-tienda', productoId, estado: 'pendiente' },
+    ]);
+    harness.detectChanges();
     expect(component.solicitudesEnviadas.size).toBe(0);
+    expect(harness.routeNativeElement?.textContent).toContain('Solicitar apartado');
+  });
+
+  it('no ofrece reenviar si falla la comprobación y permite reintentarla', async () => {
+    sesion(); const { component, harness } = await catalogo();
+    component.cargarSolicitudesPropias();
+    http.expectOne(url).flush({}, { status: 503, statusText: 'Unavailable' });
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Reintentar comprobación');
+    expect(harness.routeNativeElement?.textContent).not.toContain('Solicitar apartado');
+    component.solicitarApartado(producto); expect(component.productoSolicitud).toBeNull();
+    component.cargarSolicitudesPropias(); http.expectOne(url).flush([]); harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Solicitar apartado');
+  });
+
+  it('descarta una respuesta anterior al cambiar de comprador', async () => {
+    sesion(); const { component } = await catalogo();
+    component.cargarSolicitudesPropias(); const vieja = http.expectOne(url);
+    localStorage.setItem('usuario', JSON.stringify({ ...cuenta, _id: 'otro-comprador' }));
+    component.cargarSolicitudesPropias();
+    expect(vieja.cancelled).toBe(true);
+    http.expectOne(url).flush([]); expect(component.solicitudesEnviadas.size).toBe(0);
   });
 
   it('rechaza una redirección externa desde login', async () => {
@@ -111,6 +223,30 @@ describe('Solicitud de apartado: catálogo, login y consulta', () => {
     http.expectOne(`${environment.apiUrl}/auth/login`).flush({ ...cuenta, token: 'test-token' });
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(TestBed.inject(Router).url).toBe('/cliente/inicio');
+  });
+
+  it('Mi lista de deseos carga todas las tiendas al abrir y permite quitar una pieza', () => {
+    sesion();
+    const fixture = TestBed.createComponent(PerfilCliente);
+    http.expectOne(environment.apiUrl + '/auth/me').flush(cuenta);
+    fixture.detectChanges();
+    http.expectNone(r => r.url.endsWith('/deseos/perfil'));
+    const details = Array.from(fixture.nativeElement.querySelectorAll('details') as NodeListOf<HTMLDetailsElement>)
+      .find(e => e.querySelector('summary')?.textContent === 'Mi lista de deseos')!;
+    details.open = true; details.dispatchEvent(new Event('toggle')); fixture.detectChanges();
+    http.expectOne(environment.apiUrl + '/deseos/perfil?pagina=1').flush({
+      articulos: [{ _id: 'd1', productoId, nombre: 'Camisa guardada', tienda: 'Tienda Uno', vendedorId },
+        { _id: 'd2', productoId: 'p2', nombre: 'Otra prenda', tienda: 'Tienda Dos' }], total: 2, pagina: 1,
+    });
+    fixture.detectChanges();
+    expect(details.textContent).toContain('Tienda Uno');
+    expect(details.textContent).toContain('Tienda Dos');
+    expect(details.querySelector('a')?.getAttribute('href')).toBe('/catalogo/' + vendedorId);
+    details.querySelector('article button')!.dispatchEvent(new Event('click'));
+    http.expectOne(r => r.method === 'DELETE' && r.url.endsWith('/deseos/' + productoId)).flush({ guardado: false });
+    http.expectOne(environment.apiUrl + '/deseos/perfil?pagina=1').flush({ articulos: [], total: 0, pagina: 1 });
+    fixture.detectChanges();
+    expect(details.textContent).toContain('Todavía no tenés artículos');
   });
 
   it('Mis apartados carga datos reales al abrirse y muestra producto, tienda, fecha y estado', async () => {

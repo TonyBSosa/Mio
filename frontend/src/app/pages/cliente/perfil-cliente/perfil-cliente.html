@@ -18,8 +18,11 @@
       <div class="identidad-texto">
         <p class="nombre">{{ persona.nombre }}</p>
         <p class="correo">{{ persona.email }}</p>
+        @if(persona.authenticationMode === 'external'){<p>Acceso mediante TikTok</p>}
+        @else {
         <p>{{ persona.emailVerifiedAt ? 'Correo verificado' : 'Correo pendiente de verificación' }}</p>
         @if (!persona.emailVerifiedAt) { <a routerLink="/registro-pendiente">Verificar mi correo</a> }
+        }
         <span class="tipo-cuenta">Comprador</span>
       </div>
     </div>
@@ -39,11 +42,31 @@
           </div>
         </details>
         <details>
+          <summary>Teléfono de contacto</summary>
+          <div class="detalle">
+            <p>Opcional. No se publica en la vitrina. Podés autorizar compartirlo con la tienda al solicitar un apartado.</p>
+            <label for="perfil-telefono">Teléfono con código de país</label>
+            <input id="perfil-telefono" type="tel" maxlength="26" autocomplete="tel" placeholder="+504 9999 9999" [(ngModel)]="telefono" [disabled]="guardandoTelefono()" />
+            <button type="button" class="btn-primary" [disabled]="guardandoTelefono()" (click)="guardarTelefono()">{{ guardandoTelefono() ? 'Guardando…' : 'Guardar teléfono' }}</button>
+            <p>Dejá el campo vacío para eliminarlo del perfil. Esto no cambia teléfonos ya compartidos en apartados anteriores.</p>
+            @if (mensajeTelefono()) { <p role="status">{{ mensajeTelefono() }}</p> }
+            @if (errorTelefono()) { <p role="alert">{{ errorTelefono() }}</p> }
+          </div>
+        </details>
+        <details>
           <summary>Seguridad</summary>
           <div class="detalle">
+            @if(persona.authenticationMode === 'external'){<p>Tu acceso utiliza TikTok.</p>}
+            @else {
             <p>Solicitá un enlace por correo para restablecer tu contraseña.</p>
             <a routerLink="/recuperar">Restablecer contraseña</a>
+            <p><a routerLink="/cliente/tiktok">Vincular TikTok a mi cuenta de comprador</a></p>
+            }
           </div>
+        </details>
+        <details (toggle)="deseosAbiertos.set($any($event.target).open)">
+          <summary>Mi lista de deseos</summary>
+          @if (deseosAbiertos()) { <div class="detalle"><mio-deseos-comprador /></div> }
         </details>
         <details (toggle)="apartadosAbiertos.set($any($event.target).open)">
           <summary>Mis apartados</summary>

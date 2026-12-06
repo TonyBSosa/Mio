@@ -15,6 +15,8 @@ import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 })
 export class PerfilVendedor implements OnInit {
   perfil = {
+    mostrarPrecios: true,
+    mostrarWhatsApp: true,
     nombrePublico: '',
     descripcion: '',
     facebook: '',
@@ -114,6 +116,8 @@ export class PerfilVendedor implements OnInit {
       next: (respuesta: any) => {
         this.fotoLocalConError = false;
         this.perfil = {
+          mostrarPrecios: respuesta.mostrarPrecios !== false,
+          mostrarWhatsApp: respuesta.mostrarWhatsApp !== false,
           nombrePublico: respuesta.nombrePublico || '',
           descripcion: respuesta.descripcion || '',
           facebook: respuesta.facebook || '',
@@ -144,6 +148,8 @@ export class PerfilVendedor implements OnInit {
       next: (respuesta: any) => {
         this.fotoLocalConError = false;
         this.perfil = {
+          mostrarPrecios: respuesta.mostrarPrecios !== false,
+          mostrarWhatsApp: respuesta.mostrarWhatsApp !== false,
           nombrePublico: respuesta.nombrePublico || '',
           descripcion: respuesta.descripcion || '',
           facebook: respuesta.facebook || '',

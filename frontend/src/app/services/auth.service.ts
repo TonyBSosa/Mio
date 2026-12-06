@@ -19,9 +19,13 @@ export interface AuthResponse {
 export interface PerfilUsuario {
   _id: string;
   nombre: string;
-  email: string;
+  email?: string;
+  telefono?: string;
+  authenticationMode?: 'local' | 'external';
   rol: 'cliente' | 'vendedor' | 'admin';
+  roles?: ('cliente' | 'vendedor' | 'admin')[];
   emailVerifiedAt?: string | null;
+  tiktokProfile?: { displayName: string; avatarUrl?: string; observedAt?: string };
 }
 
 const PREFIJOS_RUTAS_PUBLICAS = [
@@ -101,6 +105,17 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
+  cambiarRol(rol: string, password: string, confirmar: boolean) {
+    return this.http.post<PerfilUsuario>(this.apiUrl + '/role', { rol, password, confirmar }, {
+      headers: { Authorization: 'Bearer ' + this.getToken() },
+    });
+  }
+
+  guardarTelefono(telefono: string) {
+    return this.http.patch<{ telefono: string }>(this.apiUrl + '/me/telefono', { telefono }, {
+      headers: { Authorization: 'Bearer ' + this.getToken() },
+    });
+  }
   obtenerPerfil() {
     return this.http.get<PerfilUsuario>(`${this.apiUrl}/me`, {
       headers: { Authorization: `Bearer ${this.getToken()}` },

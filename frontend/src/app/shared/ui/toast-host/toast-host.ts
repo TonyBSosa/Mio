@@ -78,6 +78,7 @@ import { ToastItem, ToastService } from '../../../services/toast.service';
   `,
   styles: [`
     .sr-only {
+      inset-inline-start: 0;
       position: absolute;
       width: 1px;
       height: 1px;

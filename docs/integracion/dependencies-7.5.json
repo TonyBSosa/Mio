@@ -1,0 +1,493 @@
+{
+  "measuredAt": "2026-11-30T16:42:12.362Z",
+  "frontendAuditSnapshot": {
+    "info": 0,
+    "low": 2,
+    "moderate": 22,
+    "high": 21,
+    "critical": 3,
+    "total": 48
+  },
+  "classification": [
+    {
+      "name": "@angular/build",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "@angular/cli",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "@angular/common",
+      "severity": "high",
+      "scope": "RUNTIME",
+      "titles": [
+        "@angular/common: Denial of Service (DoS) via OOM in Date Formatting (formatDate)",
+        "@angular/common: Weak 32-Bit Cache Key Hashing in `HttpTransferCache` Leading to Cross-Request Data Leakage and State Poisoning",
+        "Angular: Cache-Key Ambiguity in HttpTransferCache Leading to Cross-Request Response Reuse and State Poisoning",
+        "Angular: Information Leak via `HttpTransferCache` Bypass When Using `withRequestsMadeViaParent`"
+      ]
+    },
+    {
+      "name": "@angular/compiler",
+      "severity": "high",
+      "scope": "RUNTIME",
+      "titles": [
+        "@angular/compiler: Two-Way Property Binding Sanitization Bypass (XSS)",
+        "Angular i18n: Cross-Site Scripting (XSS) via event-handler attributes",
+        "Angular: Sanitization bypass via directive host bindings on concrete host elements in @angular/core and @angular/compiler"
+      ]
+    },
+    {
+      "name": "@angular/compiler-cli",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "@angular/core",
+      "severity": "high",
+      "scope": "RUNTIME",
+      "titles": [
+        "Angular Client Hydration DOM Clobbering & Response-Cache Poisoning",
+        "Angular i18n: Cross-Site Scripting (XSS) via event-handler attributes",
+        "Angular: Sanitization bypass via directive host bindings on concrete host elements in @angular/core and @angular/compiler"
+      ]
+    },
+    {
+      "name": "@angular/forms",
+      "severity": "moderate",
+      "scope": "RUNTIME",
+      "titles": []
+    },
+    {
+      "name": "@angular/platform-browser",
+      "severity": "moderate",
+      "scope": "RUNTIME",
+      "titles": []
+    },
+    {
+      "name": "@angular/router",
+      "severity": "high",
+      "scope": "RUNTIME",
+      "titles": [
+        "Angular Server-Side Rendering (SSR): Denial of Service via Numeric URL Matrix Parameters",
+        "@angular/router: Denial of Service via Unmatched Empty-Path Outlet Route Matching in Server-Side Rendering (SSR)",
+        "@angular/router: Denial of Service via RouterLink Query Parameter Retention in Server-Side Rendering (SSR)"
+      ]
+    },
+    {
+      "name": "@babel/core",
+      "severity": "low",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "@babel/core: Arbitrary File Read via sourceMappingURL Comment"
+      ]
+    },
+    {
+      "name": "@hono/node-server",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "Node.js Adapter for Hono: Path traversal in `serve-static` on Windows via encoded backslash (`%5C`)",
+        "@hono/node-server: `serveStatic` decodes the request path a second time, leading to bypass of middleware on static paths",
+        "@hono/node-server: Backslash in the request path is parsed as a path separator, bypassing path-based access control at a reverse proxy"
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/sdk",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them",
+        "MCP TypeScript SDK: One HTTP request within the default size limit could exhaust server memory during validation",
+        "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service",
+        "MCP TypeScript SDK: HTTP server transports and handlers did not limit request body size or JSON-RPC batch length",
+        "MCP TypeScript client SDK: HTTP client transports and OAuth requests followed cross-origin redirects and re-sent custom headers and request bodies",
+        "MCP TypeScript SDK: OAuth client could send credentials to an authorization server chosen by the MCP server"
+      ]
+    },
+    {
+      "name": "@npmcli/package-json",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "@npmcli/run-script",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "@sigstore/sign",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "@sigstore/tuf",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "@tufjs/models",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "@vitest/mocker",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock",
+        "Vitest: Code injection via unauthenticated manual mock registration"
+      ]
+    },
+    {
+      "name": "baseline-browser-mapping",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "baseline-browser-mapping process termination on invalid input causes denial of service"
+      ]
+    },
+    {
+      "name": "body-parser",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "body-parser vulnerable to denial of service when invalid limit value silently disables size enforcement",
+        "body-parser vulnerable to Denial of Service via trailing bytes after a compressed request body"
+      ]
+    },
+    {
+      "name": "brace-expansion",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups",
+        "brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash",
+        "brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation",
+        "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service",
+        "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion",
+        "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion"
+      ]
+    },
+    {
+      "name": "browserslist",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM",
+        "Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats)"
+      ]
+    },
+    {
+      "name": "cacache",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "esbuild",
+      "severity": "low",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "esbuild allows arbitrary file read when running the development server on Windows"
+      ]
+    },
+    {
+      "name": "fast-uri",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "fast-uri vulnerable to host confusion via literal backslash authority delimiter",
+        "fast-uri vulnerable to host confusion via backslash authority introducer",
+        "fast-uri vulnerable to server-side request forgery via malformed IPv6 normalization",
+        "fast-uri vulnerable to server-side request forgery via repeated hostname percent-decoding",
+        "fast-uri vulnerable to host confusion via percent-encoded scheme normalization",
+        "fast-uri vulnerable to host confusion via failed IDN canonicalization",
+        "fast-uri vulnerable to authority injection via an unvalidated port in serialize",
+        "fast-uri vulnerable to inconsistent host case normalization via percent-encoded octets",
+        "fast-uri vulnerable to URI scheme spoofing via percent-encoded scheme decoding",
+        "fast-uri vulnerable to improper path equivalence in relative reference normalization",
+        "fast-uri vulnerable to scheme injection via an unescaped first-segment colon in suffix references"
+      ]
+    },
+    {
+      "name": "glob",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal"
+      ]
+    },
+    {
+      "name": "hono",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "hono: Body Limit Middleware can be bypassed on AWS Lambda by understating `Content-Length`",
+        "hono: Lambda@Edge adapter keeps only the last value of a repeated request header, dropping the rest",
+        "hono: CORS Middleware reflects any Origin with credentials when `origin` defaults to the wildcard",
+        "hono: Path traversal in `serve-static` on Windows via encoded backslash (`%5C`)",
+        "hono: AWS Lambda adapter merges multiple `Set-Cookie` headers into one value, dropping cookies on ALB single-header and Lattice",
+        "Hono: API Gateway v1 adapter can drop a distinct repeated request header value during de-duplication",
+        "hono/jsx does not isolate context per request, leading to cross-request data disclosure",
+        "Hono: Server-Side XSS via JSX Escaping Bypass in cx() Utility",
+        "Hono: ReDoS in CORS middleware via Access-Control-Request-Headers",
+        "Hono: `memo()` retains SSR output across requests, leading to cross-user data disclosure",
+        "Hono: Proxy Helper does not remove response headers listed in the `Connection` header",
+        "Hono: Algorithmic Complexity DoS in Language Middleware",
+        "Hono: Incomplete fix for CVE-2026-39408: `toSSG()` still writes files outside the output directory",
+        "Hono: Unbounded dot-notation nesting in `parseBody()` can cause memory exhaustion",
+        "Hono: Query parser reads parameters after the URL fragment, causing cache-key and proxy interpretation differentials",
+        "hono/jsx renders plain strings unescaped in boundary components, leading to XSS",
+        "Hono: `serveStatic` decodes the request path a second time, leading to bypass of middleware on static paths",
+        "Hono: `mount()` and `app.mount()` can forward a path that bypasses middleware scoped inside the mount prefix",
+        "Hono: RegExpRouter skips wildcard middleware for some route sets and for paths with an encoded line terminator",
+        "Hono: `css` helper does not escape a closing tag split between the template and an interpolated value, allowing HTML injection",
+        "Hono: `csrf()` does not check requests sent by hyperlink auditing (`text/ping`)",
+        "Hono: `validator('form')` skips validation for `multipart/form-data` requests with extra parameters"
+      ]
+    },
+    {
+      "name": "ignore-walk",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "immutable",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "Immutable: Hash-collision algorithmic complexity denial of service in Immutable.Map/Set",
+        "Immutable.js `List` 32-bit trie overflow → unrecoverable DoS"
+      ]
+    },
+    {
+      "name": "ip-address",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "ip-address: Address4 decodes leading-zero octets as decimal while resolvers decode them as octal, allowing SSRF and trust-boundary bypass",
+        "ip-address: a CIDR suffix on the parsed address suppresses special-use classification and can bypass SSRF and trust-boundary checks",
+        "ip-address: misclassification of IPv4-mapped/NAT64 IPv6 addresses can bypass SSRF and trust-boundary checks",
+        "ip-address: Address6.isLinkLocal() recognizes fe80::/64 rather than fe80::/10, allowing SSRF and trust-boundary bypass to on-link hosts",
+        "ip-address: no classifier recognizes the NAT64 local-use range 64:ff9b:1::/48, allowing SSRF and trust-boundary bypass",
+        "ip-address: isInSubnet() and isHostInSubnet() compare addresses of different families as if they shared an address space, allowing an allowlist check to admit an address outside its range",
+        "ip-address: Address6 builds a parse diagnostic proportional to the input with no length bound, allowing a single long string to stall or crash the process",
+        "ip-address: Address6 matches a zone identifier in quadratic time ahead of its length limit, allowing a single long string to stall the process"
+      ]
+    },
+    {
+      "name": "make-fetch-happen",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "minimatch",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "minimatch has potential denial of service via globparts amplification"
+      ]
+    },
+    {
+      "name": "nanoid",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "nanoid: non-secure generators can loop indefinitely with negative size",
+        "nanoid: custom generators can loop indefinitely when size is zero"
+      ]
+    },
+    {
+      "name": "npm-packlist",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "npm-registry-fetch",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "pacote",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "pacote is vulnerable to Denial of Service (DoS) via the addGitSha function"
+      ]
+    },
+    {
+      "name": "piscina",
+      "severity": "critical",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "piscina: Prototype Pollution Gadget → RCE via inherited options.filename",
+        "piscina: Prototype-pollution gadget in ThreadPool.options allows RCE via execArgv / loadBalancer / env"
+      ]
+    },
+    {
+      "name": "postcss",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset",
+        "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure"
+      ]
+    },
+    {
+      "name": "proxy-addr",
+      "severity": "critical",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet"
+      ]
+    },
+    {
+      "name": "qs",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "qs array-limit bypass via bracket-key comma parsing",
+        "qs: Denial of Service via Attacker Controlled isBuffer",
+        "qs : qs.stringify with arrayFormat 'comma' throws an uncaught TypeError on array elements carrying a non-callable own toString (DoS)"
+      ]
+    },
+    {
+      "name": "sigstore",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "source-map-js",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "source-map-js allows event-loop denial of service through indexed source-map section offsets"
+      ]
+    },
+    {
+      "name": "tar",
+      "severity": "critical",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "node-tar: Process crash via PAX numeric path type confusion",
+        "node-tar: Decompression/parse DoS via unlimited input",
+        "node-tar: Negative tar entry size causes infinite loop in archive replace",
+        "node-tar: Uncaught Exception DoS via NUL byte in PAX path/linkpath records",
+        "node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection"
+      ]
+    },
+    {
+      "name": "tuf-js",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": []
+    },
+    {
+      "name": "undici",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "undici vulnerable to TLS certificate validation bypass via dropped requestTls in SOCKS5 ProxyAgent",
+        "undici vulnerable to HTTP header injection via Set-Cookie percent-decoding",
+        "undici vulnerable to HTTP header injection via Set-Cookie percent-decoding",
+        "undici vulnerable to cross-origin request routing via SOCKS5 proxy pool reuse",
+        "undici vulnerable to Set-Cookie SameSite attribute downgrade via permissive substring matching",
+        "undici vulnerable to Set-Cookie SameSite attribute downgrade via permissive substring matching",
+        "undici vulnerable to cross-user information disclosure via shared cache whitespace bypass",
+        "undici vulnerable to downstream response desynchronization via retry interceptor",
+        "undici vulnerable to downstream response desynchronization via retry interceptor",
+        "undici vulnerable to cross-user information disclosure and parse-time crash via degenerate private cache directives",
+        "undici vulnerable to CRLF Injection via blob-like body 'type' property",
+        "undici vulnerable to CRLF Injection via blob-like body 'type' property",
+        "undici vulnerable to cross-user information disclosure via whitespace around equals in Cache-Control directives",
+        "undici vulnerable to cookie attribute injection via unsanitized domain and unparsed setCookie fields",
+        "undici vulnerable to cookie attribute injection via unsanitized domain and unparsed setCookie fields",
+        "undici vulnerable to HTTP response queue poisoning via keep-alive socket reuse",
+        "undici vulnerable to HTTP response queue poisoning via keep-alive socket reuse",
+        "undici vulnerable to Denial of Service via unhandled error in WebSocket permessage-deflate decompression",
+        "undici vulnerable to Denial of Service via orphaned RetryHandler response body",
+        "undici vulnerable to downstream response splitting via retry interceptor",
+        "undici vulnerable to downstream response splitting via retry interceptor",
+        "undici vulnerable to Denial of Service via unrequested WebSocket subprotocol",
+        "undici vulnerable to Denial of Service via unrequested WebSocket subprotocol",
+        "undici vulnerable to Denial of Service via unbounded decompression of compressed responses",
+        "undici vulnerable to cross-user cookie disclosure via Set-Cookie caching in shared caches",
+        "undici vulnerable to response truncation via oversized chunked responses in the dump interceptor",
+        "undici vulnerable to TLS certificate validation bypass via dropped connect options in BalancedPool",
+        "undici vulnerable to caching and replay of unsafe HTTP method responses",
+        "undici vulnerable to Denial of Service via WebSocketStream unclean close",
+        "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+        "undici vulnerable to Denial of Service via unbounded memory in the EventSource parser",
+        "undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens",
+        "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings",
+        "undici vulnerable to Denial of Service via unhandled error on excessive content-encodings",
+        "undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects",
+        "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+        "undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent",
+        "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+        "undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation",
+        "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+        "undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering",
+        "undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor",
+        "undici WebSocket client vulnerable to denial of service via fragment count bypass",
+        "undici WebSocket client vulnerable to denial of service via fragment count bypass"
+      ]
+    },
+    {
+      "name": "vite",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "launch-editor: NTLMv2 hash disclosure via UNC path handling on Windows",
+        "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+        "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+        "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+        "Vite: Cross origin script execution through Vite custom middleware",
+        "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+        "vite: `server.fs.deny` bypass on Windows alternate paths"
+      ]
+    },
+    {
+      "name": "vitest",
+      "severity": "moderate",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+      ]
+    },
+    {
+      "name": "zod",
+      "severity": "high",
+      "scope": "DEVELOPMENT",
+      "titles": [
+        "Zod can exhaust memory while validating oversized constrained collections"
+      ]
+    }
+  ],
+  "backendProduction": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "forcedUpdates": false
+}

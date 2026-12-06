@@ -1,0 +1,123 @@
+<div class="article-filters">
+  <div class="article-filter">
+    <label class="sr-only" for="buscar-articulo-live">Buscar por código, SKU o nombre</label>
+    <input
+      id="buscar-articulo-live"
+      type="search"
+      placeholder="Buscar artículo…"
+      autocomplete="off"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-controls="resultados-articulos-live"
+      [attr.aria-expanded]="abierto && articulos.length > 0"
+      [attr.aria-activedescendant]="abierto && activo >= 0 ? 'articulo-live-' + activo : null"
+      [value]="texto"
+      (input)="buscar($any($event.target).value)"
+      (keydown)="teclado($event)"
+      (focus)="abierto = true"
+    />
+  </div>
+  <div class="article-filter">
+    <label class="sr-only" for="categoria-articulos-live">Categoría</label>
+    <select
+      id="categoria-articulos-live"
+      [value]="categoria"
+      [disabled]="cargandoCategorias"
+      (change)="cambiarCategoria($any($event.target).value)"
+    >
+      <option value="" aria-label="Todas las categorías">Categorías</option>
+      @for (opcion of categorias; track opcion) {
+        <option [value]="opcion">{{ opcion }}</option>
+      }
+    </select>
+  </div>
+</div>
+@if (errorCategorias) {
+  <div class="category-error" role="alert">
+    <span>{{ errorCategorias }}</span>
+    <button type="button" class="seg-btn retry-categories" (click)="cargarCategorias()">
+      Reintentar
+    </button>
+  </div>
+}
+<div role="status" aria-live="polite">
+  @if (cargando) {
+    <p class="search-status">Buscando artículos…</p>
+  }
+  @if (!cargando && !error && !articulos.length) {
+    <p class="search-status">No hay artículos disponibles para esta búsqueda.</p>
+  }
+</div>
+@if (error) {
+  <p role="alert" class="search-status">{{ error }}</p>
+  <button
+    type="button"
+    class="btn-secondary btn-small"
+    (click)="cargarPagina()"
+    [disabled]="cargando"
+  >
+    Reintentar
+  </button>
+}
+<div
+  id="resultados-articulos-live"
+  role="listbox"
+  aria-label="Artículos disponibles"
+  [hidden]="!abierto"
+  [attr.aria-busy]="cargando"
+>
+  @for (articulo of articulos; track articulo._id; let i = $index) {
+    <button
+      type="button"
+      role="option"
+      class="seg-btn article-result"
+      [id]="'articulo-live-' + i"
+      [attr.aria-selected]="activo === i"
+      [class.article-result--active]="activo === i"
+      (click)="seleccionado.emit(articulo)"
+    >
+      @if (articulo.foto) {
+        <img
+          [src]="articulo.foto"
+          alt=""
+          width="40"
+          height="40"
+          loading="lazy"
+          (error)="$any($event.target).hidden = true"
+        />
+      }
+      <span class="article-result__identity"
+        ><strong>{{ articulo.nombre }}</strong
+        ><small>{{ articulo.codigo || 'Sin código' }} · Disponible · 1 pieza</small></span
+      >
+      <strong class="article-result__price">L {{ monto(articulo.precio) }}</strong>
+    </button>
+  }
+</div>
+@if (abierto && pagina > 0) {
+  <nav class="article-pagination" aria-label="Páginas de artículos">
+    <button
+      type="button"
+      class="seg-btn page-arrow"
+      aria-label="Página anterior"
+      title="Página anterior"
+      [disabled]="cargando || !!error || pagina <= 1"
+      (click)="cambiarPagina(-1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+    </button>
+    <span role="status" aria-live="polite" [attr.aria-label]="'Página ' + pagina">{{
+      pagina
+    }}</span>
+    <button
+      type="button"
+      class="seg-btn page-arrow"
+      aria-label="Página siguiente"
+      title="Página siguiente"
+      [disabled]="cargando || !!error || !hayMas"
+      (click)="cambiarPagina(1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+    </button>
+  </nav>
+}

@@ -1,0 +1,24 @@
+{
+  "measuredAt": "2026-12-02T21:03:04.394Z",
+  "source": "SIMULATED",
+  "http": "REAL_LOOPBACK",
+  "passed": 14,
+  "failed": 0,
+  "checks": [
+    "own_instance_before_restart",
+    "missing_capability_rejected",
+    "wrong_capability_rejected",
+    "foreign_host_rejected",
+    "foreign_origin_rejected",
+    "cross_site_rejected",
+    "valid_capability_accepted",
+    "private_headers",
+    "synthetic_messages_only",
+    "private_access_removed_on_stop",
+    "own_instance_after_restart",
+    "capability_rotated",
+    "old_access_rejected_after_restart",
+    "messages_cleared_after_restart"
+  ],
+  "servicesLeftRunning": true
+}

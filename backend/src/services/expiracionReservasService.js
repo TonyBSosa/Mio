@@ -1,9 +1,10 @@
 const repository = require('../repositories/expiracionReservasRepository');
 const reloj = require('./reloj');
+const commerce = require('./comercioPolicy');
 const { esEntornoPruebasAislado } = require('./reservasPruebaPolicy');
 
 const filtroVencidas = corte => ({
-  esPrueba: true, comprobanteRecibidoEn: null,
+  ...(commerce.enabled() ? commerce.scope() : { esPrueba: true }), comprobanteRecibidoEn: null,
   $or: [
     { estado: 'confirmada', venceEn: { $lte: corte } },
     { estado: 'comprobante_rechazado', corregirHasta: { $lte: corte } },
@@ -11,7 +12,8 @@ const filtroVencidas = corte => ({
 });
 
 const expirarUna = async (id, corte = reloj.ahora()) => {
-  if (!esEntornoPruebasAislado()) return null;
+  if (!esEntornoPruebasAislado() && !commerce.enabled()) return null;
+  if (commerce.enabled()) await commerce.ready();
   return repository.transaccion(async session => {
     const filtro = { _id: id, ...filtroVencidas(corte) };
     const solicitud = await repository.buscar(filtro, session);
@@ -24,7 +26,7 @@ const expirarUna = async (id, corte = reloj.ahora()) => {
     else if (producto && String(producto.reservaSolicitudId) === String(solicitud._id)) {
       motivoLiberacion = 'estado_producto_no_apartado';
       if (producto.estado === 'apartado') {
-        const liberado = await repository.liberarProducto(solicitud, session);
+        const liberado = await repository.liberarProducto(solicitud, session, corte);
         if (!liberado) throw Object.assign(new Error('Cambió el bloqueo de inventario. Reintentá la consulta.'), { status: 409 });
         inventarioLiberado = true;
         motivoLiberacion = 'liberado';
@@ -39,7 +41,7 @@ const expirarUna = async (id, corte = reloj.ahora()) => {
 };
 
 const procesar = async (alcance = {}) => {
-  if (!esEntornoPruebasAislado()) return { expiradas: 0, liberadas: 0, omitido: true };
+  if (!esEntornoPruebasAislado() && !commerce.enabled()) return { expiradas: 0, liberadas: 0, omitido: true };
   const corte = reloj.ahora();
   // Solo criterios construidos por el servidor; nunca filtros arbitrarios del body.
   const filtro = filtroVencidas(corte);

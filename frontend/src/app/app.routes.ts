@@ -1,9 +1,11 @@
 import { Routes } from '@angular/router';
 import { accesoRol } from './acceso-rol';
+import { accesoCuenta } from './acceso-cuenta';
 import { Bienvenida } from './pages/bienvenida/bienvenida';
 import { Login } from './pages/login/login';
 
 export const routes: Routes = [
+  { path: 'cuenta', loadComponent: () => import('./pages/cuenta/cuenta').then(m => m.Cuenta), canActivate: [accesoRol, accesoCuenta], data: {roles: ['cliente','vendedor','admin']} },
   {
     path: 'verificar-correo',
     loadComponent: () => import('./pages/verificacion/verificacion').then((m) => m.Verificacion),
@@ -17,6 +19,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/login/recuperar').then((m) => m.Recuperar),
   },
   { path: 'bienvenida', component: Bienvenida },
+  {
+    path: 'ayuda',
+    loadComponent: () => import('./pages/ayuda/ayuda').then((m) => m.Ayuda),
+    title: 'Centro de ayuda | MIO',
+  },
+  {
+    path: 'ayuda/:slug',
+    loadComponent: () => import('./pages/ayuda/ayuda-articulo').then((m) => m.AyudaArticulo),
+    title: 'Tutorial | Centro de ayuda MIO',
+  },
   { path: 'login', component: Login },
   {
     path: 'register',
@@ -56,6 +68,16 @@ export const routes: Routes = [
     canActivate: [accesoRol],
     data: { roles: ['cliente'] },
     title: 'Mi perfil | MIO',
+  },
+  {
+    path: 'perfil-vendedor/tiktok',
+    loadComponent: () => import('./pages/cliente/tiktok-link/tiktok-link').then(m => m.TikTokLink),
+    canActivate: [accesoRol], data: { roles: ['vendedor'] },
+  },
+  {
+    path: 'cliente/tiktok',
+    loadComponent: () => import('./pages/cliente/tiktok-link/tiktok-link').then(m => m.TikTokLink),
+    canActivate: [accesoRol], data: { roles: ['cliente'] },
   },
   {
     path: 'dashboard',
