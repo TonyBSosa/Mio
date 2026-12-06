@@ -42,99 +42,107 @@ Solo se prueba un LIVE público accesible normalmente. Login Kit Sandbox y su
 scope `user.info.basic` no conceden permiso Webcast. No se usan cookies de sesión,
 CAPTCHAs, LIVE privado/restringido ni mecanismos alternativos de acceso.
 
-## Configuración en Render
+## Conectar el LIVE propio
 
-Reutilizar API `mio-api-ahq2` y web `mio-web`, rama `codex/tk-01`.
-Conservar todas las variables actuales que ya funcionan, incluidos Mongo/Storage,
-comercio y OAuth. Esta función no requiere renovarlos ni cambiar sus destinos.
-Una sola instancia y un proceso Node de API: el control de conexiones es en memoria.
-La actualización se publica después de CI; el despliegue/configuración queda a cargo
-del responsable. Si Auto-Deploy está activo, el push a la rama configurada puede
-desplegar; verificarlo antes de operar. Desplegar el mismo SHA en API y frontend.
+El vendedor inicia sesión mediante TikTok en su cuenta MIO existente, activa su
+evento LIVE y entra en la cabina. Marca **Autorizo a MIO a observar los eventos de
+mi propio LIVE de TikTok, sin reservas automáticas** y pulsa **Conectar LIVE de TikTok**.
+La petición solo admite el consentimiento: nunca ID de vendedor, identidad o handle.
 
-Agregar solo en **Environment del backend**, nunca en Angular ni Git:
+El backend obtiene el ID MIO de la sesión autenticada y vuelve a comprobar cuenta
+activa, rol activo vendedor, restricciones beta, sesión vigente, credentialVersion,
+identidad TikTok verificada de esa cuenta y aplicación, revisión y ausencia de
+revocación. El username procede exclusivamente de esa identidad. No hay lista
+manual de vendedores ni vencimiento de ocho horas de la captura.
+
+Si la identidad aún no tiene username, el mismo botón abre el flujo OAuth existente
+con permiso adicional user.info.profile. El login normal conserva user.info.basic.
+TikTok debe tener habilitado el permiso adicional en la aplicación/Sandbox y el
+vendedor debe concederlo. El dato no puede obtenerse del display name.
+Fuente: [User Info oficial](https://developers.tiktok.com/doc/tiktok-api-v2-get-user-info).
+
+El callback solo prepara. Complete exige las dos pruebas independientes, misma
+cuenta/sesión MIO y exactamente el mismo open_id/namespace de la identidad ya
+vinculada. Revalida dentro de transacción y registra auditoría. Actualiza solo el
+username verificado y su historial; no crea cuentas ni cambia vínculos, roles o
+titularidad. Otro sujeto TikTok o un permiso denegado impiden la conexión.
+No se persisten access tokens ni se envían al conector/Euler. Tras completar,
+el mismo botón continúa la conexión. No repetir esta autorización mientras la
+identidad conservada ya tenga un username válido; una revocación invalida el acceso.
+
+## Configuración general en Render
+
+Conservar servicios API mio-api-ahq2 y web mio-web, rama codex/tk-01, sus destinos
+Mongo/Storage y las variables comerciales/OAuth ya validadas. Mantener una instancia
+y un proceso API; desplegar el mismo SHA en backend/frontend. No crear servicios.
+Solo se necesitan estos permisos generales en Environment del backend:
 
 ```dotenv
 TIKTOK_LIVE_OBSERVATION_ENABLED=true
 TIKTOK_LIVE_ACCESS_CONFIRMED=true
-TIKTOK_LIVE_AUTHORIZED_SELLERS={"ID_INTERNO_MIO_VENDEDOR":"username_tiktok_sin_arroba"}
-TIKTOK_LIVE_OBSERVATION_UNTIL=TIMESTAMP_UNIX_MILISEGUNDOS
 LIVE_CAPTURE_MODE=off
 LIVE_PURCHASE_DETECTION_ENABLED=false
 BUYER_LINKING_MODE=off
 ```
 
-`ID_INTERNO_MIO_VENDEDOR` debe ser el `_id` real de 24 caracteres hexadecimales de
-la cuenta vendedor existente, visible al administrador en la respuesta de Usuarios
-de su sesión autorizada. El operador comprueba por un medio independiente que ese
-vendedor autorizó observar esa cuenta TikTok; username/OAuth por sí solos no prueban
-esa autorización. No crear otra cuenta para resolver la configuración.
-Se permiten hasta 20 asignaciones sin repetir handles, pero una sola captura activa
-en todo el proceso. La cuenta y el proveedor no pueden modificarse desde el navegador.
+Retirar TIKTOK_LIVE_AUTHORIZED_SELLERS y TIKTOK_LIVE_OBSERVATION_UNTIL: el código
+ya no las utiliza. MIO_BETA_PROFILE=render-sandbox y NODE_ENV=production permanecen.
+El responsable mantiene la confirmación general de acceso permitido al conector.
+Opcional: EULER_API_KEY de Community gratuito, solo en backend; omitirla si se
+prueba con cuota anónima, nunca dejarla vacía ni usar el Client Secret de TikTok.
+No se contrata plan/trial ni se modifica configuración Render desde esta tarea.
 
-Calcular el vencimiento justo antes de configurar, por ejemplo en PowerShell:
-
-```powershell
-[DateTimeOffset]::UtcNow.AddHours(8).ToUnixTimeMilliseconds()
-```
-
-Opcional y preferible frente a cuotas anónimas: crear una clave en la cuenta
-**Community gratuita** de Euler y guardarla como `EULER_API_KEY` solo en Render.
-Omitir la variable si se prueba sin clave; no dejarla vacía. No se solicita tarjeta
-ni suscripción. La clave no es el Client Secret de TikTok.
-
-`MIO_BETA_PROFILE=render-sandbox` y `NODE_ENV=production` siguen requeridos.
-Los flags experimentales anteriores permanecen apagados. La observación tiene su
-propio flag: no habilitar `LIVE_CAPTURE_MODE=tiktok` ni detección de compras.
+En TikTok Developers habilitar user.info.profile para obtener el username desde
+TikTok. No añadir scopes al login normal ni cambiar callback: se reutiliza
+https://mio-api-ahq2.onrender.com/auth/tiktok/callback. La habilitación Sandbox de
+OAuth sigue siendo general y conserva sus guardas y vigencia previas; no se
+renueva una autorización individual LIVE en Render. La sesión MIO conserva su
+vencimiento normal: logout, expiración, revocación de identidad o cuenta suspendida
+cierran la captura en el control periódico, incluso sin pestañas abiertas.
 
 ## Prueba real
 
-1. Iniciar el LIVE público desde la cuenta TikTok aprobada y verificar que se ve
-   normalmente desde otro dispositivo. Iniciar sesión en MIO con el vendedor
-   autorizado; activar su evento LIVE existente en MIO y entrar en la cabina.
-2. Verificar el handle mostrado y pulsar **Conectar TikTok**. Debe pasar de
-   desconectado/conectando a conectado. Abrir otra pestaña del mismo vendedor no
-   debe abrir otra captura. Intentar conectar otro evento activo debe rechazarse.
-3. Escribir desde otra cuenta mensajes distintos, incluido `Mío CODIGO`, y comprobar
-   username, texto y hora de recepción. Los comentarios se escapan como texto.
-   Comprobar que no se crean solicitudes/reservas ni se altera stock por comentarlos.
-4. Dar likes y, si están disponibles, seguir al vendedor; revisar contadores. Regalos
-   se cuentan como eventos recibidos, no valor monetario ni cantidad final de una
-   racha. No es necesario comprar/enviar regalos para aprobar la prueba sin costo.
-5. Pulsar **Desconectar canal**: cesa la captura y conserva el historial en memoria.
-   Reconectar explícitamente; un msgId repetido dentro de la ventana de deduplicación
-   no debe aparecer dos veces. Al pausar/finalizar el evento MIO también se desconecta.
-6. Probar comprador/vendedor fuera de la lista y un LIVE ajeno: deben quedar sin
-   acceso al feed. Repetir login/OAuth, alta de producto y solicitud por vitrina para
-   confirmar los recorridos previamente validados.
+1. Iniciar un LIVE público desde la cuenta TikTok vinculada y un evento activo en
+   MIO. Iniciar sesión con ese vendedor, marcar consentimiento y pulsar el botón.
+2. Si se abre TikTok, conceder user.info.profile con la misma cuenta. Una cuenta
+   diferente debe rechazarse sin sustituir el vínculo ni abrir captura.
+3. Comprobar conectado, username, comentarios escapados y hora de recepción desde
+   otra cuenta. Escribir Mío CODIGO: no debe crear solicitudes/reservas ni alterar stock.
+4. Dar likes/seguir cuando estén disponibles. Regalos se cuentan como eventos,
+   no valor monetario o cantidad final de racha. No comprar regalos para probar.
+5. Abrir otra pestaña: comparte proveedor. Un msgId repetido no se duplica dentro
+   de la ventana de memoria. Otro evento conectado se rechaza mientras exista uno activo.
+6. Pulsar Desconectar canal: cesan eventos y conserva historial en memoria. Pausar
+   o finalizar MIO, cerrar sesión y revocar identidad también deben detener captura.
+7. Probar comprador, sesión local sin login TikTok, cuenta suspendida y LIVE ajeno:
+   sin acceso. Repetir login normal/OAuth básico, catálogo y reserva desde vitrina.
 
-Cerrar la pestaña no desconecta TikTok: permite volver a abrir la cabina sin otra
-conexión. Pulsar desconectar al terminar. Permiso vencido, cuenta suspendida o rol
-retirado detienen captura en el control periódico (cada dos segundos más latencia
-de DB), incluso sin navegadores. Al acabar, poner
-`TIKTOK_LIVE_OBSERVATION_ENABLED=false` y aplicar el reinicio del servicio existente.
+Cerrar solo la pestaña no desconecta TikTok; usar Desconectar canal al terminar.
+Para apagar globalmente: TIKTOK_LIVE_OBSERVATION_ENABLED=false y aplicar reinicio
+al servicio existente. Detener captura antes de un despliegue.
 
-## Diagnóstico y límites de esta etapa
+## Diagnóstico y límites
 
-- `OFFLINE`: iniciar primero el LIVE. `ROOM_NOT_FOUND`: verificar handle/acceso público.
-- `RATE_LIMITED`: esperar cuota disponible; no insistir. `PREMIUM_REQUIRED`: el acceso
-  solicitado no está incluido; detener la prueba gratuita. `SIGN_FAILED`: comprobar
-  acceso/clave con Euler, sin copiar secretos a chat/logs. `TIMEOUT`/`CONNECTION_FAILED`:
-  comprobar disponibilidad de TikTok/Euler desde Render.
-- Hasta tres intentos por contexto en memoria. Otra sala requiere otro evento MIO;
-  no reciclar un contexto para emitir intentos ilimitados. No hay reconexión automática.
-- Últimos 100 comentarios y 5.000 IDs únicos por contexto; sin persistencia ni replay.
-  Reinicio/despliegue pierde historial y deduplicación. Eventos sin msgId fiable se
-  descartan; las estadísticas reflejan solo lo recibido, no el total histórico del LIVE.
-- Máximo 20 eventos/s y 20 pendientes; excesos incrementan incidencias. No es una
-  captura íntegra garantizada. Cambios del protocolo o cuotas pueden impedir acceso.
-- No coordina réplicas/procesos ni despliegues solapados. Detener la captura antes
-  de desplegar; no escalar horizontalmente para esta prueba.
+- Falta de username: habilitar/conceder user.info.profile; no escribir un username
+  manualmente ni usar nombre visible. Si cambia el handle en TikTok, debe renovarse
+  el dato oficial; no usar la coincidencia del nombre para acreditar sujetos Webcast.
+- OFFLINE: iniciar LIVE. ROOM_NOT_FOUND: verificar cuenta y acceso público.
+  RATE_LIMITED: esperar cuota. PREMIUM_REQUIRED/403 de Euler: detener prueba gratuita,
+  sin contratar ni eludir límites. SIGN_FAILED/TIMEOUT: revisar acceso/disponibilidad
+  sin copiar secretos al chat/logs. Denegar perfil no afecta al login básico existente.
+- Hasta tres intentos por contexto; sin reconexión automática ni backlog.
+- Últimos 100 comentarios y 5.000 IDs únicos; sin persistencia/replay. Reinicio pierde
+  historial y deduplicación. Eventos sin msgId fiable se descartan.
+- Máximo 20 eventos/s y 20 pendientes; exceso incrementa incidencias. No garantiza
+  captura íntegra ni coordinación entre procesos, réplicas o despliegues solapados.
+- Estadísticas solo de lo recibido. Sin reservas por chat, vinculación de compradores,
+  desafíos, cookies TikTok ni lectura de transmisiones privadas/restringidas.
 
-## Verificación de código
+## Validación
 
-Pruebas dirigidas de backend: observación/configuración, proveedor, transporte,
-cabina y perfil Render/OAuth. Angular: `cabina-eventos.spec.ts` y `live-activo.spec.ts`.
-CI TK-01 ejecuta esa selección y build; las demás ramas conservan su regresión completa.
-No se ejecuta regresión completa, Mongo real ni conexión externa en estas pruebas.
-Los dobles de prueba solo verifican contratos; no acreditan acceso real a Euler/TikTok.
+Pruebas dirigidas: observación/configuración, resolución de identidad y sesión,
+perfil OAuth con sujeto exacto, transporte HTTP/Socket, proveedor, cabina y perfil
+Render. Angular: cabina-eventos, live-activo y tiktok-login.service. CI ejecuta esa
+selección y build en TK-01; otras ramas conservan regresión completa. Sin regresión
+completa, Mongo real ni captura externa en esta tarea. Los dobles de prueba no
+acreditan concesión real del scope ni acceso efectivo a Euler/TikTok.

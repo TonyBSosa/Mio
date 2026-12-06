@@ -111,9 +111,12 @@ Para documentación/exclusiones, verificar diff, enlaces, índice y consultas;
 no arrancar servicios ni modificar fixtures innecesariamente.
 
 ## Git y cierre
-Observación LIVE real (05/12/2026): autorizada exclusivamente para vendedores y
-handles aprobados en servidor, flag TIKTOK_LIVE_OBSERVATION_ENABLED apagado por
-defecto, consentimiento de acceso y vigencia máxima de ocho horas. Reutilizar Tokio
+Observación LIVE real (05/12/2026): autorizada exclusivamente para vendedores con
+sesión TikTok e identidad verificada de la misma cuenta/aplicación. Backend resuelve
+ID y username; sin lista ni plazo individual en Render. Flag
+TIKTOK_LIVE_OBSERVATION_ENABLED apagado por defecto y consentimiento explícito.
+Si falta username, user.info.profile usa OAuth existente, mismo sujeto y dos pruebas;
+nunca crear/reasignar vínculos ni aceptar handle desde el cliente. Reutilizar Tokio
 0.2.2 MIT y cabina/transporte existentes; Render expone solo lectura/conexión/cierre
 autenticados, sin simulación, desafíos, configuración comercial ni reservas por chat.
 Las guardas loopback DEV permanecen. Una instancia/proceso API, memoria acotada,
