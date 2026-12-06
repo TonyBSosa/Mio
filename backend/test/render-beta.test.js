@@ -15,8 +15,6 @@ const environment = () => ({ MIO_BETA_PROFILE:'render-sandbox',NODE_ENV:'product
 
 test('Render permite observación independiente con experimentos apagados y conserva OAuth/comercio existentes',()=>{
   const env={...environment(),TIKTOK_LIVE_OBSERVATION_ENABLED:'true',TIKTOK_LIVE_ACCESS_CONFIRMED:'true',
-    TIKTOK_LIVE_OBSERVATION_UNTIL:String(Date.now()+3600000),
-    TIKTOK_LIVE_AUTHORIZED_SELLERS:'{"507f1f77bcf86cd799439101":"authorized.seller"}',
     LIVE_CAPTURE_MODE:'off',LIVE_PURCHASE_DETECTION_ENABLED:'false'};
   const config=settings.configuration(env);
   assert.equal(config.database,'mio_staging');assert.equal(settings.enabled(config,env),true);
@@ -91,7 +89,9 @@ test('arranque: diagnóstico técnico sin mensaje, stack, URI ni metadatos de er
 });
 
 test('Render beta: OAuth comparte puerto, mantiene consentimiento, cookie segura y permisos ADM sin interceptar API',async t=>{
-  const saved={...process.env};Object.assign(process.env,environment());
+  const saved={...process.env};Object.assign(process.env,environment(),{
+    TIKTOK_LIVE_OBSERVATION_ENABLED:'true',TIKTOK_LIVE_ACCESS_CONFIRMED:'true',
+    LIVE_CAPTURE_MODE:'off',LIVE_PURCHASE_DETECTION_ENABLED:'false'});
   t.after(()=>{for(const k of Object.keys(process.env))if(!(k in saved))delete process.env[k];Object.assign(process.env,saved);});
   t.mock.method(globalThis,'fetch',()=>assert.fail('No conectar proveedores reales'));
   const app=require('../src/expressApp');
@@ -121,6 +121,20 @@ test('Render beta: OAuth comparte puerto, mantiene consentimiento, cookie segura
   assert.equal((await request('/api/usuarios')).status,401);
   assert.equal((await request('/api/auth/tiktok/revoke',{})).status,404);
   assert.equal((await request('/api/deseos/perfil')).status,401);
+  assert.equal((await request('/api/auth/tiktok/live-profile/begin',{autorizar:true})).status,401);
+  const seller='507f1f77bcf86cd799439101',sid='507f1f77bcf86cd799439102',identityId='507f1f77bcf86cd799439103';
+  const q=value=>({session:async()=>value,then:resolve=>Promise.resolve(value).then(resolve)});
+  t.mock.method(require('../src/models/users'),'findById',()=>q({_id:seller,rol:'vendedor',estado:'activo',authenticationMode:'external',credentialVersion:'cv'}));
+  t.mock.method(require('../src/models/sesion'),'findOne',()=>q({_id:sid,externalIdentityId:identityId,identityRevision:0}));
+  t.mock.method(require('../src/models/identidadExterna'),'exists',async()=>true);
+  t.mock.method(require('../src/models/identidadExterna'),'findOne',()=>q({_id:identityId,revision:0}));
+  const Authorization='Bearer '+require('jsonwebtoken').sign({id:seller,sid,cv:'cv'},process.env.JWT_SECRET);
+  assert.equal((await request('/api/auth/tiktok/live-profile/begin',{autorizar:false},{Authorization})).status,403);
+  assert.equal((await request('/api/auth/tiktok/live-profile/begin',{autorizar:true,username:'victim'},{Authorization})).status,403);
+  const profileBegin=await (await request('/api/auth/tiktok/live-profile/begin',{autorizar:true},{Authorization})).json();
+  const profileStart=await request('/auth/tiktok/start?flow='+profileBegin.id);
+  assert.equal(profileStart.status,302);
+  assert.equal(new URL(profileStart.headers.get('location')).searchParams.get('scope'),'user.info.basic,user.info.profile');
   process.env.TIKTOK_SANDBOX_LOGIN_ENABLED='false';
   assert.equal((await (await request('/api/auth/tiktok/status')).json()).enabled,false);
   assert.equal((await request('/api/auth/tiktok/complete',{})).status,503);

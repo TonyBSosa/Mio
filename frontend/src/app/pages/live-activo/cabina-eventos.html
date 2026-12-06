@@ -35,10 +35,15 @@
             <span class="conn-meta" role="status">{{ s.connection.retries }} reconexiones</span>
           }
         </div>
-        <h2>{{ s.observationOnly ? 'Observación TikTok LIVE · @' + s.config.handle : 'Conversación y reservas en vivo' }}</h2>
+        <h2>{{ s.observationOnly ? (s.config.handle ? 'Observación TikTok LIVE · @' + s.config.handle : 'Observación de tu LIVE de TikTok') : 'Conversación y reservas en vivo' }}</h2>
       </div>
 
       <div class="cabina-top__actions">
+        @if (s.observationOnly && s.connection.state !== 'connected') {
+          <label><input type="checkbox" [(ngModel)]="liveConsent" [disabled]="busy" />
+            Autorizo a MIO a observar los eventos de mi propio LIVE de TikTok, sin reservas automáticas.
+          </label>
+        }
         <button type="button" class="btn-ghost btn-small" (click)="load()" [disabled]="busy">
           Actualizar
         </button>
@@ -49,9 +54,9 @@
               type="button"
               class="btn-primary btn-small"
               (click)="connect()"
-              [disabled]="busy || (s.config.providerMode === 'tiktok' && !s.externalCaptureAllowed)"
+              [disabled]="busy || (s.observationOnly && !liveConsent) || (s.config.providerMode === 'tiktok' && !s.externalCaptureAllowed && !s.profileRequired)"
             >
-              Conectar {{ s.config.providerMode === 'controlled' ? 'ensayo controlado' : s.config.providerMode === 'tiktok' ? 'TikTok' : 'simulador' }}
+              {{ s.observationOnly ? 'Conectar LIVE de TikTok' : 'Conectar ' + (s.config.providerMode === 'controlled' ? 'ensayo controlado' : s.config.providerMode === 'tiktok' ? 'TikTok' : 'simulador') }}
             </button>
           } @else {
             <button type="button" class="btn-secondary btn-small" (click)="disconnect()" [disabled]="busy">

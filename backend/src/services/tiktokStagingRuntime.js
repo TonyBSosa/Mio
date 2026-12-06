@@ -10,7 +10,8 @@ async function verifyIndexes(db) {
       !identities.some(i => i.unique && JSON.stringify(i.key) === '{"proveedor":1,"unionNamespace":1,"unionId":1}'))
     throw new Error('Índices de identidad no acreditados; revisión explícita requerida');
 }
-function createRoutes(config, enabled, { trustProxy = 'loopback', serviceName = 'MIO STAGING TK-01 Sandbox' } = {}) {
+function createRoutes(config, enabled, { trustProxy = 'loopback', serviceName = 'MIO STAGING TK-01 Sandbox', liveProfile = false } = {}) {
+  const profile=liveProfile?require('../live/observationIdentity').profileAuthorization(config,enabled):undefined;
   const adapter = new (require('./tiktokLoginAdapter').TikTokLogin)({ ...config, scopes: ['user.info.basic'], profileFields: true });
   const service = require('./externalIdentityService').createIdentityService({ enabled, allowedRoles: ['cliente','vendedor'],
     verifyLoginAssertion: async assertion => {
@@ -21,11 +22,11 @@ function createRoutes(config, enabled, { trustProxy = 'loopback', serviceName = 
         tiktokProfile: { displayName: p.displayName, ...(p.avatarUrl ? { avatarUrl: p.avatarUrl } : {}) },
         evidence: { method: 'provider_verified', reference: crypto.randomUUID(), verifiedAt: new Date() } };
     } });
-  const flow = require('./tiktokOAuthFlow').createOAuthFlow({ adapter, enabled,
+  const flow = require('./tiktokOAuthFlow').createOAuthFlow({ adapter, enabled, profile,
     authenticate: a => service.prepareLogin(a), completeLogin: (claim, registration) => service.completeLogin(claim, registration),
     prepareLink: a => service.prepareLink(a), linkAccount: (claim, context) => service.linkAccount(claim, context),
     publicOrigin: config.publicOrigin, localOrigin: config.localOrigin });
-  const routes = require('../routes/tiktokOAuthRoutes').createOAuthRoutes({ flow, enabled,
+  const routes = require('../routes/tiktokOAuthRoutes').createOAuthRoutes({ flow, enabled, profileContext:profile?.context,
     publicOrigin: config.publicOrigin, localOrigin: config.localOrigin, allowRevoke: false, requireLegalAcceptance: true, registrationRoles: ['cliente','vendedor'],
     authorizeLink: async user => {
       service.assertAccount(user);

@@ -1,7 +1,7 @@
 const express = require('express');
 const { randomBytes } = require('node:crypto');
 const { rateLimit } = require('express-rate-limit');
-function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled, allowRevoke = true, requireLegalAcceptance = false, authorizeLink = async () => {}, serviceName = 'MIO-DEV Login Kit', trustProxy = 'loopback', registrationRoles = ['cliente'] }) {
+function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled, profileContext, allowRevoke = true, requireLegalAcceptance = false, authorizeLink = async () => {}, serviceName = 'MIO-DEV Login Kit', trustProxy = 'loopback', registrationRoles = ['cliente'] }) {
   const local=express.Router(), publicApp=express(); publicApp.disable('x-powered-by'); publicApp.set('trust proxy', trustProxy);
   const headers=(_,res,next)=> { res.set({ 'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Content-Type-Options':'nosniff', 'Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'" }); next(); };
   const limited=()=>rateLimit({windowMs:60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false,message:{mensaje:'Espera antes de volver a intentar.'}});
@@ -28,6 +28,13 @@ function createOAuthRoutes({ flow, publicOrigin, localOrigin, enabled, allowRevo
   const protect = require('../middlewares/authMiddleware');
   const context = req => ({ usuarioId: String(req.usuario._id), sid: String(req.sesionId),
     cv: require('../services/credentialService').version(req.usuario), rol: req.usuario.rol });
+  if (profileContext) {
+    local.post('/live-profile/begin',protect,handle(async(req,res)=>{
+      if (req.body?.autorizar!==true || Object.keys(req.body).some(k=>k!=='autorizar')) throw Object.assign(new Error(),{status:403});
+      res.json(flow.begin('',await profileContext(req)));
+    }));
+    local.post('/live-profile/complete',protect,handle(async(req,res)=>res.json(await flow.complete(req.body,await profileContext(req)))));
+  }
   local.post('/link/begin', protect, handle(async(req,res)=>{
     await authorizeLink(req.usuario);
     if(req.body?.autorizar !== true) throw Object.assign(new Error(),{status:403});

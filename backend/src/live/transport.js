@@ -13,12 +13,13 @@ function installCabina(server, app, service, { origins, observationOnly = false 
     ? (!req.headers.origin || origins.includes(req.headers.origin)) : local(req);
   router.use((req, res, next) => permitted(req) ? next() : res.sendStatus(403));
   router.use(auth, role('vendedor'), (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+  const actor = req => observationOnly ? {_id:req.usuario._id,rol:req.usuario.rol,liveSessionId:req.sesionId} : req.usuario;
   const handle = fn => async (req, res) => {
     try { res.json(await fn(req)); } catch (e) { res.status(e.status || 503).json({ mensaje: e.status ? e.message : 'Operación no disponible; actualiza el estado' }); }
   };
-  router.get('/:liveId', handle(r => service.snapshot(r.usuario, r.params.liveId)));
-  router.post('/:liveId/connect', handle(r => service.connect(r.usuario, r.params.liveId)));
-  router.post('/:liveId/disconnect', handle(r => service.disconnect(r.usuario, r.params.liveId)));
+  router.get('/:liveId', handle(r => service.snapshot(actor(r), r.params.liveId)));
+  router.post('/:liveId/connect', handle(r => service.connect(actor(r), r.params.liveId, r.body)));
+  router.post('/:liveId/disconnect', handle(r => service.disconnect(actor(r), r.params.liveId)));
   if (!observationOnly) {
     router.patch('/:liveId/config', handle(r => service.configure(r.usuario, r.params.liveId, r.body)));
     router.post('/:liveId/controlled', handle(r => service.controlled(r.usuario, r.params.liveId, r.body)));
@@ -40,7 +41,7 @@ function installCabina(server, app, service, { origins, observationOnly = false 
       auth(req, { status: () => ({ json: rejectAuth }) }, resolve).catch(rejectAuth);
     });
     if (req.usuario?.rol !== 'vendedor') throw new Error('Solo vendedores');
-    return req.usuario;
+    return actor(req);
   }
   io.use(async (socket, next) => {
     try {

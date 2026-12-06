@@ -46,6 +46,7 @@ export interface CabinaReview {
 }
 export interface CabinaState {
   observationOnly?: boolean;
+  profileRequired?: boolean;
   liveId: string;
   estadoLive: string;
   source: 'SIMULATED' | 'TIKTOK_CONTROLLED' | 'TIKTOK_LIVE';

@@ -24,16 +24,17 @@ const oid = value => {
 };
 const room = (seller, live) => `cabina:${seller}:${live}`;
 function createCabinaService({ createProvider, externalAccess = () => false, observationOnly = false,
-  handleFor = () => undefined } = {}) {
+  resolveIdentity = async () => { throw fail(403,'Identidad TikTok requerida'); } } = {}) {
   const bus = new EventEmitter(), runtimes = new Map(), queues = new Map(), stopping = new Set();
   const key = (user, liveId) => room(String(user._id), liveId);
   async function authorize(user, liveId, active = false, session) {
     if (observationOnly) {
       if (user?.rol !== 'vendedor' || !externalAccess({vendedorId:String(user._id)})) throw fail(403, 'Vendedor no autorizado para observar LIVE');
+      const identity = await resolveIdentity(user);
       const live = await Live.findOne({_id:oid(liveId),vendedorId:user._id}).session(session || null);
       if (!live) throw fail(404, 'Transmisión no disponible');
       if (active && live.estado !== 'activo') throw fail(409, 'La transmisión debe estar activa');
-      return live;
+      return {_id:live._id,vendedorId:live.vendedorId,estado:live.estado,cabina:live.cabina,observationIdentity:identity};
     }
     const f = experimentalFlags();
     if (process.env.MIO_CABINA_DEMO_UNTIL && Date.now() > Number(process.env.MIO_CABINA_DEMO_UNTIL)) {
@@ -57,9 +58,9 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
   function fresh(user,live) {
     const mode=observationOnly?'tiktok':live.cabina?.providerMode||'simulated';
     if(mode==='controlled' && experimentalFlags().BUYER_LINKING_MODE!=='experimental')throw fail(503,'Habilita la demostración académica privada');
-    const context={handle:observationOnly?handleFor(String(user._id)):live.cabina.handle,vendedorId:String(user._id),liveId:String(live._id)};
+    const context={handle:observationOnly?live.observationIdentity.handle:live.cabina.handle,vendedorId:String(user._id),liveId:String(live._id)};
     const provider=createProvider?createProvider(context):mode==='controlled'?new ControlledTikTokProvider(context):mode==='tiktok'?new TikTokLiveProvider({...context,authorize:()=>externalAccess(context)===true}):new SimulatedProvider();
-    return {provider,source:observationOnly?'TIKTOK_LIVE':sourceFor(live),comments:[],seen:new Set(),counts:emptyCounts(),startedAt:new Date().toISOString(),sequence:0,pending:0,rate:{at:Date.now(),n:0},tasks:new Set()};
+    return {provider,actor:user,identity:live.observationIdentity,source:observationOnly?'TIKTOK_LIVE':sourceFor(live),comments:[],seen:new Set(),counts:emptyCounts(),startedAt:new Date().toISOString(),sequence:0,pending:0,rate:{at:Date.now(),n:0},tasks:new Set()};
   }
   function publish(user, liveId, type, data) {
     bus.emit('event', { room: key(user, liveId), type, data, liveId, version: 1 });
@@ -74,7 +75,8 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
       const r = runtime(user, liveId);
       if (r && live.estado !== 'activo') await stop(user, liveId);
       return {version:1,observationOnly:true,liveId,estadoLive:live.estado,source:'TIKTOK_LIVE',
-        externalCaptureAllowed:true,config:{providerMode:'tiktok',handle:handleFor(String(user._id)),captura:false},
+        externalCaptureAllowed:!!live.observationIdentity.handle,profileRequired:!live.observationIdentity.handle,
+        config:{providerMode:'tiktok',handle:live.observationIdentity.handle || undefined,captura:false},
         connection:r?.provider.status() || {provider:'tiktok',state:'disconnected',retries:0},
         startedAt:r?.startedAt || null,comments:r?.comments || [],
         stats:{...(r?.counts || emptyCounts()),solicitudes:0,reservas:0,reservadoCentavos:0},
@@ -152,10 +154,12 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
       publish(user, liveId, 'config', {}); return snapshot(user, liveId);
     });
   }
-  async function connect(user, liveId) {
+  async function connect(user, liveId, data) {
+    if (observationOnly && (data?.consentimiento!==true || Object.keys(data).some(k=>k!=='consentimiento'))) throw fail(403,'Autoriza observar tu LIVE de TikTok');
     return serialized(user,liveId,async()=>{
       const live=await authorize(user,liveId,true);
       if (observationOnly) {
+        if (!live.observationIdentity.handle) throw fail(409,'Autoriza el acceso a tu username de TikTok desde Conectar LIVE de TikTok');
         for (const [k, other] of runtimes) {
           if (k === key(user,liveId)) continue;
           if (['connecting','connected'].includes(other.provider.status().state)) throw fail(409,'Ya existe otra captura LIVE conectada');
@@ -164,6 +168,9 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
       }
       if(!observationOnly && live.cabina.providerMode==='tiktok' && externalAccess({vendedorId:String(user._id),liveId,handle:live.cabina.handle})!==true)throw fail(503,'Captura externa bloqueada: falta una vía de acceso permitida');
       let r=runtime(user,liveId);
+      if (observationOnly && r && (r.provider.handle!==live.observationIdentity.handle || r.identity.identityId!==live.observationIdentity.identityId || r.identity.identityRevision!==live.observationIdentity.identityRevision)) {
+        await stop(user,liveId);runtimes.delete(key(user,liveId));r=null;
+      }
       if(!r){
         if(runtimes.size>=50)throw fail(429,'Límite de transmisiones');
         r=fresh(user,live);runtimes.set(key(user,liveId),r);
@@ -172,12 +179,13 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
           if (!observationOnly) r.bridge=createLiveChallengeBridge({provider:r.provider,vendedorId:String(user._id),liveId,enabled:active,
             validEvent:event=>event.context?.roomId===r.provider.roomId && event.context?.generation===String(r.provider.generation),source:r.source,platform:r.source==='TIKTOK_CONTROLLED'?'controlled':'tiktok',namespace:r.source==='TIKTOK_CONTROLLED'?'webcast-controlled':'webcast-user-id'});
           r.listener=event=>{
-            const task=ingest(user,liveId,r,event);r.lastTask=task;r.tasks.add(task);
+            const task=ingest(observationOnly?r.actor:user,liveId,r,event);r.lastTask=task;r.tasks.add(task);
             task.catch(()=>{r.counts.errors++;}).finally(()=>r.tasks.delete(task));
           };
           r.provider.on('event',r.listener);
         }
       }
+      if (observationOnly) r.actor=user;
       try{
         await r.provider.start();
         if(r.provider.roomId && !observationOnly){
@@ -248,8 +256,9 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
     if(++r.rate.n>20)throw fail(429,'Máximo 20 eventos por segundo');
     r.pending++;
     try{return await serialized(user,liveId,async()=>{
-      await authorize(user,liveId,true);
+      const live=await authorize(user,liveId,true);
       if(runtime(user,liveId)!==r)throw fail(409,'La conexión cambió');
+      if(observationOnly && (live.observationIdentity.handle!==r.provider.handle || live.observationIdentity.identityId!==r.identity.identityId || live.observationIdentity.identityRevision!==r.identity.identityRevision)) throw fail(403,'La identidad TikTok cambió');
       if(observationOnly && !['connected','ended'].includes(r.provider.status().state)) throw fail(409,'Captura desconectada');
       if(r.source!==event.source)throw fail(403,'Procedencia de evento incorrecta');
       if(r.source!=='SIMULATED' && (event.context?.vendedorId!==String(user._id)||event.context?.liveId!==liveId||event.context?.roomId!==r.provider.roomId||event.context?.generation!==String(r.provider.generation)||!Object.isFrozen(event)))throw fail(403,'Evento fuera de contexto');
@@ -331,11 +340,8 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
       const {vendedorId,liveId,handle} = r.provider;
       try {
         if (!externalAccess({vendedorId,liveId,handle})) throw fail(403,'Acceso vencido');
-        const seller = await require('../models/users').findById(vendedorId);
-        if (!require('../services/credentialService').vigente(seller) ||
-            !require('../services/accountRoles').hasRole(seller,'vendedor') ||
-            !require('../config/renderBetaConfig').accountAllowed(seller)) throw fail(403,'Vendedor no autorizado');
-        await authorize({_id:vendedorId,rol:'vendedor'},liveId,true);
+        const live=await authorize(r.actor,liveId,true);
+        if (live.observationIdentity.handle!==handle || live.observationIdentity.identityId!==r.identity.identityId || live.observationIdentity.identityRevision!==r.identity.identityRevision) throw fail(403,'La identidad TikTok cambió');
       } catch { await stop({_id:vendedorId},liveId); }
     }
   }

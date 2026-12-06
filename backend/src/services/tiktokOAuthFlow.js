@@ -5,7 +5,7 @@ const fail = () => Object.assign(new Error('Autenticación no disponible o venci
 const validReturn = v => typeof v === 'string' && /^\/catalogo\/[a-f\d]{24}(?:\?(?:producto=[a-f\d]{24}|compras=1))?$/i.test(v) ? v : '';
 // Dos pruebas independientes: secreto del iniciador local y prueba del popup OAuth.
 // Ninguna sesión MIO, código OAuth o prueba de finalización viaja en una URL.
-function createOAuthFlow({ adapter, authenticate, completeLogin, publicOrigin, localOrigin, enabled, prepareLink, linkAccount, now = Date.now }) {
+function createOAuthFlow({ adapter, authenticate, completeLogin, publicOrigin, localOrigin, enabled, prepareLink, linkAccount, profile, now = Date.now }) {
   const flows = new Map(), states = new Map();
   function cleanup() { for (const [id,f] of flows) if (f.expires <= now()) { flows.delete(id); if(f.state) states.delete(f.state); } }
   function gate() { cleanup(); if (!enabled()) throw Object.assign(fail(), { status: 503 }); }
@@ -17,7 +17,7 @@ function createOAuthFlow({ adapter, authenticate, completeLogin, publicOrigin, l
   }
   function start(id) {
     gate(); const f=flows.get(id); if(!f || f.started) throw fail();
-    f.started=true; const p=adapter.begin(); f.state=new URL(p.url).searchParams.get('state'); states.set(f.state,id);
+    f.started=true; const p=(f.context?.purpose==='live-profile'?profile.adapter:adapter).begin(); f.state=new URL(p.url).searchParams.get('state'); states.set(f.state,id);
     return p;
   }
   async function callback(query, browser) {
@@ -25,7 +25,7 @@ function createOAuthFlow({ adapter, authenticate, completeLogin, publicOrigin, l
     const f=flows.get(id); if (!f || f.finishing) throw fail();
     f.finishing=true;
     try {
-      f.auth=await (f.context ? prepareLink : authenticate)({ state:query.state, code:query.code, error:query.error, browser });
+      f.auth=await (f.context?.purpose==='live-profile'?profile.authenticate:f.context ? prepareLink : authenticate)({ state:query.state, code:query.code, error:query.error, browser });
       gate();
       const proof=secret(); f.proofHash=hash(proof); f.expires=now()+60000;
       return { type:'mio-tiktok', id, proof };
@@ -38,6 +38,11 @@ function createOAuthFlow({ adapter, authenticate, completeLogin, publicOrigin, l
     if (f.context) {
       if (!context || String(context.usuarioId)!==String(f.context.usuarioId) || String(context.sid)!==String(f.context.sid)) throw fail();
       if (context.rol !== f.context.rol) throw fail();
+      if (context.purpose !== f.context.purpose) throw fail();
+      if (f.context.purpose==='live-profile') {
+        if (context.identityId!==f.context.identityId || context.identityRevision!==f.context.identityRevision || context.cv!==f.context.cv) throw fail();
+        flows.delete(id); return profile.complete(f.auth,f.context);
+      }
       flows.delete(id); return linkAccount(f.auth, f.context);
     }
     flows.delete(id);

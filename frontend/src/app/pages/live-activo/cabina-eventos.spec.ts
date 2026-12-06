@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { CabinaEventos } from './cabina-eventos';
 import { CabinaService, CabinaState } from '../../services/cabina.service';
+import { TikTokLoginService } from '../../services/tiktok-login.service';
 
 describe('Cabina integrada: eventos, reservas y errores', () => {
   const state: CabinaState = {
@@ -76,7 +77,7 @@ describe('Cabina integrada: eventos, reservas y errores', () => {
     };
     TestBed.configureTestingModule({
       imports: [CabinaEventos],
-      providers: [{ provide: CabinaService, useValue: api }],
+      providers: [{ provide: CabinaService, useValue: api },{provide:TikTokLoginService,useValue:{authorizeLiveProfile:vi.fn(async()=>{})}}],
     });
   });
   function create() {
@@ -85,6 +86,28 @@ describe('Cabina integrada: eventos, reservas y errores', () => {
     f.detectChanges();
     return f;
   }
+  it('conecta su LIVE solo con consentimiento y sin enviar identidad o username', async()=>{
+    api.state.mockReturnValue(of({...structuredClone(state),observationOnly:true,source:'TIKTOK_LIVE',externalCaptureAllowed:true,
+      config:{providerMode:'tiktok',handle:'verified.seller'},connection:{provider:'tiktok',state:'disconnected',retries:0}}));
+    const f=create(),el=f.nativeElement as HTMLElement;
+    const button=Array.from(el.querySelectorAll('button')).find(b=>b.textContent?.includes('Conectar LIVE de TikTok'))!;
+    expect(button.disabled).toBe(true);await f.componentInstance.connect();expect(api.action).not.toHaveBeenCalled();
+    const check=el.querySelector('input[type=checkbox]') as HTMLInputElement;
+    check.checked=true;check.dispatchEvent(new Event('change'));f.detectChanges();
+    expect(button.disabled).toBe(false);await f.componentInstance.connect();
+    expect(api.action).toHaveBeenCalledWith('live','connect',{consentimiento:true});
+  });
+  it('si falta username autoriza perfil en el flujo existente y conecta desde el mismo botón',async()=>{
+    const ready={...structuredClone(state),observationOnly:true,source:'TIKTOK_LIVE' as const,externalCaptureAllowed:true,
+      config:{providerMode:'tiktok' as const,handle:'verified.seller'},connection:{provider:'tiktok',state:'connected',retries:0}};
+    api.state.mockReturnValue(of({...ready,profileRequired:true,externalCaptureAllowed:false,config:{providerMode:'tiktok'},connection:{provider:'tiktok',state:'disconnected',retries:0}}));
+    api.action.mockReturnValue(of(ready));
+    const f=create();f.componentInstance.liveConsent=true;
+    await f.componentInstance.connect();
+    expect(TestBed.inject(TikTokLoginService).authorizeLiveProfile).toHaveBeenCalledWith(true);
+    expect(api.action).toHaveBeenCalledWith('live','connect',{consentimiento:true});
+    expect(f.componentInstance.state?.config.handle).toBe('verified.seller');
+  });
   it('observación real conserva chat escapado, hora y controles sin opciones comerciales', () => {
     api.state.mockReturnValue(of({...structuredClone(state),observationOnly:true,source:'TIKTOK_LIVE',
       config:{providerMode:'tiktok',handle:'authorized.seller'},externalCaptureAllowed:true,

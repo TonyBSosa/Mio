@@ -64,3 +64,22 @@ test('7.8: vínculo exige mismo usuario/sesión, propósito, dos secretos, expir
  now++;const expired=flow.begin('',actor),p=flow.start(expired.id),q=await flow.callback({state:new URL(p.url).searchParams.get('state')});
  now+=61000;assert.throws(()=>flow.complete({id:expired.id,secret:expired.secret,proof:q.proof},actor));assert.equal(linked,1);
 });
+
+test('perfil LIVE usa scope separado y ambas pruebas; no puede convertirse en login o vínculo ni cambiar sujeto/sesión',async()=>{
+  let completed=0,basic=0;
+  const context={usuarioId:'seller',sid:'session',cv:'version',rol:'vendedor',purpose:'live-profile',identityId:'identity',identityRevision:2};
+  const flow=createOAuthFlow({enabled:()=>true,publicOrigin:origin,localOrigin:local,
+    adapter:{begin:()=>{basic++;return {url:'https://provider.test?state=basic'};}},
+    authenticate:async()=>assert.fail('No es login'),prepareLink:async()=>assert.fail('No es vínculo'),
+    profile:{adapter:{begin:()=>({url:'https://provider.test?state=profile'})},authenticate:async()=>({openId:'same-subject'}),
+      complete:async claim=>{assert.equal(claim.openId,'same-subject');completed++;return {profileAuthorized:true};}}});
+  const begin=flow.begin('',context),start=flow.start(begin.id);
+  assert.equal(basic,0);
+  const result=await flow.callback({state:new URL(start.url).searchParams.get('state')});
+  const input={id:begin.id,secret:begin.secret,proof:result.proof};
+  for(const other of [undefined,{...context,purpose:undefined},{...context,sid:'other'},
+    {...context,identityId:'other'},{...context,identityRevision:3},{...context,cv:'other'},{...context,rol:'cliente'}]) assert.throws(()=>flow.complete(input,other));
+  assert.throws(()=>flow.complete({...input,proof:'wrong'},context));
+  assert.deepEqual(await flow.complete(input,context),{profileAuthorized:true});assert.equal(completed,1);
+  assert.throws(()=>flow.complete(input,context));
+});

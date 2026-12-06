@@ -48,4 +48,23 @@ describe('TikTok Login',()=>{
  const open=vi.spyOn(window,'open');await expect(service.link('clave',false)).rejects.toThrow('Autoriza');expect(open).not.toHaveBeenCalled();
  });
 
+ it('autoriza perfil LIVE con la sesión actual y dos pruebas, sin sustituir la cuenta MIO',async()=>{
+ auth.getToken=()=> 'seller-session';
+ const popup={location:{href:''},closed:false,close:vi.fn()} as unknown as Window;vi.spyOn(window,'open').mockReturnValue(popup);
+ const result=service.authorizeLiveProfile(true);
+ const begin=http.expectOne(r=>r.url.endsWith('/tiktok/live-profile/begin'));
+ expect(begin.request.headers.get('Authorization')).toBe('Bearer seller-session');expect(begin.request.body).toEqual({autorizar:true});
+ begin.flush({id:'flow',secret:'initiator',url:'https://sandbox.test/start',publicOrigin:'https://sandbox.test'});
+ await Promise.resolve();await Promise.resolve();
+ window.dispatchEvent(new MessageEvent('message',{origin:'https://sandbox.test',source:popup,data:{type:'mio-tiktok',id:'flow',proof:'popup-proof'}}));
+ await Promise.resolve();await Promise.resolve();
+ const complete=http.expectOne(r=>r.url.endsWith('/tiktok/live-profile/complete'));
+ expect(complete.request.headers.get('Authorization')).toBe('Bearer seller-session');expect(complete.request.body).toEqual({id:'flow',secret:'initiator',proof:'popup-proof'});
+ complete.flush({profileAuthorized:true});await result;
+ expect(auth.guardarSesion).not.toHaveBeenCalled();expect(popup.close).toHaveBeenCalled();
+ });
+ it('sin consentimiento de observación no abre OAuth',async()=>{
+ const open=vi.spyOn(window,'open');await expect(service.authorizeLiveProfile(false)).rejects.toThrow('Autoriza');expect(open).not.toHaveBeenCalled();
+ });
+
 });

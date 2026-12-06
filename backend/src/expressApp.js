@@ -32,7 +32,7 @@ if (process.env.MIO_BETA_PROFILE) {
   const enabled = () => settings.enabled(config);
   if (config.oauth) {
     const routes = require('./services/tiktokStagingRuntime').createRoutes(config.oauth, enabled,
-      { trustProxy: 1, serviceName: 'MIO beta Login Kit Sandbox' });
+      { trustProxy: 1, serviceName: 'MIO beta Login Kit Sandbox',liveProfile:!!require('./config/liveObservationConfig').configuration() });
     expressApp.use('/api/auth/tiktok', routes.local);
     // Delegar sin recortar la URL; el 404 del gateway nunca intercepta otras API.
     expressApp.use((req, res, next) => ['/auth/tiktok/start','/auth/tiktok/callback'].includes(req.path)
