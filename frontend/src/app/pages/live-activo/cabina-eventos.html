@@ -35,13 +35,15 @@
             <span class="conn-meta" role="status">{{ s.connection.retries }} reconexiones</span>
           }
         </div>
-        <h2>{{ s.observationOnly ? (s.config.handle ? 'Observación TikTok LIVE · @' + s.config.handle : 'Observación de tu LIVE de TikTok') : 'Conversación y reservas en vivo' }}</h2>
+        <h2>{{ s.observationOnly && !s.reservationsEnabled ? (s.config.handle ? 'Observación TikTok LIVE · @' + s.config.handle : 'Observación de tu LIVE de TikTok') : 'Conversación y reservas en vivo' }}</h2>
       </div>
 
       <div class="cabina-top__actions">
         @if (s.observationOnly && s.connection.state !== 'connected') {
           <label><input type="checkbox" [(ngModel)]="liveConsent" [disabled]="busy" />
-            Autorizo a MIO a observar los eventos de mi propio LIVE de TikTok, sin reservas automáticas.
+            {{ s.reservationsEnabled
+              ? 'Autorizo a MIO a capturar los eventos de mi propio LIVE de TikTok y procesar solicitudes según la configuración de la cabina.'
+              : 'Autorizo a MIO a observar los eventos de mi propio LIVE de TikTok, sin reservas automáticas.' }}
           </label>
         }
         <button type="button" class="btn-ghost btn-small" (click)="load()" [disabled]="busy">

@@ -88,9 +88,11 @@ describe('Cabina integrada: eventos, reservas y errores', () => {
   }
   it('LIVE beta reutiliza catálogo/reservas y oculta inyección, proveedores manuales y cobro',()=>{
     api.state.mockReturnValue(of({...structuredClone(state),observationOnly:true,reservationsEnabled:true,source:'TIKTOK_LIVE',
-      config:{providerMode:'tiktok',handle:'seller',productosIds:['p']},solicitudes:[{...state.solicitudes[0],estado:'confirmada'}]}));
+      config:{providerMode:'tiktok',handle:'seller',productosIds:['p']},connection:{provider:'tiktok',state:'disconnected',retries:0},solicitudes:[{...state.solicitudes[0],estado:'confirmada'}]}));
     const f=create();const text=f.nativeElement.textContent;
     expect(text).toContain('Solicitudes y reservas');expect(text).not.toContain('Solo observación.');
+    expect(text).toContain('Conversación y reservas en vivo');expect(text).toContain('procesar solicitudes según la configuración de la cabina');
+    expect(text).not.toContain('sin reservas automáticas');expect(text).not.toContain('Observación TikTok LIVE');
     expect(text).not.toContain('Simulador DEV');expect(text).not.toContain('Cuenta de referencia');expect(text).not.toContain('Cobro recibido');
   });
   it('conecta su LIVE solo con consentimiento y sin enviar identidad o username', async()=>{

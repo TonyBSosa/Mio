@@ -58,8 +58,10 @@ Graphify: extracción AST local, 336 archivos, consulta acotada y código verifi
 
 Render API ya desplegada en ffed422 y flag de reservas true; mio-web seguía en
 f81bb8d con cabina de solo observación. Se publica la cabina integrada en el servicio
-web existente, conservando únicamente frontend/public/verificacion.txt de esa
+web existente (59a12a4, CI aprobada), conservando únicamente frontend/public/verificacion.txt de esa
 revisión aprobada, idéntico al archivo público servido. Sin fusionar ramas, modificar
 credenciales/variables ni activar experimentos. Comprobar despliegue y habilitación
-de catálogo/aceptación en la sesión del vendedor; no repetir compras ni comentarios
-por cuenta del comprador.
+de catálogo/aceptación en la sesión del vendedor. Pieza P-6D388028B82D seleccionada,
+código solo y aceptación automática guardados. El proveedor indicó transmisión
+cerrada. Se corrigen título/consentimiento residuales para reflejar reservas activas;
+no se repiten compras ni comentarios por cuenta del comprador.
