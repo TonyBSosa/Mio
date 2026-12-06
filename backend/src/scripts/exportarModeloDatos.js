@@ -76,6 +76,8 @@ async function buildExport({ db, models, root, now = () => new Date() }) {
     alcance: 'Metadatos y conteos de fixtures DEV existentes; no producción ni registros personales.',
     origen_columnas: 'Esquemas Mongoose locales; no validadores impuestos por MongoDB.',
     lectura: 'Secuencial; conteos exactos por consulta, sin snapshot transaccional global.',
+    ...(tablas.filter(t => t.control_acceso === 'servidor').length >= 2 && fs.existsSync(path.join(root, ACCESS.comprobantes))
+      ? { control_acceso: 'servidor', verificacion_path: ACCESS.comprobantes } : {}),
     tablas,
     resumen: { tablas: tablas.length, relaciones: tablas.reduce((n,t) => n + t.relaciones.length, 0),
       claves_foraneas_impuestas_por_motor: 0, tablas_con_datos: tablas.filter(t => t.filas > 0).length,

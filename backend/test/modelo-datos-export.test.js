@@ -69,3 +69,21 @@ test('export: argumentos inválidos fallan antes de conectar y no revelan creden
   assert.equal(JSON.stringify(result).includes('private'), false);
   assert.equal(JSON.stringify(result).includes('secret'), false);
 });
+
+test('export: declara acceso en la raiz solo con evidencia para al menos dos colecciones', async () => {
+  const one = database();
+  const single = await buildExport({ db: one.db, models, root });
+  assert.equal(single.control_acceso, undefined);
+  const db = database().db;
+  const originalList = db.listCollections;
+  const originalCollection = db.collection;
+  db.listCollections = () => ({ toArray: async () => [...await originalList().toArray(), { name: 'pedidos', type: 'collection' }] });
+  db.collection = nombre => nombre === 'pedidos' ? {
+    countDocuments: async () => 0,
+    indexes: async () => [{ name: '_id_', key: { _id: 1 } }],
+  } : originalCollection(nombre);
+  const data = await buildExport({ db, models, root });
+  assert.equal(data.control_acceso, 'servidor');
+  assert.equal(data.verificacion_path, 'backend/src/services/comprobanteService.js');
+  assert.equal(data.tablas.filter(t => t.control_acceso === 'servidor').length, 2);
+});
