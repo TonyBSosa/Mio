@@ -2769,5 +2769,7 @@
   "origen_codigo": {
     "commit": "54b8617628157e13d6876e0659e45f4d58b0c8b0",
     "modelos_modificados": false
-  }
+  },
+  "control_acceso": "servidor",
+  "verificacion_path": "backend/src/services/comprobanteService.js"
 }
