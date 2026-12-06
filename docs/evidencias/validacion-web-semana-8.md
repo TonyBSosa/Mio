@@ -22,3 +22,13 @@ No se modifican autenticación, roles, guardas, diseño, dependencias ni proveed
 Los avisos del evaluador sobre login y portal requieren comprobar su compatibilidad con aplicaciones Angular y revisar el resultado en navegador. No se declara que estén resueltos por añadir el token. Las rutas de API y pantalla tienen propósitos diferentes; no se presenta una API como si fuese la pantalla del portal.
 
 Validación local: contenido literal del token, configuración de assets, diff y enlaces revisados. No se arrancaron servicios ni se ejecutaron nuevamente pruebas funcionales por este cambio estático. Consumo real: N/D.
+
+## Publicación comprobada
+
+Con autorización explícita del titular se fusionó el PR #30 y se desplegó únicamente mio-web en su servicio estático existente. Commit publicado: f81bb8dcd8161e6e89d8395bf9910ea268f2bfd7. Render confirmó Deploy succeeded / Live en dep-dcacna97lnhs73b2qmjg. Se eligió Deploy a specific commit; la rama configurada codex/tk-01 no se cambió. Las variables, hooks y configuración de ambos servicios permanecieron intactos; no se ejecutó despliegue del backend.
+
+Antes de publicar, las cabeceras de los servicios en Render confirmaban 85a9a18 como última versión desplegada de frontend y backend. La diferencia del frontend entre ese commit y f81bb8d era exclusivamente frontend/public/verificacion.txt; no se incorporaron funciones nuevas ni cambios visuales al publicar el token.
+
+Verificación externa posterior: https://mio-web.onrender.com/verificacion.txt devuelve HTTP 200, Content-Type text/plain; charset=utf-8 y exactamente LEARN-CAP-D03DECFA más fin de línea. La API https://mio-api-ahq2.onrender.com/api/pedidos mantiene HTTP 401 sin sesión. CI de main f81bb8d aprobado. No se declara que la publicación del token resuelva las comprobaciones de login/portal del evaluador; sigue siendo necesaria una nueva validación del titular.
+
+Se utilizó la skill local computer-use para operar únicamente las pestañas Render existentes mediante CUA. No se mostraron ni copiaron hooks, credenciales o valores privados. Consumo real: N/D.

@@ -1,6 +1,6 @@
 # Estado compacto de MIO — TK-01 LIVE con identidad vinculada
 
-Propiedad académica: preparado frontend/public/verificacion.txt; publicación web pendiente. Sin sesión: páginas Angular 200, API pedidos 401, token 404. Evidencia: docs/evidencias/validacion-web-semana-8.md.
+Propiedad académica publicada en mio-web: f81bb8d, verificacion.txt HTTP 200 y token exacto comprobados. API pedidos sin sesión: 401. Backend/configuración intactos. Evidencia: docs/evidencias/validacion-web-semana-8.md.
 
 ## Integración autorizada a main (05/12/2026)
 
