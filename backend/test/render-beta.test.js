@@ -89,7 +89,11 @@ test('arranque: diagnóstico técnico sin mensaje, stack, URI ni metadatos de er
 });
 
 test('Render beta: OAuth comparte puerto, mantiene consentimiento, cookie segura y permisos ADM sin interceptar API',async t=>{
-  const saved={...process.env};Object.assign(process.env,environment(),{
+  const saved={...process.env};
+  // La prueba usa solo su configuración sintética; no heredar perfiles ni proveedores del runner.
+  const system=new Set(['SYSTEMROOT','WINDIR','PATH','PATHEXT','COMSPEC','TEMP','TMP','USERPROFILE','LOCALAPPDATA','APPDATA','HOME']);
+  for(const key of Object.keys(process.env))if(!system.has(key.toUpperCase()))delete process.env[key];
+  Object.assign(process.env,environment(),{
     TIKTOK_LIVE_OBSERVATION_ENABLED:'true',TIKTOK_LIVE_ACCESS_CONFIRMED:'true',
     LIVE_CAPTURE_MODE:'off',LIVE_PURCHASE_DETECTION_ENABLED:'false'});
   t.after(()=>{for(const k of Object.keys(process.env))if(!(k in saved))delete process.env[k];Object.assign(process.env,saved);});
