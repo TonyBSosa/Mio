@@ -38,15 +38,15 @@ existente; vencer reclamación no libera stock. Apagar flag conserva documentos 
 ## Validación y pendientes
 
 37 pruebas dirigidas backend/OAuth/configuración/identidad, 46 Mongo transaccional
-local y 24 Angular aprobadas, cero fallos/omisiones. Build CI pendiente: comprobar
-resultado en Actions del SHA publicado.
+local y 24 Angular aprobadas, cero fallos/omisiones. CI de 9a8c1e7 aprobada:
+pruebas dirigidas y build producción (Actions 47648813116).
 Mongo cubre rollback, replay/reconexión, última pieza, manual/automática, compradores
 con mismo username, OAuth básico, logout, expiración de desafío, recuperación posterior,
 vencimiento comercial y captura con flag apagado. Sin pruebas contra Render/Atlas ni
 proveedores reales; el responsable debe validar el flujo integrado tras desplegar.
 Sin regresión general/dev:smoke por alcance explícito de pruebas dirigidas y ausencia
 de perfil DEV en este worktree; no se creó otro. Build Windows falló primero por DNS
-Google Fonts y después por salida nativa 0xC0000005; no acredita compilación aprobada.
+Google Fonts y después por salida nativa 0xC0000005; el build Linux de CI sí aprobó.
 
 Guía: docs/TK-LIVE-OBSERVACION.md. Única variable nueva Render:
 TIKTOK_LIVE_RESERVATIONS_ENABLED=true. En cabina elegir catálogo, detección/código solo
