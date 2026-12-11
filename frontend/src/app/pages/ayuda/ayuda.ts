@@ -1,3 +1,4 @@
+import { PwaService } from '../../services/pwa.service';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +17,7 @@ import {
   styleUrl: './ayuda.css',
 })
 export class Ayuda {
+  readonly pwa = inject(PwaService);
   private readonly auth = inject(AuthService);
   private readonly guia = inject(GuiaBienvenidaService);
 

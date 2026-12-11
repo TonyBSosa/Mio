@@ -4,7 +4,11 @@ import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter, withInMemoryScrolling } from '@angular/router';
 
+import { provideServiceWorker } from '@angular/service-worker';
+import { environment } from '../environments/environment';
+
 import { routes } from './app.routes';
+import { networkStateInterceptor } from './services/network-state.interceptor';
 import { authSessionInterceptor } from './services/auth-session.interceptor';
 
 registerLocaleData(localeEsHn, 'es-HN');
@@ -13,6 +17,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     { provide: LOCALE_ID, useValue: 'es-HN' },
     provideBrowserGlobalErrorListeners(),
+    provideServiceWorker('ngsw-worker.js', { enabled: environment.production, registrationStrategy: 'registerWithDelay:15000' }),
     provideRouter(
       routes,
       withInMemoryScrolling({
@@ -20,6 +25,6 @@ export const appConfig: ApplicationConfig = {
         scrollPositionRestoration: 'top',
       }),
     ),
-    provideHttpClient(withInterceptors([authSessionInterceptor])),
+    provideHttpClient(withInterceptors([authSessionInterceptor, networkStateInterceptor])),
   ],
 };

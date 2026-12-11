@@ -130,5 +130,5 @@ export const routes: Routes = [
       import('./pages/catalogo-publico/catalogo-publico').then((m) => m.CatalogoPublico),
   },
   { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
-  { path: '**', redirectTo: 'bienvenida' },
+  { path: '**', loadComponent: () => import('./pages/no-encontrado/no-encontrado').then(m => m.NoEncontrado), title: 'Página no encontrada | MIO' },
 ];

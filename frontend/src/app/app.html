@@ -1,3 +1,16 @@
+@if (pwa.interrumpida()) {
+  <main id="contenido" class="app-content" tabindex="-1">
+    <section class="mio-empty-state" aria-labelledby="sin-conexion-title">
+      <h1 id="sin-conexion-title">MIO necesita conexión a Internet</h1>
+      <p>Los pedidos, pagos y reservas requieren Internet. No se enviarán operaciones sin conexión ni se mostrarán datos de otra sesión.</p>
+      <p>Si enviaste una operación antes de perder la conexión, consulta su estado al volver antes de repetirla.</p>
+      <p role="status">{{ pwa.online() ? 'La conexión volvió. Reintenta para consultar información actualizada.' : 'Revisa tu conexión e inténtalo de nuevo.' }}</p>
+      @if (pwa.mensaje()) { <p role="alert">{{ pwa.mensaje() }}</p> }
+      <button type="button" class="btn-primary" (click)="pwa.reintentar()">Reintentar</button>
+      <a class="btn-secondary" href="/bienvenida">Volver al inicio</a>
+    </section>
+  </main>
+} @else {
 @if (!isProduction && developmentLabel) {
   <div class="development-environment" role="note">{{ developmentLabel }} · Comercio de prueba · LIVE real deshabilitado</div>
 }
@@ -478,3 +491,13 @@
   <mio-toast-host [conSidebar]="esWorkspaceVendedor()" />
   <mio-guia-bienvenida />
 </div>
+
+  @if (pwa.confirmarActualizacion()) {
+  <mio-modal [open]="pwa.confirmarActualizacion()" title="Actualizar MIO" size="sm" (closed)="pwa.confirmarActualizacion.set(false)">
+    <p>Guarda tus formularios y termina tus operaciones antes de continuar. Si estás en un LIVE, elige actualizar después.</p>
+    <p>Actualizar recargará MIO. Los cambios que no hayas enviado se perderán.</p>
+    <button type="button" class="btn-primary" (click)="pwa.aplicarActualizacion()">Sí, actualizar ahora</button>
+    <button type="button" class="btn-secondary" (click)="pwa.confirmarActualizacion.set(false)">Después</button>
+  </mio-modal>
+  }
+}
