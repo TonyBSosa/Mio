@@ -149,34 +149,32 @@
     </section>
 
     <!-- RESUMEN COMPACTO EN TIEMPO REAL -->
-    @if (resumen) {
-      <section class="live-kpi-strip" aria-label="Indicadores en vivo de la transmisión">
-        <article class="live-kpi">
-          <span>Pedidos</span>
-          <strong>{{ resumen.totalPedidos }}</strong>
-        </article>
-        <article class="live-kpi live-kpi--highlight">
-          <span>Vendido</span>
-          <strong>L {{ formatearMonto(resumen.totalVendido) }}</strong>
-        </article>
-        <article class="live-kpi live-kpi--success">
-          <span>Cobrado</span>
-          <strong>L {{ formatearMonto(resumen.totalPagado) }}</strong>
-        </article>
-        <article class="live-kpi live-kpi--warn">
-          <span>Por cobrar</span>
-          <strong>L {{ formatearMonto(resumen.totalPendientePago) }}</strong>
-        </article>
-        <article class="live-kpi">
-          <span>Entregados</span>
-          <strong>{{ resumen.totalEntregados }}</strong>
-        </article>
-        <article class="live-kpi live-kpi--warn">
-          <span>Por entregar</span>
-          <strong>{{ resumen.totalPendienteEntrega }}</strong>
-        </article>
-      </section>
-    }
+    <section class="live-kpi-strip" aria-label="Indicadores en vivo de la transmisión" [attr.aria-busy]="!resumen">
+      <article class="live-kpi">
+        <span>Pedidos</span>
+        <strong>{{ resumen?.totalPedidos ?? '—' }}</strong>
+      </article>
+      <article class="live-kpi live-kpi--highlight">
+        <span>Vendido</span>
+        <strong>{{ resumen ? 'L ' + formatearMonto(resumen.totalVendido) : '—' }}</strong>
+      </article>
+      <article class="live-kpi live-kpi--success">
+        <span>Cobrado</span>
+        <strong>{{ resumen ? 'L ' + formatearMonto(resumen.totalPagado) : '—' }}</strong>
+      </article>
+      <article class="live-kpi live-kpi--warn">
+        <span>Por cobrar</span>
+        <strong>{{ resumen ? 'L ' + formatearMonto(resumen.totalPendientePago) : '—' }}</strong>
+      </article>
+      <article class="live-kpi">
+        <span>Entregados</span>
+        <strong>{{ resumen?.totalEntregados ?? '—' }}</strong>
+      </article>
+      <article class="live-kpi live-kpi--warn">
+        <span>Por entregar</span>
+        <strong>{{ resumen?.totalPendienteEntrega ?? '—' }}</strong>
+      </article>
+    </section>
 
     <!-- DISTRIBUCIÓN DE CABINA: CAPTURA RÁPIDA + LISTADO DE PEDIDOS DEL LIVE -->
     <div class="cabin-workspace-grid">

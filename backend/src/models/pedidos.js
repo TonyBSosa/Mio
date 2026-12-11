@@ -90,6 +90,8 @@ const pedidoSchema = new mongoose.Schema(
 );
 
 pedidoSchema.index({ reservaSolicitudId: 1 }, { unique: true, partialFilterExpression: { reservaSolicitudId: { $type: 'objectId' } } });
+// Consultas de disponibilidad: vendedor + pieza + pedido no cancelado.
+pedidoSchema.index({ vendedorId: 1, productoId: 1, canceladoEn: 1 });
 const Pedido = mongoose.model("Pedido", pedidoSchema);
 
 module.exports = Pedido;

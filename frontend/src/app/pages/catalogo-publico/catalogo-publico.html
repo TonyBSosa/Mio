@@ -429,7 +429,7 @@
       <!-- CUADRÍCULA DE TARJETAS REDISEÑADAS -->
       @if (productosFiltrados.length > 0) {
         <div class="product-grid">
-          @for (producto of productosFiltrados; track producto._id) {
+          @for (producto of paginacionProductos.itemsPagina; track producto._id; let indice = $index) {
             @let estProd = estadoDisponibilidadProducto(producto);
             <article
               class="product-card"
@@ -445,7 +445,8 @@
                     class="producto-foto"
                     width="400"
                     height="400"
-                    loading="lazy"
+                    [attr.loading]="indice === 0 ? 'eager' : 'lazy'"
+                    [attr.fetchpriority]="indice === 0 ? 'high' : 'low'"
                     decoding="async"
                     [src]="obtenerFotoProducto(producto)"
                     [alt]="producto.nombre"
@@ -574,6 +575,15 @@
             </article>
           }
         </div>
+        <mio-pagination
+          [totalItems]="productosFiltrados.length"
+          [page]="paginacionProductos.paginaSegura"
+          [pageSize]="porPaginaProductos"
+          [opcionesTamano]="[12, 24, 48]"
+          itemLabel="artículos"
+          (pageChange)="paginaProductos = $event"
+          (pageSizeChange)="porPaginaProductos = $event; paginaProductos = 1"
+        />
       }
     </section>
 

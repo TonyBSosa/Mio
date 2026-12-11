@@ -20,11 +20,12 @@ import { ComprasTienda } from './compras-tienda';
 import { ModalComponent } from '../../shared/ui/modal/modal';
 import { environment } from '../../../environments/environment';
 import { BolsaVisitaService } from '../../services/bolsa-visita.service';
+import { PaginationComponent, paginarLista } from '../../shared/ui/pagination/pagination';
 import { formatearMontoEsHn } from '../../shared/utils/formato-comercial';
 
 @Component({
   selector: 'app-catalogo-publico',
-  imports: [FormsModule, RouterModule, StatusBadgeComponent, ComprasTienda, ModalComponent, TikTokLogin],
+  imports: [FormsModule, RouterModule, StatusBadgeComponent, ComprasTienda, ModalComponent, TikTokLogin, PaginationComponent],
   templateUrl: './catalogo-publico.html',
   styleUrl: './catalogo-publico.css',
 })
@@ -33,6 +34,12 @@ export class CatalogoPublico implements OnInit {
   perfil: any = null;
   productos: any[] = [];
   productosFiltrados: any[] = [];
+  paginaProductos = 1;
+  porPaginaProductos = 12;
+
+  get paginacionProductos() {
+    return paginarLista(this.productosFiltrados, this.paginaProductos, this.porPaginaProductos);
+  }
   categorias: string[] = [];
   lives: any[] = [];
   liveActivo: any = null;
@@ -88,7 +95,7 @@ export class CatalogoPublico implements OnInit {
       if (seller !== this.vendedorId) {
         this.vendedorId = seller; this.bolsa = this.bolsaVisita.deTienda(seller); this.comprasAbiertas = false;
         this.regresoProcesado = false; this.solicitudesEnviadas.clear(); this.productoSolicitud = null;
-        this.productos = []; this.productosFiltrados = []; this.perfil = null;
+        this.productos = []; this.productosFiltrados = []; this.perfil = null; this.paginaProductos = 1;
         this.cargarCatalogo();
       }
     });
@@ -139,7 +146,11 @@ export class CatalogoPublico implements OnInit {
         if (productoRegreso && this.auth.getRol() === 'cliente') this.productoSolicitud = productoRegreso;
         this.fotosConError.clear();
         this.actualizarCategorias();
-        this.filtrarProductos();
+        this.filtrarProductos(false);
+        if (productoRegreso && this.productoSolicitud) {
+          const indice = this.productosFiltrados.findIndex(p => p._id === productoRegreso._id);
+          if (indice >= 0) this.paginaProductos = Math.floor(indice / this.porPaginaProductos) + 1;
+        }
         this.lives = respuesta.lives || [];
         this.liveActivo = this.lives.find((live) => live.estado === 'activo') || (this.operacionLive?.estado === 'pausado' ? { nombre: 'Transmisión pausada', estado: 'pausado' } : null);
         this.livesProgramados = this.lives.filter(
@@ -320,7 +331,8 @@ export class CatalogoPublico implements OnInit {
     } catch { return ''; }
   }
 
-  filtrarProductos() {
+  filtrarProductos(reiniciarPagina = true) {
+    if (reiniciarPagina) this.paginaProductos = 1;
     const textoProducto = this.filtroProducto.trim().toLowerCase();
     const precioMaximo = Number(this.filtroPrecioMaximo);
 
@@ -348,6 +360,7 @@ export class CatalogoPublico implements OnInit {
 
       return coincideProducto && coincideCategoria && coincidePrecio;
     });
+    this.paginaProductos = this.paginacionProductos.paginaSegura;
   }
 
   alternarFiltros() {
