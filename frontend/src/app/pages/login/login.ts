@@ -1,6 +1,6 @@
 import { TikTokLogin } from '../../shared/tiktok-login/tiktok-login';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { ChangeDetectorRef, Component, ElementRef, OnInit } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
@@ -21,6 +21,7 @@ export class Login implements OnInit {
 
   constructor(
     private authService: AuthService,
+    private elemento: ElementRef<HTMLElement>,
     private detectorCambios: ChangeDetectorRef,
     private route: ActivatedRoute,
     private router: Router,
@@ -36,11 +37,19 @@ export class Login implements OnInit {
     this.mostrarPassword = !this.mostrarPassword;
   }
 
-  login() {
+  login(formulario?: NgForm) {
     if (this.cargando) return;
 
+    if (formulario?.invalid) {
+      formulario.control.markAllAsTouched();
+      this.mensaje = 'Revisa los campos señalados para continuar.';
+      this.detectorCambios.detectChanges();
+      this.elemento.nativeElement.querySelector<HTMLElement>('input[aria-invalid="true"]')?.focus();
+      return;
+    }
+
     if (!this.email || !this.password) {
-      this.mensaje = 'Email y password son obligatorios';
+      this.mensaje = 'Escribe tu correo electrónico y tu contraseña.';
       return;
     }
 
@@ -58,7 +67,7 @@ export class Login implements OnInit {
           this.detectorCambios.detectChanges();
 
           if (!this.authService.getRol()) {
-            this.mensaje = 'Rol de usuario no valido';
+            this.mensaje = 'No pudimos abrir tu espacio. Inicia sesión de nuevo.';
             this.authService.logout();
             this.detectorCambios.detectChanges();
             return;
@@ -79,10 +88,11 @@ export class Login implements OnInit {
     const mensaje = error.error?.mensaje || '';
 
     if (error.status === 401 || mensaje === 'Credenciales invalidas') {
-      return 'Email o password incorrecto';
+      return 'Correo o contraseña incorrectos. Revisa tus datos e inténtalo de nuevo.';
     }
 
-    return mensaje || 'Error al iniciar sesion';
+    if (error.status === 0) return 'No pudimos conectar con MIO. Comprueba tu conexión e inténtalo de nuevo.';
+    return mensaje || 'No pudimos iniciar sesión. Inténtalo de nuevo.';
   }
 
   private continuar() {

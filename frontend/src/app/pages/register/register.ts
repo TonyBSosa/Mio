@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
@@ -32,6 +32,7 @@ export class Register implements OnInit {
 
   constructor(
     private authService: AuthService,
+    private elemento: ElementRef<HTMLElement>,
     private router: Router,
     private detectorCambios: ChangeDetectorRef,
   ) {}
@@ -73,11 +74,20 @@ export class Register implements OnInit {
     this.detectorCambios.markForCheck();
   }
 
-  register() {
+  register(formulario?: NgForm) {
     if (this.cargando) return;
 
+    if (formulario) this.terminosTocado = true;
+    if (formulario?.invalid) {
+      formulario.control.markAllAsTouched();
+      this.mensaje = 'Revisa los campos señalados para continuar.';
+      this.detectorCambios.detectChanges();
+      this.elemento.nativeElement.querySelector<HTMLElement>('input[aria-invalid="true"]')?.focus();
+      return;
+    }
+
     if (!this.nombre || !this.email || !this.password) {
-      this.mensaje = 'Nombre, email y password son obligatorios';
+      this.mensaje = 'Escribe tu nombre, correo electrónico y contraseña.';
       this.detectorCambios.markForCheck();
       return;
     }
@@ -127,6 +137,7 @@ export class Register implements OnInit {
       return 'Ya hay una cuenta registrada con ese correo';
     }
 
-    return mensaje || 'Error al registrar usuario';
+    if (error.status === 0) return 'No pudimos conectar con MIO. Comprueba tu conexión e inténtalo de nuevo.';
+    return mensaje || 'No pudimos crear tu cuenta. Inténtalo de nuevo.';
   }
 }

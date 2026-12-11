@@ -170,6 +170,7 @@ export class Productos implements OnInit {
   }
 
   guardarProducto() {
+    if (this.cargando) return;
     this.mensaje = '';
     this.error = '';
 
@@ -412,6 +413,7 @@ export class Productos implements OnInit {
   }
 
   eliminarProducto(id: string) {
+    if (this.cargando) return;
     this.confirmandoEliminarId = '';
     this.mensaje = '';
     this.error = '';
@@ -442,6 +444,7 @@ export class Productos implements OnInit {
   }
 
   cambiarEstado(producto: any, estado: string, popoverId?: string) {
+    if (this.cargando) return;
     if (popoverId) this.cerrarPopover(popoverId);
     this.confirmandoReactivarId = '';
     this.mensaje = '';

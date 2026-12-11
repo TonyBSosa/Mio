@@ -84,4 +84,38 @@ describe('Register', () => {
     expect(redirigir).not.toHaveBeenCalled();
     expect(component.password).toBe('');
   });
+  it('expone el error de consentimiento y lo enfoca al enviar el formulario', async () => {
+    const auth = TestBed.inject(AuthService);
+    const register = vi.spyOn(auth, 'register');
+    for (const [id, value] of [['nombre','Prueba'],['email','test@example.invalid'],['password','Una frase de prueba segura']]) {
+      const input = fixture.nativeElement.querySelector('#register-' + id) as HTMLInputElement;
+      input.value = value; input.dispatchEvent(new Event('input'));
+    }
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    const checkbox = fixture.nativeElement.querySelector('#register-terminos');
+    expect(register).not.toHaveBeenCalled();
+    expect(checkbox.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(checkbox);
+  });
+
+  it('rechaza una contraseña corta y relaciona la explicación con el campo', async () => {
+    const auth = TestBed.inject(AuthService);
+    const register = vi.spyOn(auth, 'register');
+    for (const [id, value] of [['nombre','Prueba'],['email','test@example.invalid'],['password','corta']]) {
+      const input = fixture.nativeElement.querySelector('#register-' + id) as HTMLInputElement;
+      input.value = value; input.dispatchEvent(new Event('input'));
+    }
+    const checkbox = fixture.nativeElement.querySelector('#register-terminos') as HTMLInputElement;
+    checkbox.checked = true; checkbox.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    const password = fixture.nativeElement.querySelector('#register-password');
+    expect(register).not.toHaveBeenCalled();
+    expect(password.getAttribute('aria-describedby')).toBe('register-password-error');
+    expect(document.activeElement).toBe(password);
+  });
+
 });

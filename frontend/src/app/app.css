@@ -19,7 +19,7 @@
 .live-cabin-cta:hover, .live-cabin-cta.is-active { background: var(--live); border-color: var(--live); }
 .live-cabin-cta__copy { display: flex; flex-direction: column; }
 .live-cabin-cta__copy strong { font-size: 13.5px; font-weight: 700; line-height: 1.2; }
-.live-cabin-cta__copy small { font-size: 11px; color: rgba(255, 255, 255, 0.82); }
+.live-cabin-cta__copy small { font-size: 11px; color: #fff; }
 .live-dot { inline-size: 8px; block-size: 8px; border-radius: 50%; background: #e0443b; box-shadow: 0 0 0 3px rgba(224, 68, 59, 0.28); flex-shrink: 0; }
 .sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 16px; }
 .nav-group { display: flex; flex-direction: column; gap: 3px; }

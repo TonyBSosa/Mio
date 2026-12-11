@@ -261,6 +261,7 @@ export class LiveActivo implements OnInit {
   }
 
   guardarPedido() {
+    if (this.cargando) return;
     this.mensaje = '';
     this.error = '';
 
