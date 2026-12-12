@@ -116,7 +116,7 @@
         </div>
 
         <div class="corte-kpis-inline">
-          <div class="corte-kpi-stat"><span>Pedidos completos</span><strong class="tabular-nums">{{ resumen.porcentajeCompletos ?? etapasEmbudo[3].porcentaje }}%</strong></div>
+          <div class="corte-kpi-stat"><span>Pedidos completos</span><strong class="tabular-nums">{{ resumen.porcentajeCompletos ?? etapasEmbudo[2].porcentaje }}%</strong></div>
           <div class="corte-kpi-stat corte-kpi-stat--dark">
             <span>Ventas registradas</span>
             <strong class="tabular-nums">L {{ formatearMonto(resumen.totalVendido) }}</strong>
@@ -306,7 +306,7 @@
         <p>{{ indicadores?.reservas?.total || 0 }} solicitudes creadas en el periodo y origen seleccionados. Cada reserva se cuenta una vez; esta base es independiente de los pedidos y no se suma a ellos.</p>
         <dl class="corte-kpis-inline">@for (estado of distribucionReservas; track estado.estado) { <div class="corte-kpi-stat"><dt>{{ estado.etiqueta }}</dt><dd>{{ estado.cantidad }} · {{ estado.porcentaje }}%</dd></div> }</dl>
       </article>
-      <!-- FILA 2: RADIOGRAFÍA OPERATIVA (EMBUDO DE 4 ETAPAS + MATRIZ ACCIONABLE 2X2) -->
+      <!-- FILA 2: RADIOGRAFÍA OPERATIVA (EMBUDO ACUMULATIVO DE 3 CONDICIONES + MATRIZ ACCIONABLE 2X2) -->
       <article class="ops-xray-card">
         <header class="ops-xray-card__head">
           <div>
@@ -321,8 +321,8 @@
         <div class="ops-xray-grid">
           <!-- MITAD IZQUIERDA: EMBUDO PROGRESIVO DE CIERRE -->
           <div class="funnel-col">
-            <span class="xray-subhead">Indicadores independientes sobre los mismos pedidos</span>
-            <p>El pago y la entrega pueden ocurrir en cualquier orden. Estas cifras no representan un embudo histórico de conversión.</p>
+            <span class="xray-subhead">Embudo acumulativo del estado actual</span>
+            <p>Cada etapa es un subconjunto de la anterior y utiliza los mismos pedidos, periodo y origen. Son condiciones acumulativas del estado actual; no representan el orden cronológico de los acontecimientos ni una conversión histórica.</p>
             <div class="funnel-list">
               @for (etapa of etapasEmbudo; track etapa.paso) {
                 <div class="funnel-step">

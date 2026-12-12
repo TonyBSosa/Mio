@@ -1,9 +1,9 @@
 export const LEGAL_DOCUMENT_META = {
   estadoDocumento: 'Borrador pendiente de revisión legal definitiva',
-  ultimaActualizacionIso: '2026-11-28',
-  ultimaActualizacionTexto: '28 de noviembre de 2026',
+  ultimaActualizacionIso: '2026-12-11',
+  ultimaActualizacionTexto: '11 de diciembre de 2026',
   terminosVersion: '2026-11-28-borrador',
-  privacidadVersion: '2026-11-28-borrador',
+  privacidadVersion: '2026-12-11-borrador',
 } as const;
 
 export interface AceptacionLegalPayload {

@@ -13,6 +13,8 @@ const catalogoPublicoRoutes = require("./routes/catalogoPublicoRoutes");
 const explorarPublicoRoutes = require("./routes/explorarPublicoRoutes");
 
 const expressApp = expressFramework();
+expressApp.disable('x-powered-by');
+expressApp.use(require('./middlewares/securityHeaders'));
 const operational = require('./middlewares/operationalMiddleware');
 expressApp.use(operational.requestLog);
 require('./services/processDiagnostics').observeDatabase(require('mongoose').connection);

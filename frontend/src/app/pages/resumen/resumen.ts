@@ -251,49 +251,17 @@ export class Resumen implements OnInit, OnDestroy {
   get etapasEmbudo(): EtapaEmbudoResumen[] {
     if (!this.resumen) return [];
     const total = Number(this.resumen.totalPedidos) || 0;
-    const base = Math.max(1, total);
-    const programados =
-      this.resumen.entregasProgramadas ?? Number(this.resumen.totalEntregados || 0);
-    const pagados =
-      this.resumen.pedidosPagados ??
+    const pagados = this.resumen.pedidosPagados ??
       Math.max(0, total - Number(this.resumen.pedidosPendientesPago || 0));
-    const cerrados =
-      this.resumen.matrizOperativa?.cerrados?.pedidos ??
-      0;
-
+    const completos = this.resumen.matrizOperativa?.cerrados?.pedidos ?? 0;
+    const porcentaje = (cantidad: number) => total > 0 ? Math.round(cantidad / total * 100) : 0;
     return [
-      {
-        paso: '01',
-        titulo: 'Pedidos capturados',
-        subtitulo: `L ${this.formatearMonto(this.resumen.totalVendido)} en total`,
-        cantidadTexto: `${total}`,
-        porcentaje: total > 0 ? 100 : 0,
-        tono: 'neutral',
-      },
-      {
-        paso: '02',
-        titulo: 'Entrega coordinada',
-        subtitulo: 'Con modalidad lista o ya entregados',
-        cantidadTexto: `${programados} de ${total}`,
-        porcentaje: total > 0 ? Math.round((programados / base) * 100) : 0,
-        tono: 'brand',
-      },
-      {
-        paso: '03',
-        titulo: 'Pago confirmado',
-        subtitulo: `L ${this.formatearMonto(this.resumen.totalPagado)} registrados como pagados`,
-        cantidadTexto: `${pagados} de ${total}`,
-        porcentaje: total > 0 ? Math.round((pagados / base) * 100) : 0,
-        tono: 'brand',
-      },
-      {
-        paso: '04',
-        titulo: 'Pedidos completos',
-        subtitulo: 'Pagados y entregados al cliente',
-        cantidadTexto: `${cerrados} de ${total}`,
-        porcentaje: total > 0 ? Math.round((cerrados / base) * 100) : 0,
-        tono: 'success',
-      },
+      { paso: '01', titulo: 'Pedidos vigentes', subtitulo: 'Pedidos no cancelados de la población seleccionada',
+        cantidadTexto: String(total), porcentaje: porcentaje(total), tono: 'neutral' },
+      { paso: '02', titulo: 'Pedidos pagados', subtitulo: 'De esos mismos pedidos, los que tienen pago confirmado',
+        cantidadTexto: `${pagados} de ${total}`, porcentaje: porcentaje(pagados), tono: 'brand' },
+      { paso: '03', titulo: 'Pagados y entregados', subtitulo: 'De esos mismos pedidos, los que cumplen ambas condiciones',
+        cantidadTexto: `${completos} de ${total}`, porcentaje: porcentaje(completos), tono: 'success' },
     ];
   }
 

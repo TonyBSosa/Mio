@@ -92,9 +92,22 @@ describe('Indicadores comerciales del servidor', () => {
     comp.segmentoEntregasHover = 'sinProgramar';
     expect(comp.centroDonutEntregas).toEqual({ valor: '6', etiqueta: 'Sin programar' });
 
-    expect(comp.etapasEmbudo.map(e => e.porcentaje)).toEqual([100, 57, 64, 14]);
+    expect(comp.etapasEmbudo.map(e => e.porcentaje)).toEqual([100, 64, 14]);
     expect(comp.matrizTarjetas.pagadosPorEntregar).toEqual({ pedidos: 7, monto: 6076 });
     expect(comp.matrizTarjetas.porCobrarYEntregar).toEqual({ pedidos: 5, monto: 3199 });
+  });
+});
+
+describe('Embudo acumulativo del estado actual',()=>{
+  beforeEach(()=>TestBed.configureTestingModule({imports:[Resumen],providers:[provideRouter([]),provideHttpClient(),provideHttpClientTesting()]}));
+  it('cuenta pagados y entregados como subconjunto, sin sumar entregados por cobrar',()=>{
+    const c=TestBed.createComponent(Resumen).componentInstance;
+    c.resumen={totalPedidos:4,pedidosPagados:2,totalEntregados:2,matrizOperativa:{cerrados:{pedidos:1,monto:100},entregadosPorCobrar:{pedidos:1,monto:100}}};
+    expect(c.etapasEmbudo.map(e=>e.cantidadTexto)).toEqual(['4','2 de 4','1 de 4']);
+    expect(c.etapasEmbudo.map(e=>e.porcentaje)).toEqual([100,50,25]);
+    expect(c.matrizTarjetas.entregadosPorCobrar.pedidos).toBe(1);
+    c.resumen={totalPedidos:0,pedidosPagados:0};
+    expect(c.etapasEmbudo.map(e=>e.porcentaje)).toEqual([0,0,0]);
   });
 });
 
