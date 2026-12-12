@@ -17,6 +17,7 @@ const operational = require('./middlewares/operationalMiddleware');
 expressApp.use(operational.requestLog);
 require('./services/processDiagnostics').observeDatabase(require('mongoose').connection);
 require('./services/adminExpirationWorker').start();
+require('./services/notificacionReservaService').start();
 // Render termina TLS en su proxy. Configurar el numero de saltos del despliegue.
 expressApp.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 0));
 

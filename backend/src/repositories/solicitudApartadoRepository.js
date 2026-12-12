@@ -13,7 +13,7 @@ const asegurarIndices = () => {
   if (!indicesListos) {
     indicesListos = Solicitud.createIndexes().catch(error => { indicesListos = undefined; throw error; });
   }
-  return indicesListos;
+  return indicesListos.then(() => require('../services/notificacionReservaService').asegurarIndices());
 };
 
 module.exports = {
