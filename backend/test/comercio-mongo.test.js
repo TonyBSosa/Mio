@@ -289,4 +289,5 @@ test('Comercio convencional: configuración production, Mongo local desechable y
     try { await assert.rejects(policy.ready(), { status: 503 }); }
     finally { mongoose.connection.db.admin = original; }
   });
+  await require('./helpers/reporte-cases.cjs')(t);
 });

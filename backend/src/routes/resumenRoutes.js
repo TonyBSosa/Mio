@@ -11,6 +11,8 @@ const router = express.Router();
 router.use(protegerRuta);
 router.use(validarRol("vendedor"));
 
+router.get('/exportar', require('../controllers/resumenController').exportar);
+
 router.get('/indicadores', require('../controllers/resumenController').obtenerIndicadores);
 
 router.get("/live/:liveId", obtenerResumenPorLive);

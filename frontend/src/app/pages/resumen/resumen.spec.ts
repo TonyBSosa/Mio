@@ -15,7 +15,7 @@ describe('Indicadores comerciales del servidor', () => {
     comp.cargarComparativa();
     const req = TestBed.inject(HttpTestingController).expectOne(r => r.url.endsWith('/resumen/indicadores'));
     const fin = new Date(req.request.params.get('finDia')!);
-    expect(fin.getHours()).toBe(0);
+    expect(fin.getUTCHours()).toBe(6);
     req.flush({ comparativa: [
       { id: 'a', nombre: 'Feria', estado: 'activo', totalPedidos: 2, totalVendido: 321, totalPagado: 100, totalPendientePago: 221, porcentajeCobrado: 31 },
       { id: 'b', nombre: 'Domingo', estado: 'programado', totalPedidos: 0, totalVendido: 0 },
@@ -95,5 +95,41 @@ describe('Indicadores comerciales del servidor', () => {
     expect(comp.etapasEmbudo.map(e => e.porcentaje)).toEqual([100, 57, 64, 14]);
     expect(comp.matrizTarjetas.pagadosPorEntregar).toEqual({ pedidos: 7, monto: 6076 });
     expect(comp.matrizTarjetas.porCobrarYEntregar).toEqual({ pedidos: 5, monto: 3199 });
+  });
+});
+
+describe('Filtros, carreras y exportación del resumen', () => {
+  beforeEach(() => TestBed.configureTestingModule({imports:[Resumen],providers:[provideRouter([]),provideHttpClient(),provideHttpClientTesting()]}));
+  afterEach(()=>{TestBed.inject(HttpTestingController).verify();vi.restoreAllMocks();});
+  it('cancela respuestas anteriores y conserva una sola población aplicada',()=>{
+    const c=TestBed.createComponent(Resumen).componentInstance,h=TestBed.inject(HttpTestingController);
+    c.consultarResumen(true);
+    const first=h.expectOne(r=>r.url.endsWith('/resumen/indicadores'));
+    c.desde='2026-11-16';c.hasta='2026-11-30';c.consultarResumen(true);
+    expect(first.cancelled).toBe(true);
+    const next=h.expectOne(r=>r.url.endsWith('/resumen/indicadores'));
+    expect(next.request.params.get('desde')).toBe('2026-11-16');
+    next.flush({resumen:{totalPedidos:4,totalVendido:370},comparativa:[],reservas:{total:4,estados:{confirmada:1,expirada:1,cancelada:1,pagada:1}}});
+    expect(c.resumen.totalVendido).toBe(370);expect(c.filtrosPendientes).toBe(false);
+    c.hasta='2026-12-01';expect(c.filtrosPendientes).toBe(true);
+    c.exportarPedidos();h.expectNone(r=>r.url.endsWith('/resumen/exportar'));
+    expect(c.distribucionReservas.find(r=>r.estado==='expirada')?.porcentaje).toBe(25);
+  });
+  it('calcula quincenas de febrero y evita rangos incompletos',()=>{
+    const c=TestBed.createComponent(Resumen).componentInstance,h=TestBed.inject(HttpTestingController);
+    c.periodo='segunda';c.mes='2028-02';c.aplicarPeriodo();
+    const req=h.expectOne(r=>r.url.endsWith('/resumen/indicadores'));
+    expect(req.request.params.get('desde')).toBe('2028-02-16');expect(req.request.params.get('hasta')).toBe('2028-02-29');
+    req.flush({resumen:{totalPedidos:0},comparativa:[]});
+    c.desde='2028-02-16';c.hasta='';c.consultarResumen();
+    expect(c.resumen).toBeNull();expect(c.error).toContain('fecha inicial');h.expectNone(r=>r.url.endsWith('/resumen/indicadores'));
+  });
+  it('exporta solo filtros aplicados y muestra un error sin confirmar descargas fallidas',()=>{
+    const c=TestBed.createComponent(Resumen).componentInstance,h=TestBed.inject(HttpTestingController);
+    c.consultarResumen(true);h.expectOne(r=>r.url.endsWith('/resumen/indicadores')).flush({resumen:{totalPedidos:0},comparativa:[]});
+    c.exportarPedidos();expect(c.exportando).toBe(true);c.exportarPedidos();
+    const req=h.expectOne(r=>r.url.endsWith('/resumen/exportar'));expect(req.request.params.get('liveId')).toBe('todos');
+    req.flush(new Blob(['fallo']),{status:503,statusText:'Unavailable'});
+    expect(c.exportando).toBe(false);expect(c.error).toContain('No se pudo exportar');
   });
 });
