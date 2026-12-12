@@ -1,18 +1,3 @@
-const mongoose = require("mongoose");
-
-const connectDatabase = async () => {
-  try {
-
-    await mongoose.connect(process.env.MONGO_URI);
-
-    console.log("MongoDB conectado correctamente");
-
-  } catch (error) {
-
-    console.log("Error conectando MongoDB:", error);
-
-    process.exit(1);
-  }
-};
-
-module.exports = connectDatabase;
+const mongoose = require('mongoose');
+// Reutiliza la conexión única. Los eventos se observan desde expressApp.
+module.exports = () => mongoose.connect(process.env.MONGO_URI);

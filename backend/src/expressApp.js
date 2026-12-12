@@ -13,6 +13,9 @@ const catalogoPublicoRoutes = require("./routes/catalogoPublicoRoutes");
 const explorarPublicoRoutes = require("./routes/explorarPublicoRoutes");
 
 const expressApp = expressFramework();
+const operational = require('./middlewares/operationalMiddleware');
+expressApp.use(operational.requestLog);
+require('./services/processDiagnostics').observeDatabase(require('mongoose').connection);
 require('./services/adminExpirationWorker').start();
 // Render termina TLS en su proxy. Configurar el numero de saltos del despliegue.
 expressApp.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 0));
@@ -21,6 +24,7 @@ const allowedOrigins = (process.env.CORS_ORIGINS || (process.env.NODE_ENV === 'p
   .split(',').map((origin) => origin.trim()).filter(Boolean);
 expressApp.use(cors({ origin: allowedOrigins }));
 expressApp.use(expressFramework.json());
+expressApp.get('/api/salud', require('./services/healthService').createHealthHandler());
 
 expressApp.get("/", (req, res) => {
   res.send("API MIO funcionando");
@@ -41,11 +45,6 @@ expressApp.use("/api/public/catalogo", catalogoPublicoRoutes);
 expressApp.use("/api/public/explorar", explorarPublicoRoutes);
 
 // Errores de parser y rechazos async no deben responder con stack o texto del motor.
-expressApp.use((error, req, res, next) => {
-  if (res.headersSent) return next(error);
-  const status = error.type === 'entity.parse.failed' ? 400 : error.status === 413 ? 413 : 503;
-  res.status(status).json({ mensaje: status === 400 ? 'Solicitud invalida' :
-    status === 413 ? 'Solicitud demasiado grande' : 'No se pudo procesar la solicitud' });
-});
+expressApp.use(operational.errorHandler);
 
 module.exports = expressApp;

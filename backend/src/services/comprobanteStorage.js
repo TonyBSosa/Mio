@@ -1,5 +1,8 @@
 const { createClient } = require('@supabase/supabase-js');
-const error = mensaje => Object.assign(new Error(mensaje), { status: 503 });
+const error = mensaje => {
+  require('./operationalLog').write('warning', 'storage', 'storage_unavailable', { category: 'external' });
+  return Object.assign(new Error(mensaje), { status: 503 });
+};
 
 const configurado = () => Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY && process.env.SUPABASE_COMPROBANTES_BUCKET);
 const conexion = () => {

@@ -4,6 +4,7 @@ const pedidoService = require("../services/pedidoService");
 const obtenerVendedorId = (req) => req.usuario._id || req.usuario.id;
 
 const responderError = (res, error, mensajeDefault) => {
+  require('../services/operationalLog').capture(res, error);
   if (error.status) {
     return res.status(error.status).json({
       mensaje: error.mensaje

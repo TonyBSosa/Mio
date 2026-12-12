@@ -77,8 +77,8 @@ test('Brevo: errores HTTP/red sanitizados, sin reintentos ni fallback, cuerpo nu
       }, createTransport: () => assert.fail('No fallback SMTP'),
     }).catch(error => { registrar(error); throw error; }), /No se pudo procesar el correo/);
     assert.equal(calls, 1); assert.equal(cancelled, 1);
-    assert.equal(JSON.parse(logs.at(-1)[1]).categoria, category);
-    assert.equal(JSON.parse(logs.at(-1)[1]).etapa, 'brevo_envio');
+    assert.equal(JSON.parse(logs.at(-1)[0]).category, category);
+    assert.equal(JSON.parse(logs.at(-1)[0]).etapa, 'brevo_envio');
   }
   let calls = 0;
   await assert.rejects(correo.enviarRecuperacion('test@example.invalid', recovery, {

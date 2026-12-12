@@ -12,11 +12,16 @@ if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
   throw new Error('Configura MONGO_URI y JWT_SECRET antes de iniciar MIO');
 }
 
-const expressApp = require("./src/expressApp");
+require('./src/services/processDiagnostics').install();
+const log = require('./src/services/operationalLog');
+const expressApp = require('./src/expressApp');
 const connectDatabase = require("./src/config/db");
 
 connectDatabase().then(() => {
   expressApp.listen(PORT, () => {
-    console.log(`Servidor corriendo en puerto ${PORT}`);
+    log.write('info', 'process', 'listening', { category: 'success' });
   });
+}).catch(() => {
+  log.write('error', 'process', 'startup_failed', { category: 'database' });
+  process.exit(1);
 });
