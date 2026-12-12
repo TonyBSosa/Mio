@@ -47,3 +47,10 @@ coverage/
 /.agents/skills/design-taste-frontend/
 /.agents/skills/frontend-ui-engineering/
 /.agents/skills/web-design-guidelines/
+
+# Copias de seguridad: siempre fuera del checkout
+/backups/
+/respaldos/
+*.archive.gz
+*.bson.gz
+*.enc

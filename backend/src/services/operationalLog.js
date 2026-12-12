@@ -1,8 +1,8 @@
 const { AsyncLocalStorage } = require('node:async_hooks');
 const { randomUUID } = require('node:crypto');
 const context = new AsyncLocalStorage();
-const components = new Set(['http', 'mongo', 'process', 'mail', 'storage', 'integration', 'worker']);
-const events = new Set(['request_completed', 'request_aborted', 'connected', 'disconnected', 'connection_error', 'startup_failed', 'listening', 'uncaught_exception', 'unhandled_rejection', 'recuperacion_trabajo_fallido', 'verificacion_trabajo_fallido', 'storage_unavailable', 'connection_lost', 'connection_failed', 'expiration_pending']);
+const components = new Set(['http', 'mongo', 'process', 'mail', 'storage', 'integration', 'worker', 'backup']);
+const events = new Set(['request_completed', 'request_aborted', 'connected', 'disconnected', 'connection_error', 'startup_failed', 'listening', 'uncaught_exception', 'unhandled_rejection', 'recuperacion_trabajo_fallido', 'verificacion_trabajo_fallido', 'storage_unavailable', 'connection_lost', 'connection_failed', 'expiration_pending', 'backup_completed', 'restore_completed', 'backup_failed']);
 const categories = new Set(['success', 'validation', 'authorization', 'connectivity', 'database', 'external', 'unexpected', 'availability', 'timeout', 'autenticacion', 'cuota', 'proveedor', 'tls', 'conexion', 'procesamiento', 'configuracion', 'persistencia']);
 const areas = new Set(['root', 'salud', 'auth', 'usuarios', 'clientes', 'lives', 'productos', 'pedidos', 'solicitudes-apartado', 'carrito', 'comprobantes', 'resumen', 'perfil-vendedor', 'public', 'cabina', 'buyer-live-link', 'other']);
 const stages = new Set(['trabajo', 'configuracion_correo', 'preparar_correo', 'brevo_envio', 'smtp_envio', 'smtp_verificacion', 'verificacion_correo', 'configuracion_ttl', 'usuario_consulta', 'cuota_persistencia', 'token_persistencia', 'usuario_revalidacion', 'verificacion_trabajo']);
