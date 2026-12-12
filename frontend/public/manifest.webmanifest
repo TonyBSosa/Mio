@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "MIO",
+  "short_name": "MIO",
+  "lang": "es",
+  "description": "Gestiona productos, apartados y pedidos de ventas realizadas mediante transmisiones en vivo.",
+  "start_url": "/bienvenida",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0d6b53",
+  "background_color": "#f3f6f4",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

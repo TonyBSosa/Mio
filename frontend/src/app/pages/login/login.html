@@ -14,12 +14,16 @@
       </div>
     }
 
-    <form class="auth-form" (ngSubmit)="login()" novalidate>
+    <form class="auth-form" #formulario="ngForm" (ngSubmit)="login(formulario)" [attr.aria-busy]="cargando" novalidate>
       <div class="form-group">
         <label for="login-email">Correo electrónico</label>
         <input
           id="login-email"
+          #correo="ngModel"
+          [attr.aria-invalid]="correo.invalid && (correo.touched || formulario.submitted) ? 'true' : null"
+          [attr.aria-describedby]="correo.invalid && (correo.touched || formulario.submitted) ? 'login-email-error' : null"
           type="email"
+          email
           name="email"
           autocomplete="username"
           placeholder="nombre@ejemplo.com"
@@ -27,6 +31,9 @@
           [disabled]="cargando"
           required
         />
+        @if (correo.invalid && (correo.touched || formulario.submitted)) {
+          <p id="login-email-error" class="field-hint">Escribe un correo electrónico válido, por ejemplo nombre@ejemplo.com.</p>
+        }
       </div>
 
       <div class="form-group">
@@ -37,6 +44,9 @@
         <div class="password-input-wrap">
           <input
             id="login-password"
+            #clave="ngModel"
+            [attr.aria-invalid]="clave.invalid && (clave.touched || formulario.submitted) ? 'true' : null"
+            [attr.aria-describedby]="clave.invalid && (clave.touched || formulario.submitted) ? 'login-password-error' : null"
             [type]="mostrarPassword ? 'text' : 'password'"
             name="password"
             autocomplete="current-password"
@@ -49,11 +59,15 @@
             type="button"
             class="btn-ghost password-toggle"
             (click)="alternarPassword()"
+            [attr.aria-pressed]="mostrarPassword"
             [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
           >
             {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
           </button>
         </div>
+        @if (clave.invalid && (clave.touched || formulario.submitted)) {
+          <p id="login-password-error" class="field-hint">Escribe tu contraseña.</p>
+        }
       </div>
 
       <button type="submit" class="auth-submit-btn" [disabled]="cargando">

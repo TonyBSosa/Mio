@@ -63,9 +63,9 @@ test('recuperación en MongoDB standalone aislado, SMTP siempre simulado', { ski
     await servicio.esperarPendientes(); smtp.mock.restore(); log.mock.restore();
     assert.equal(enviados.length, 1);
     assert.equal(logs.length, 1);
-    assert.match(logs[0], /^recuperacion_trabajo_fallido /);
-    const seguro = JSON.parse(logs[0].slice('recuperacion_trabajo_fallido '.length));
-    assert.deepEqual(Object.keys(seguro).sort(), ['categoria', 'codigo', 'correlacion', 'etapa']);
+    const seguro = JSON.parse(logs[0]);
+    assert.equal(seguro.event, 'recuperacion_trabajo_fallido');
+    assert.deepEqual(Object.keys(seguro).sort(), ['category', 'codigo', 'component', 'etapa', 'event', 'level', 'requestId', 'timestamp']);
     assert.equal(seguro.codigo, 'NO_CLASIFICADO');
     for (const secreto of [...activos.map(u => u.email), ...enviados, 'secreto SMTP']) assert.equal(logs[0].includes(secreto), false);
   });

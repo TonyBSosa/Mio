@@ -1,8 +1,11 @@
 const service = require('../services/solicitudApartadoService');
 
-const responderError = (res, error) => res.status(error.status || 500).json({
-  mensaje: error.status ? error.message : 'No se pudo procesar la solicitud. Intentá de nuevo.',
-});
+const responderError = (res, error) => {
+  require('../services/operationalLog').capture(res, error);
+  return res.status(error.status || 500).json({
+    mensaje: error.status ? error.message : 'No se pudo procesar la solicitud. Intentá de nuevo.',
+  });
+};
 
 exports.crear = async (req, res) => {
   try { res.status(201).json(await service.crear(req.body, req.usuario)); }

@@ -100,3 +100,16 @@
     </div>
   </section>
 </div>
+
+<section class="ayuda-recurso" aria-labelledby="instalar-mio-title">
+  <div class="ayuda-recurso__copy">
+    <h2 id="instalar-mio-title">MIO en tu dispositivo</h2>
+    <p>La instalación depende de tu navegador. En iPhone, abre MIO en Safari y usa Compartir → Añadir a pantalla de inicio. Las operaciones comerciales siempre requieren Internet.</p>
+    @if (pwa.instalada()) { <p role="status">MIO está disponible como aplicación instalada.</p> }
+    @if (pwa.mensaje()) { <p role="status">{{ pwa.mensaje() }}</p> }
+  </div>
+  <div class="ayuda-recurso__actions">
+    @if (pwa.instalable()) { <button type="button" class="btn-primary" [disabled]="pwa.instalando()" (click)="pwa.instalar()">Instalar MIO</button> }
+    @if (pwa.actualizacion()) { <button type="button" class="btn-secondary" (click)="pwa.pedirActualizacion()">Actualizar MIO</button> }
+  </div>
+</section>

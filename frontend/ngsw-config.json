@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "shell",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/index.html",
+          "/manifest.webmanifest",
+          "/favicon.svg",
+          "/icons/*.png"
+        ]
+      }
+    },
+    {
+      "name": "code",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": [
+          "/*.js",
+          "/*.css",
+          "!/ngsw-worker.js",
+          "!/safety-worker.js",
+          "!/worker-basic.min.js"
+        ]
+      }
+    }
+  ],
+  "dataGroups": [],
+  "navigationUrls": [
+    "/**",
+    "!/**/*.*",
+    "!/**/*__*",
+    "!/**/*__*/**",
+    "!/api/**",
+    "!/auth/**",
+    "!/oauth/**",
+    "!/cabina-socket/**",
+    "!/socket.io/**",
+    "!/verificar-correo",
+    "!/registro-pendiente",
+    "!/recuperar"
+  ],
+  "navigationRequestStrategy": "performance"
+}

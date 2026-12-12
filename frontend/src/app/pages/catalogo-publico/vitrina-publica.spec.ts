@@ -17,7 +17,7 @@ describe('Vitrina pública integrada',()=>{
   beforeEach(()=>{
     response={perfil:{nombrePublico:'Tienda real del fixture',descripcion:'Descripción configurada'},productos:[p],lives:[],operacionLive:null,urlCanonica:'http://127.0.0.1:4207/catalogo/s'};
     wishes={listar:vi.fn(()=>of({productoIds:[]})),guardar:vi.fn(()=>of({guardado:true})),quitar:vi.fn(()=>of({guardado:false}))};
-    auth={getRol:()=>null,estaAutenticado:()=>false,getUsuario:()=>({_id:'comprador'})};
+    auth={getRol:()=>null,estaAutenticado:()=>false,getUsuario:()=>({_id:'comprador'}),obtenerPerfil:()=>of({telefono:''})};
     api={obtenerCatalogo:vi.fn(()=>of(response))};
     TestBed.configureTestingModule({imports:[CatalogoPublico],providers:[{provide:DeseosService,useValue:wishes},{provide:BuyerLiveLinkService,useValue:{state:()=>buyerLinkOf({available:false,linked:false})}},{provide:TikTokLoginService,useValue:{status:()=>oauthOf({enabled:false})}},provideRouter([]),{provide:ActivatedRoute,useValue:{paramMap:of(convertToParamMap({vendedorId:'s'})),snapshot:{queryParamMap:convertToParamMap({})}}},
       {provide:CatalogoPublicoService,useValue:api},{provide:SolicitudApartadoService,useValue:{crear:vi.fn()}},
@@ -50,5 +50,37 @@ describe('Vitrina pública integrada',()=>{
  it('no muestra precios ni contacto cuando la tienda los oculta',()=>{response.perfil={...response.perfil,mostrarPrecios:false,mostrarWhatsApp:false,whatsapp:''};const f=create();expect(f.nativeElement.querySelector('.producto-precio')).toBeNull();expect(f.nativeElement.textContent).not.toContain('Preguntar por WhatsApp');});
  it('WhatsApp incluye nombre/código sin enviar mensajes desde MIO',()=>{response.perfil.whatsapp='+50499887766';const f=create(),c=f.componentInstance;const url=new URL(c.whatsappProducto(p));expect(url.hostname).toBe('wa.me');expect(url.searchParams.get('text')).toContain(p.codigo);expect(f.nativeElement.querySelector('.product-card a[href]').getAttribute('href')).toContain(p.codigo);expect(f.nativeElement.textContent).toContain('Preguntar por WhatsApp');});
  it('restaura y quita deseos sin solicitar apartados ni reservar inventario',()=>{auth.getRol=()=> 'cliente';auth.estaAutenticado=()=>true;wishes.listar.mockReturnValue(of({productoIds:[p._id]}));TestBed.overrideProvider(SolicitudApartadoService,{useValue:{listar:()=>of([]),crear:vi.fn()}});const f=create(),c=f.componentInstance;expect(c.deseos.has(p._id)).toBe(true);c.alternarDeseo(p);expect(wishes.quitar).toHaveBeenCalledWith(p._id);expect(c.deseos.has(p._id)).toBe(false);c.alternarDeseo(p);expect(wishes.guardar).toHaveBeenCalledWith(p._id);expect(c.deseos.has(p._id)).toBe(true);expect(p.estado).toBe('activo');});
+  it('renderiza solo una página y conserva el catálogo completo para buscar', async () => {
+    response.productos=Array.from({length:300},(_,i)=>({...p,_id:'p'+i,nombre:'Prenda '+i}));
+    const f=create(), c=f.componentInstance;
+    expect(c.productos.length).toBe(300);
+    expect(f.nativeElement.querySelectorAll('.product-card').length).toBe(12);
+    await f.whenStable();
+    const input=f.nativeElement.querySelector('#filtroProducto') as HTMLInputElement;
+    input.value='Prenda 299';input.dispatchEvent(new Event('input'));
+    await f.whenStable();
+    expect(c.productosFiltrados.map(x=>x._id)).toEqual(['p299']);
+    expect(c.paginaProductos).toBe(1);
+    expect(f.nativeElement.querySelectorAll('.product-card').length).toBe(1);
+  });
+  it('la actualización silenciosa conserva la página y la limita si desaparecen artículos', () => {
+    response.productos=Array.from({length:30},(_,i)=>({...p,_id:'p'+i}));
+    const c=create().componentInstance;
+    c.paginaProductos=2;c.cargarCatalogo(true);
+    expect(c.paginaProductos).toBe(2);
+    expect(c.paginacionProductos.itemsPagina[0]._id).toBe('p12');
+    response={...response,productos:response.productos.slice(0,5)};c.cargarCatalogo(true);
+    expect(c.paginaProductos).toBe(1);
+    expect(c.paginacionProductos.itemsPagina.length).toBe(5);
+  });
+  it('el regreso a una pieza abre su página aunque esté después de las primeras doce', () => {
+    response.productos=Array.from({length:30},(_,i)=>({...p,_id:'p'+i}));
+    (TestBed.inject(ActivatedRoute).snapshot as any).queryParamMap=convertToParamMap({producto:'p25'});
+    vi.spyOn(TestBed.inject(AuthService),'getRol').mockReturnValue('cliente');
+    const f=create(),c=f.componentInstance;
+    expect(c.productoSolicitud?._id).toBe('p25');
+    expect(c.paginaProductos).toBe(3);
+    expect(f.nativeElement.querySelector('#producto-p25')).toBeTruthy();
+  });
 
 });

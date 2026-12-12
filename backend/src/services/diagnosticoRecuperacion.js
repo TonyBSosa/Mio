@@ -1,4 +1,3 @@
-const { randomUUID } = require('node:crypto');
 const datos = new WeakMap();
 const codigos = new Set(['ERATELIMIT','EPROVIDER','EAUTH','ETLS','ESOCKET','ECONNECTION','ECONNREFUSED','ETIMEDOUT','EDELIVERYTIMEOUT','EDNS','ENOTFOUND','EAI_AGAIN','CERT_HAS_EXPIRED','DEPTH_ZERO_SELF_SIGNED_CERT','ERR_TLS_CERT_ALTNAME_INVALID','UNABLE_TO_VERIFY_LEAF_SIGNATURE','EENVELOPE','EMESSAGE']);
 function clasificar(error) {
@@ -17,7 +16,7 @@ async function ejecutar(etapa, fn, categoria) {
 }
 function registrar(error, evento = 'recuperacion_trabajo_fallido') {
   // Nunca serializar el error original ni sus mensajes o campos arbitrarios.
-  console.error(evento === 'verificacion_trabajo_fallido' ? evento : 'recuperacion_trabajo_fallido', JSON.stringify({ ...(datos.get(error) || { etapa: 'trabajo', ...clasificar(error) }), correlacion: randomUUID() }));
+  require('./operationalLog').write('error', 'mail', evento === 'verificacion_trabajo_fallido' ? evento : 'recuperacion_trabajo_fallido', { ...(datos.get(error) || { etapa: 'trabajo', ...clasificar(error) }), category: (datos.get(error) || clasificar(error)).categoria });
 }
 function resultadoAdministrativo(error) {
   const info = datos.get(error) || clasificar(error);

@@ -1,8 +1,10 @@
+const cantidadPedido = pedido => Number(pedido.cantidad ?? 1) || 0;
+const sumarMoneda = (a,b) => Math.round(a * 100 + b * 100) / 100;
 const calcularTotalPedido = (pedido) => {
-  const cantidad = Number(pedido.cantidad) || 0;
+  const cantidad = cantidadPedido(pedido);
   const precio = Number(pedido.precio) || 0;
 
-  return cantidad * precio;
+  return Math.round((cantidad * precio + Number.EPSILON) * 100) / 100;
 };
 
 const tienePlanEntregaCompleto = (pedido) => {
@@ -20,19 +22,19 @@ const construirResumen = (liveId, nombreLive, pedidos) => {
     .reduce(
       (acumulador, pedido) => {
         const totalPedido = calcularTotalPedido(pedido);
-        const cantidadUnidades = Number(pedido.cantidad) || 1;
+        const cantidadUnidades = cantidadPedido(pedido);
         const pagado = pedido.estadoPago === 'pagado';
         const entregado = pedido.estadoEntrega === 'entregado';
 
         acumulador.totalPedidos += 1;
         acumulador.unidadesVendidas += cantidadUnidades;
-        acumulador.totalVendido += totalPedido;
+         acumulador.totalVendido = sumarMoneda(acumulador.totalVendido, totalPedido);
 
         if (pagado) {
-          acumulador.totalPagado += totalPedido;
+           acumulador.totalPagado = sumarMoneda(acumulador.totalPagado, totalPedido);
           acumulador.pedidosPagados += 1;
         } else {
-          acumulador.totalPendientePago += totalPedido;
+           acumulador.totalPendientePago = sumarMoneda(acumulador.totalPendientePago, totalPedido);
           acumulador.pedidosPendientesPago += 1;
         }
 
@@ -59,16 +61,16 @@ const construirResumen = (liveId, nombreLive, pedidos) => {
 
         if (pagado && entregado) {
           acumulador.matrizOperativa.cerrados.pedidos += 1;
-          acumulador.matrizOperativa.cerrados.monto += totalPedido;
+           acumulador.matrizOperativa.cerrados.monto = sumarMoneda(acumulador.matrizOperativa.cerrados.monto, totalPedido);
         } else if (pagado && !entregado) {
           acumulador.matrizOperativa.pagadosPorEntregar.pedidos += 1;
-          acumulador.matrizOperativa.pagadosPorEntregar.monto += totalPedido;
+           acumulador.matrizOperativa.pagadosPorEntregar.monto = sumarMoneda(acumulador.matrizOperativa.pagadosPorEntregar.monto, totalPedido);
         } else if (!pagado && !entregado) {
           acumulador.matrizOperativa.porCobrarYEntregar.pedidos += 1;
-          acumulador.matrizOperativa.porCobrarYEntregar.monto += totalPedido;
+           acumulador.matrizOperativa.porCobrarYEntregar.monto = sumarMoneda(acumulador.matrizOperativa.porCobrarYEntregar.monto, totalPedido);
         } else {
           acumulador.matrizOperativa.entregadosPorCobrar.pedidos += 1;
-          acumulador.matrizOperativa.entregadosPorCobrar.monto += totalPedido;
+           acumulador.matrizOperativa.entregadosPorCobrar.monto = sumarMoneda(acumulador.matrizOperativa.entregadosPorCobrar.monto, totalPedido);
         }
 
         return acumulador;
@@ -111,7 +113,8 @@ const construirResumen = (liveId, nombreLive, pedidos) => {
   resumen.porcentajeProgramado =
     resumen.totalPedidos > 0 ? Math.round((resumen.entregasProgramadas / resumen.totalPedidos) * 100) : 0;
   resumen.ticketPromedio =
-    resumen.totalPedidos > 0 ? Math.round(resumen.totalVendido / resumen.totalPedidos) : 0;
+    resumen.totalPedidos > 0 ? Math.round(resumen.totalVendido / resumen.totalPedidos * 100) / 100 : 0;
+  resumen.porcentajeCompletos = resumen.totalPedidos > 0 ? Math.round(resumen.matrizOperativa.cerrados.pedidos / resumen.totalPedidos * 100) : 0;
   return resumen;
 };
 
@@ -121,4 +124,4 @@ const presentarPedido = (pedido) => {
   return { ...datos, totalImporte: calcularTotalPedido(datos) };
 };
 
-module.exports = { calcularTotalPedido, construirResumen, presentarPedido };
+module.exports = { cantidadPedido, calcularTotalPedido, construirResumen, presentarPedido };

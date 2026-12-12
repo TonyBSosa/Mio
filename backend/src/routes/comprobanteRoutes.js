@@ -4,7 +4,10 @@ const { rateLimit } = require('express-rate-limit');
 const protegerRuta = require('../middlewares/authMiddleware');
 const rol = require('../middlewares/roleMiddleware');
 const service = require('../services/comprobanteService');
-const respuestaError = (res, e) => res.status(e.status || 503).json({ mensaje: e.status ? e.message : 'No se pudo procesar el comprobante. Consultá su estado antes de reintentar.' });
+const respuestaError = (res, e) => {
+  require('../services/operationalLog').capture(res, e);
+  return res.status(e.status || 503).json({ mensaje: e.status ? e.message : 'No se pudo procesar el comprobante. Consultá su estado antes de reintentar.' });
+};
 const manejar = fn => async (req, res) => { try { res.set('Cache-Control', 'no-store'); res.json(await fn(req)); } catch (e) { respuestaError(res, e); } };
 const carga = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5242880, files: 1, fields: 0, parts: 2 }, fileFilter: (req, file, cb) => {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) return cb(Object.assign(new Error('Solo se aceptan JPG, PNG o WebP.'), { status: 400 }));

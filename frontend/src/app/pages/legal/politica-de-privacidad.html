@@ -115,7 +115,7 @@
         <p>Los datos recopilados se utilizan exclusivamente para las siguientes finalidades operativas:</p>
         <ul>
           <li>Crear, verificar y autenticar cuentas de usuarios, controlar permisos por rol y mantener aislada la información de cada tienda.</li>
-          <li>Enviar correos electrónicos estrictamente transaccionales para confirmar la dirección de correo en nuevos registros y restablecer contraseñas cuando el usuario lo solicite.</li>
+          <li>Enviar correos electrónicos estrictamente transaccionales para confirmar la dirección de correo en nuevos registros y restablecer contraseñas cuando el usuario lo solicite. En los entornos donde esté habilitado, también se envía un aviso transaccional de reserva aceptada exclusivamente al correo verificado del comprador asociado; no se utiliza para publicidad.</li>
           <li>Publicar las vitrinas, catálogos de artículos disponibles y canales de contacto que los vendedores activos decidan hacer visibles.</li>
           <li>Registrar y dar seguimiento a solicitudes de apartado, vencimientos de reservas, validación de comprobantes, pedidos, entregas y métricas comerciales internas de cada tienda.</li>
           <li>Prevenir accesos no autorizados, uso abusivo de formularios públicos y suplantación de sesiones.</li>
@@ -320,7 +320,7 @@
         <ul>
           <li><strong>Render:</strong> alojamiento y ejecución del sitio web estático (frontend) y del servicio de API (backend).</li>
           <li><strong>MongoDB Atlas:</strong> servicio de base de datos en la nube donde se almacena la información operativa de MIO.</li>
-          <li><strong>Proveedor SMTP configurado:</strong> transporte cifrado de correos electrónicos transaccionales de verificación de cuenta y recuperación de contraseña.</li>
+          <li><strong>Brevo o proveedor SMTP configurado:</strong> transporte cifrado de correos transaccionales de verificación de cuenta, recuperación de contraseña y, donde esté habilitado, avisos de reserva aceptada. Para estos avisos se comunica al proveedor la dirección de correo del destinatario y el contenido del mensaje, sin adjuntar comprobantes ni información de otros compradores.</li>
           <li><strong>Supabase Storage:</strong> almacenamiento privado de objetos para archivos WebP de comprobantes de pago en los entornos donde dicho módulo esté configurado y habilitado.</li>
           <li><strong>Google Fonts:</strong> suministro de las fuentes tipográficas de la interfaz visual al cargar la aplicación en el navegador.</li>
         </ul>

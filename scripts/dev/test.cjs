@@ -236,7 +236,7 @@ async function run(name, args, cwd, env) {
   );
   await run(
     "angular-build",
-    [path.join(front, "node_modules/@angular/cli/bin/ng.js"), "build"],
+    [path.join(front, "scripts/build.cjs")],
     front,
     { ...env, CI: 'true' },
   );

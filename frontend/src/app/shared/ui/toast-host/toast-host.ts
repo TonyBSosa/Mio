@@ -80,6 +80,7 @@ import { ToastItem, ToastService } from '../../../services/toast.service';
     .sr-only {
       inset-inline-start: 0;
       position: absolute;
+      inset: 0 auto auto 0;
       width: 1px;
       height: 1px;
       overflow: hidden;

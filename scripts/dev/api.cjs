@@ -1,6 +1,7 @@
 const { load, childEnv, databaseConnection, ports } = require("./config.cjs");
 (async () => {
   const config = load();
+  require('../../backend/src/services/processDiagnostics').install();
   for (const key of Object.keys(process.env))
     if (/^(SMTP_|SUPABASE_|TIKTOK_|MIO_.*TEST_URI|MIO_.*MONGOD)/.test(key))
       delete process.env[key];
@@ -17,7 +18,9 @@ const { load, childEnv, databaseConnection, ports } = require("./config.cjs");
   await mongoose.connect(config.MONGO_URI);
   const express = require("../../backend/node_modules/express"),
     app = express();
-  app.disable("x-powered-by");
+  app.disable('x-powered-by');
+  const operational = require('../../backend/src/middlewares/operationalMiddleware');
+  app.use(operational.requestLog);
   app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (!["127.0.0.1:3007", "localhost:3007"].includes(req.headers.host))
@@ -48,11 +51,7 @@ const { load, childEnv, databaseConnection, ports } = require("./config.cjs");
   const oauth = await require("./oauth-runtime.cjs").install(app, config);
   app.get("/api/auth/tiktok/status", (_, res) => res.json({ enabled: false }));
   app.use(require("../../backend/src/expressApp"));
-  app.use((error, req, res, next) => {
-    if (res.headersSent) return next(error);
-    const status = error.type === 'entity.parse.failed' ? 400 : error.status === 413 ? 413 : 503;
-    res.status(status).json({ mensaje: status === 400 ? 'Solicitud inválida' : status === 413 ? 'Solicitud demasiado grande' : 'Operación no disponible' });
-  });
+  app.use(operational.errorHandler);
   let mailboxClose;
   http.listen(ports.api, "127.0.0.1", () => {
     mailboxClose = adapters.mailbox.publish(require('./config.cjs').local, config.instanceId);

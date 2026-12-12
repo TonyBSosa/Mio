@@ -107,4 +107,29 @@ async function verificarSMTP(opciones = {}) {
   if (config.provider !== 'smtp') throw diagnostico.marcar(new Error(), 'smtp_verificacion', 'configuracion');
   return diagnostico.ejecutar('smtp_verificacion', () => enviarIntento(config, undefined, { ...opciones, verificar: true }));
 }
-module.exports = { enviarRecuperacion, enviarIntento, reintentable, verificarSMTP, enviarVerificacion };
+// Un solo intento: los reintentos comerciales pertenecen al pendiente durable.
+async function enviarReservaAceptada(email, id, opciones = {}) {
+  let config;
+  try {
+    config = configuracion();
+    if (!validoEmail(email) || !/^[a-f0-9]{24}$/.test(id)) throw new Error();
+  } catch {
+    throw Object.assign(new Error('Configuración de aviso no disponible'), { deliveryDisposition: 'permanent' });
+  }
+  const mensaje = { from: config.from, to: email,
+    messageId: '<reserva-' + id + '@' + config.from.split('@')[1] + '>',
+    ...require('./reservaAceptadaMensaje').mensajeReserva(config.base) };
+  try {
+    return config.provider === 'brevo'
+      ? await require('./brevoService').enviarBrevo(config, mensaje, opciones)
+      : await enviarIntento(config, mensaje, opciones);
+  } catch (error) {
+    const deliveryDisposition = config.provider === 'brevo' ? error.deliveryDisposition :
+      reintentable(error) ? 'temporary' :
+      error.code === 'EAUTH' || error.responseCode >= 500 && error.responseCode < 600 ? 'permanent' : 'ambiguous';
+    const codigo = ['EAUTH','ERATELIMIT','EPROVIDER','EDELIVERYTIMEOUT','ECONNECTION','ECONNREFUSED','ESOCKET','ETIMEDOUT','EDNS','EAI_AGAIN'].includes(error.code)
+      ? error.code : 'NO_CLASIFICADO';
+    throw Object.assign(new Error('No se pudo enviar el aviso'), { code: codigo, deliveryDisposition });
+  }
+}
+module.exports = { enviarReservaAceptada, enviarRecuperacion, enviarIntento, reintentable, verificarSMTP, enviarVerificacion };

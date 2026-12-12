@@ -154,6 +154,7 @@ const confirmarReserva = async (filtro, plazoReservaDias, opciones = {}) => {
     if (solicitud.emisorId) await require('../models/auditoriaComercial').create([{ tipo: 'reserva_aceptada',
       actorId: solicitud.vendedorId, vendedorId: solicitud.vendedorId, entidadId: solicitud._id,
       reservaIds: [solicitud._id], fecha: confirmadoEn }], { session });
+    await require('./notificacionReservaService').registrar(actualizada, session);
     return actualizada;
   };
   return opciones.session ? ejecutar(opciones.session) : repository.transaccion(ejecutar);

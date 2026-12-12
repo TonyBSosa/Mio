@@ -16,6 +16,7 @@ function install(config) {
     loaded: true,
     exports: {
       enviarRecuperacion: async (...args) => mailbox.capture('recovery', ...args),
+      enviarReservaAceptada: async (...args) => mailbox.captureReserva(...args),
       enviarVerificacion: async (...args) => mailbox.capture('verification', ...args),
       verificarSMTP: async () => ({ simulated: true }),
       enviarIntento: async () => { throw new Error('SMTP no disponible en DEV'); },

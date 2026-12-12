@@ -49,6 +49,8 @@ class TikTokLiveProvider extends EventEmitter {
     if((this.attempts||0)>=3) throw failure('RECONNECT_LIMIT');
     this.attempts=(this.attempts||0)+1;this.retries=Math.max(0,this.attempts-1);this.state='connecting';this.errorCode=null;
     const generation=++this.generation;
+    let reported=false;
+    const report=event=>{if(reported)return;reported=true;require('../services/operationalLog').write('warning','integration',event,{category:'external'});};
     let connection;
     try {
       const sdk=await this.loadConnector();
@@ -64,8 +66,8 @@ class TikTokLiveProvider extends EventEmitter {
       };
       const listen=(name,fn)=>{connection.on(name,fn);this.bindings.get(connection).push([name,fn]);};
       for(const [name,type] of [['chat','comment'],['like','like'],['gift','gift'],['follow','follow'],['roomUser','viewers']])listen(name,d=>receive(type,d));
-      listen('error',()=>{if(generation===this.generation){this.state='error';this.errorCode='CAPTURE_ERROR';void this.release(connection);}});
-      listen('disconnected',()=>{if(generation===this.generation){this.state='disconnected';void this.release(connection);}});
+      listen('error',()=>{if(generation===this.generation){this.state='error';this.errorCode='CAPTURE_ERROR';report('connection_failed');void this.release(connection);}});
+      listen('disconnected',()=>{if(generation===this.generation){this.state='disconnected';report('connection_lost');void this.release(connection);}});
       listen('streamEnd',()=>{if(generation===this.generation){receive('end',{});this.state='ended';void this.release(connection);}});
       const connected=await connection.connect();
       const roomId=stableId(connected?.roomId ?? connection.roomId);
@@ -75,6 +77,7 @@ class TikTokLiveProvider extends EventEmitter {
       return this.status();
     } catch(error) {
       if(generation===this.generation){this.state='error';this.errorCode=error.code==='UNREVIEWED_CONNECTOR_VERSION'?error.code:error.code==='ROOM_CHANGED_REQUIRES_NEW_CONTEXT'?error.code:'CONNECTION_FAILED';}
+      if(generation===this.generation && this.permitted()) report('connection_failed');
       await this.release(connection);throw failure(this.errorCode||'CONNECTION_CANCELLED');
     }
   }

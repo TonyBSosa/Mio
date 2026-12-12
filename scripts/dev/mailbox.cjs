@@ -26,6 +26,14 @@ function createMailbox(config, { now = Date.now } = {}) {
     messages.push({ id: randomBytes(12).toString('hex'), type, email, at, expiresAt, url: url.href });
     return { simulated: true };
   }
+  function captureReserva(email, id) {
+    if (!synthetic(email) || !/^[a-f0-9]{24}$/.test(id)) throw new Error('Correo simulado no admitido');
+    const mensaje = require('../../backend/src/services/reservaAceptadaMensaje').mensajeReserva(config.APP_URL);
+    if (messages.length >= 100) messages.shift();
+    messages.push({ id, type: 'reservation', email, at: now(), expiresAt: now() + 86400000,
+      url: new URL('/cliente/inicio', config.APP_URL).href, ...mensaje });
+    return { simulated: true };
+  }
   const hosts = ['127.0.0.1:3007', 'localhost:3007'];
   function guard(req, res, next) {
     res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
@@ -46,7 +54,7 @@ function createMailbox(config, { now = Date.now } = {}) {
       res.json(messages.map(m => ({ ...m, expired: m.expiresAt <= now() })).reverse());
     });
   }
-  return { capture, mount, count: () => messages.length, clear: () => { messages.length = 0; },
+  return { capture, captureReserva, mount, count: () => messages.length, clear: () => { messages.length = 0; },
     publish(local, instanceId) {
       const file = path.join(local, 'mailbox-access.json');
       fs.writeFileSync(file, JSON.stringify({ instanceId, capability }), { mode: 0o600 });
@@ -66,9 +74,9 @@ const client = `(() => {
       status.textContent = messages.length ? 'Mensajes simulados: '+messages.length : 'Sin mensajes. Registra una cuenta sintética o solicita recuperación.';
       for (const m of messages) {
         const li = document.createElement('li'), a = document.createElement('a');
-        li.textContent = m.email+' — '+(m.type==='verification'?'Verificación':'Recuperación')+' — '+new Date(m.at).toLocaleString()+' — vence '+new Date(m.expiresAt).toLocaleString()+' ';
+        li.textContent = m.email+' — '+(m.type==='reservation'?'Reserva aceptada':m.type==='verification'?'Verificación':'Recuperación')+' — '+new Date(m.at).toLocaleString()+' — vence '+new Date(m.expiresAt).toLocaleString()+' ';
         a.textContent = m.expired ? 'Enlace vencido (comprobar rechazo)' : 'Abrir enlace';
-        a.href=m.url; a.target='_blank'; a.rel='noopener noreferrer'; li.append(a); list.append(li);
+        a.href=m.url; a.target='_blank'; a.rel='noopener noreferrer'; li.append(a); if(m.type==='reservation'){const text=document.createElement('pre');text.textContent=m.subject+String.fromCharCode(10)+m.text;li.append(text);} list.append(li);
       }
     } catch { status.textContent='Acceso no disponible. Abre de nuevo con npm run dev:mailbox.'; }
   }

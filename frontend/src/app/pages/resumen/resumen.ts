@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs';
 
 import { AuthService } from '../../services/auth.service';
 import { LiveService } from '../../services/live.service';
-import { ResumenService } from '../../services/resumen.service';
+import { fechaHonduras, FiltrosResumen, ResumenService } from '../../services/resumen.service';
 import { ToastService } from '../../services/toast.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { PaginationComponent, paginarLista } from '../../shared/ui/pagination/pagination';
@@ -71,6 +71,15 @@ export class Resumen implements OnInit, OnDestroy {
   mensaje = '';
   error = '';
   cargando = false;
+  exportando = false;
+  desde = '';
+  hasta = '';
+  periodo = 'todo';
+  mes = fechaHonduras().slice(0,7);
+  filtrosAplicados: FiltrosResumen | null = null;
+  private consultaSub?: Subscription;
+  private descargaSub?: Subscription;
+  private livesSub?: Subscription;
 
   segmentoFinanzasHover: string | null = null;
   segmentoEntregasHover: string | null = null;
@@ -184,7 +193,7 @@ export class Resumen implements OnInit, OnDestroy {
           etiqueta: 'Entregados',
           valor: Number(m.entregados) || 0,
           textoValor: `${m.entregados}`,
-          detalle: 'Ciclo completado',
+          detalle: 'Entrega registrada',
           color: '#157347',
         },
         {
@@ -242,49 +251,17 @@ export class Resumen implements OnInit, OnDestroy {
   get etapasEmbudo(): EtapaEmbudoResumen[] {
     if (!this.resumen) return [];
     const total = Number(this.resumen.totalPedidos) || 0;
-    const base = Math.max(1, total);
-    const programados =
-      this.resumen.entregasProgramadas ?? Number(this.resumen.totalEntregados || 0);
-    const pagados =
-      this.resumen.pedidosPagados ??
+    const pagados = this.resumen.pedidosPagados ??
       Math.max(0, total - Number(this.resumen.pedidosPendientesPago || 0));
-    const cerrados =
-      this.resumen.matrizOperativa?.cerrados?.pedidos ??
-      Math.min(pagados, Number(this.resumen.totalEntregados || 0));
-
+    const completos = this.resumen.matrizOperativa?.cerrados?.pedidos ?? 0;
+    const porcentaje = (cantidad: number) => total > 0 ? Math.round(cantidad / total * 100) : 0;
     return [
-      {
-        paso: '01',
-        titulo: 'Pedidos capturados',
-        subtitulo: `L ${this.formatearMonto(this.resumen.totalVendido)} en total`,
-        cantidadTexto: `${total}`,
-        porcentaje: total > 0 ? 100 : 0,
-        tono: 'neutral',
-      },
-      {
-        paso: '02',
-        titulo: 'Entrega coordinada',
-        subtitulo: 'Con modalidad lista o ya entregados',
-        cantidadTexto: `${programados} de ${total}`,
-        porcentaje: total > 0 ? Math.round((programados / base) * 100) : 0,
-        tono: 'brand',
-      },
-      {
-        paso: '03',
-        titulo: 'Pago confirmado',
-        subtitulo: `L ${this.formatearMonto(this.resumen.totalPagado)} asegurados`,
-        cantidadTexto: `${pagados} de ${total}`,
-        porcentaje: total > 0 ? Math.round((pagados / base) * 100) : 0,
-        tono: 'brand',
-      },
-      {
-        paso: '04',
-        titulo: 'Ciclo completado',
-        subtitulo: 'Pagados y entregados al cliente',
-        cantidadTexto: `${cerrados} de ${total}`,
-        porcentaje: total > 0 ? Math.round((cerrados / base) * 100) : 0,
-        tono: 'success',
-      },
+      { paso: '01', titulo: 'Pedidos vigentes', subtitulo: 'Pedidos no cancelados de la población seleccionada',
+        cantidadTexto: String(total), porcentaje: porcentaje(total), tono: 'neutral' },
+      { paso: '02', titulo: 'Pedidos pagados', subtitulo: 'De esos mismos pedidos, los que tienen pago confirmado',
+        cantidadTexto: `${pagados} de ${total}`, porcentaje: porcentaje(pagados), tono: 'brand' },
+      { paso: '03', titulo: 'Pagados y entregados', subtitulo: 'De esos mismos pedidos, los que cumplen ambas condiciones',
+        cantidadTexto: `${completos} de ${total}`, porcentaje: porcentaje(completos), tono: 'success' },
     ];
   }
 
@@ -440,6 +417,8 @@ export class Resumen implements OnInit, OnDestroy {
     this.routeSub = this.route.queryParamMap.subscribe((params) => {
       const liveParam = params.get('liveId');
       this.liveId = liveParam || 'todos';
+      this.desde = params.get('desde') || '';this.hasta = params.get('hasta') || '';
+      this.periodo = this.desde || this.hasta ? 'personalizado' : 'todo';
       this.consultarResumen(true);
     });
 
@@ -453,6 +432,7 @@ export class Resumen implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.consultaSub?.unsubscribe();this.descargaSub?.unsubscribe();this.livesSub?.unsubscribe();
     this.routeSub?.unsubscribe();
     this.fragmentSub?.unsubscribe();
   }
@@ -460,68 +440,65 @@ export class Resumen implements OnInit, OnDestroy {
   listarLives() {
     this.error = '';
 
-    this.liveService.listarLives().subscribe({
+    this.livesSub = this.liveService.listarLives().subscribe({
       next: (respuesta: any) => {
         this.lives = Array.isArray(respuesta) ? respuesta : [];
         this.detectorCambios.detectChanges();
       },
       error: (error) => {
-        console.error('Error al listar Lives', error);
         this.error = error.error?.mensaje || 'Error al listar Lives';
         this.detectorCambios.detectChanges();
       },
     });
   }
 
-  cargarComparativa() {
-    this.resumenService.obtenerIndicadores().subscribe({
-      next: (respuesta) => {
-        this.indicadores = respuesta;
-        this.detectorCambios.detectChanges();
-      },
-      error: (error) => {
-        this.indicadores = null;
-        this.error = error.error?.mensaje || 'No se pudo consultar la comparativa';
-        this.detectorCambios.detectChanges();
-      },
+  get filtros(): FiltrosResumen { return {liveId:this.liveId, ...(this.desde?{desde:this.desde}:{}), ...(this.hasta?{hasta:this.hasta}:{})}; }
+  get filtrosPendientes(): boolean { return JSON.stringify(this.filtros) !== JSON.stringify(this.filtrosAplicados); }
+  get distribucionReservas() {
+    const r=this.indicadores?.reservas;
+    return [['pendiente','Pendientes'],['confirmada','Aceptadas por la tienda'],['pagada','Pagadas'],['comprobante_en_revision','Comprobante en revisión'],['comprobante_rechazado','Comprobante rechazado'],['expirada','Vencidas'],['cancelada','Canceladas'],['rechazada','Rechazadas']].map(([estado,etiqueta])=>({estado,etiqueta,cantidad:r?.estados?.[estado]||0,porcentaje:r?.total?Math.round((r.estados?.[estado]||0)/r.total*100):0}));
+  }
+  aplicarPeriodo() {
+    if(this.periodo==='todo'){this.desde='';this.hasta='';}
+    else if(this.periodo==='primera' || this.periodo==='segunda') {
+      if(!/^\d{4}-\d{2}$/.test(this.mes))return;
+      const [year,month]=this.mes.split('-').map(Number);
+      const last=new Date(Date.UTC(year,month,0)).getUTCDate();
+      this.desde=this.mes+(this.periodo==='primera'?'-01':'-16');
+      this.hasta=this.mes+'-'+(this.periodo==='primera'?'15':String(last));
+    }
+    this.consultarResumen(true);
+  }
+  cargarComparativa(silencioso=true) {
+    this.consultaSub?.unsubscribe();this.descargaSub?.unsubscribe();this.exportando=false;
+    this.indicadores=null;this.resumen=null;this.cargando=true;
+    const filtros={...this.filtros};
+    this.consultaSub=this.resumenService.obtenerIndicadores(filtros).subscribe({
+      next: respuesta=>{this.indicadores=respuesta;this.resumen=respuesta.resumen||null;this.filtrosAplicados=filtros;this.cargando=false;
+        if(!silencioso)this.toast.exito('Resumen actualizado');this.detectorCambios.detectChanges();},
+      error: error=>{this.indicadores=null;this.resumen=null;this.cargando=false;this.error=error.error?.mensaje||'No se pudo consultar el resumen. Inténtalo de nuevo.';this.detectorCambios.detectChanges();}
     });
   }
-
-  consultarResumen(silencioso = false) {
-    this.mensaje = '';
-    this.error = '';
-    this.resumen = null;
-    this.segmentoFinanzasHover = null;
-    this.segmentoEntregasHover = null;
-
-    if (!this.liveId) {
-      this.error = 'Debe seleccionar una modalidad o Live';
-      return;
+  consultarResumen(silencioso=false) {
+    this.mensaje='';this.error='';this.segmentoFinanzasHover=null;this.segmentoEntregasHover=null;
+    if(!this.liveId){this.error='Selecciona un origen o LIVE';return;}
+    if(Boolean(this.desde)!==Boolean(this.hasta) || (this.desde && this.desde>this.hasta)) {
+      this.consultaSub?.unsubscribe();this.cargando=false;this.resumen=null;this.indicadores=null;
+      this.error='Indica una fecha inicial y final válidas, en ese orden.';return;
     }
-
-    this.cargando = true;
-    this.cargarComparativa();
-
-    this.resumenService.obtenerResumenPorLive(this.liveId).subscribe({
-      next: (respuesta: any) => {
-        this.resumen = respuesta;
-        if (!silencioso) {
-          this.toast.exito('Resumen actualizado');
-        }
-        this.cargando = false;
-        this.detectorCambios.detectChanges();
-      },
-      error: (error) => {
-        console.error('Error al consultar resumen', error);
-        this.error = error.error?.mensaje || 'Error al consultar resumen';
-        this.cargando = false;
-        this.detectorCambios.detectChanges();
-      },
+    this.cargarComparativa(silencioso);
+  }
+  exportarPedidos() {
+    if(!this.filtrosAplicados || this.filtrosPendientes || this.cargando || this.exportando || !this.resumen)return;
+    this.exportando=true;this.error='';
+    this.descargaSub=this.resumenService.exportarPedidos({...this.filtrosAplicados}).subscribe({
+      next: blob=>{const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='pedidos-mio.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),0);this.exportando=false;this.toast.exito('CSV de pedidos descargado');this.detectorCambios.detectChanges();},
+      error:()=>{this.exportando=false;this.error='No se pudo exportar el reporte. Inténtalo de nuevo.';this.detectorCambios.detectChanges();}
     });
   }
 
   limpiarResumen() {
-    this.liveId = 'todos';
+    this.liveId = 'todos';this.periodo='todo';this.desde='';this.hasta='';
     this.mensaje = '';
     this.error = '';
     this.consultarResumen(true);
@@ -536,6 +513,7 @@ export class Resumen implements OnInit, OnDestroy {
     const d = new Date(fecha);
     if (Number.isNaN(d.getTime())) return 'Sin fecha';
     return d.toLocaleDateString('es-HN', {
+      timeZone: 'America/Tegucigalpa',
       day: '2-digit',
       month: 'short',
       year: 'numeric',

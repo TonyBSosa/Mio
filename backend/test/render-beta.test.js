@@ -72,6 +72,7 @@ test('arranque: diagnóstico técnico sin mensaje, stack, URI ni metadatos de er
 
 test('Render beta: OAuth comparte puerto, mantiene consentimiento, cookie segura y permisos ADM sin interceptar API',async t=>{
   const saved={...process.env};Object.assign(process.env,environment());
+  delete process.env.MIO_DEV_PROFILE;delete process.env.MIO_STAGING_PROFILE; // El perfil beta no hereda el perfil del runner DEV.
   t.after(()=>{for(const k of Object.keys(process.env))if(!(k in saved))delete process.env[k];Object.assign(process.env,saved);});
   t.mock.method(globalThis,'fetch',()=>assert.fail('No conectar proveedores reales'));
   const app=require('../src/expressApp');

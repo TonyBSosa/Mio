@@ -1,5 +1,6 @@
 import {
   Component,
+  HostBinding,
   Input,
   OnInit,
   OnDestroy,
@@ -78,6 +79,10 @@ export class CabinaEventos implements OnInit, OnDestroy {
   reviewProducts: Record<string, string> = {};
   enabledProducts: Record<string, boolean> = {};
   private lastEvent?: { id: string; type: string; username: string; content: string };
+
+  @HostBinding('class.cabina-cargando') get cargandoInicial() {
+    return !this.state && !this.disabled && !this.error;
+  }
 
   ngOnInit() {
     this.load(true);

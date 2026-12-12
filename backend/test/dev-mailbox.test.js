@@ -70,6 +70,9 @@ test('mailbox: adaptador existente captura ambos contratos sin SMTP', async t =>
   await correo.enviarVerificacion('new@mio-dev.invalid',verification);
   await correo.enviarRecuperacion('buyer@mio-dev.invalid',recovery);
   assert.equal(adapter.counts().simulatedMail,2);
+  await correo.enviarReservaAceptada('buyer@mio-dev.invalid', 'a'.repeat(24));
+  assert.equal(adapter.counts().simulatedMail,3);
+  await assert.rejects(()=>correo.enviarReservaAceptada('real@example.com','a'.repeat(24)));
   await assert.rejects(()=>correo.enviarVerificacion('real@example.com',verification));
   await assert.rejects(()=>correo.enviarIntento());adapter.clear();assert.equal(adapter.counts().simulatedMail,0);
 });

@@ -38,11 +38,14 @@
       </div>
     }
 
-    <form class="auth-form" (ngSubmit)="register()" novalidate>
+    <form class="auth-form" #formulario="ngForm" (ngSubmit)="register(formulario)" [attr.aria-busy]="cargando" novalidate>
       <div class="form-group">
         <label for="register-nombre">Nombre completo</label>
         <input
           id="register-nombre"
+          #nombreCampo="ngModel"
+          [attr.aria-invalid]="nombreCampo.invalid && (nombreCampo.touched || formulario.submitted) ? 'true' : null"
+          [attr.aria-describedby]="nombreCampo.invalid && (nombreCampo.touched || formulario.submitted) ? 'register-nombre-error' : null"
           type="text"
           name="nombre"
           autocomplete="name"
@@ -51,13 +54,20 @@
           [disabled]="cargando"
           required
         />
+        @if (nombreCampo.invalid && (nombreCampo.touched || formulario.submitted)) {
+          <p id="register-nombre-error" class="field-hint">Escribe tu nombre completo.</p>
+        }
       </div>
 
       <div class="form-group">
         <label for="register-email">Correo electrónico</label>
         <input
           id="register-email"
+          #correo="ngModel"
+          [attr.aria-invalid]="correo.invalid && (correo.touched || formulario.submitted) ? 'true' : null"
+          [attr.aria-describedby]="correo.invalid && (correo.touched || formulario.submitted) ? 'register-email-error' : null"
           type="email"
+          email
           name="email"
           autocomplete="email"
           placeholder="nombre@ejemplo.com"
@@ -65,6 +75,9 @@
           [disabled]="cargando"
           required
         />
+        @if (correo.invalid && (correo.touched || formulario.submitted)) {
+          <p id="register-email-error" class="field-hint">Escribe un correo electrónico válido, por ejemplo nombre@ejemplo.com.</p>
+        }
       </div>
 
       <div class="form-group">
@@ -75,6 +88,9 @@
         <div class="password-input-wrap">
           <input
             id="register-password"
+            #clave="ngModel"
+            [attr.aria-invalid]="clave.invalid && (clave.touched || formulario.submitted) ? 'true' : null"
+            [attr.aria-describedby]="clave.invalid && (clave.touched || formulario.submitted) ? 'register-password-error' : null"
             [type]="mostrarPassword ? 'text' : 'password'"
             name="password"
             autocomplete="new-password"
@@ -89,11 +105,15 @@
             type="button"
             class="btn-ghost password-toggle"
             (click)="alternarPassword()"
+            [attr.aria-pressed]="mostrarPassword"
             [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
           >
             {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
           </button>
         </div>
+        @if (clave.invalid && (clave.touched || formulario.submitted)) {
+          <p id="register-password-error" class="field-hint">Escribe una contraseña de al menos 15 caracteres.</p>
+        }
       </div>
 
       <div class="terms-group" [class.terms-group--error]="mostrarErrorTerminos">
