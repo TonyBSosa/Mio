@@ -89,6 +89,10 @@ export class App implements OnInit, OnDestroy {
       this.esWorkspaceCliente(),
   );
 
+  protected readonly esBienvenida = computed(
+    () => this.rutaActual() === '/bienvenida' || this.rutaActual() === '/',
+  );
+
   protected readonly tituloSeccionActual = computed(
     () => TITULOS_RUTA[this.rutaActual()] || (this.rutaActual().startsWith('/catalogo/') ? 'Explorar tienda' : 'Espacio de trabajo'),
   );

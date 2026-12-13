@@ -1,45 +1,49 @@
 @layer tokens, reset, base, components, utilities;
 
 /* ==========================================================================
-   1. DESIGN TOKENS — MIO ("Atelier Operativo")
+   1. DESIGN TOKENS — MIO ("Comercio Visual")
    ========================================================================== */
 @layer tokens {
   :root {
-    /* Paleta base (Piedra mineral cálida + Carbón profundo) */
+    /* Paleta base (Papel hueso público + Bosque profundo + Operativo limpio) */
     --canvas: #f4f5f3;
+    --canvas-public: #f5f2eb;
+    --paper: #fcfaf5;
     --surface: #ffffff;
-    --surface-subtle: #eceeeb;
+    --surface-subtle: #eff2f0;
     --surface-elevated: #ffffff;
-    --surface-inverse: #111c18;
-    --surface-inverse-soft: #1a2923;
+    --surface-inverse: #07281e;
+    --surface-inverse-soft: #0f3629;
 
     /* Texto y jerarquía de lectura (WCAG AA/AAA) */
-    --ink: #121c19;
-    --ink-secondary: #2e3d38;
-    --muted: #52635d;
+    --ink: #141816;
+    --ink-secondary: #36453f;
+    --muted: #434a46;
     --ink-on-brand: #ffffff;
-    --ink-on-inverse: #f3f6f4;
-    --muted-on-inverse: #9cb0a8;
+    --ink-on-inverse: #f5f2eb;
+    --muted-on-inverse: #b4c6be;
 
-    /* Acento primario comercial (Verde Esmeralda Studio) */
-    --brand: #0d6b53;
-    --brand-hover: #09523f;
-    --brand-active: #073f30;
-    --brand-soft: #e3f3ee;
-    --brand-border: #a7daca;
+    /* Acento primario comercial (Bosque MIO + Terracota) */
+    --brand: #0a3d2e;
+    --brand-hover: #07281e;
+    --brand-active: #051e16;
+    --brand-soft: #e4efe9;
+    --brand-border: #a3c6b6;
+    --terracotta: #b8532f;
+    --rule: #ded8cc;
 
-    /* Señal de transmisión en vivo (Carmesí Broadcast sobrio) */
-    --live: #c9332b;
-    --live-hover: #a82720;
-    --live-soft: #f9efee;
-    --live-border: #e3c4c1;
+    /* Señal de transmisión en vivo (Carmesí Broadcast exclusivo para LIVE) */
+    --live: #d12d24;
+    --live-hover: #ad231b;
+    --live-soft: #fdf2f1;
+    --live-border: #f0c2bf;
 
-    /* Estados semánticos (Equilibrio cálido con piedra mineral y esmeralda) */
+    /* Estados semánticos */
     --success: #157347;
     --success-soft: #e6f4ed;
     --success-border: #a9dfc2;
 
-    --warning: #a3520c;
+    --warning: #9a4d09;
     --warning-soft: #faf1e2;
     --warning-border: #e2c79d;
 
@@ -49,14 +53,14 @@
 
     /* Bordes y divisores */
     --border: #d5ddd9;
-    --border-subtle: #e4eae7;
+    --border-subtle: #e5ebe8;
     --border-strong: #aebcb5;
-    --border-inverse: #263831;
+    --border-inverse: #1b4335;
 
     /* Tipografía */
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
 
     --text-xs: 0.75rem;     /* 12px */
     --text-sm: 0.84375rem;  /* 13.5px */
@@ -1206,23 +1210,96 @@
   @media (max-width: 560px) { .app-content .closing-cta { padding: var(--space-5); } }
 
   .app-header {
-    background-color: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(8px);
-    border-block-end: 1px solid var(--border);
+    background-color: rgba(245, 242, 235, 0.96);
+    backdrop-filter: blur(12px);
+    border-block-end: 1px solid var(--rule);
     position: sticky;
     inset-block-start: 0;
-    z-index: 40;
-    transition: box-shadow var(--duration-fast) var(--ease-out);
+    z-index: 110;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .app-header--landing {
+    position: sticky;
+    inset-inline: 0;
+    inset-block-start: 0;
+    background-color: transparent;
+    backdrop-filter: none;
+    border-block-end-color: transparent;
+    color: #fff;
+  }
+
+  .app-header--landing .brand,
+  .app-header--landing .brand-text strong,
+  .app-header--landing .app-nav .nav-link,
+  .app-header--landing .nav-cta-secondary {
+    color: #fff;
+  }
+
+  .app-header--landing:not(.app-header--scrolled) :focus-visible {
+    outline-color: #fff;
+  }
+
+  .app-header--landing .app-nav .nav-link:hover,
+  .app-header--landing .nav-cta-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+
+  .app-header--landing .app-nav .nav-link.active::after {
+    background-color: #fff;
+  }
+
+  .app-header--landing .nav-cta-primary {
+    background-color: #fff;
+    border-color: #fff;
+    color: var(--ink);
+    border-radius: var(--radius-pill);
+  }
+
+  .app-header--landing .public-menu-btn {
+    border-color: rgba(255, 255, 255, 0.35);
+    background-color: rgba(16, 18, 16, 0.28);
+    color: #fff;
+    border-radius: var(--radius-pill);
+  }
+
+  .app-header--landing.app-header--scrolled {
+    background-color: rgba(245, 242, 235, 0.96);
+    backdrop-filter: blur(12px);
+    border-block-end-color: var(--rule);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .app-header--landing.app-header--scrolled .brand,
+  .app-header--landing.app-header--scrolled .brand-text strong,
+  .app-header--landing.app-header--scrolled .app-nav .nav-link,
+  .app-header--landing.app-header--scrolled .nav-cta-secondary {
+    color: var(--ink);
+  }
+
+  .app-header--landing.app-header--scrolled .nav-cta-primary {
+    background-color: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+
+  .app-header--landing.app-header--scrolled .public-menu-btn {
+    border-color: var(--rule);
+    background-color: #fff;
+    color: var(--ink);
   }
 
   .app-header--scrolled {
-    box-shadow: var(--shadow-md);
+    border-block-end-color: var(--rule);
+    box-shadow: var(--shadow-sm);
   }
 
   .app-header__inner {
-    max-inline-size: 1248px;
+    max-inline-size: 1320px;
     margin-inline: auto;
-    padding: 12px 24px;
+    padding: 14px clamp(16px, 4vw, 56px);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1235,7 +1312,7 @@
     block-size: 44px;
     place-items: center;
     border-radius: var(--radius-sm);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border);
     background-color: var(--surface);
     color: var(--ink);
   }
@@ -1249,7 +1326,14 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 4px;
+  }
+
+  .app-nav__sep {
+    inline-size: 1px;
+    block-size: 20px;
+    background-color: var(--border);
+    margin-inline: 8px;
   }
 
   .app-nav .nav-link {
@@ -1260,7 +1344,7 @@
     border-radius: var(--radius-sm);
     color: var(--ink-secondary);
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
     position: relative;
     transition: color var(--duration-fast) var(--ease-out),
@@ -1268,13 +1352,13 @@
   }
 
   .app-nav .nav-link:hover {
-    color: var(--brand);
+    color: var(--ink);
     background-color: var(--surface-subtle);
   }
 
   .app-nav .nav-link.active {
     color: var(--brand);
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .app-nav .nav-link.active::after {
@@ -1296,26 +1380,26 @@
     padding: 8px 16px;
     border-radius: var(--radius-sm);
     font-size: 0.9375rem;
-    font-weight: 700;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
     transition: background-color var(--duration-fast) var(--ease-out),
-                border-color var(--duration-fast) var(--ease-out);
+                border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
   }
 
   .nav-cta-secondary {
-    border: 1.5px solid var(--border-strong);
-    background-color: var(--surface);
+    border: 1px solid transparent;
+    background-color: transparent;
     color: var(--ink);
   }
 
   .nav-cta-secondary:hover {
     background-color: var(--surface-subtle);
-    border-color: var(--ink-secondary);
   }
 
   .nav-cta-primary {
-    border: 1.5px solid var(--brand);
+    border: 1px solid var(--brand);
     background-color: var(--brand);
     color: var(--ink-on-brand);
   }
@@ -1328,23 +1412,22 @@
   .public-menu-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 60;
+    z-index: 110;
     background-color: rgba(18, 28, 25, 0.45);
   }
 
   .public-mobile-menu {
     position: fixed;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    z-index: 70;
-    inline-size: min(86vw, 320px);
+    inset: 0;
+    z-index: 120;
+    inline-size: 100%;
     block-size: 100dvh;
-    background-color: var(--surface);
-    border-inline-start: 1px solid var(--border);
-    box-shadow: var(--shadow-lg);
-    padding: var(--space-5);
+    background-color: var(--brand-hover);
+    color: var(--canvas-public);
+    padding: 20px 24px 36px;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     gap: var(--space-4);
     overflow-y: auto;
   }
@@ -1354,45 +1437,60 @@
     align-items: center;
     justify-content: space-between;
     padding-block-end: var(--space-3);
-    border-block-end: 1px solid var(--border);
+    border-block-end: 1px solid rgba(245, 242, 235, 0.16);
   }
 
   .public-menu-close {
     inline-size: 44px;
     block-size: 44px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-strong);
-    background-color: var(--surface);
-    color: var(--ink);
-    font-size: 1rem;
-    font-weight: 700;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(245, 242, 235, 0.28);
+    background-color: transparent;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 500;
   }
 
   .public-mobile-menu__nav {
     display: grid;
-    gap: var(--space-2);
+    gap: 4px;
   }
 
   .public-mobile-menu__nav .nav-link {
-    min-block-size: 44px;
+    min-block-size: 52px;
     display: flex;
     align-items: center;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    color: var(--ink);
-    font-weight: 650;
+    padding: 10px 0;
+    border-block-end: 1px solid rgba(245, 242, 235, 0.14);
+    color: var(--canvas-public);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.15;
+    font-weight: 400;
     text-decoration: none;
   }
 
   .public-mobile-menu__nav .nav-link.active {
-    background-color: var(--brand-soft);
-    color: var(--brand);
+    color: #e8dfd1;
   }
 
   .public-mobile-menu__nav .nav-cta-primary,
   .public-mobile-menu__nav .nav-cta-secondary {
     inline-size: 100%;
-    margin-block-start: var(--space-1);
+    min-block-size: 48px;
+    border-radius: var(--radius-pill);
+    margin-block-start: var(--space-3);
+  }
+
+  .public-mobile-menu__nav .nav-cta-primary {
+    background-color: #fff;
+    border-color: #fff;
+    color: var(--ink);
+  }
+
+  .public-mobile-menu__nav .nav-cta-secondary {
+    border-color: rgba(245, 242, 235, 0.35);
+    color: #fff;
   }
 
   .app-footer {

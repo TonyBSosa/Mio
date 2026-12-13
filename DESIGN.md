@@ -1,0 +1,70 @@
+# MIO — Sistema de Diseño («Comercio Visual»)
+
+Documento vivo de referencia visual y técnica para **MIO** (rama `antigravity/ux-ui-04`).  
+Fuente de verdad única de tokens: [`frontend/src/styles.css`](frontend/src/styles.css) dentro de `@layer tokens`.  
+Prototipo de referencia visual aprobado: **Propuesta A — Comercio Visual** (`propuesta-a.html`).
+
+---
+
+## 1. Dirección artística aprobada («Comercio Visual»)
+
+MIO proyecta cercanía con comerciantes reales de Honduras y rigor comercial moderno, evitando la estética genérica de plantillas SaaS o interfaces generadas por IA:
+
+1. **Fotografía editorial protagonista:** imágenes cálidas, naturales y de gran formato que muestran comercio real sin poses artificiales.
+2. **Composición asimétrica y ritmo visual:** alternancia intencional entre hero a sangre completa, listas editoriales con filetes (`1px solid var(--rule)`), demostraciones interactivas y cierres oscuros (`#07281E`).
+3. **Reserva del punto rojo LIVE:** el carmesí `#D12D24` y su indicador circular se usan exclusivamente para señalar transmisión en vivo o ensayos LIVE.
+4. **Honestidad comercial:** demostraciones siempre identificadas como datos ilustrativos; MIO no procesa pagos ni custodia dinero; funciones experimentales claramente etiquetadas.
+
+---
+
+## 2. Tokens de color (WCAG 2.2 AA/AAA)
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--canvas-public` | `#F5F2EB` | Papel hueso para superficies públicas comerciales |
+| `--paper` | `#FCFAF5` | Superficie secundaria cálida (sección vitrina) |
+| `--canvas` | `#F4F5F3` | Fondo operativo privado |
+| `--surface` | `#FFFFFF` | Contenedores interactivos, formularios y tablas |
+| `--brand` | `#0A3D2E` | Bosque MIO: acciones primarias y marca |
+| `--brand-hover` | `#07281E` | Bosque profundo: hover, cierre comercial y menú móvil editorial |
+| `--terracotta` | `#B8532F` | Acento cálido para estados de apartado en demostración |
+| `--ink` | `#141816` | Tinta principal (contraste > 15:1 sobre blanco/hueso) |
+| `--muted` | `#434A46` | Texto secundario legible (contraste ≥ 7:1; prohibido gris lavado) |
+| `--rule` | `#DED8CC` | Líneas editoriales `1px` |
+| `--live` | `#D12D24` | Exclusivo para LIVE activo y Cabina |
+
+---
+
+## 3. Tipografía y escala
+
+- **Display editorial (`--font-display`):** `'Instrument Serif', Georgia, serif` (`font-weight: 400`, con énfasis `<em>` en cursiva). Reservada para titulares de la experiencia comercial pública (`/bienvenida`, menú editorial móvil) y títulos de alto nivel, nunca en tablas o controles operativos.
+- **UI y cuerpo (`--font-sans`):** `'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif` (pesos `400`, `500`, `600`, `700`).
+- **Monoespaciada (`--font-mono`):** `'IBM Plex Mono', monospace` con `font-variant-numeric: tabular-nums` para códigos de pieza (`EJ-001`), precios en lempiras (`L 350.00`) y folios.
+
+---
+
+## 4. Diferenciación por experiencia del producto
+
+| Experiencia | Rutas | Criterio visual y densidad |
+|---|---|---|
+| **Comercial pública** | `/bienvenida` | Editorial a sangre completa, fotografía protagonista, composición asimétrica, cero tarjetas repetitivas. |
+| **Experiencia de compra** | `/cliente/*`, `/catalogo/*` | Vitrina limpia centrada en fotografía, código SKU, precio `HNL` y disponibilidad clara (`Disponible`, `Apartado`, `Vendido`). |
+| **Centro de ayuda** | `/ayuda/*` | Buscador central reconocible, categorías claras, separación comprador/vendedor, sin espacios vacíos reservados. |
+| **Operación del vendedor** | `/dashboard`, `/live-activo`, `/pedidos`, `/productos`, `/clientes`, `/resumen` | Productividad y legibilidad sobre `--canvas`, bordes `1px`, tipografía `DM Sans` + `IBM Plex Mono`, sin estética editorial decorativa. |
+
+---
+
+## 5. Criterios responsive, accesibilidad y patrones prohibidos
+
+- **Breakpoints validados:** `360px`, `390px`, `430px`, `768px`, `1024px`, `1440px`, `1920px` (enfoque *mobile-first*).
+- **Controles táctiles y foco:** mínimo `44×44 px` en botones/enlaces interactivos; `:focus-visible` visible; soporte de `prefers-reduced-motion: reduce`.
+- **Patrones prohibidos:** píldoras/eyebrows en mayúsculas encima de cada título (`section-eyebrow`, `kicker`), rejillas repetitivas de 4 tarjetas idénticas, degradados o glassmorphism sin propósito, tablas administrativas en el hero, botones que parezcan deshabilitados.
+
+---
+
+## 6. Pendientes funcionales registrados para Codex (fuera de alcance UX/UI)
+
+1. **Bloqueo de `/bienvenida` ante fallo de `GET /api/auth/role-policy`:** `AccountPolicyService.load()` pasa por `networkStateInterceptor` (`frontend/src/app/services/network-state.interceptor.ts`), que ante `status === 0 || 504` activa `pwa.sinConexion()` y oculta todo `<router-outlet>` en `app.html`. Evaluar excluir consultas opcionales públicas de ese bloqueo global.
+2. **Enlace «Explorar tiendas» (`/cliente/inicio`):** redirige a `/login` para visitantes no autenticados.
+3. **Rutas `/tiendas` y `/registro`:** devuelven 404 de cliente (las rutas activas son `/cliente/inicio`, `/register-vendedor`, `/register-cliente`).
+4. **Placeholder de contraseña en registro:** texto largo truncado junto al botón `Mostrar` (se atenderá en UX/UI 04C).

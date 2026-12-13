@@ -352,13 +352,12 @@
     </div>
   } @else {
     <!-- SHELL PÚBLICO / STOREFRONT / AUTENTICACIÓN -->
-    <header class="app-header" [class.app-header--scrolled]="headerConSombra()">
+    <header class="app-header" [class.app-header--landing]="esBienvenida()" [class.app-header--scrolled]="headerConSombra()">
       <div class="app-header__inner">
-        <a class="brand" routerLink="/bienvenida" aria-label="MIO, inicio">
-          <span class="brand-mark" aria-hidden="true">m</span>
+        <a class="brand brand--public" routerLink="/bienvenida" aria-label="MIO, inicio">
+          <span class="brand-mark brand-mark--sm" aria-hidden="true">m</span>
           <span class="brand-text">
             <strong>MIO</strong>
-            <small>Tiendas y ventas en vivo</small>
           </span>
         </a>
 
@@ -390,8 +389,9 @@
               Ir a mi espacio
             </button>
           } @else {
-            <a class="nav-cta-secondary" routerLink="/login" routerLinkActive="active">Mi cuenta</a>
-            <a class="nav-cta-primary" routerLink="/register-vendedor" routerLinkActive="active">Abrir mi tienda</a>
+            <span class="app-nav__sep" aria-hidden="true"></span>
+            <a class="nav-cta-secondary" routerLink="/login" routerLinkActive="active">Iniciar sesión</a>
+            <a class="nav-cta-primary" routerLink="/register-vendedor" routerLinkActive="active">Crear mi tienda</a>
           }
         </nav>
       </div>
@@ -410,8 +410,8 @@
             @if (estaAutenticado()) {
               <button type="button" class="nav-cta-primary" (click)="irAMiEspacio()">Ir a mi espacio</button>
             } @else {
-              <a class="nav-cta-primary" routerLink="/register-vendedor" (click)="cerrarMenuPublico()">Abrir mi tienda</a>
-              <a class="nav-cta-secondary" routerLink="/login" (click)="cerrarMenuPublico()">Mi cuenta</a>
+              <a class="nav-cta-primary" routerLink="/register-vendedor" (click)="cerrarMenuPublico()">Crear mi tienda</a>
+              <a class="nav-cta-secondary" routerLink="/login" (click)="cerrarMenuPublico()">Iniciar sesión</a>
             }
           </nav>
         </div>
