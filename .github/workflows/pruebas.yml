@@ -43,7 +43,7 @@ jobs:
         if: github.ref == 'refs/heads/codex/tk-01' || github.ref == 'refs/heads/codex/tk-01-live' || github.head_ref == 'codex/tk-01' || github.head_ref == 'codex/tk-01-live'
         run: |
           node --test backend/test/live-observation.test.js backend/test/live-observation-identity.test.js backend/test/live-observation-transport.test.js backend/test/tiktok-live-provider.test.js backend/test/tiktok-oauth.test.js backend/test/cabina-unit.test.js backend/test/render-beta.test.js
-          npm --prefix frontend test -- --watch=false --include=src/app/pages/live-activo/cabina-eventos.spec.ts --include=src/app/pages/live-activo/live-activo.spec.ts --include=src/app/services/tiktok-login.service.spec.ts
+          npm --prefix frontend test -- --watch=false --include=src/app/pages/live-activo/cabina-eventos.spec.ts --include=src/app/pages/live-activo/live-activo.spec.ts --include=src/app/services/tiktok-login.service.spec.ts --include=src/app/shared/buyer-live-link/buyer-live-link.spec.ts --include=src/app/pages/catalogo-publico/compras-tienda.spec.ts
       - name: 5. Compilar producción
         run: npm --prefix frontend run build
       - name: Conservar compilación verificada

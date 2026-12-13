@@ -111,6 +111,20 @@ Para documentación/exclusiones, verificar diff, enlaces, índice y consultas;
 no arrancar servicios ni modificar fixtures innecesariamente.
 
 ## Git y cierre
+Integración LIVE/reservas (06/12/2026): el responsable validó captura real desde
+Render y autorizó integrarla/publicarla exclusivamente en origin/codex/tk-01.
+TIKTOK_LIVE_RESERVATIONS_ENABLED apagado por defecto habilita la captura comercial
+solo dentro de render-sandbox/mio_staging con observación y acceso confirmados.
+Reutilizar detección, transacciones de inventario/reservas y desafíos existentes.
+La cabina configura catálogo/código solo/aceptación; ninguna ruta acepta handle,
+emisor o evento del navegador. Simulación/inyección y loopback DEV no se amplían.
+La reserva sin cuenta conserva emisor estable; OAuth + desafío de un solo uso,
+misma sala actual y sesión vigente acredita control, incluso para historial del
+mismo sujeto. Username nunca acredita propiedad. Pagos/comprobantes/carrito de
+escritura siguen sus políticas anteriores; este flag no los habilita. Esta
+excepción sustituye únicamente la prohibición anterior de reservas por chat.
+Guía vigente: docs/TK-LIVE-OBSERVACION.md.
+
 Observación LIVE real (05/12/2026): autorizada exclusivamente para vendedores con
 sesión TikTok e identidad verificada de la misma cuenta/aplicación. Backend resuelve
 ID y username; sin lista ni plazo individual en Render. Flag
@@ -154,3 +168,8 @@ archivos abiertos y tiempo de localización; sin métricas, escribir N/D.
 Las skills design-taste-frontend, frontend-ui-engineering y web-design-guidelines se conservan solo locales e ignoradas; no forzar su alta en Git sin acreditar derechos. La base saneada fue publicada por autorización explícita como origin/develop; crear trabajo nuevo de Codex y Antigravity desde esa referencia. No fusionar ramas antiguas: trasladar solo cambios aprobados mediante cherry-pick auditado, revisar ancestros y ejecutar validaciones pertinentes. Producción y main siguen independientes.
 
 Pruebas de guardas DEV: crear fixtures de checkout explícitos (.git archivo/directorio/ausente), sin depender del Git o rutas privadas del host. No heredar credenciales del entorno en subprocesos de pruebas de arranque; verificar rechazo antes de cargar proveedores/aplicación/DB.
+
+Respaldos reales M9: scripts/backup es un mecanismo separado de scripts/dev/backup.cjs.
+Mantener las guardas sintéticas; solo lecturas de mio_staging y Storage privado.
+Retención limitada a paquetes propios cifrados; nunca eliminar datos fuente ni afirmar
+sincronización remota a partir de una lectura de caché de Google Drive Desktop.

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient,HttpHeaders } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { AuthService } from './auth.service';
-export interface BuyerLinkState {available:boolean;linked:boolean;requiresTikTok?:boolean;source?:string;liveId?:string;provisional?:boolean;requiresReview?:boolean;challengeAvailable?:boolean;}
+export interface BuyerLinkState {available:boolean;linked:boolean;requiresTikTok?:boolean;source?:string;liveId?:string;provisional?:boolean;requiresReview?:boolean;challengeAvailable?:boolean;assistedReviewAvailable?:boolean;}
 @Injectable({providedIn:'root'})
 export class BuyerLiveLinkService {
   private http=inject(HttpClient);private auth=inject(AuthService);

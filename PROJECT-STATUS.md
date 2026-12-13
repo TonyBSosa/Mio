@@ -1,76 +1,67 @@
-# Estado compacto de MIO — TK-01 LIVE con identidad vinculada
+# Estado compacto de MIO — Módulo 9 y respaldos automáticos
 
-Propiedad académica publicada en mio-web: f81bb8d, verificacion.txt HTTP 200 y token exacto comprobados. API pedidos sin sesión: 401. Backend/configuración intactos. Evidencia: docs/evidencias/validacion-web-semana-8.md.
+## Base publicada
 
-## Integración autorizada a main (05/12/2026)
+Develop publicado en 9045e40; conserva candidata M9 1fe761d y TK-01 2610fcb con
+ambos historiales. GitHub Actions aprobado en esa publicación. Checkout principal,
+main, ramas ajenas y configuración de Render conservados. Colección de notificaciones
+e índices aditivos preparados en Atlas con autorización; no se eliminaron documentos.
 
-TK-01 remoto 85a9a18 más evidencia de semana 8. Bitácora de main conservada;
-export intacto, 15 esquemas cotejados. npm run dev:test aprobado: Node por grupos
-129/89/132/28; Angular 199; cero fallos/omisiones. Build aprobado con 12 avisos
-de presupuesto. Informe: docs/integracion/tests-main-tk01.json. Corrección exclusiva
-de aislamiento de prueba beta; guardas y funcionalidad productiva conservadas.
-CI general aprobada para 7e751ec; cierre documental pendiente del check propio.
-Sin smoke HTTP, para preservar DEV activo. Usuario confirma rama desplegada;
-SHA Render no acreditado aquí. Sin despliegue ni cambios de configuración. Consumo N/D.
+## Respaldos reales (13/12/2026)
 
-## Base y alcance (05/12/2026)
+Rama codex/m9-respaldos-automaticos desde origin/develop 9045e40. Mecanismo separado
+en scripts/backup, sin modificar scripts/dev/backup.cjs ni sus guardas sintéticas.
+Solo lee mio_staging y bucket privado comprobantes de Supabase. Reutiliza AES-256-GCM,
+funciones de integridad e inventario M9-05; formato cifrado por bloques para archivos
+grandes. Clave aleatoria y credenciales en directorio local privado fuera de Drive.
+No se publicaron claves ni se introdujeron dependencias o servicios.
 
-Base origin/codex/tk-01 affd795: observación LIVE publicada con CI aprobada.
-Login comprador/vendedor, TikTok, catálogo y reservas desde vitrina previamente
-validados por el responsable en Render. Se conservan captura manual, ADM-01,
-servicios comerciales, destinos y configuración privada. Main/develop y cambios
-ajenos del checkout principal intactos. Worktree existente reutilizado; sin agentes,
-nuevas dependencias, entornos, puertos, bases ni servicios Render.
+La tarea Windows MIO-Respaldo-Diario quedó registrada y habilitada a las 20:00 de
+Honduras, StartWhenAvailable, recuperación al iniciar sesión, reintentos y exclusión
+de ejecuciones simultáneas. Usa copia estable del ejecutor/Node/herramientas en
+LocalAppData/MIO/Backups/runtime y dependencias instaladas existentes; no depende
+de cambiar de rama. Requiere sesión de usuario abierta para la unidad virtual Drive.
+Destino: G:/Mi unidad/MIO-Backups/mio_staging. OneDrive descartado por el responsable.
 
-## Conectar el LIVE propio
+Primer respaldo real desde la tarea: 23 colecciones y 1 objeto privado, 16,9 segundos;
+resultado 0. Cifrado primero local, verificado, copiado a Drive y vuelto a verificar.
+Los tres archivos cifrados se observaron en Google Drive web. El log registra esta
+comprobación manual como CLOUD_CONFIRMED/REMOTE_PRESENCE, distinta de la verificación
+local automática. No se integró la API Google ni se afirma comprobación remota diaria.
+Retención de siete días distintos, reemplazando copias previas del mismo día solamente
+tras obtener copia nueva íntegra; solo elimina paquetes propios, nunca datos fuente.
 
-El vendedor marca consentimiento y pulsa Conectar LIVE de TikTok. Backend obtiene
-ID MIO y sesión del middleware, valida cuenta/capacidad/rol activo, restricciones
-beta, credentialVersion, vencimiento y la identidad TikTok verificada perteneciente
-a esa misma cuenta y aplicación, con revisión vigente y sin revocación.
-El username procede de la identidad; ningún ID o handle se acepta del navegador.
-Se retiraron lista manual de vendedores y vencimiento individual LIVE en Render.
+## Validación y operación
 
-Si falta username porque el login actual usa user.info.basic, el mismo botón
-solicita user.info.profile con el OAuth existente. El login básico permanece
-intacto. Callback prepara; complete consume dos pruebas, exige misma sesión,
-cuenta, identidad, namespace/open_id y revalida dentro de transacción con guardas.
-Actualiza username/historial y auditoría; no crea cuentas, sustituye vínculos,
-reasigna roles ni persiste access tokens. La aplicación TikTok debe tener permitido
-user.info.profile; la prueba real y su concesión siguen pendientes del responsable.
+20 pruebas dirigidas aprobadas, sin fallos ni omisiones; incluyen guardas M9-05,
+corrupción/truncamiento, clave equivocada, paginación Storage, cambios concurrentes,
+retención y registros seguros. Prueba desde la tarea confirma acceso a G: y cifrado;
+verificación adicional del paquete real aprobada. git diff --check ejecutado.
+Sin nueva regresión de UI ni cambios comerciales/API. Integridad no equivale a un
+ensayo de restauración real: ese ensayo no se realizó en este alcance.
 
-TIKTOK_LIVE_OBSERVATION_ENABLED apagado por defecto y
-TIKTOK_LIVE_ACCESS_CONFIRMED general conservados. LIVE_CAPTURE_MODE=off,
-LIVE_PURCHASE_DETECTION_ENABLED=false y BUYER_LINKING_MODE=off. La sesión MIO
-mantiene su vencimiento; la habilitación Sandbox OAuth conserva sus guardas
-generales anteriores. No hay renovación individual LIVE de ocho horas.
+Registros locales: LocalAppData/MIO/Backups/runs.jsonl y scheduler.log. Mantener Drive
+iniciado y acceso Atlas para la IP vigente; una autorización temporal puede caducar.
+Respaldar la clave por separado en un medio offline. Sin push/merge/despliegue nuevos.
+Cierre M9-08C autorizado: integrar/publicar respaldos en develop y publicar semana-9.
+Documentos docs/operacion.md y docs/bitacora/semana-9.md separan pruebas locales,
+confirmaciones reales del responsable, alertas configuradas sin recepción acreditada,
+restauración sintética y respaldo real. Se recuperaron métricas históricas M9-02/M9-08A;
+no se atribuyen al commit integrado. Cuatro URLs académicas y recursos PWA respondieron
+200; salud ok true. Cabeceras/caché Render no coinciden totalmente con render.yaml:
+pendiente operativo documentado, sin cambiar servicios. Se conserva LCP pendiente,
+monitoreo remoto Angular no configurado y ensayo de restauración formato real 2 no realizado.
+M9-08C publicado en develop 30a8be9, Actions aprobado en rama y etiqueta; semana-9
+publicado e inmutable sobre ese SHA. No iniciar otro ciclo de desarrollo. Consumo: N/D.
 
-## Captura conservada
+## Integración autorizada a main (13/12/2026)
 
-Tokio @tokioapp/connector 0.2.2 MIT, cabina y Socket.IO existentes. Solo lectura,
-conexión y cierre autenticados en el HTTP Render existente; loopback DEV intacto.
-Una captura activa por proceso, pestañas comparten proveedor, reconexión explícita
-limitada, deduplicación sala/msgId y memoria acotada. Comentarios/username/hora y
-estadísticas disponibles, sin detección, desafíos ni reservas por chat. Se revalida
-sesión/identidad también durante captura; logout, revocación, suspensión, cambio de
-identidad, pausa/finalización y desconexión manual detienen proveedor.
-Acceso Euler sigue sujeto a condiciones/cuotas; no se contrató plan ni eludió acceso.
-
-## Validación y publicación
-
-35 pruebas dirigidas backend y 25 Angular aprobadas, cero fallos/omisiones.
-Build producción aprobado con 12 avisos de tamaño. Incluyen configuración sin
-listas/plazos, consentimiento, identidad/sesión/sujeto exactos, guardas de perfil,
-OAuth básico conservado, aislamiento HTTP/Socket, deduplicación y consumidores.
-Sin regresión completa, Mongo real ni conexión externa, por alcance autorizado.
-CI TK-01 ejecuta esa selección y build; publicar el mismo SHA solo después de
-aprobar CI. Resultado final verificable en Actions y cierre del chat.
-No se modificaron variables Render ni configuración TikTok Developers.
-
-Guía vigente y requisitos de operación:
-[docs/TK-LIVE-OBSERVACION.md](docs/TK-LIVE-OBSERVACION.md).
-Retirar TIKTOK_LIVE_AUTHORIZED_SELLERS y TIKTOK_LIVE_OBSERVATION_UNTIL.
-Siguiente paso: desplegar el SHA publicado en servicios existentes y probar
-consentimiento/perfil, conexión propia, comentarios y desconexión reales.
-Graphify sin índice: búsquedas acotadas y referencias verificadas en código.
-Métricas reales de entrada/salida/cache, llamadas, archivos y localización: N/D.
+Main remoto 52bf9a4 y develop 30a8be9 divergen; se conservan ambos historiales mediante
+merge aislado codex/m9-main. Se preservan README/entrega y bitácora semana 8, exportador
+exportarModeloDatos.js, prueba modelo-datos-export.test.js, metadatos Mongo DEV y
+validación pública de propiedad (f81bb8d, evidencia docs/evidencias/validacion-web-semana-8.md).
+Se conserva el aislamiento adicional de proveedores/perfiles de la prueba beta de main.
+El único conflicto documental de estado se resuelve conservando antecedentes y estado M9.
+Sin funcionalidades nuevas. Pruebas dirigidas beta/exportador: 13 aprobadas, sin omisiones.
+Checkout principal y demás worktrees intactos.
+Autorizado publicar main sin force push y comprobar Actions; no modificar semana-9.

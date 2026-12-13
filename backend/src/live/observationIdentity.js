@@ -17,6 +17,16 @@ async function resolve(actor, { session } = {}) {
     ...beta.identityScope(),proveedor:'tiktok',status:'verified',revokedAt:null,
     verificationMethod:'provider_verified',revision:login.identityRevision}).session(session || null);
   if (!identity) throw fail();
+  if (session?.inTransaction?.() && settings.reservationsReady()) {
+    // Conflicto transaccional frente a logout, administración o revocación concurrentes.
+    const lockedUser=await User.updateOne(credentials.filtroVersion(user),{$inc:{accountGuard:1}},{session});
+    const lockedSession=await Session.updateOne({_id:login._id,usuarioId:user._id,
+      credentialVersion:credentials.version(user),externalIdentityId:identity._id,
+      identityRevision:identity.revision,expiresAt:{$gt:new Date()}},{$inc:{accountGuard:1}},{session});
+    const lockedIdentity=await Identity.updateOne({_id:identity._id,usuarioId:user._id,
+      ...beta.identityScope(),status:'verified',revokedAt:null,revision:identity.revision},{$inc:{linkGuard:1}},{session});
+    if ([lockedUser,lockedSession,lockedIdentity].some(r=>r.matchedCount!==1)) throw fail();
+  }
   return { usuarioId:String(user._id),sid:String(login._id),cv:credentials.version(user),rol:'vendedor',
     purpose:'live-profile',identityId:String(identity._id),identityRevision:identity.revision,
     handle:typeof identity.username === 'string' && /^[a-zA-Z0-9_.]{1,24}$/.test(identity.username) ? identity.username : null };

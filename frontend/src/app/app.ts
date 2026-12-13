@@ -1,3 +1,6 @@
+import { PwaService } from './services/pwa.service';
+import { SeoService } from './services/seo.service';
+import { ModalComponent } from './shared/ui/modal/modal';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
@@ -37,11 +40,13 @@ const TITULOS_RUTA: Record<string, string> = {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastHostComponent, GuiaBienvenida],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToastHostComponent, GuiaBienvenida, ModalComponent],
   templateUrl: './app.html',
   styleUrls: ['./app.css'],
 })
 export class App implements OnInit, OnDestroy {
+  readonly pwa = inject(PwaService);
+  private readonly seo = inject(SeoService);
   protected readonly accountPolicy = inject(AccountPolicyService);
   readonly isProduction = environment.production;
   readonly developmentLabel = (environment as { developmentLabel?: string }).developmentLabel;
@@ -103,6 +108,7 @@ export class App implements OnInit, OnDestroy {
   });
 
   ngOnInit() {
+    this.seo.connect();
     this.accountPolicy.load().subscribe();
     this.sincronizarEstado(this.router.url);
     this.authService.iniciarVigilanciaSesion();

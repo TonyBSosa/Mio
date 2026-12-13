@@ -91,6 +91,7 @@ async function run(name, args, cwd, env) {
     "vitrina-deseos-mongo.test.js",
     "comercio-mongo.test.js",
     "vitrina-mongo.test.js",
+    "live-reservations-mongo.test.js",
     "cabina-mongo.test.js",
     "deferred-link-mongo.test.js",
     "carrito-mongo.test.js",
@@ -236,7 +237,7 @@ async function run(name, args, cwd, env) {
   );
   await run(
     "angular-build",
-    [path.join(front, "node_modules/@angular/cli/bin/ng.js"), "build"],
+    [path.join(front, "scripts/build.cjs")],
     front,
     { ...env, CI: 'true' },
   );

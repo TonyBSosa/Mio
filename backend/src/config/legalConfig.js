@@ -1,5 +1,5 @@
 const TERMINOS_VERSION_ACTUAL = '2026-11-28-borrador';
-const PRIVACIDAD_VERSION_ACTUAL = '2026-11-28-borrador';
+const PRIVACIDAD_VERSION_ACTUAL = '2026-12-11-borrador';
 const PATRON_VERSION = /^[a-z0-9][a-z0-9._-]{0,47}$/i;
 
 const normalizarVersion = (valor, respaldo) => {

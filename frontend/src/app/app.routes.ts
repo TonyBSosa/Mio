@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 import { accesoRol } from './acceso-rol';
 import { accesoCuenta } from './acceso-cuenta';
-import { Bienvenida } from './pages/bienvenida/bienvenida';
 import { Login } from './pages/login/login';
 
 export const routes: Routes = [
@@ -18,7 +17,7 @@ export const routes: Routes = [
     path: 'recuperar',
     loadComponent: () => import('./pages/login/recuperar').then((m) => m.Recuperar),
   },
-  { path: 'bienvenida', component: Bienvenida },
+  { path: 'bienvenida', loadComponent: () => import('./pages/bienvenida/bienvenida').then(m => m.Bienvenida) },
   {
     path: 'ayuda',
     loadComponent: () => import('./pages/ayuda/ayuda').then((m) => m.Ayuda),
@@ -141,5 +140,5 @@ export const routes: Routes = [
       import('./pages/catalogo-publico/catalogo-publico').then((m) => m.CatalogoPublico),
   },
   { path: '', redirectTo: 'bienvenida', pathMatch: 'full' },
-  { path: '**', redirectTo: 'bienvenida' },
+  { path: '**', loadComponent: () => import('./pages/no-encontrado/no-encontrado').then(m => m.NoEncontrado), title: 'Página no encontrada | MIO' },
 ];

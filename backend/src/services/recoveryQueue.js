@@ -1,4 +1,5 @@
 const diagnostico = require('./diagnosticoRecuperacion');
+const { context } = require('./operationalLog');
 const { createHmac, randomBytes } = require('node:crypto');
 
 // Cola acotada en memoria. No pretende ser un outbox durable ni garantizar entrega.
@@ -10,11 +11,11 @@ function crearCola(procesar, { now = Date.now, max = 100, concurrency = 2, onErr
   const bombear = () => {
     programado = false;
     while (activos < concurrency && trabajos.length) {
-      const email = trabajos.shift(); activos++;
-      Promise.resolve().then(() => procesar(email)).catch(error => {
+      const { email, requestContext } = trabajos.shift(); activos++;
+      context.run(requestContext || {}, () => Promise.resolve().then(() => procesar(email)).catch(error => {
         // Nunca imprimir error.message, dirección, token o payload SMTP.
         onError(error);
-      }).finally(() => { activos--; bombear(); avisar(); });
+      }).finally(() => { activos--; bombear(); avisar(); }));
     }
     avisar();
   };
@@ -26,7 +27,7 @@ function crearCola(procesar, { now = Date.now, max = 100, concurrency = 2, onErr
       const key = createHmac('sha256', secreto).update(email).digest('hex');
       if (cooldown.has(key) || cooldown.size >= 2000 || trabajos.length + activos >= max) return;
       cooldown.set(key, ahora + 60000);
-      trabajos.push(email);
+      trabajos.push({ email, requestContext: context.getStore() });
       if (!programado) { programado = true; setImmediate(bombear); }
     },
     esperarPendientes() { return vacia() ? Promise.resolve() : new Promise(resolve => esperas.push(resolve)); },

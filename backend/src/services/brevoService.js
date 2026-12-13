@@ -1,5 +1,5 @@
 // HTTPS únicamente; sin SDK, redirecciones, logs de respuestas ni fallback SMTP.
-const errorSeguro = code => Object.assign(new Error('No se pudo enviar el correo'), { code });
+const errorSeguro = (code, deliveryDisposition = 'ambiguous') => Object.assign(new Error('No se pudo enviar el correo'), { code, deliveryDisposition });
 async function enviarBrevo(config, mensaje, { fetchImpl = globalThis.fetch, deadlineMs = 20000 } = {}) {
   const controller = new AbortController();
   let timer;
@@ -20,7 +20,8 @@ async function enviarBrevo(config, mensaje, { fetchImpl = globalThis.fetch, dead
         await response.body?.cancel();
         if (response.status !== 201) throw errorSeguro(
           [401, 403].includes(response.status) ? 'EAUTH' :
-          response.status === 429 ? 'ERATELIMIT' : 'EPROVIDER');
+          response.status === 429 ? 'ERATELIMIT' : 'EPROVIDER',
+          response.status === 429 ? 'temporary' : response.status >= 400 && response.status < 500 ? 'permanent' : 'ambiguous');
         return { accepted: [mensaje.to] };
       })(),
       new Promise((_, reject) => {
@@ -33,7 +34,7 @@ async function enviarBrevo(config, mensaje, { fetchImpl = globalThis.fetch, dead
   } catch (error) {
     // No conservar cause, mensajes, body ni cabeceras del transporte.
     throw errorSeguro(['EAUTH', 'ERATELIMIT', 'EPROVIDER', 'EDELIVERYTIMEOUT'].includes(error?.code)
-      ? error.code : 'ECONNECTION');
+      ? error.code : 'ECONNECTION', error?.deliveryDisposition);
   } finally { clearTimeout(timer); controller.abort(); }
 }
 module.exports = { enviarBrevo };

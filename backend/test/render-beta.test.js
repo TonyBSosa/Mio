@@ -18,6 +18,9 @@ test('Render permite observación independiente con experimentos apagados y cons
     LIVE_CAPTURE_MODE:'off',LIVE_PURCHASE_DETECTION_ENABLED:'false'};
   const config=settings.configuration(env);
   assert.equal(config.database,'mio_staging');assert.equal(settings.enabled(config,env),true);
+  assert.equal(settings.configuration({...env,TIKTOK_LIVE_RESERVATIONS_ENABLED:'true'}).database,'mio_staging');
+  for(const patch of [{TIKTOK_LIVE_OBSERVATION_ENABLED:'false'},{TIKTOK_LIVE_ACCESS_CONFIRMED:'false'},{LIVE_CAPTURE_MODE:'tiktok'},{BUYER_CART_ENABLED:'true'},{BUYER_LINKING_MODE:'experimental'}])assert.throws(()=>settings.configuration({...env,TIKTOK_LIVE_RESERVATIONS_ENABLED:'true',...patch}));
+  assert.throws(()=>settings.configuration({...env,TIKTOK_LIVE_RESERVATIONS_ENABLED:'TRUE'}));
   assert.throws(()=>settings.configuration({...env,LIVE_PURCHASE_DETECTION_ENABLED:'true'}));
   assert.throws(()=>settings.configuration({...env,TIKTOK_LIVE_ACCESS_CONFIRMED:'false'}));
 });
@@ -96,6 +99,7 @@ test('Render beta: OAuth comparte puerto, mantiene consentimiento, cookie segura
   Object.assign(process.env,environment(),{
     TIKTOK_LIVE_OBSERVATION_ENABLED:'true',TIKTOK_LIVE_ACCESS_CONFIRMED:'true',
     LIVE_CAPTURE_MODE:'off',LIVE_PURCHASE_DETECTION_ENABLED:'false'});
+  delete process.env.MIO_DEV_PROFILE;delete process.env.MIO_STAGING_PROFILE; // El perfil beta no hereda el perfil del runner DEV.
   t.after(()=>{for(const k of Object.keys(process.env))if(!(k in saved))delete process.env[k];Object.assign(process.env,saved);});
   t.mock.method(globalThis,'fetch',()=>assert.fail('No conectar proveedores reales'));
   const app=require('../src/expressApp');

@@ -20,6 +20,10 @@ function installCabina(server, app, service, { origins, observationOnly = false 
   router.get('/:liveId', handle(r => service.snapshot(actor(r), r.params.liveId)));
   router.post('/:liveId/connect', handle(r => service.connect(actor(r), r.params.liveId, r.body)));
   router.post('/:liveId/disconnect', handle(r => service.disconnect(actor(r), r.params.liveId)));
+  if (observationOnly && require('../config/liveObservationConfig').reservationsEnabled()) {
+    router.patch('/:liveId/config', handle(r => service.configure(actor(r), r.params.liveId, r.body)));
+    router.post('/:liveId/requests/:id', handle(r => service.decide(actor(r), r.params.liveId, r.params.id, r.body?.accion)));
+  }
   if (!observationOnly) {
     router.patch('/:liveId/config', handle(r => service.configure(r.usuario, r.params.liveId, r.body)));
     router.post('/:liveId/controlled', handle(r => service.controlled(r.usuario, r.params.liveId, r.body)));

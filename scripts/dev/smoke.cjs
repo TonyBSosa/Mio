@@ -116,8 +116,14 @@ const { local, root, load, databaseConnection } = require("./config.cjs");
       `/public/catalogo/${access.accounts.find((a) => a.key === "sellerA").id}`,
     );
     assert.equal(catalog.status, 200);
-    assert.ok(!catalog.data.productos.some((p) => p._id === piece._id));
-    checks.push("public_catalog_excludes_reserved_piece");
+    const card = catalog.data.productos.find((p) => p._id === piece._id);
+    assert.ok(card);
+    assert.equal(card.disponible, false);
+    assert.equal(card.disponibilidad, 'reservada');
+    assert.equal(card.permiteSolicitud, false);
+    assert.equal(card.reservaSolicitudId, undefined);
+    assert.equal(card.compradorId, undefined);
+    checks.push("public_catalog_marks_reserved_piece_unavailable");
     assert.equal((await call("/pedidos")).status, 401);
     checks.push("unauthorized_rejected");
     if (process.argv.includes('--increment=7.3')) {

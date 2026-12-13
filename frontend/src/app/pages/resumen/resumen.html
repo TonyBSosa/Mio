@@ -50,6 +50,21 @@
 
       <div class="filter-controls-row">
         <div class="form-group filter-select-group">
+          <label for="periodo-resumen">Periodo de creación</label>
+          <select id="periodo-resumen" name="periodo" [(ngModel)]="periodo" (change)="aplicarPeriodo()">
+            <option value="todo">Todo el historial</option><option value="primera">Primera quincena: 1–15</option><option value="segunda">Segunda quincena: 16–fin</option><option value="personalizado">Fechas personalizadas</option>
+          </select>
+        </div>
+        @if (periodo === 'primera' || periodo === 'segunda') {
+          <div class="form-group filter-select-group"><label for="mes-resumen">Mes de la quincena</label><input id="mes-resumen" name="mes" type="month" [(ngModel)]="mes" (change)="aplicarPeriodo()" /></div>
+        }
+      </div>
+      <div class="filter-controls-row">
+        <div class="form-group filter-select-group"><label for="desde-resumen">Desde (Honduras)</label><input id="desde-resumen" name="desde" type="date" [(ngModel)]="desde" (change)="periodo = 'personalizado'" /></div>
+        <div class="form-group filter-select-group"><label for="hasta-resumen">Hasta, inclusive (Honduras)</label><input id="hasta-resumen" name="hasta" type="date" [(ngModel)]="hasta" (change)="periodo = 'personalizado'" /></div>
+      </div>
+      <div class="filter-controls-row">
+        <div class="form-group filter-select-group">
           <label for="liveId">Origen / Evento Live</label>
           <select id="liveId" name="liveId" [(ngModel)]="liveId" (change)="consultarResumen()">
             <option value="todos">Resumen general de la tienda</option>
@@ -64,7 +79,8 @@
           <button type="submit" class="btn-primary" [disabled]="cargando">
             {{ cargando ? 'Consultando…' : 'Actualizar' }}
           </button>
-          @if (liveId !== 'todos') {
+          <button type="button" class="btn-secondary" [disabled]="cargando || exportando || !resumen || filtrosPendientes" (click)="exportarPedidos()">{{ exportando ? 'Exportando…' : 'Exportar pedidos (CSV)' }}</button>
+          @if (liveId !== 'todos' || desde || hasta) {
             <button type="button" class="btn-secondary" (click)="limpiarResumen()">
               Ver general
             </button>
@@ -74,10 +90,11 @@
     </form>
   </search>
 
+  @if (resumen && filtrosPendientes) { <p role="status">Cambiaste los filtros. Pulsa Actualizar para aplicar el nuevo periodo y habilitar la exportación.</p> }
   @if (cargando) {
     <div class="empty-state-box" role="status" aria-live="polite">
       <strong>Consultando métricas comerciales…</strong>
-      <p>Calculando ingresos, cobranza y distribución de entregas.</p>
+      <p>Consultando ventas registradas, pagos y distribución de entregas.</p>
     </div>
   }
 
@@ -99,8 +116,9 @@
         </div>
 
         <div class="corte-kpis-inline">
+          <div class="corte-kpi-stat"><span>Pedidos completos</span><strong class="tabular-nums">{{ resumen.porcentajeCompletos ?? etapasEmbudo[2].porcentaje }}%</strong></div>
           <div class="corte-kpi-stat corte-kpi-stat--dark">
-            <span>Total vendido</span>
+            <span>Ventas registradas</span>
             <strong class="tabular-nums">L {{ formatearMonto(resumen.totalVendido) }}</strong>
           </div>
           <div class="corte-kpi-stat">
@@ -116,13 +134,17 @@
         </div>
       </header>
 
+      <p>Periodo: {{ filtrosAplicados?.desde ? filtrosAplicados?.desde + ' a ' + filtrosAplicados?.hasta : 'Todo el historial' }} · Fecha de creación · Honduras. Los pagos y entregas reflejan el estado actual, no la fecha en que ocurrieron.</p>
+      <p>Lean Canvas provisional: porcentaje de pedidos completos. Definición operativa propuesta: pagados y entregados. Las ventas registradas incluyen importes pendientes de pago.</p>
+      <p>Pedidos cancelados excluidos: {{ indicadores?.canceladosExcluidos || 0 }}. Pedidos sin reserva asociada incluidos: {{ indicadores?.pedidosSinReserva || 0 }}.</p>
+      @if (resumen.totalPedidos === 0) { <div class="empty-state-box" role="status"><strong>Sin pedidos vigentes en este alcance</strong><p>Puedes cambiar el periodo o descargar un CSV con los encabezados.</p></div> }
       <!-- FILA 1: GRÁFICOS DE ANILLO INTERACTIVOS (COBRANZA VS. MODALIDADES DE ENTREGA) -->
       <div class="analytics-grid">
         <!-- DONUT 1: COMPOSICIÓN FINANCIERA Y COBRANZA -->
         <article class="analytics-card">
           <div class="analytics-card__head">
             <div>
-              <span class="section-kicker">Flujo de caja</span>
+              <span class="section-kicker">Registro de pagos</span>
               <h3 class="analytics-title">Composición de cobros</h3>
             </div>
             <span
@@ -131,7 +153,7 @@
               [class.pay-state--pending]="resumen.totalPendientePago > 0"
             >
               <i class="pay-state__dot" aria-hidden="true"></i>
-              {{ resumen.totalPendientePago > 0 ? 'Saldos activos' : '100% liquidado' }}
+              {{ resumen.totalPendientePago > 0 ? 'Saldos activos' : (resumen.totalPedidos > 0 ? 'Sin saldo pendiente' : 'Sin pedidos') }}
             </span>
           </div>
 
@@ -279,12 +301,17 @@
         </article>
       </div>
 
-      <!-- FILA 2: RADIOGRAFÍA OPERATIVA (EMBUDO DE 4 ETAPAS + MATRIZ ACCIONABLE 2X2) -->
+      <article class="ops-xray-card" aria-labelledby="reservas-resumen-title">
+        <h3 id="reservas-resumen-title" class="section-title">Reservas: distribución actual</h3>
+        <p>{{ indicadores?.reservas?.total || 0 }} solicitudes creadas en el periodo y origen seleccionados. Cada reserva se cuenta una vez; esta base es independiente de los pedidos y no se suma a ellos.</p>
+        <dl class="corte-kpis-inline">@for (estado of distribucionReservas; track estado.estado) { <div class="corte-kpi-stat"><dt>{{ estado.etiqueta }}</dt><dd>{{ estado.cantidad }} · {{ estado.porcentaje }}%</dd></div> }</dl>
+      </article>
+      <!-- FILA 2: RADIOGRAFÍA OPERATIVA (EMBUDO ACUMULATIVO DE 3 CONDICIONES + MATRIZ ACCIONABLE 2X2) -->
       <article class="ops-xray-card">
         <header class="ops-xray-card__head">
           <div>
             <span class="section-kicker">Radiografía operativa</span>
-            <h3 class="section-title">Embudo de cierre y estado de {{ resumen.nombreLive }}</h3>
+            <h3 class="section-title">Estado actual de {{ resumen.nombreLive }}</h3>
           </div>
           <a routerLink="/pedidos" class="btn-secondary btn-small">
             Ir a pedidos →
@@ -294,7 +321,8 @@
         <div class="ops-xray-grid">
           <!-- MITAD IZQUIERDA: EMBUDO PROGRESIVO DE CIERRE -->
           <div class="funnel-col">
-            <span class="xray-subhead">Avance del ciclo comercial</span>
+            <span class="xray-subhead">Embudo acumulativo del estado actual</span>
+            <p>Cada etapa es un subconjunto de la anterior y utiliza los mismos pedidos, periodo y origen. Son condiciones acumulativas del estado actual; no representan el orden cronológico de los acontecimientos ni una conversión histórica.</p>
             <div class="funnel-list">
               @for (etapa of etapasEmbudo; track etapa.paso) {
                 <div class="funnel-step">
@@ -414,6 +442,7 @@
         </span>
       </div>
 
+      <p>Importes por LIVE con el mismo periodo y origen. Las ventas directas están incluidas en el total de la tienda. Los controles siguientes filtran solo esta tabla.</p>
       <div class="comparativa-toolbar" role="search" aria-label="Filtrar y ordenar transmisiones">
         <div class="form-group comparativa-search">
           <label for="comparativa-busqueda">Buscar transmisión</label>

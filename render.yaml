@@ -1,0 +1,95 @@
+services:
+  - type: web
+    name: mio-web
+    runtime: static
+    rootDir: frontend
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci && npm run build:deploy
+    staticPublishPath: dist/mio/browser
+    envVars:
+      - key: PUBLIC_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Content-Security-Policy
+        value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000
+      - path: /ngsw.json
+        name: Cache-Control
+        value: no-cache
+      - path: /ngsw-worker.js
+        name: Cache-Control
+        value: no-cache
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /admin/*
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /cliente/*
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /dashboard
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /productos
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /clientes
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /pedidos
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /resumen
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /lives
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /live-activo
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /perfil-vendedor
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /cuenta
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /login
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /register*
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /verificar-correo
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /registro-pendiente
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /recuperar
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /auth/*
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
+      - path: /oauth/*
+        name: X-Robots-Tag
+        value: noindex, nofollow, noarchive
