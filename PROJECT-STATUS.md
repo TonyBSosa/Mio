@@ -43,4 +43,13 @@ ensayo de restauración real: ese ensayo no se realizó en este alcance.
 Registros locales: LocalAppData/MIO/Backups/runs.jsonl y scheduler.log. Mantener Drive
 iniciado y acceso Atlas para la IP vigente; una autorización temporal puede caducar.
 Respaldar la clave por separado en un medio offline. Sin push/merge/despliegue nuevos.
-Siguiente paso: observar ejecuciones diarias; no iniciar otro incremento. Consumo: N/D.
+Cierre M9-08C autorizado: integrar/publicar respaldos en develop y publicar semana-9.
+Documentos docs/operacion.md y docs/bitacora/semana-9.md separan pruebas locales,
+confirmaciones reales del responsable, alertas configuradas sin recepción acreditada,
+restauración sintética y respaldo real. Se recuperaron métricas históricas M9-02/M9-08A;
+no se atribuyen al commit integrado. Cuatro URLs académicas y recursos PWA respondieron
+200; salud ok true. Cabeceras/caché Render no coinciden totalmente con render.yaml:
+pendiente operativo documentado, sin cambiar servicios. Se conserva LCP pendiente,
+monitoreo remoto Angular no configurado y ensayo de restauración formato real 2 no realizado.
+Siguiente paso autorizado: publicar commit final, esperar Actions y etiquetar/release
+semana-9 sobre ese mismo SHA. No iniciar otro ciclo de desarrollo. Consumo: N/D.
