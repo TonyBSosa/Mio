@@ -168,3 +168,8 @@ archivos abiertos y tiempo de localización; sin métricas, escribir N/D.
 Las skills design-taste-frontend, frontend-ui-engineering y web-design-guidelines se conservan solo locales e ignoradas; no forzar su alta en Git sin acreditar derechos. La base saneada fue publicada por autorización explícita como origin/develop; crear trabajo nuevo de Codex y Antigravity desde esa referencia. No fusionar ramas antiguas: trasladar solo cambios aprobados mediante cherry-pick auditado, revisar ancestros y ejecutar validaciones pertinentes. Producción y main siguen independientes.
 
 Pruebas de guardas DEV: crear fixtures de checkout explícitos (.git archivo/directorio/ausente), sin depender del Git o rutas privadas del host. No heredar credenciales del entorno en subprocesos de pruebas de arranque; verificar rechazo antes de cargar proveedores/aplicación/DB.
+
+Respaldos reales M9: scripts/backup es un mecanismo separado de scripts/dev/backup.cjs.
+Mantener las guardas sintéticas; solo lecturas de mio_staging y Storage privado.
+Retención limitada a paquetes propios cifrados; nunca eliminar datos fuente ni afirmar
+sincronización remota a partir de una lectura de caché de Google Drive Desktop.
