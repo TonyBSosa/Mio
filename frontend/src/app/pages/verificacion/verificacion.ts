@@ -9,32 +9,40 @@ import { environment } from '../../../environments/environment';
 @Component({
   selector: 'mio-verificacion', standalone: true, imports: [FormsModule, RouterLink],
   styleUrls: ['../login/login.css'],
-  template: `<section class="auth-page" aria-labelledby="verificacion-titulo"><div class="login-container">
+  template: `<section class="auth-split" aria-labelledby="verificacion-titulo"><div class="auth-main"><div class="login-container">
     <div class="auth-header"><h1 id="verificacion-titulo">{{ confirmado() ? 'Correo verificado' : conEnlace ? 'Confirma tu correo' : 'Revisa tu correo' }}</h1>
       <p class="auth-intro">{{ conEnlace ? 'Confirma tu dirección para proteger tu cuenta en MIO.' : 'Busca el enlace de verificación en tu bandeja de entrada y en el correo no deseado.' }}</p></div>
     @if (mensaje()) { <div class="auth-alert" [class.auth-alert--error]="error()" [class.auth-alert--info]="!error()" role="status">{{ mensaje() }}</div> }
-    @if (cargando()) { <p role="status">Procesando…</p> }
+    @if (cargando()) { <p class="field-hint" role="status">Procesando…</p> }
     @if (conEnlace && !confirmado() && !invalido() && listo()) {
       <form class="auth-form" (ngSubmit)="confirmar()" [attr.aria-busy]="cargando()">
         @if (requierePassword()) {
-          <p class="field-hint">Elige la contraseña definitiva de tu cuenta: al menos 15 caracteres y máximo 72 bytes UTF-8.</p>
-          <div class="form-group"><label for="ver-password">Contraseña</label><input id="ver-password" name="password" type="password" autocomplete="new-password" [(ngModel)]="password" [disabled]="cargando()" required /></div>
-          <div class="form-group"><label for="ver-confirmacion">Repite la contraseña</label><input id="ver-confirmacion" name="confirmacion" type="password" autocomplete="new-password" [(ngModel)]="confirmacion" [disabled]="cargando()" required /></div>
+          <p class="field-hint">Elige la contraseña definitiva de tu cuenta: mínimo 15 caracteres y máximo 72 bytes UTF-8.</p>
+          <div class="form-group"><label for="ver-password">Contraseña</label><input id="ver-password" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 15 caracteres" [(ngModel)]="password" [disabled]="cargando()" required /></div>
+          <div class="form-group"><label for="ver-confirmacion">Repite la contraseña</label><input id="ver-confirmacion" name="confirmacion" type="password" autocomplete="new-password" placeholder="Repite tu contraseña" [(ngModel)]="confirmacion" [disabled]="cargando()" required /></div>
         }
         <button class="auth-submit-btn" type="submit" [disabled]="cargando()">Verificar mi correo</button>
       </form>
     }
     @if (!conEnlace && identidad) {
-      @if (registroVencido()) { <p>Este registro pendiente venció. Contacta con soporte para recuperar el acceso sin perder tus datos.</p> }
+      @if (registroVencido()) { <p class="auth-intro">Este registro pendiente venció. Contacta con soporte para recuperar el acceso sin perder tus datos.</p> }
       @else if (!confirmado()) { <button type="button" class="auth-submit-btn" [disabled]="cargando() || DateNow() < proximoEnvio" (click)="reenviar()">Reenviar enlace</button> }
     }
-    @if (!conEnlace && !identidad) { <p>Inicia sesión para consultar tu verificación y solicitar otro enlace.</p> }
+    @if (!conEnlace && !identidad) { <p class="auth-intro">Inicia sesión para consultar tu verificación y solicitar otro enlace.</p> }
     <footer class="auth-footer"><div class="auth-footer__links">
       <a routerLink="/login">Ir a iniciar sesión</a>
       @if (invalido()) { <a routerLink="/registro-pendiente">Solicitar otro enlace</a> }
       <a routerLink="/bienvenida">Volver al inicio</a>
     </div></footer>
-  </div></section>`,
+  </div></div>
+  <aside class="auth-visual" aria-hidden="true">
+    <img src="/assets/bienvenida/hero-live-honduras.jpg" alt="" width="1440" height="810" />
+    <div class="auth-visual__scrim"></div>
+    <div class="auth-visual__caption">
+      <strong>Protegemos tu cuenta desde el primer paso.</strong>
+      <span>Sin comisiones por venta · MIO no procesa pagos ni custodia dinero.</span>
+    </div>
+  </aside></section>`,
 })
 export class Verificacion implements OnDestroy {
   private http = inject(HttpClient); private auth = inject(AuthService);

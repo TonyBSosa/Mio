@@ -47,7 +47,7 @@ export class Register implements OnInit {
 
     if (ruta.includes('register-cliente')) {
       this.rolRegistro = 'cliente';
-      this.titulo = 'Crear cuenta de cliente';
+      this.titulo = 'Crear cuenta de comprador';
     } else {
       this.rolRegistro = 'vendedor';
       this.titulo = 'Crear cuenta de vendedor';
@@ -56,7 +56,7 @@ export class Register implements OnInit {
 
   cambiarRol(rol: 'vendedor' | 'cliente') {
     this.rolRegistro = rol;
-    this.titulo = rol === 'cliente' ? 'Crear cuenta de cliente' : 'Crear cuenta de vendedor';
+    this.titulo = rol === 'cliente' ? 'Crear cuenta de comprador' : 'Crear cuenta de vendedor';
     this.mensaje = '';
     this.terminosTocado = false;
     this.detectorCambios.markForCheck();
