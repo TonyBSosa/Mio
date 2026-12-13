@@ -14,7 +14,8 @@ import {
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { Socket } from 'socket.io-client';
-import { Observable, Subscription, forkJoin } from 'rxjs';
+import { Observable, Subscription, forkJoin, firstValueFrom } from 'rxjs';
+import { TikTokLoginService } from '../../services/tiktok-login.service';
 import { CabinaReview, CabinaService, CabinaState } from '../../services/cabina.service';
 import { BadgeTone, StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
 import {
@@ -41,6 +42,8 @@ export class CabinaEventos implements OnInit, OnDestroy {
   @ViewChild('chatFeed') chatFeed?: ElementRef<HTMLElement>;
 
   private api = inject(CabinaService);
+  private tiktok = inject(TikTokLoginService);
+  liveConsent = false;
   private cd = inject(ChangeDetectorRef);
   private socket?: Socket;
   private subscriptions = new Subscription();
@@ -275,7 +278,7 @@ export class CabinaEventos implements OnInit, OnDestroy {
           }
         },
         error: (e) => {
-          this.disabled = [404, 503].includes(e.status);
+          this.disabled = [403, 404, 503].includes(e.status);
           this.error = e.error?.mensaje || 'No se pudo consultar la Cabina';
           this.cd.markForCheck();
         },
@@ -315,7 +318,22 @@ export class CabinaEventos implements OnInit, OnDestroy {
     );
   }
 
-  connect() {
+  async connect() {
+    if (this.state?.observationOnly) {
+      if (!this.liveConsent || this.busy) return;
+      if (this.state.profileRequired) {
+        this.busy=true;this.error='';
+        try {
+          await this.tiktok.authorizeLiveProfile(this.liveConsent);
+          this.receive(await firstValueFrom(this.api.action(this.liveId,'connect',{consentimiento:true})));
+        } catch (e:unknown) {
+          const error=e as {error?:{mensaje?:string};message?:string};
+          this.error=error.error?.mensaje || error.message || 'No se pudo autorizar tu perfil TikTok.';
+        } finally {this.busy=false;this.cd.markForCheck();}
+        return;
+      }
+      this.run(this.api.action(this.liveId,'connect',{consentimiento:true}));return;
+    }
     this.run(this.api.action(this.liveId, 'connect'));
   }
 

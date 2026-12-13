@@ -5,7 +5,8 @@ const userSchema = new mongoose.Schema(
     // Ausente = cuenta local histórica. No cambia su identidad ni su verificación.
     authenticationMode: { type: String, enum: ['local', 'external'], immutable: true,
       validate: { validator: function (mode) {
-        return mode !== 'external' || (this.rol === 'cliente' && !this.password);
+        return mode !== 'external' || (['cliente','vendedor'].includes(this.rol) && !this.password &&
+          (!this.roles?.length || this.roles.every(role => role === this.rol)));
       }, message: 'Cuenta externa sin contraseña local ni rol administrativo' } },
     // Sin default en Required: documentos históricos NO se marcan verificados ni nuevos.
     emailVerifiedAt: { type: Date, default: null },

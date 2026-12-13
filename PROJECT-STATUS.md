@@ -1,23 +1,39 @@
-# Estado compacto de MIO — candidato beta Render
+# Estado compacto de MIO — cierre Módulo 9 y publicación
 
-## Base y consolidación (05/12/2026)
+## Base y autorización (12/12/2026)
 
-Candidato único en codex/tk-01 sobre develop 54041ac (ADM-01 + Antigravity). Preparación autorizada para integrar localmente en develop; sin push, despliegue ni cambios remotos. Las mejoras comerciales de mio-saneamiento se trasladaron mediante combinación de tres versiones desde su base común 773e971, conservando TK-01 y ADM-01; el origen permanece intacto. Se incluyen deseos/vitrina/stock, búsqueda/formulario de artículos, teléfono/perfil, reservas/comprobantes/pedidos y cabina manual existentes. No hay captura LIVE ni nuevas funcionalidades.
+El responsable autorizó integrar la candidata M9 1fe761d en develop por fast-forward,
+conservar los cambios de codex/tk-01 desplegados en Render y publicar develop sin
+force push. No hay clientes comerciales activos; los datos actuales son reemplazables,
+pero no se autorizaron eliminaciones. Checkout principal y configuración privada intactos.
 
-## Beta implementada
+La candidata no incluía los cambios de origin/codex/tk-01 2610fcb posteriores a
+5bcd857. Se reconciliaron en codex/m9-publicacion, conservando ambos historiales:
+OAuth comprador/vendedor, captura LIVE, reservas beta, verificación pública y M9.
+Conflictos resueltos conservando logs estructurados, errores sanitizados y accesibilidad.
+No se activaron flags ni se conectaron Atlas, Brevo, Supabase o TikTok.
 
-Reutiliza servicios Render existentes https://mio-web.onrender.com y https://mio-api-ahq2.onrender.com. MIO_BETA_PROFILE=render-sandbox valida antes de conectar el host Atlas aprobado y exclusivamente mio_prod_v2. No borra/migra la base anterior. Inicializador existente conservado, ahora acredita 21 modelos por deseos. El arranque comprueba transacciones e índices en lectura antes de escuchar; autoCreate/autoIndex desactivados para este perfil. Brevo reutilizado y bucket privado nuevo comprobantes-v2 pendiente de creación manual en el proyecto Supabase existente.
+## Validación y publicación
 
-COMMERCE_ENABLED=false obligatorio en beta, multirrol, reservas experimentales y captura LIVE apagados. Código comercial conservado para pruebas controladas; no habilitado públicamente. Compradores exclusivamente TikTok no reciben permisos adicionales de compra. Vendedor/comprador separados; no fusión ni transferencia de sujetos/reservas.
+Pruebas dirigidas: 36 backend (LIVE, transporte, OAuth, beta), 41 Angular
+(registro, cabina y TikTok), todas aprobadas, sin omisiones. git diff --check correcto.
+La validación habitual de GitHub Actions corresponde al SHA publicado; su resultado
+se consulta en GitHub. No se repitió la regresión DEV completa por alcance explícito.
+Los resultados anteriores de M9-08B.1 se conservan en el historial; las mediciones
+LCP previas no corresponden al resultado de esta reconciliación.
 
-TK-01 reutiliza adaptador/identidad/sesiones y monta OAuth en el puerto HTTP existente, sin ngrok ni gateway extra. Callback exacto https://mio-api-ahq2.onrender.com/auth/tiktok/callback. Sandbox/Target Users confirmados, user.info.basic, activación explícita de hasta ocho horas; vencimiento apaga OAuth y conserva ADM/login local. Callback prepara y complete consume dos pruebas, consentimiento y state/cookie seguros. Vínculo local exige comprador verificado, contraseña y consentimiento. ADM-01 conserva permisos, auditoría y restricciones.
+## Configuración y pendientes
 
-## Validación
+Render conserva dos servicios existentes; ambos siguen codex/tk-01 hasta que el
+responsable cambie su rama a develop. Los comandos existentes se mantienen; el
+frontend requiere build:deploy y PUBLIC_API_URL absoluta terminada en /api.
+Perfil beta render-sandbox exige mio_staging, bucket privado comprobantes y todos
+los índices actuales. No ejecutar el inicializador de base vacía sobre datos existentes:
+preparación aditiva de colecciones/índices, sin syncIndexes, drop ni eliminación de datos.
+Conflictos de índices o duplicados requieren corrección concreta, nunca desactivar guardas.
 
-Pruebas dirigidas aprobadas: configuración/proxy/OAuth/guardas y consumidores combinados; TK-01 9, ADM 16, inicializador/configuración/arranque 23; suites Mongo de inventario/deseos 20, búsqueda 3 y comercio 15 más sus wrappers. 106 Angular en 15 archivos. Build:deploy con URL pública aprobado: 12 avisos de tamaño (uno inicial, 11 CSS), sin errores. Se corrigieron las expectativas del inicializador de 20 a 21 modelos y se acreditó rechazo de arranque ante índice ausente en Mongo sintético. Sin regresión completa ni instalación/actualización de dependencias. Graphify sin índice; búsquedas acotadas, sin indexar datos privados. Consumo real: N/D.
-
-## Pendientes y publicación
-
-CI de origin/develop 54041ac aprobada; CI del nuevo candidato pendiente de autorización de publicación. No afirmar CI del candidato sin subir su SHA. Main, servicios Render, Atlas anterior, Brevo y Supabase sin modificaciones en esta tarea. No OAuth real ni lectura de secretos.
-
-Procedimiento operativo y variables definitivas: docs/PUBLICACION.md. Auto-Deploy debe desactivarse en ambos servicios antes de push o guardar variables; estas acciones pueden desplegar. Después de configurar credenciales y autorizar publicación: inicializar solo mio_prod_v2 vacía, bucket privado, Sandbox/Target Users, bootstrap admin, CI y despliegue manual del mismo candidato. Prioridad manual: registro/logout/reingreso TikTok con mismo ID; vínculo local seguro con segundo Target User. Compras externas se resolverán después. Otras pruebas manuales ADM/correos e integración de comprobantes siguen pendientes; seguridad/mantenimiento bloquean habilitación comercial pública. No iniciar otro incremento.
+Mantener COMMERCIAL_RESERVATION_EMAIL_ENABLED=false y demás flags sin activaciones
+implícitas. Captura/reservas LIVE conservan sus guardas y autorizaciones previas.
+No hubo cambios en servicios externos, despliegue, correo real ni nuevas dependencias.
+Siguiente paso autorizado: publicar develop, revisar Actions y comunicar los comandos
+indispensables para Render. No iniciar otro incremento. Consumo: N/D.

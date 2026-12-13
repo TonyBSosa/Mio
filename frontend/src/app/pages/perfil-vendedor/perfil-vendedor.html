@@ -10,9 +10,14 @@
     </div>
   </mio-page-header>
 
+  @if (usuario?.authenticationMode === 'external') {
+    <p>Acceso mediante TikTok</p>
+  } @else {
   <p>{{ usuario?.emailVerifiedAt ? 'Correo verificado' : 'Correo pendiente de verificación' }}
     @if (!usuario?.emailVerifiedAt) { <a routerLink="/registro-pendiente">Verificar mi correo</a> }
   </p>
+  <p><a routerLink="/perfil-vendedor/tiktok">Vincular TikTok a mi cuenta de vendedor</a></p>
+  }
   @if (error) {
     <p class="mensaje error" role="alert">{{ error }}</p>
   }

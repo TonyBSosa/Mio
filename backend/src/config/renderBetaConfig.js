@@ -13,8 +13,8 @@ function accountAllowed(user, env = process.env) {
   try {
     const emails = allowedEmails(env);
     // La identidad externa además se comprueba contra el Sandbox en cada sesión.
-    if (user.authenticationMode === 'external') return user.rol === 'cliente' &&
-      require('../services/accountRoles').roles(user).every(r => r === 'cliente');
+    if (user.authenticationMode === 'external') return ['cliente','vendedor'].includes(user.rol) &&
+      require('../services/accountRoles').roles(user).every(r => r === user.rol);
     return typeof user.email === 'string' && emails.includes(user.email.trim().toLowerCase());
   } catch { return false; }
 }
@@ -27,6 +27,7 @@ function configuration(env = process.env, now = Date.now()) {
       env.RESERVAS_PRUEBA_HABILITADAS !== 'false' || env.TRUST_PROXY_HOPS !== '1' ||
       Object.values(require('./experimentalFlags').experimentalFlags(env)).some(v => v !== false && v !== 'off')) fail();
   allowedEmails(env); // No habilitación comercial sin participantes explícitos.
+  require('./liveObservationConfig').configuration(env, now);
   let uri;
   try { uri = new URL(env.MONGO_URI); } catch { fail(); }
   if (uri.protocol !== 'mongodb+srv:' || !uri.username || !uri.password || uri.port || uri.hash ||

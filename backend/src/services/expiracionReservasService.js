@@ -3,8 +3,9 @@ const reloj = require('./reloj');
 const commerce = require('./comercioPolicy');
 const { esEntornoPruebasAislado } = require('./reservasPruebaPolicy');
 
+const liveBeta = require('../config/liveObservationConfig');
 const filtroVencidas = corte => ({
-  ...(commerce.enabled() ? commerce.scope() : { esPrueba: true }), comprobanteRecibidoEn: null,
+  ...(liveBeta.reservationsReady() ? {$and:[{$or:[liveBeta.scope(),...(commerce.enabled()?[commerce.scope()]:[])]}]} : commerce.enabled() ? commerce.scope() : { esPrueba: true }), comprobanteRecibidoEn: null,
   $or: [
     { estado: 'confirmada', venceEn: { $lte: corte } },
     { estado: 'comprobante_rechazado', corregirHasta: { $lte: corte } },
@@ -12,7 +13,7 @@ const filtroVencidas = corte => ({
 });
 
 const expirarUna = async (id, corte = reloj.ahora()) => {
-  if (!esEntornoPruebasAislado() && !commerce.enabled()) return null;
+  if (!esEntornoPruebasAislado() && !commerce.enabled() && !liveBeta.reservationsReady()) return null;
   if (commerce.enabled()) await commerce.ready();
   return repository.transaccion(async session => {
     const filtro = { _id: id, ...filtroVencidas(corte) };
@@ -41,7 +42,7 @@ const expirarUna = async (id, corte = reloj.ahora()) => {
 };
 
 const procesar = async (alcance = {}) => {
-  if (!esEntornoPruebasAislado() && !commerce.enabled()) return { expiradas: 0, liberadas: 0, omitido: true };
+  if (!esEntornoPruebasAislado() && !commerce.enabled() && !liveBeta.reservationsReady()) return { expiradas: 0, liberadas: 0, omitido: true };
   const corte = reloj.ahora();
   // Solo criterios construidos por el servidor; nunca filtros arbitrarios del body.
   const filtro = filtroVencidas(corte);

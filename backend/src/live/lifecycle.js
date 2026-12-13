@@ -1,4 +1,4 @@
-// Hook instalado únicamente por el host de la Cabina. Sin proveedor real.
+// Hook del host de Cabina: pausa/finalización cancela también la observación.
 let service;
 module.exports.install = value => { service = value; };
 module.exports.changed = live => {

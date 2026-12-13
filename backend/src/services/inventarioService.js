@@ -72,7 +72,7 @@ async function liberarSolicitud(solicitud, session, motivo = 'cancelacion', cort
   if (motivo === 'vencimiento') {
     const limite = actual.estado === 'confirmada' ? actual.venceEn : actual.estado === 'comprobante_rechazado' ? actual.corregirHasta : null;
     if (!(require('./reservasPruebaPolicy').esEntornoPruebasAislado()
-      ? actual.esPrueba : require('./comercioPolicy').canManage(actual)) || !limite || new Date(limite) > corte ||
+      ? actual.esPrueba : (require('./comercioPolicy').canManage(actual) || (require('../config/liveObservationConfig').reservationsReady() && require('../config/liveObservationConfig').managed(actual)))) || !limite || new Date(limite) > corte ||
         await Comprobante.exists({ reservaId: actual._id, estado: { $in: ['en_revision', 'aprobado'] } }).session(session)) return null;
   }
   return Producto.findOneAndUpdate({ ...key, estado: 'apartado', reservaSolicitudId: actual._id, asignacionPedidoId: null },

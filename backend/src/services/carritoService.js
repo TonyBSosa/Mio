@@ -34,7 +34,12 @@ const line = s => ({ reservaId: s._id, productoId: s.productoId, producto: s.pro
   etapa: s.estado === 'confirmada' ? (s.compradorConfirmadoEn ? 'pendiente_pago' : 'reserva_activa') : s.estado,
 });
 function createCarritoService({ enabled = () => experimentalFlags().BUYER_CART_ENABLED } = {}) {
-  const gate = async usuario => {
+  const liveBeta = require('../config/liveObservationConfig');
+  const gate = async (usuario, readOnly = false) => {
+    if (readOnly && liveBeta.reservationsReady()) {
+      if (usuario?.rol !== 'cliente' || !await User.exists({_id:usuario._id,...require('./accountRoles').roleFilter('cliente'),estado:'activo',deletedAt:null})) throw fail(403,'Comprador no disponible');
+      return;
+    }
     if (commerce.enabled()) { await commerce.ready(); await commerce.localBuyer(usuario?._id); }
     else if (!enabled() || !policy.esEntornoPruebasAislado()) throw fail(503, 'Carrito experimental deshabilitado');
     if (usuario?.rol !== 'cliente') throw fail(403, 'Solo el comprador puede consultar su carrito');
@@ -49,10 +54,11 @@ function createCarritoService({ enabled = () => experimentalFlags().BUYER_CART_E
     if (!valid) throw fail(403, 'Comprador no disponible');
   }
   async function consultar(usuario) {
-    await gate(usuario);
-    if (!await User.exists({ _id: usuario._id, ...require('./accountRoles').roleFilter('cliente'), ...(commerce.enabled() ? { authenticationMode: { $ne: 'external' } } : {}), estado: 'activo', deletedAt: null })) throw fail(403, 'Comprador no disponible');
+    await gate(usuario, true);
+    if (!await User.exists({ _id: usuario._id, ...require('./accountRoles').roleFilter('cliente'), ...(commerce.enabled() && !liveBeta.reservationsReady() ? { authenticationMode: { $ne: 'external' } } : {}), estado: 'activo', deletedAt: null })) throw fail(403, 'Comprador no disponible');
     await ownership.expirarPropias(usuario);
-    const filter = await ownFilter(usuario._id);
+    const own = await ownership.filtroComprador(usuario._id);
+    const filter = liveBeta.reservationsReady() ? {$and:[own,{$or:[liveBeta.scope(),...(commerce.enabled()?[commerce.scope()]:[])]}]} : await ownFilter(usuario._id);
     const rows = await Solicitud.find(filter).sort({ createdAt: 1 }).limit(501).lean();
     if (rows.length > 500) throw fail(503, 'Carrito demasiado grande; se requiere paginacion');
     const groups = new Map();
