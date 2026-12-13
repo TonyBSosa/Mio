@@ -38,8 +38,8 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: 44% 22%;
-  filter: brightness(0.8) contrast(1.03);
+  object-position: center 30%;
+  filter: brightness(0.92) contrast(1.02);
 }
 
 .hero-scrim {

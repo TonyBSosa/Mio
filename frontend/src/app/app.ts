@@ -62,7 +62,9 @@ export class App implements OnInit, OnDestroy {
   private routerSub?: Subscription;
 
   protected readonly title = signal('MIO');
-  protected readonly rutaActual = signal('/bienvenida');
+  protected readonly rutaActual = signal(
+    typeof window !== 'undefined' ? window.location.pathname : '/bienvenida',
+  );
   protected readonly usuario = signal<any>(null);
   protected readonly estaAutenticado = signal(false);
   protected readonly menuMovilAbierto = signal(false);

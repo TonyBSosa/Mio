@@ -339,8 +339,8 @@ describe('App', () => {
     ayudaFixture.detectChanges();
     const ayudaEl = ayudaFixture.nativeElement as HTMLElement;
     expect(ayudaEl.querySelector('video, iframe')).toBeNull();
-    expect(ayudaEl.textContent).toContain('Video tutoriales');
-    expect(ayudaEl.textContent).toContain('Próximamente');
+    expect(ayudaEl.textContent).not.toContain('Video tutoriales');
+    expect(ayudaEl.textContent).not.toContain('Próximamente');
 
     const reopenBtn = Array.from(ayudaEl.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Abrir guía de primeros pasos'),
