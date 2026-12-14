@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, ElementRef, OnInit } from '@angular/core'
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 
+import { retornoPublicoSeguro } from '../../services/retorno-publico';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -12,7 +13,7 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './login.css',
 })
 export class Login implements OnInit {
-  get volverTikTok() { return this.route.snapshot.queryParamMap.get('volver') || ''; }
+  get volverTikTok() { return retornoPublicoSeguro(this.route.snapshot.queryParamMap.get('volver')); }
   email = '';
   password = '';
   mensaje = '';
@@ -96,10 +97,9 @@ export class Login implements OnInit {
   }
 
   private continuar() {
-    const volver = this.route.snapshot.queryParamMap.get('volver') || '';
-    // Dos destinos internos acotados: producto o compras. Sin redirects externos
-    // ni parámetros arbitrarios que puedan alterar el contexto comercial.
-    if (this.authService.getRol() === 'cliente' && /^\/catalogo\/[a-f\d]{24}\?(?:producto=[a-f\d]{24}|compras=1)$/i.test(volver)) {
+    const volver = retornoPublicoSeguro(this.route.snapshot.queryParamMap.get('volver'));
+    // El retorno solo recupera el contexto; toda operación vuelve a autorizarse en la API.
+    if (this.authService.getRol() === 'cliente' && volver) {
       this.router.navigateByUrl(volver);
     } else {
       this.authService.redirigirPorRol();

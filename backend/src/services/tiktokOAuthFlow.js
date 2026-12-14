@@ -2,7 +2,7 @@ const { randomBytes, createHash } = require('node:crypto');
 const secret = () => randomBytes(32).toString('base64url');
 const hash = v => createHash('sha256').update(typeof v === 'string' ? v : '').digest('hex');
 const fail = () => Object.assign(new Error('Autenticación no disponible o vencida'), { status: 400 });
-const validReturn = v => typeof v === 'string' && /^\/catalogo\/[a-f\d]{24}(?:\?(?:producto=[a-f\d]{24}|compras=1))?$/i.test(v) ? v : '';
+const validReturn = v => typeof v === 'string' && !/[\r\n]/.test(v) && /^\/catalogo\/[a-f\d]{24}(?:\?(?:(?:producto|deseo)=[a-f\d]{24}|compras=1))?$/i.test(v) ? v : '';
 // Dos pruebas independientes: secreto del iniciador local y prueba del popup OAuth.
 // Ninguna sesión MIO, código OAuth o prueba de finalización viaja en una URL.
 function createOAuthFlow({ adapter, authenticate, completeLogin, publicOrigin, localOrigin, enabled, prepareLink, linkAccount, profile, now = Date.now }) {

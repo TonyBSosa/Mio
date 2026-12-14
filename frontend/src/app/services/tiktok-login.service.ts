@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { retornoPublicoSeguro } from './retorno-publico';
 import { environment } from '../../environments/environment';
 import { AuthService, AuthResponse } from './auth.service';
 import { AceptacionLegalPayload } from '../legal/legal-metadata';
@@ -26,7 +27,7 @@ export class TikTokLoginService {
     const options = linking || liveProfile ? {headers:{Authorization:'Bearer '+this.auth.getToken()}} : {};
     let cleanup=()=>{};
     try {
-      const begin=await firstValueFrom(this.http.post<{id:string;secret:string;url:string;publicOrigin:string}>(this.api+prefix+'/begin',liveProfile?{autorizar:true}:linking || {volver,...registration},options));
+      const begin=await firstValueFrom(this.http.post<{id:string;secret:string;url:string;publicOrigin:string}>(this.api+prefix+'/begin',liveProfile?{autorizar:true}:linking || {volver:retornoPublicoSeguro(volver),...registration},options));
       const proof=await new Promise<string>((resolve,reject)=>{
         const timer=setTimeout(()=>reject(new Error('La autenticación venció. Intenta nuevamente.')),300000);
         const closed=setInterval(()=>{if(popup.closed) reject(new Error('Se cerró la ventana de TikTok.'));},500);
@@ -46,7 +47,7 @@ export class TikTokLoginService {
       const {volver:destination,...session}=result;
       if(!session.token) throw new Error('No se pudo iniciar sesión.');
       this.auth.guardarSesion(session);
-      return destination;
+      return session['rol'] === 'cliente' ? retornoPublicoSeguro(destination) : '';
     } finally {cleanup();popup.close();}
   }
   acceptMessage(event:MessageEvent,popup:Window,origin:string,id:string):boolean {

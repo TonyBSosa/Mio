@@ -118,7 +118,7 @@ export const ARTICULOS_AYUDA: readonly ArticuloAyuda[] = [
     pasos: [
       { titulo: 'Crea tu cuenta de comprador', detalle: 'Necesitas una cuenta para solicitar apartados. Explorar vitrinas no la requiere.', ruta: '/register-cliente', accion: 'Crear cuenta de comprador' },
       { titulo: 'Verifica tu correo', detalle: 'Confirma tu cuenta con el mensaje que recibirás.' },
-      { titulo: 'Explora tiendas', detalle: 'Desde «Explorar tiendas» busca por nombre o abre la vitrina que te compartieron.', ruta: '/cliente/inicio', accion: 'Explorar tiendas' },
+      { titulo: 'Explora tiendas', detalle: 'Desde «Explorar tiendas» busca por nombre o abre la vitrina que te compartieron.', ruta: '/tiendas', accion: 'Explorar tiendas' },
       { titulo: 'Solicita tu primera pieza', detalle: 'Sigue el tutorial para apartar.', ruta: '/ayuda/comprador-apartar', accion: 'Ver tutorial' },
     ],
     relacionados: ['comprador-apartar', 'comprador-mis-compras'],

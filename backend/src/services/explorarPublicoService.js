@@ -1,5 +1,7 @@
 const explorarPublicoRepository = require("../repositories/explorarPublicoRepository");
 
+const { formatearPerfilPublico } = require('./perfilVendedorService');
+
 const crearMapaUsuarios = (usuarios = []) => {
   const mapa = new Map();
   for (const u of usuarios) {
@@ -17,27 +19,17 @@ const esVendedorVisible = (vendedorId, mapaUsuarios) => {
   return mapaUsuarios.has(String(vendedorId));
 };
 
-const formatearPerfil = (perfil, mapaUsuarios) => {
-  const usuario = mapaUsuarios?.get(String(perfil.vendedorId));
-
-  return {
-    vendedorId: perfil.vendedorId,
-    nombrePublico: perfil.nombrePublico || usuario?.nombre || "",
-    descripcion: perfil.descripcion || "",
-    facebook: perfil.facebook || "",
-    instagram: perfil.instagram || "",
-    tiktok: perfil.tiktok || "",
-    whatsapp: perfil.mostrarWhatsApp === false ? "" : perfil.whatsapp || "",
-    enlaceLive: perfil.enlaceLive || ""
-  };
+const formatearPerfil = perfil => {
+  const { nombrePublico, descripcion, facebook, instagram, tiktok, whatsapp, enlaceLive } = formatearPerfilPublico(perfil);
+  return { vendedorId: perfil.vendedorId, nombrePublico, descripcion, facebook, instagram, tiktok, whatsapp, enlaceLive };
 };
+const tienePerfilVisible = (vendedorId, perfiles) => perfiles.some(p => String(p.vendedorId) === String(vendedorId));
 
-const formatearEvento = (live, perfiles, mapaUsuarios) => {
+const formatearEvento = (live, perfiles) => {
   const vendedorId = live.vendedorId ? live.vendedorId.toString() : "";
   const perfil = perfiles.find(
     (perfilItem) => perfilItem.vendedorId.toString() === vendedorId
   );
-  const usuario = mapaUsuarios?.get(vendedorId);
 
   return {
     _id: live._id,
@@ -47,7 +39,7 @@ const formatearEvento = (live, perfiles, mapaUsuarios) => {
     estado: live.estado,
     vendedorId: live.vendedorId,
     nombrePublico:
-      (perfil && perfil.nombrePublico) || usuario?.nombre || ""
+      (perfil && perfil.nombrePublico) || ""
   };
 };
 
@@ -62,7 +54,7 @@ const listarVendedores = async () => {
 
   return perfiles
     .filter((perfil) => esVendedorVisible(perfil.vendedorId, mapaUsuarios))
-    .map((perfil) => formatearPerfil(perfil, mapaUsuarios));
+    .map((perfil) => formatearPerfil(perfil));
 };
 
 const listarEventos = async () => {
@@ -76,13 +68,16 @@ const listarEventos = async () => {
   const mapaUsuarios = crearMapaUsuarios(usuariosActivos);
 
   return eventos
-    .filter((evento) => esVendedorVisible(evento.vendedorId, mapaUsuarios))
-    .map((evento) => formatearEvento(evento, perfiles, mapaUsuarios));
+    .filter((evento) => esVendedorVisible(evento.vendedorId, mapaUsuarios) && tienePerfilVisible(evento.vendedorId, perfiles))
+    .map((evento) => formatearEvento(evento, perfiles));
 };
 
 const buscar = async (texto) => {
+  if (typeof texto !== 'string' || texto.length > 120) {
+    throw Object.assign(new Error('Busqueda invalida'), { status: 400, mensaje: 'La búsqueda admite hasta 120 caracteres' });
+  }
   await require('./adminAccountService').expireDue();
-  const textoLimpio = typeof texto === "string" ? texto.trim() : "";
+  const textoLimpio = texto.trim();
 
   if (!textoLimpio) {
     return {
@@ -104,10 +99,10 @@ const buscar = async (texto) => {
   return {
     vendedores: perfiles
       .filter((perfil) => esVendedorVisible(perfil.vendedorId, mapaUsuarios))
-      .map((perfil) => formatearPerfil(perfil, mapaUsuarios)),
+      .map((perfil) => formatearPerfil(perfil)),
     eventos: eventos
-      .filter((evento) => esVendedorVisible(evento.vendedorId, mapaUsuarios))
-      .map((evento) => formatearEvento(evento, perfilesActivos, mapaUsuarios))
+      .filter((evento) => esVendedorVisible(evento.vendedorId, mapaUsuarios) && tienePerfilVisible(evento.vendedorId, perfilesActivos))
+      .map((evento) => formatearEvento(evento, perfilesActivos))
   };
 };
 

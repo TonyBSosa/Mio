@@ -16,22 +16,7 @@ const validarVendedorId = (vendedorId) => {
   }
 };
 
-const { normalizarModalidadesEntrega } = require("./perfilVendedorService");
-
-const formatearPerfil = (perfil, vendedor) => {
-  return {
-    nombrePublico: perfil?.nombrePublico || vendedor?.nombre || "",
-    descripcion: perfil?.descripcion || "",
-    facebook: perfil?.facebook || "",
-    instagram: perfil?.instagram || "",
-    tiktok: perfil?.tiktok || "",
-    whatsapp: perfil?.mostrarWhatsApp === false ? "" : perfil?.whatsapp || "",
-    mostrarPrecios: perfil?.mostrarPrecios !== false,
-    mostrarWhatsApp: perfil?.mostrarWhatsApp !== false,
-    enlaceLive: perfil?.enlaceLive || "",
-    modalidadesEntrega: normalizarModalidadesEntrega(perfil?.modalidadesEntrega)
-  };
-};
+const { formatearPerfilPublico, urlPublica } = require('./perfilVendedorService');
 
 const formatearProducto = (producto) => {
   const productoPlano = producto?.toObject ? producto.toObject() : producto;
@@ -44,29 +29,25 @@ const formatearProducto = (producto) => {
     categoria: productoPlano.categoria || "",
     precio: productoPlano.precio || 0,
     estado: productoPlano.estado || "",
-    foto:
-      productoPlano.foto ||
-      productoPlano.imagen ||
-      productoPlano.imagenUrl ||
-      productoPlano.urlFoto ||
-      ""
+    foto: urlPublica(productoPlano.foto || productoPlano.imagen || productoPlano.imagenUrl || productoPlano.urlFoto)
   };
 };
 
 const obtenerCatalogo = async (vendedorId) => {
   validarVendedorId(vendedorId);
-  await expiracion.procesar({ vendedorId });
 
   const vendedor =
-    await catalogoPublicoRepository.buscarVendedorPorId?.(vendedorId);
+    await catalogoPublicoRepository.buscarVendedorPorId(vendedorId);
 
-  if (vendedor && (vendedor.estado !== "activo" || !require('./accountRoles').hasRole(vendedor, 'vendedor') || vendedor.deletedAt || require('../config/verificacionConfig').pendienteNueva(vendedor))) {
+  if (!vendedor || (vendedor.estado !== "activo" || !require('./accountRoles').hasRole(vendedor, 'vendedor') || vendedor.deletedAt || require('../config/verificacionConfig').pendienteNueva(vendedor))) {
     throw crearError(404, "Catalogo no disponible");
   }
 
   const perfil = await catalogoPublicoRepository.buscarPerfilPorVendedor(
     vendedorId
   );
+  if (perfil?.activo === false) throw crearError(404, 'Catalogo no disponible');
+  await expiracion.procesar({ vendedorId });
   const productos =
     await catalogoPublicoRepository.listarProductosActivosPorVendedor(vendedorId);
   const lives =
@@ -96,17 +77,13 @@ const obtenerCatalogo = async (vendedorId) => {
       canales: c.canales, destacado: publicados.find(p => p.destacado) || null };
   }
 
-  if (!vendedor && !perfil && productos.length === 0 && lives.length === 0) {
-    throw crearError(404, "Catalogo no encontrado");
-  }
-
   if (perfil?.mostrarPrecios === false) {
     publicados = publicados.map(({ precio, ...producto }) => producto);
     if (operacionLive?.destacado) { const { precio, ...destacado } = operacionLive.destacado; operacionLive.destacado = destacado; }
   }
   return {
     urlCanonica: (() => { try { const u = new URL(process.env.APP_URL); return ['https:', 'http:'].includes(u.protocol) ? new URL(`/catalogo/${vendedorId}`, u.origin).href : null; } catch { return null; } })(),
-    perfil: formatearPerfil(perfil, vendedor),
+    perfil: formatearPerfilPublico(perfil),
     productos: publicados,
     // Proyección pública explícita. Nunca serializar cabina, IDs de productos ocultos o evidencia.
     lives: lives.map(l => ({ _id: l._id, nombre: l.nombre, descripcion: l.descripcion, fecha: l.fecha, estado: l.estado })),

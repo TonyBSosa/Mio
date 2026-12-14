@@ -26,6 +26,46 @@ test('Vitrina 7.5: políticas públicas, identidad y reservas con Mongo real', {
   const cab = require('../src/live/cabinaService').createCabinaService(); t.after(()=>cab.close());
   const configure = data => cab.configure(seller,live.id,data);
   const catalog = () => publicCatalog(seller.id);
+  await t.test('Exploración HTTP: visitante, comprador y vendedor reciben solo tiendas elegibles y datos públicos', async()=>{
+    const explore=require('../src/services/explorarPublicoService');
+    const [inactive,privateSeller,pending,deleted,noProfile,blocked,multi]=await User.create([
+      {nombre:'PERSONAL INACTIVO',estado:'inactivo'}, {nombre:'PERSONAL PRIVADO'},
+      {nombre:'PERSONAL PENDIENTE',emailVerificationRequired:true}, {nombre:'PERSONAL BAJA',deletedAt:new Date()},
+      {nombre:'PERSONAL SIN PERFIL'}, {nombre:'PERSONAL BLOQUEADO',estado:'inactivo',adminRestriction:{tipo:'baneado'}},
+      {nombre:'PERSONAL MULTI',rol:'cliente',roles:['cliente','vendedor']},
+    ].map((x,i)=>({rol:'vendedor',password:'fixture',email:'public-'+i+'@example.invalid',...x})));
+    for(const u of [inactive,privateSeller,pending,deleted,blocked,multi]) await Perfil.create({vendedorId:u._id,nombrePublico:u===multi?'Comercio multirrol':'Comercio no elegible',activo:u!==privateSeller});
+    await Perfil.updateOne({vendedorId:seller._id},{$set:{nombrePublico:'',mostrarWhatsApp:false,whatsapp:'+50499999999','modalidadesEntrega.local.direccion':'DOMICILIO PRIVADO','modalidadesEntrega.local.activo':false}});
+    for(const u of [inactive,privateSeller,pending,deleted,noProfile,blocked]) await Product.create({vendedorId:u._id,nombre:'PIEZA PRIVADA',precio:10});
+    for(const u of [privateSeller,noProfile]) await Live.create({vendedorId:u._id,nombre:'EVENTO PRIVADO',estado:'programado'});
+    const orphan=new mongoose.Types.ObjectId();await Perfil.create({vendedorId:orphan,nombrePublico:'HUERFANA'});await Product.create({vendedorId:orphan,nombre:'PIEZA HUERFANA',precio:10});
+    const server=require('../src/expressApp').listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+    const base='http://127.0.0.1:'+server.address().port+'/api';
+    const sessionService=require('../src/services/sessionService');
+    const buyerToken=await sessionService.generarToken(buyer), sellerToken=await sessionService.generarToken(seller);
+    const call=(url,token)=>fetch(base+url,{headers:token?{Authorization:'Bearer '+token}:{}});
+    try{
+      for(const token of [undefined,buyerToken,sellerToken]){
+        for(const url of ['/public/explorar/vendedores','/public/explorar/eventos','/public/explorar/buscar?texto=Comercio']){
+          const r=await call(url,token);assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');
+          const body=await r.json();assert.doesNotMatch(JSON.stringify(body),/PERSONAL|DOMICILIO|PIEZA PRIVADA|EVENTO PRIVADO|HUERFANA|adminRestriction|emailVerifiedAt|password|roles/);
+          const stores=Array.isArray(body)?body:body.vendedores;if(url.includes('vendedores')){assert.ok(stores.some(x=>String(x.vendedorId)===multi.id));assert.equal(stores.find(x=>String(x.vendedorId)===seller.id).nombrePublico,'');}
+        }
+        const r=await call('/public/catalogo/'+seller.id,token);assert.equal(r.status,200);const body=await r.json();assert.equal(body.perfil.nombrePublico,'');assert.equal(body.perfil.whatsapp,'');assert.equal(body.perfil.modalidadesEntrega.local.direccion,'');
+      }
+      for(const id of [inactive.id,privateSeller.id,pending.id,deleted.id,blocked.id,String(orphan)]){
+        for(const tail of ['', '/qr'])assert.equal((await call('/public/catalogo/'+id+tail)).status,404,id+tail);
+      }
+      // Compatibilidad: cuenta activa sin perfil solo conserva el enlace directo, con nombre vacío.
+      const r=await call('/public/catalogo/'+noProfile.id);assert.equal(r.status,200);assert.equal((await r.json()).perfil.nombrePublico,'');
+      assert.equal((await call('/carrito')).status,401);assert.equal((await call('/carrito',buyerToken)).status,200);assert.equal((await call('/carrito',sellerToken)).status,403);
+      assert.equal((await call('/perfil-vendedor/me',buyerToken)).status,403);
+    } finally {
+      await new Promise(r=>server.close(r));
+      await Perfil.updateOne({vendedorId:seller._id},{$set:{nombrePublico:'Tienda V75',mostrarWhatsApp:true}});
+    }
+    assert.equal((await explore.listarEventos()).some(e=>String(e.vendedorId)===privateSeller.id),false);
+  });
   await t.test('sin LIVE conserva vendedor convencional, catálogo y enlaces canónicos',async()=>{
     const s=await catalog(); assert.equal(s.productos.length,3);assert.equal(s.operacionLive,null);assert.equal(s.urlCanonica,`http://127.0.0.1:4207/catalogo/${seller.id}`);
     assert.equal((await publicCatalog(otherSeller.id)).productos.length,1);
@@ -49,6 +89,15 @@ test('Vitrina 7.5: políticas públicas, identidad y reservas con Mongo real', {
     await Live.updateOne({_id:live._id},{$set:{estado:'pausado'}});await assert.rejects(requests.crear({productoId:p1.id},buyer),{status:409});assert.equal((await catalog()).operacionLive.estado,'pausado');
     await Live.updateOne({_id:live._id},{$set:{estado:'finalizado'}});s=await catalog();assert.equal(s.operacionLive,null);assert.equal(s.productos.length,3);
     live=await Live.create({vendedorId:seller._id,nombre:'SIMULADO compras',estado:'activo'});await configure({productosIds:[p1.id,p2.id],destacadoId:p1.id,canales:'chat_vitrina'});
+  });
+  await t.test('HTTP directo preserva productos ocultos durante LIVE incluso para comprador y vendedor',async()=>{
+    const server=require('../src/expressApp').listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+    const base='http://127.0.0.1:'+server.address().port+'/api/public/catalogo/'+seller.id;
+    const tokens=[null,await require('../src/services/sessionService').generarToken(buyer),await require('../src/services/sessionService').generarToken(seller)];
+    try{
+      await configure({catalogo:'oculto'});
+      for(const token of tokens){const r=await fetch(base,{headers:token?{Authorization:'Bearer '+token}:{}});assert.equal(r.status,200);const body=await r.json();assert.deepEqual(body.productos,[]);assert.equal(body.operacionLive.destacado,null);assert.doesNotMatch(JSON.stringify(body),new RegExp([p1.id,p2.id,hidden.id,'productosIds','roomId','cabina'].join('|')));}
+    } finally {await new Promise(r=>server.close(r));await configure({catalogo:'completo'});}
   });
   let first,second;
   await t.test('chat y vitrina usan el mismo inventario; solicitudes sin cuenta protegidas',async()=>{

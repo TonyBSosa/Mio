@@ -28,6 +28,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/ayuda/ayuda-articulo').then((m) => m.AyudaArticulo),
     title: 'Tutorial | Centro de ayuda MIO',
   },
+  { path: 'tiendas', loadComponent: () => import('./pages/tiendas/tiendas').then(m => m.Tiendas), title: 'Tiendas | MIO' },
   { path: 'login', component: Login },
   {
     path: 'register',
