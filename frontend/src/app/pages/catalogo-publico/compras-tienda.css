@@ -55,6 +55,13 @@
 .buyer-empty p { margin: 0; font-size: var(--text-xs); color: var(--muted); }
 .repeat-bar { margin-block-start: var(--space-3); display: flex; justify-content: flex-end; }
 
+.buyer-summary-links button,
+.buyer-tabs .view-tab,
+.bag-item-btns button,
+.repeat-bar button {
+  min-block-size: 44px !important;
+}
+
 @media (max-width: 600px) {
   .buyer-item-row { flex-wrap: wrap; }
   .buyer-item-end { flex-basis: 100%; flex-direction: row; align-items: center; justify-content: space-between; padding-block-start: 4px; }

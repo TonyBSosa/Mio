@@ -18,8 +18,8 @@ Fuente de verdad del sistema visual de **MIO**, basado en la **Propuesta A — C
 - **Paleta pública:** `--canvas-public: #f5f2eb` (papel hueso), `--paper: #fcfaf5`, `--brand: #0a3d2e` (bosque), `--brand-hover: #07281e`, `--terracotta: #b8532f`, `--rule: #ded8cc`, `--ink: #141816`, `--muted: #434a46`.
 - **Paleta operativa privada:** `--canvas: #f4f5f3`, `--surface: #ffffff`, `--surface-subtle: #eff2f0`, `--border: #d5ddd9`.
 - **Tipografías:**
-  - `--font-display`: `'Instrument Serif', Georgia, serif` (`font-weight: 400`) solo para titulares editoriales de la experiencia comercial pública y navegación editorial móvil.
-  - `--font-sans`: `'DM Sans', sans-serif` para cuerpo, navegación y toda interfaz operativa.
+  - `--font-display`: `'Newsreader', Georgia, serif` (con tamaño óptico `opsz 6..72`, pesos `400`/`500` y cursiva editorial). Reservada para titulares editoriales de la experiencia comercial pública (`/bienvenida`, `/login`, `/cliente/inicio`, nombre de tienda y sección principal de vitrina), nunca en columnas de footer, tablas o controles operativos.
+  - `--font-sans`: `'DM Sans', sans-serif` para cuerpo, navegación, encabezados UI y toda interfaz operativa.
   - `--font-mono`: `'IBM Plex Mono', monospace` (`tabular-nums`) para códigos SKU, montos `L` y folios.
 
 ## 3. Reglas por superficie
