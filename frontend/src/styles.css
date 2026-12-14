@@ -1232,6 +1232,7 @@
   .app-header--landing .brand,
   .app-header--landing .brand-text strong,
   .app-header--landing .app-nav .nav-link,
+  .app-header--landing:not(.app-header--scrolled) .app-nav .nav-link.active,
   .app-header--landing .nav-cta-secondary {
     color: #fff;
   }
@@ -1246,7 +1247,7 @@
     color: #fff;
   }
 
-  .app-header--landing .app-nav .nav-link.active::after {
+  .app-header--landing:not(.app-header--scrolled) .app-nav .nav-link.active::after {
     background-color: #fff;
   }
 
