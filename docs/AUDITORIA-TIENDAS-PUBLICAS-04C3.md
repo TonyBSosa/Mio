@@ -1,6 +1,6 @@
 # Auditoría y propuesta — exploración pública de tiendas (04C.3)
 
-Fecha: 13/12/2026 (Honduras). Estado: propuesta pendiente de aprobación; ninguna implementación funcional.
+Fecha: 13/12/2026 (Honduras). Estado histórico: propuesta presentada inicialmente. Alcance A aprobado posteriormente; B pendiente. Resultado y contratos: [TIENDAS-PUBLICAS-A.md](TIENDAS-PUBLICAS-A.md).
 
 ## Referencias y alcance observado
 

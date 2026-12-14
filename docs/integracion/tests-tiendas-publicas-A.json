@@ -1,0 +1,105 @@
+{
+  "measuredAt": "2026-12-14T01:17:30.728Z",
+  "baseCommit": "9649d9ce90a1cd48236ff7f0c62dc4eb25475e53",
+  "mongo": "REAL_LOCAL_ONLY",
+  "externalProviders": "SIMULATED",
+  "groups": [
+    {
+      "name": "backend-unit",
+      "exitCode": 0,
+      "tests": 174,
+      "passed": 174,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-transactions",
+      "exitCode": 0,
+      "tests": 89,
+      "passed": 89,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-reservations-nested",
+      "tests": 167,
+      "passed": 167,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-credentials",
+      "exitCode": 0,
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "angular-tests",
+      "exitCode": 0,
+      "passed": 268
+    },
+    {
+      "name": "angular-build",
+      "exitCode": 0,
+      "cssBudgetWarnings": 11
+    }
+  ],
+  "result": "PASSED",
+  "scope": "TIENDAS_PUBLICAS_A",
+  "additionalChecks": {
+    "directedBackend": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "command": "node --test test/tiendas-publicas.test.js test/vitrina-preferencias.test.js test/integridad-relaciones.test.js test/ajustes-consistencia.test.js",
+      "note": "Primera pasada dirigida; nuevos tests posteriores están en regresión final"
+    },
+    "directedMongo": {
+      "wrapperPassed": 1,
+      "nestedPassed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "command": "node --test --test-reporter=tap test/reservas-aisladas.test.js",
+      "suite": "MIO_RESERVAS_SUITE=tiendas-publicas",
+      "providers": "SIMULATED",
+      "mongo": "REAL_DISPOSABLE_LOCAL_REPLICA",
+      "log": ".local/tiendas-mongo-dirigida.log"
+    },
+    "antigravityCompatibility": {
+      "branch": "antigravity/ux-ui-04",
+      "head": "68ce6dc",
+      "passed": 8,
+      "failed": 0,
+      "source": "inicio-cliente.ts/html/css",
+      "temporaryOverlayOnly": true,
+      "sourceFilesRestored": true,
+      "visualApproval": false,
+      "log": ".local/tiendas-antigravity-compat.log",
+      "note": "El ensayo HTML/CSS sin TS falló por bindings ausentes; conjunto completo aprobado"
+    },
+    "smokeVitrina": {
+      "result": "PENDING_JOINT_INTEGRATION",
+      "executed": false,
+      "reason": "Shared DEV ports 3007/3008/4207/27207 occupied by another instance; guarded own startup rejected",
+      "userDecision": "Leave smoke pending for joint integration",
+      "foreignInstancePreserved": true,
+      "ownDemoDisabled": true
+    },
+    "graphify": {
+      "codeOnly": true,
+      "nodes": 3065,
+      "edges": 7768,
+      "rootVerified": true,
+      "mainSourceManifestHashesMatch": true,
+      "gitIgnored": true
+    },
+    "dependencies": {
+      "installed": false,
+      "updated": false,
+      "existingNodeModulesReused": true,
+      "lockfileHashesMatched": true
+    }
+  }
+}
