@@ -41,6 +41,7 @@
     "dev:backup": "node scripts/dev/backup.cjs backup",
     "dev:backup:verify": "node scripts/dev/backup.cjs verify",
     "dev:restore": "node scripts/dev/backup.cjs restore",
-    "dev:backup:drill": "node scripts/dev/backup-drill.cjs"
+    "dev:backup:drill": "node scripts/dev/backup-drill.cjs",
+    "dev:preview:public": "node scripts/dev/public-preview.cjs"
   }
 }

@@ -73,6 +73,7 @@ describe('Rutas públicas de tiendas y vitrinas', () => {
       expect(h.routeNativeElement?.querySelector('a[href="/catalogo/' + id + '"]')).toBeTruthy();
       await h.navigateByUrl('/catalogo/' + id, CatalogoPublico);
       expect(TestBed.inject(Router).url).toBe('/catalogo/' + id);
+    expect(document.title).toBe('Vitrina pública | MIO');
     },
   );
   it.each([null, 'vendedor'])('conserva /cliente/inicio protegida frente a %s', async (rol) => {
