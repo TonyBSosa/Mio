@@ -1,0 +1,548 @@
+[
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 345,
+    "tabWrap": "wrap",
+    "width": 360
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 375,
+    "tabWrap": "wrap",
+    "width": 390
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 415,
+    "tabWrap": "wrap",
+    "width": 430
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 753,
+    "tabWrap": "wrap",
+    "width": 768
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 1009,
+    "tabWrap": "wrap",
+    "width": 1024
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 1425,
+    "tabWrap": "wrap",
+    "width": 1440
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 1905,
+    "tabWrap": "wrap",
+    "width": 1920
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/bienvenida",
+    "scroll": 345,
+    "width": 360
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/bienvenida",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/bienvenida",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/bienvenida",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/bienvenida",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/bienvenida",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/bienvenida",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 345,
+    "width": 360
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/tiendas",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/catalogo/507f1f77bcf86cd799439101",
+    "scroll": 345,
+    "width": 360
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/catalogo/507f1f77bcf86cd799439101",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/catalogo/507f1f77bcf86cd799439101",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/catalogo/507f1f77bcf86cd799439101",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/catalogo/507f1f77bcf86cd799439101",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/catalogo/507f1f77bcf86cd799439101",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/catalogo/507f1f77bcf86cd799439101",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/login",
+    "scroll": 345,
+    "width": 360
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/login",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/login",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/login",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/login",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/login",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/login",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/terminos-y-condiciones",
+    "scroll": 345,
+    "width": 360
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/terminos-y-condiciones",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/terminos-y-condiciones",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/terminos-y-condiciones",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/terminos-y-condiciones",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/terminos-y-condiciones",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/terminos-y-condiciones",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/ruta-inexistente-04c5",
+    "scroll": 345,
+    "width": 360
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/ruta-inexistente-04c5",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/ruta-inexistente-04c5",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/ruta-inexistente-04c5",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/ruta-inexistente-04c5",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/ruta-inexistente-04c5",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/ruta-inexistente-04c5",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/cliente/inicio",
+    "scroll": 345,
+    "width": 360
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/cliente/inicio",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/cliente/inicio",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/cliente/inicio",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/cliente/inicio",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/cliente/inicio",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "h1": 1,
+    "main": 1,
+    "path": "/cliente/inicio",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/dashboard",
+    "scroll": 347,
+    "width": 360
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/dashboard",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/dashboard",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/dashboard",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/dashboard",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/dashboard",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/dashboard",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/productos",
+    "scroll": 355,
+    "width": 360
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/productos",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/productos",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/productos",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/productos",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/productos",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/productos",
+    "scroll": 1905,
+    "width": 1920
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/pedidos",
+    "scroll": 355,
+    "width": 360
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/pedidos",
+    "scroll": 375,
+    "width": 390
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/pedidos",
+    "scroll": 415,
+    "width": 430
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/pedidos",
+    "scroll": 753,
+    "width": 768
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/pedidos",
+    "scroll": 1009,
+    "width": 1024
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/pedidos",
+    "scroll": 1425,
+    "width": 1440
+  },
+  {
+    "font": "\"DM Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    "main": 1,
+    "path": "/pedidos",
+    "scroll": 1905,
+    "width": 1920
+  }
+]
