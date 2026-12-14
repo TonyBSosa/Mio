@@ -53,3 +53,18 @@ pendiente operativo documentado, sin cambiar servicios. Se conserva LCP pendient
 monitoreo remoto Angular no configurado y ensayo de restauración formato real 2 no realizado.
 Siguiente paso autorizado: publicar commit final, esperar Actions y etiquetar/release
 semana-9 sobre ese mismo SHA. No iniciar otro ciclo de desarrollo. Consumo: N/D.
+
+## Auditoría de exploración pública — pendiente de aprobación (13/12/2026)
+
+Rama codex/auditoria-tiendas-publicas desde develop/origin/develop local 30a8be9.
+Worktrees ajenos conservados. Revisado informe 04C.3 local sin versionar de antigravity/ux-ui-04 (68ce6dc).
+Propuesta: docs/AUDITORIA-TIENDAS-PUBLICAS-04C3.md. /tiendas pública independiente;
+/cliente/inicio conserva guards. API pública existente reutilizable; retirar fallback
+de nombre personal y cerrar inconsistencias de privacidad/visibilidad antes de ampliar
+difusión. Portada/categorías/conteo derivados requieren contrato y selección pública
+coherentes con inventario y LIVE; campos comerciales propios quedan como opción futura.
+Coordinación propuesta, pendiente de aceptación.
+Auditoría estática y consultas Graphify AST locales; índice ignorado. Sin pruebas
+funcionales, servicios, bases, proveedores, cambios de código ni despliegue. Sin merge,
+push ni commit. Siguiente paso autorizado: revisión/aprobación de alcance; no implementar
+hasta aprobación explícita. Consumo: N/D.
