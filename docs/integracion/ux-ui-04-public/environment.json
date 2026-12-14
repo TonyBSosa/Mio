@@ -1,0 +1,19 @@
+{
+  "branch": "integration/ux-ui-04-public",
+  "candidate": "8c07a7d",
+  "devState": "running",
+  "supervisorPid": 45000,
+  "ports": {
+    "web": 4207,
+    "api": 3007,
+    "control": 3008,
+    "mongo": 27207,
+    "productionPreview": 4307,
+    "approvedReference": 4308
+  },
+  "providers": "SIMULATED",
+  "realOAuth": false,
+  "realLive": false,
+  "defaultFlagsOff": true,
+  "demoExpiresHonduras": "14/12/26, 3:48:26 a. m."
+}

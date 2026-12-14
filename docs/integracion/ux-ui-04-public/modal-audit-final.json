@@ -1,0 +1,45 @@
+{
+  "controls": [
+    {
+      "height": 44,
+      "name": "Cerrar ventana",
+      "width": 44
+    },
+    {
+      "height": 44,
+      "name": "Actualizar",
+      "width": 84.0250015258789
+    },
+    {
+      "height": 44,
+      "name": "Subir comprobantes",
+      "width": 144.47500610351562
+    },
+    {
+      "height": 44,
+      "name": "Reservas activas 1",
+      "width": 153.4375
+    },
+    {
+      "height": 44,
+      "name": "Pendientes de pago 2",
+      "width": 170.78750610351562
+    },
+    {
+      "height": 44,
+      "name": "Mi bolsa 0",
+      "width": 103.20000457763672
+    },
+    {
+      "height": 44,
+      "name": "Historial 0",
+      "width": 103.8125
+    },
+    {
+      "height": 44,
+      "name": "Cancelar",
+      "width": 77.7125015258789
+    }
+  ],
+  "overflow": false
+}

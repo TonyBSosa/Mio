@@ -1,71 +1,53 @@
-# Estado compacto de MIO — Módulo 9 y respaldos automáticos
+# Estado compacto de MIO — integración UX/UI 04 Public
 
-## Base publicada
+## Base conservada
 
-Develop publicado en 9045e40; conserva candidata M9 1fe761d y TK-01 2610fcb con
-ambos historiales. GitHub Actions aprobado en esa publicación. Checkout principal,
-main, ramas ajenas y configuración de Render conservados. Colección de notificaciones
-e índices aditivos preparados en Atlas con autorización; no se eliminaron documentos.
+Develop/origin/develop confirmado por fetch: 30a8be9. Módulo 9, identidad, comercio,
+respaldos y configuración publicada permanecen independientes. Respaldos reales:
+scripts/backup conserva su ejecutor cifrado y tarea Windows; no se ejecutó ni se
+modificó aquí. Estado operativo histórico: docs/operacion.md y docs/bitacora/semana-9.md.
+Main, producción, checkout principal con cambios ajenos y otros worktrees intactos.
 
-## Respaldos reales (13/12/2026)
+## Integración para revisión conjunta — 13/12/2026
 
-Rama codex/m9-respaldos-automaticos desde origin/develop 9045e40. Mecanismo separado
-en scripts/backup, sin modificar scripts/dev/backup.cjs ni sus guardas sintéticas.
-Solo lee mio_staging y bucket privado comprobantes de Supabase. Reutiliza AES-256-GCM,
-funciones de integridad e inventario M9-05; formato cifrado por bloques para archivos
-grandes. Clave aleatoria y credenciales en directorio local privado fuera de Drive.
-No se publicaron claves ni se introdujeron dependencias o servicios.
+Rama integration/ux-ui-04-public desde develop. Fuentes intactas:
+antigravity/ux-ui-04 (2a34a99) y codex/auditoria-tiendas-publicas (274851b).
+Cherry-picks auditados con trazabilidad; no merge a develop ni push/despliegue.
+Candidato funcional: 8c07a7d. Commit documental final: consultar git log -1.
+Informe y evidencia: docs/INTEGRACION-UX-UI-04-PUBLIC.md y
+ docs/integracion/ux-ui-04-public/.
 
-La tarea Windows MIO-Respaldo-Diario quedó registrada y habilitada a las 20:00 de
-Honduras, StartWhenAvailable, recuperación al iniciar sesión, reintentos y exclusión
-de ejecuciones simultáneas. Usa copia estable del ejecutor/Node/herramientas en
-LocalAppData/MIO/Backups/runtime y dependencias instaladas existentes; no depende
-de cambiar de rama. Requiere sesión de usuario abierta para la unidad virtual Drive.
-Destino: G:/Mi unidad/MIO-Backups/mio_staging. OneDrive descartado por el responsable.
+Conservada la identidad Comercio Visual y templates aprobados. Ayuda fue el único
+conflicto textual: estructura/clases de Antigravity y destino /tiendas. app.html
+revisado conserva su diseño con tres enlaces públicos corregidos. /tiendas usa
+lógica pública de Codex y el template/estilos compartidos 04C.3; /cliente/inicio
+conserva guards. Corregidos títulos de catálogo/login, Cancelar y selección táctil
+≥44 px y main anidado por section, sin rediseño. DESIGN/skill/estilos globales y
+vitrina HTML/CSS conservan contenido aprobado. Backend mantiene privacidad, sesión,
+rol activo, propiedad, inventario e idempotencia; sin enriquecimiento B.
 
-Primer respaldo real desde la tarea: 23 colecciones y 1 objeto privado, 16,9 segundos;
-resultado 0. Cifrado primero local, verificado, copiado a Drive y vuelto a verificar.
-Los tres archivos cifrados se observaron en Google Drive web. El log registra esta
-comprobación manual como CLOUD_CONFIRMED/REMOTE_PRESENCE, distinta de la verificación
-local automática. No se integró la API Google ni se afirma comprobación remota diaria.
-Retención de siete días distintos, reemplazando copias previas del mismo día solamente
-tras obtener copia nueva íntegra; solo elimina paquetes propios, nunca datos fuente.
+## Validación
 
-## Validación y operación
+Regresión final dev:test: 174 unitarias backend, 89 wrappers Mongo, 167 internas
+de reservas y 28 credenciales, aprobadas sin fallos/omisiones; 272 Angular; build
+producción aprobado con 11 avisos CSS. Smokes: general 8/8 y vitrina final 13/13.
+Navegador real: visita pública, tiendas/vitrina, login con retorno al producto,
+solicitud pendiente sin teléfono, Mis compras, favoritos, bolsa y separación
+vendedor/comprador/visitante. Sin cobros ni proveedores reales.
 
-20 pruebas dirigidas aprobadas, sin fallos ni omisiones; incluyen guardas M9-05,
-corrupción/truncamiento, clave equivocada, paginación Storage, cambios concurrentes,
-retención y registros seguros. Prueba desde la tarea confirma acceso a G: y cifrado;
-verificación adicional del paquete real aprobada. git diff --check ejecutado.
-Sin nueva regresión de UI ni cambios comerciales/API. Integridad no equivale a un
-ensayo de restauración real: ese ensayo no se realizó en este alcance.
+Responsive: 21 casos en siete anchos sin overflow ni botones principales <44 px.
+PWA activa, 62 hashes verificados, API sin caché y bloqueo comercial al caer el
+preview; recuperación comprobada. Contraste calculable/etiquetas/landmarks medidos;
+no certificación WCAG/lector de pantalla. 18 muestras de rendimiento locales con
+build producción y caché caliente; no acreditan CWV de campo, carga fría o móvil real.
 
-Registros locales: LocalAppData/MIO/Backups/runs.jsonl y scheduler.log. Mantener Drive
-iniciado y acceso Atlas para la IP vigente; una autorización temporal puede caducar.
-Respaldar la clave por separado en un medio offline. Sin push/merge/despliegue nuevos.
-Cierre M9-08C autorizado: integrar/publicar respaldos en develop y publicar semana-9.
-Documentos docs/operacion.md y docs/bitacora/semana-9.md separan pruebas locales,
-confirmaciones reales del responsable, alertas configuradas sin recepción acreditada,
-restauración sintética y respaldo real. Se recuperaron métricas históricas M9-02/M9-08A;
-no se atribuyen al commit integrado. Cuatro URLs académicas y recursos PWA respondieron
-200; salud ok true. Cabeceras/caché Render no coinciden totalmente con render.yaml:
-pendiente operativo documentado, sin cambiar servicios. Se conserva LCP pendiente,
-monitoreo remoto Angular no configurado y ensayo de restauración formato real 2 no realizado.
-Siguiente paso autorizado: publicar commit final, esperar Actions y etiquetar/release
-semana-9 sobre ese mismo SHA. No iniciar otro ciclo de desarrollo. Consumo: N/D.
+## Entorno y siguiente paso
 
-## Tiendas públicas — alcance A (13/12/2026)
+DEV propio disponible: 4207 web, 3007 API, 3008 control, 27207 Mongo; loopback y
+propiedad comprobados. Preview producción 4307 y referencia 4308. SMTP/Storage
+simulados, OAuth y LIVE reales apagados. Flags por defecto apagados; demo simulada
+vence 14/12/2026 03:48:26 Honduras. Credenciales solo en .local/dev-access.json.
 
-Rama codex/auditoria-tiendas-publicas, base 30a8be9; auditoría 3f5924b;
-implementación 9649d9c. /tiendas pública, /cliente/inicio conserva guards; endpoints
-existentes y contratos tipados. Sin fallback personal; perfil inactivo, cuenta
-inadmisible y catálogo huérfano rechazados. DTO explícitos, modalidades desactivadas
-vacías, URLs HTTPS y preferencias respetadas. Retorno comercial interno validado;
-consultas opcionales no bloquean el sitio. Sin modelos/índices nuevos; B pendiente.
-Contrato: docs/TIENDAS-PUBLICAS-A.md. Antigravity intacto; compatibilidad funcional
-con su TS/HTML/CSS probada (8). Vitrina Mongo/HTTP desechable: 13 aprobadas.
-Regresión final: ver docs/integracion/tests-tiendas-publicas-A.json.
-Smoke dev:smoke:vitrina pendiente: puertos DEV ocupados por otra instancia;
-arranque propio rechazado, instancia ajena conservada y demo propia apagada.
-Siguiente paso: revisar integración conjunta y ejecutar smoke. No merge,
-push ni despliegue. B requiere aprobación independiente. Consumo: N/D.
+Pendiente revisión manual conjunta y aprobación para integrar/publicar; presupuestos
+CSS próximos a 12 kB, medición CWV de campo y auditoría asistiva completa. Paginación
+requiere contrato posterior. B y UX/UI 04D no iniciados. Consumo: N/D.
