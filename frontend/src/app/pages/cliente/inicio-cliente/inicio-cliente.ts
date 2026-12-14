@@ -18,10 +18,14 @@ export class InicioCliente implements OnInit {
   eventosActivos: any[] = [];
   eventosProgramados: any[] = [];
   textoBusqueda = '';
+  terminoBuscado = '';
+  busquedaActiva = false;
+  filtroVista: 'todo' | 'envivo' | 'tiendas' | 'proximas' = 'todo';
   usuario: any = null;
   mensaje = '';
   error = '';
   cargando = false;
+  private peticionesActivas = 0;
 
   constructor(
     private authService: AuthService,
@@ -38,6 +42,7 @@ export class InicioCliente implements OnInit {
   cargarDatos() {
     this.cargando = true;
     this.error = '';
+    this.peticionesActivas = 2;
     this.listarVendedores();
     this.listarEventos();
   }
@@ -45,7 +50,7 @@ export class InicioCliente implements OnInit {
   listarVendedores() {
     this.explorarPublicoService.listarVendedores().subscribe({
       next: (respuesta: any) => {
-        this.vendedores = respuesta;
+        this.vendedores = Array.isArray(respuesta) ? respuesta : [];
         this.finalizarCarga();
       },
       error: (error) => {
@@ -59,7 +64,7 @@ export class InicioCliente implements OnInit {
   listarEventos() {
     this.explorarPublicoService.listarEventos().subscribe({
       next: (respuesta: any) => {
-        this.eventos = respuesta;
+        this.eventos = Array.isArray(respuesta) ? respuesta : [];
         this.eventosActivos = this.eventos.filter((evento) => evento.estado === 'activo');
         this.eventosProgramados = this.eventos.filter(
           (evento) => evento.estado === 'programado'
@@ -75,24 +80,33 @@ export class InicioCliente implements OnInit {
   }
 
   finalizarCarga() {
-    this.cargando = false;
+    this.peticionesActivas = Math.max(0, this.peticionesActivas - 1);
+    if (this.peticionesActivas === 0) {
+      this.cargando = false;
+    }
     this.detectorCambios.detectChanges();
   }
 
   ejecutarBusqueda() {
     const q = this.textoBusqueda.trim();
     if (!q) {
+      this.busquedaActiva = false;
+      this.terminoBuscado = '';
       this.cargarDatos();
       return;
     }
 
     this.cargando = true;
     this.error = '';
+    this.busquedaActiva = true;
+    this.terminoBuscado = q;
+    this.filtroVista = 'todo';
+    this.peticionesActivas = 1;
 
     this.explorarPublicoService.buscar(q).subscribe({
       next: (resultado: any) => {
-        this.vendedores = resultado?.vendedores || [];
-        this.eventos = resultado?.eventos || [];
+        this.vendedores = Array.isArray(resultado?.vendedores) ? resultado.vendedores : [];
+        this.eventos = Array.isArray(resultado?.eventos) ? resultado.eventos : [];
         this.eventosActivos = this.eventos.filter((evento) => evento.estado === 'activo');
         this.eventosProgramados = this.eventos.filter(
           (evento) => evento.estado === 'programado'
@@ -109,7 +123,35 @@ export class InicioCliente implements OnInit {
 
   limpiarBusqueda() {
     this.textoBusqueda = '';
+    this.terminoBuscado = '';
+    this.busquedaActiva = false;
+    this.filtroVista = 'todo';
     this.cargarDatos();
+  }
+
+  seleccionarVista(vista: 'todo' | 'envivo' | 'tiendas' | 'proximas') {
+    this.filtroVista = vista;
+  }
+
+  canalesTienda(vendedor: any): string[] {
+    if (!vendedor) {
+      return [];
+    }
+    const canales: string[] = [];
+    if (vendedor.tiktok) canales.push('TikTok');
+    if (vendedor.instagram) canales.push('Instagram');
+    if (vendedor.facebook) canales.push('Facebook');
+    if (vendedor.whatsapp) canales.push('WhatsApp');
+    if (vendedor.enlaceLive) canales.push('Enlace en vivo');
+    return canales;
+  }
+
+  get totalResultados(): number {
+    return (
+      this.vendedores.length +
+      this.eventosActivos.length +
+      this.eventosProgramados.length
+    );
   }
 
   mostrarMensajeFaseSiguiente() {

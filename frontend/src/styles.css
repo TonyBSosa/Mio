@@ -59,7 +59,7 @@
 
     /* Tipografía */
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Instrument Serif', Georgia, serif;
+    --font-display: 'Newsreader', Georgia, serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', monospace;
 
     --text-xs: 0.75rem;     /* 12px */
@@ -160,10 +160,10 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     color: var(--ink);
-    line-height: 1.18;
-    letter-spacing: -0.028em;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
     text-wrap: balance;
     margin-block: 0 var(--space-2);
   }
@@ -1532,8 +1532,9 @@
   }
 
   .app-footer__trust {
-    font-weight: 650;
-    color: var(--ink) !important;
+    font-weight: 500;
+    font-size: 0.8125rem;
+    color: var(--muted) !important;
   }
 
   .app-footer__cols {
@@ -1548,10 +1549,11 @@
 
   .app-footer__col h2 {
     margin: 0 0 var(--space-3);
+    font-family: var(--font-sans);
     font-size: 0.875rem;
-    font-weight: 750;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--ink);
   }
 

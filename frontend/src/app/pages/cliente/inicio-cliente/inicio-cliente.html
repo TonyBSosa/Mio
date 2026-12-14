@@ -1,64 +1,314 @@
-<section class="cliente-page">
-  <header class="explorar-header">
-    <p class="eyebrow">EXPLORA MIO</p>
-    <h1>Tu próxima tienda favorita está aquí.</h1>
-    <p>Encuentra algo para ti entre tiendas, catálogos y ventas en vivo.</p>
+<main class="explore-page" aria-labelledby="explore-heading">
+  <header class="explore-header">
+    <div class="explore-container">
+      <div class="explore-header-inner">
+        <div class="explore-title-block">
+          <h1 id="explore-heading" class="explore-title">
+            Explora tiendas y transmisiones
+          </h1>
+          <p class="explore-lead">
+            Encuentra vitrinas activas, ventas en vivo y próximos horarios en MIO.
+          </p>
+        </div>
+
+        <form
+          class="explore-search"
+          role="search"
+          aria-label="Buscar tiendas y transmisiones"
+          (ngSubmit)="ejecutarBusqueda()"
+        >
+          <label class="sr-only" for="explore-search-input">
+            Buscar tienda o transmisión
+          </label>
+          <div class="search-field">
+            <svg
+              class="search-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="explore-search-input"
+              type="search"
+              name="textoBusqueda"
+              [(ngModel)]="textoBusqueda"
+              placeholder="Buscar por tienda o transmisión..."
+              autocomplete="off"
+            />
+            @if (textoBusqueda.trim()) {
+              <button
+                type="button"
+                class="search-clear"
+                (click)="limpiarBusqueda()"
+                aria-label="Limpiar búsqueda"
+              >
+                Limpiar
+              </button>
+            }
+          </div>
+          <button type="submit" class="search-submit">Buscar</button>
+        </form>
+
+        <nav class="explore-tabs" aria-label="Filtrar secciones">
+          <button
+            type="button"
+            class="tab-pill"
+            [class.is-active]="filtroVista === 'todo'"
+            (click)="seleccionarVista('todo')"
+          >
+            Todo
+            <span class="tab-count">{{ totalResultados }}</span>
+          </button>
+          <button
+            type="button"
+            class="tab-pill"
+            [class.is-active]="filtroVista === 'tiendas'"
+            (click)="seleccionarVista('tiendas')"
+          >
+            Tiendas
+            <span class="tab-count">{{ vendedores.length }}</span>
+          </button>
+          <button
+            type="button"
+            class="tab-pill"
+            [class.is-active]="filtroVista === 'envivo'"
+            (click)="seleccionarVista('envivo')"
+          >
+            @if (eventosActivos.length > 0) {
+              <span class="live-dot" aria-hidden="true"></span>
+            }
+            En vivo
+            <span class="tab-count">{{ eventosActivos.length }}</span>
+          </button>
+          <button
+            type="button"
+            class="tab-pill"
+            [class.is-active]="filtroVista === 'proximas'"
+            (click)="seleccionarVista('proximas')"
+          >
+            Próximas
+            <span class="tab-count">{{ eventosProgramados.length }}</span>
+          </button>
+        </nav>
+      </div>
+    </div>
   </header>
 
-  <form class="buscador-explorar" role="search" (ngSubmit)="ejecutarBusqueda()">
-    <label for="buscar-tiendas">¿Qué estás buscando?</label>
-    <div class="buscador-controles">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
-      <input id="buscar-tiendas" type="search" name="textoBusqueda" placeholder="Nombre de una tienda o evento…" [(ngModel)]="textoBusqueda">
-      <button type="submit">Buscar</button>
-      @if (textoBusqueda) { <button type="button" class="btn-limpiar" (click)="limpiarBusqueda()">Limpiar</button> }
-    </div>
-  </form>
+  <div class="explore-container explore-body">
+    @if (busquedaActiva && !cargando) {
+      <div class="search-context-bar">
+        <p class="search-context-text">
+          Resultados para <strong>«{{ terminoBuscado }}»</strong>
+          <span class="mono-meta">· {{ totalResultados }} encontrados</span>
+        </p>
+        <button type="button" class="link-reset" (click)="limpiarBusqueda()">
+          Ver todas las tiendas
+        </button>
+      </div>
+    }
 
-  @if (error) { <p class="mensaje error" role="alert">{{ error }}</p> }
-  @if (cargando) { <p class="carga" role="status">Cargando tiendas y eventos…</p> }
+    @if (error) {
+      <section class="explore-alert" role="alert">
+        <div>
+          <h2 class="alert-title">No pudimos cargar el directorio</h2>
+          <p class="alert-body">{{ error }}</p>
+        </div>
+        <button type="button" class="btn-outline" (click)="cargarDatos()">
+          Reintentar
+        </button>
+      </section>
+    }
 
-  <section class="seccion" aria-labelledby="en-vivo">
-    <div class="seccion-titulo"><h2 id="en-vivo">En vivo ahora</h2><span class="cantidad">{{ eventosActivos.length }}</span></div>
-    @if (!cargando && !eventosActivos.length) { <p class="vacio">No hay eventos en vivo por ahora. Puedes explorar las tiendas más abajo.</p> }
-    <div class="eventos-grid">
-      @for (evento of eventosActivos; track evento._id) {
-        <article class="evento-card">
-          <div class="evento-cabecera"><span class="live-badge"><i aria-hidden="true"></i>EN VIVO</span><span class="tienda-evento">{{ evento.nombrePublico }}</span></div>
-          <h3>{{ evento.nombre }}</h3>
-          @if (evento.descripcion) { <p class="descripcion">{{ evento.descripcion }}</p> }
-          <p class="fecha">{{ mostrarFecha(evento.fecha) }}</p>
-          <a class="catalogo-link" [routerLink]="['/catalogo', evento.vendedorId]" [attr.aria-label]="'Ver catálogo de ' + evento.nombrePublico">Ver catálogo <span aria-hidden="true">↗</span></a>
-        </article>
+    @if (cargando) {
+      <section class="explore-skeleton" aria-busy="true" aria-label="Cargando tiendas">
+        <div class="skeleton-grid">
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </section>
+    } @else if (totalResultados === 0 && !error) {
+      <section class="explore-empty" aria-live="polite">
+        @if (busquedaActiva) {
+          <h2 class="empty-title">
+            No encontramos coincidencias para «{{ terminoBuscado }}»
+          </h2>
+          <p class="empty-body">
+            Prueba con otro nombre de tienda o limpia la búsqueda para ver todas las vitrinas disponibles.
+          </p>
+          <button type="button" class="btn-primary" (click)="limpiarBusqueda()">
+            Ver todas las tiendas
+          </button>
+        } @else {
+          <h2 class="empty-title">Aún no hay tiendas visibles</h2>
+          <p class="empty-body">
+            Cuando los comercios publiquen su vitrina o programen una transmisión en MIO aparecerán aquí.
+          </p>
+          <a routerLink="/ayuda" class="btn-outline">Ir al Centro de ayuda</a>
+        }
+      </section>
+    } @else {
+      @if (eventosActivos.length > 0 && (filtroVista === 'todo' || filtroVista === 'envivo')) {
+        <section class="explore-section" aria-labelledby="live-section-heading">
+          <div class="section-head">
+            <h2 id="live-section-heading" class="section-title">
+              <span class="live-dot" aria-hidden="true"></span>
+              Transmisiones en vivo ahora
+            </h2>
+            <span class="mono-meta">{{ eventosActivos.length }} activas</span>
+          </div>
+
+          <div class="live-rail">
+            @for (evento of eventosActivos; track evento._id) {
+              <article class="live-card">
+                <div class="live-card-top">
+                  <span class="live-status">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    En vivo
+                  </span>
+                  <span class="mono-meta live-date">{{ mostrarFecha(evento.fecha) }}</span>
+                </div>
+                <p class="live-store">{{ evento.nombrePublico || 'Tienda en MIO' }}</p>
+                <h3 class="live-title">{{ evento.nombre }}</h3>
+                @if (evento.descripcion) {
+                  <p class="live-desc">{{ evento.descripcion }}</p>
+                }
+                <div class="live-card-foot">
+                  <a [routerLink]="['/catalogo', evento.vendedorId]" class="btn-live">
+                    Entrar a la vitrina
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
       }
-    </div>
-  </section>
 
-  <section class="seccion" aria-labelledby="tiendas">
-    <div class="seccion-titulo"><h2 id="tiendas">Tiendas para explorar</h2><span class="cantidad">{{ vendedores.length }}</span></div>
-    <p class="seccion-intro">Entra a una tienda y descubre lo que tiene disponible.</p>
-    @if (!cargando && !vendedores.length) { <p class="vacio">No encontramos tiendas. Prueba con otro nombre o limpia la búsqueda.</p> }
-    <div class="tiendas-grid">
-      @for (vendedor of vendedores; track vendedor.vendedorId) {
-        <a class="tienda-card" [routerLink]="['/catalogo', vendedor.vendedorId]">
-          <span class="tienda-avatar" aria-hidden="true">{{ inicialesTienda(vendedor.nombrePublico) }}</span>
-          <div class="tienda-info"><h3>{{ vendedor.nombrePublico || 'Tienda MIO' }}</h3><p>{{ vendedor.descripcion || 'Explora los productos de esta tienda.' }}</p><span class="tienda-cta">Explorar tienda <span aria-hidden="true">→</span></span></div>
-        </a>
+      @if (filtroVista === 'envivo' && eventosActivos.length === 0) {
+        <section class="explore-empty" aria-live="polite">
+          <h2 class="empty-title">No hay transmisiones en vivo en este momento</h2>
+          <p class="empty-body">
+            Puedes revisar las tiendas disponibles o consultar los próximos horarios programados.
+          </p>
+          <button type="button" class="btn-outline" (click)="seleccionarVista('todo')">
+            Ver todas las secciones
+          </button>
+        </section>
       }
-    </div>
-  </section>
 
-  <section class="seccion" aria-labelledby="proximos">
-    <div class="seccion-titulo"><h2 id="proximos">Próximos eventos</h2><span class="cantidad">{{ eventosProgramados.length }}</span></div>
-    @if (!cargando && !eventosProgramados.length) { <p class="vacio">Todavía no hay eventos programados.</p> }
-    <div class="agenda">
-      @for (evento of eventosProgramados; track evento._id) {
-        <article class="agenda-item">
-          <div class="agenda-fecha"><span>PROGRAMADO</span><p>{{ mostrarFecha(evento.fecha) }}</p></div>
-          <div class="agenda-info"><h3>{{ evento.nombre }}</h3><p>{{ evento.nombrePublico }}@if (evento.descripcion) { · {{ evento.descripcion }} }</p></div>
-          <a class="agenda-link" [routerLink]="['/catalogo', evento.vendedorId]" [attr.aria-label]="'Ver catálogo de ' + evento.nombrePublico">Ver catálogo <span aria-hidden="true">→</span></a>
-        </article>
+      @if (filtroVista === 'todo' || filtroVista === 'tiendas') {
+        <section class="explore-section" aria-labelledby="stores-section-heading">
+          <div class="section-head">
+            <h2 id="stores-section-heading" class="section-title">
+              Tiendas en MIO
+            </h2>
+            <span class="mono-meta">
+              {{ vendedores.length }} {{ vendedores.length === 1 ? 'vitrina' : 'vitrinas' }}
+            </span>
+          </div>
+
+          @if (vendedores.length === 0) {
+            <div class="section-empty">
+              <p>No hay tiendas que coincidan con esta vista.</p>
+            </div>
+          } @else {
+            <div
+              class="stores-grid"
+              [class.is-sparse]="vendedores.length <= 2"
+            >
+              @for (vendedor of vendedores; track vendedor.vendedorId) {
+                <article class="store-card">
+                  <div class="store-card-head">
+                    <div class="store-monogram" aria-hidden="true">
+                      {{ inicialesTienda(vendedor.nombrePublico) }}
+                    </div>
+                    <div class="store-identity">
+                      <h3 class="store-name">
+                        {{ vendedor.nombrePublico || 'Tienda en MIO' }}
+                      </h3>
+                      @if (canalesTienda(vendedor).length > 0) {
+                        <p class="store-channels">
+                          {{ canalesTienda(vendedor).join(' · ') }}
+                        </p>
+                      }
+                    </div>
+                  </div>
+
+                  @if (vendedor.descripcion) {
+                    <p class="store-desc">{{ vendedor.descripcion }}</p>
+                  } @else {
+                    <p class="store-desc is-fallback">
+                      Vitrina pública disponible para consultar catálogo y solicitudes.
+                    </p>
+                  }
+
+                  <div class="store-card-foot">
+                    <a
+                      [routerLink]="['/catalogo', vendedor.vendedorId]"
+                      class="store-cta"
+                    >
+                      Ver vitrina
+                      <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
       }
-    </div>
-  </section>
-</section>
+
+      @if (filtroVista === 'todo' || filtroVista === 'proximas') {
+        @if (eventosProgramados.length > 0 || filtroVista === 'proximas') {
+          <section class="explore-section" aria-labelledby="agenda-section-heading">
+            <div class="section-head">
+              <h2 id="agenda-section-heading" class="section-title">
+                Próximas transmisiones
+              </h2>
+              <span class="mono-meta">{{ eventosProgramados.length }} programadas</span>
+            </div>
+
+            @if (eventosProgramados.length === 0) {
+              <div class="section-empty">
+                <p>No hay transmisiones programadas por ahora.</p>
+              </div>
+            } @else {
+              <ul class="agenda-list">
+                @for (evento of eventosProgramados; track evento._id) {
+                  <li class="agenda-row">
+                    <div class="agenda-time">
+                      <span class="mono-meta">{{ mostrarFecha(evento.fecha) }}</span>
+                    </div>
+                    <div class="agenda-main">
+                      <p class="agenda-store">{{ evento.nombrePublico || 'Tienda en MIO' }}</p>
+                      <h3 class="agenda-title">{{ evento.nombre }}</h3>
+                      @if (evento.descripcion) {
+                        <p class="agenda-desc">{{ evento.descripcion }}</p>
+                      }
+                    </div>
+                    <div class="agenda-action">
+                      <a
+                        [routerLink]="['/catalogo', evento.vendedorId]"
+                        class="btn-outline"
+                      >
+                        Ver vitrina
+                      </a>
+                    </div>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      }
+    }
+  </div>
+</main>

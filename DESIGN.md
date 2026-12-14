@@ -37,7 +37,7 @@ MIO proyecta cercanía con comerciantes reales de Honduras y rigor comercial mod
 
 ## 3. Tipografía y escala
 
-- **Display editorial (`--font-display`):** `'Instrument Serif', Georgia, serif` (`font-weight: 400`, con énfasis `<em>` en cursiva). Reservada para titulares de la experiencia comercial pública (`/bienvenida`, menú editorial móvil) y títulos de alto nivel, nunca en tablas o controles operativos.
+- **Display editorial (`--font-display`):** `'Newsreader', Georgia, serif` (con tamaño óptico `opsz 6..72`, pesos `400`/`500` y énfasis `<em>` en cursiva). Reservada para titulares editoriales de la experiencia comercial pública (`/bienvenida`, `/login`, `/cliente/inicio`), nunca en encabezados de columnas de footer, tablas o controles operativos.
 - **UI y cuerpo (`--font-sans`):** `'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif` (pesos `400`, `500`, `600`, `700`).
 - **Monoespaciada (`--font-mono`):** `'IBM Plex Mono', monospace` con `font-variant-numeric: tabular-nums` para códigos de pieza (`EJ-001`), precios en lempiras (`L 350.00`) y folios.
 
@@ -65,6 +65,7 @@ MIO proyecta cercanía con comerciantes reales de Honduras y rigor comercial mod
 ## 6. Pendientes funcionales registrados para Codex (fuera de alcance UX/UI)
 
 1. **Bloqueo de `/bienvenida` ante fallo de `GET /api/auth/role-policy`:** `AccountPolicyService.load()` pasa por `networkStateInterceptor` (`frontend/src/app/services/network-state.interceptor.ts`), que ante `status === 0 || 504` activa `pwa.sinConexion()` y oculta todo `<router-outlet>` en `app.html`. Evaluar excluir consultas opcionales públicas de ese bloqueo global.
-2. **Enlace «Explorar tiendas» (`/cliente/inicio`):** redirige a `/login` para visitantes no autenticados.
-3. **Rutas `/tiendas` y `/registro`:** devuelven 404 de cliente (las rutas activas son `/cliente/inicio`, `/register-vendedor`, `/register-cliente`).
-4. **Placeholder de contraseña en registro:** texto largo truncado junto al botón `Mostrar` (se atenderá en UX/UI 04C).
+2. **Enlace «Explorar tiendas» (`/cliente/inicio` y `/tiendas`):** El backend `/api/public/explorar/{vendedores,eventos,buscar}` ya es público sin autenticación, pero en Angular la ruta `/cliente/inicio` está protegida por `canActivate: [accesoRol]` (`roles: ['cliente']`) y `/tiendas` no existe (404). Habilitar exploración sin sesión requiere decisión de rutas/permisos de Codex.
+3. **Ruta `/registro`:** devuelve 404 de cliente (las rutas activas son `/register-vendedor` y `/register-cliente`).
+4. **Placeholder de contraseña en registro:** resuelto en UX/UI 04C.2 (placeholder corto `"Mínimo 15 caracteres"` + requisito explícito `"Mínimo 15 caracteres y máximo 72 bytes UTF-8."`).
+5. **Campos de descubrimiento en `/api/public/explorar/vendedores`:** actualmente el DTO público expone `vendedorId`, `nombrePublico`, `descripcion`, redes (`facebook`, `instagram`, `tiktok`, `whatsapp` si `mostrarWhatsApp !== false`) y `enlaceLive`, sin fotografía de portada, categoría ni conteo de artículos visibles. Para enriquecer la exploración visual con fotografía real de cada tienda se requerirá ampliación controlada del DTO público por parte de Codex.
