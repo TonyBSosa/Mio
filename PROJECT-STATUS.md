@@ -14,7 +14,7 @@ Producción: salud 200, rutas protegidas 401, rewrites estáticos, 62 hashes PWA
 
 ## Límites y siguiente jornada
 
-GET catálogo/explorar aplica expiraciones automáticas existentes: la navegación inicial pasó por esos flujos, sin operaciones comerciales explícitas. La revisión automática rechazó repetirlos en el smoke HTTP; consultas adicionales detenidas y decisión solicitada al responsable. No se certifica ausencia total de efectos automáticos previos. Smoke posterior restringido a recursos/salud/guardas sin ese efecto. Sin login ni escrituras de usuarios reales; continuidad comercial acreditada en DEV y por compatibilidad de JWT/esquemas.
+El responsable autorizó explícitamente los GET públicos y sus expiraciones automáticas existentes, resolviendo el bloqueo inicial de la revisión automática. Smoke API adicional aprobado: 3 tiendas, 2 eventos, 3 catálogos, 15 productos; contratos sanitizados, disponibilidad y una tienda sin nombre comercial que permanece sin nombre, sin fallback personal. Sin POST/PATCH/DELETE ni operaciones comerciales explícitas. Sin login de personas reales; continuidad comercial acreditada en DEV y por compatibilidad de JWT/esquemas. Release publicado y etiqueta verificada en 35f0981.
 
 Pendientes: activación/control runtime del worker en producción, lectores de pantalla, dispositivos físicos y CWV de campo. Sin declaración WCAG/CWV completa. Once avisos CSS: catalogo 11.66, dashboard 11.96, usuarios 11.95 kB; error 12 kB. No optimizar esta jornada. Mantener alcance cerrado.
 

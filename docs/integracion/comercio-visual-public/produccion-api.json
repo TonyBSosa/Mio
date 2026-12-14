@@ -1,0 +1,24 @@
+{
+  "at": "2026-12-14T12:33:43.640Z",
+  "commit": "35f09815024813f3751e42f029e28e7304692140",
+  "authorization": "PUBLIC_GET_AND_EXISTING_AUTOMATIC_EXPIRATIONS_APPROVED",
+  "method": "GET_ONLY",
+  "checks": [
+    "public_vendors_allowlist_no_store_and_cors",
+    "public_events_allowlist",
+    "search_contract_and_input_validation",
+    "public_catalog_allowlist_preferences_and_availability",
+    "no_personal_name_fallback_for_unnamed_store"
+  ],
+  "vendorCount": 3,
+  "eventCount": 2,
+  "catalogsChecked": 3,
+  "productsChecked": 15,
+  "unnamedStoresRemainUnnamed": 1,
+  "result": "PASSED",
+  "limitations": [
+    "No POST/PATCH/DELETE ni operaciones comerciales explícitas",
+    "Consultas pueden aplicar expiraciones automáticas autorizadas; no se atribuyen cambios individuales sin acceder a registros privados",
+    "Sin login de personas reales"
+  ]
+}
