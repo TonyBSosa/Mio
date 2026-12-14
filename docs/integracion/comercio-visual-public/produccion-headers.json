@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-14T12:26:58.490Z",
+  "out": [
+    {
+      "path": "/bienvenida",
+      "status": 200,
+      "csp": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+      "frame": "DENY",
+      "referrer": "no-referrer",
+      "cache": "public, max-age=0, s-maxage=300",
+      "robots": null
+    },
+    {
+      "path": "/ngsw.json",
+      "status": 200,
+      "csp": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+      "frame": "DENY",
+      "referrer": "no-referrer",
+      "cache": "no-cache",
+      "robots": null
+    },
+    {
+      "path": "/ngsw-worker.js",
+      "status": 200,
+      "csp": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+      "frame": "DENY",
+      "referrer": "no-referrer",
+      "cache": "no-cache",
+      "robots": null
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "csp": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+      "frame": "DENY",
+      "referrer": "no-referrer",
+      "cache": "public, max-age=0, s-maxage=300",
+      "robots": "noindex, nofollow, noarchive"
+    },
+    {
+      "path": "/cliente/inicio",
+      "status": 200,
+      "csp": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+      "frame": "DENY",
+      "referrer": "no-referrer",
+      "cache": "public, max-age=0, s-maxage=300",
+      "robots": "noindex, nofollow, noarchive"
+    }
+  ]
+}

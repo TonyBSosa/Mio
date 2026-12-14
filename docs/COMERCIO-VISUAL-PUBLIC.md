@@ -57,3 +57,28 @@ Once avisos CSS aceptados, 8 kB aviso/12 kB error intactos. Catalogo 11.66 kB, d
 Pendientes: lectores de pantalla reales, dispositivos físicos y CWV de campo p75 en Render/red móvil. No se declara WCAG completo ni métricas de campo aprobadas. Métricas locales previas corresponden a 8c07a7d y no se atribuyen a 04C.5. Producción se prueba en solo lectura, sin crear cuentas/apartados/pedidos/comprobantes/correos reales. La continuidad transaccional se acredita en DEV; no se suplantan usuarios reales.
 
 Consumo real de tokens/cache/llamadas/tiempo de localización: N/D.
+
+## Publicación observada — 14/12/2026
+
+Candidato **35f09815024813f3751e42f029e28e7304692140** integrado en develop por avance rápido desde 30a8be9, sin tocar main ni las ramas originales. Actions aprobadas: [candidata](https://github.com/TonyBSosa/Mio/actions/runs/49282856262) y [develop](https://github.com/TonyBSosa/Mio/actions/runs/49283118631). La documentación posterior de cierre no modifica el código desplegado; la etiqueta de release apunta expresamente al SHA desplegado 35f0981.
+
+Render confirmó ambos servicios **Live en 35f0981**, despliegues manuales del mismo SHA:
+
+- [Frontend](https://dashboard.render.com/static/srv-dbjc29fb9u1s73djso60/deploys/dep-dcftr8nf3r2c73a33qu0).
+- [Backend](https://dashboard.render.com/web/srv-dbjbr1p42hec73cilof0/deploys/dep-dcftqr8m7kps73fjnf1g).
+
+Variables, secretos, JWT, DB y procesos existentes preservados. Sin inicialización ni migraciones. Compilación Render satisfactoria, manteniendo deuda CSS. Rollback anterior 9045e40 permanece disponible; no se ejecutó porque no se observó regresión crítica.
+
+### Hosting, PWA y smoke de producción
+
+Se detectó la divergencia heredada de cabeceras indicada en operacion.md: el servicio estático no tenía reglas personalizadas. Se aplicaron exactamente las **26 reglas ya versionadas en render.yaml**, comparando todos sus paths/nombres/valores antes de guardar; no se cambió el código, build, variables, Auto-Deploy ni servicios. [Verificación HTTP posterior](integracion/comercio-visual-public/produccion-headers.json): CSP frame-ancestors none/object-src none/base-uri self, X-Frame-Options DENY, Referrer-Policy no-referrer; manifest/worker no-cache; login y cliente/inicio noindex/nofollow/noarchive. HSTS y nosniff configurados según el contrato existente. Para revertir únicamente este ajuste de hosting, eliminar las reglas agregadas en Headers (estado anterior: ninguna); valorar que eso reintroduce la deuda de seguridad previa. El rollback de código no revierte por sí mismo las reglas del servicio.
+
+[Smoke HTTP sin efectos en datos](integracion/comercio-visual-public/produccion-http.json): salud 200, multirrol apagado, rutas comerciales protegidas rechazan anónimos con 401 antes de lógica de negocio, rewrites estáticos válidos, manifest/worker servidos, **62 hashes PWA correctos**, API fuera de caché y tres familias de fuentes externas accesibles. Ese informe se tomó antes de aplicar las cabeceras y conserva honestamente los valores iniciales; produccion-headers.json acredita su corrección posterior.
+
+[Navegador](integracion/comercio-visual-public/produccion-browser.json): bienvenida pública con fotografía cargada y Newsreader/DM Sans/IBM Plex Mono disponibles tras aplicar las cabeceras. Capturas [escritorio](integracion/comercio-visual-public/produccion-desktop.jpg) y [móvil](integracion/comercio-visual-public/produccion-mobile.jpg). Antes de identificar el efecto de expiración se recorrieron tiendas y vitrina sin sesión, productos/disponibilidad y solicitud anónima → login con volver local válido; cliente/inicio → login. No se completaron operaciones comerciales ni se usaron credenciales reales.
+
+**Límite de solo lectura:** el código existente de GET catálogo aplica expiración de reservas; GET explorar aplica expiraciones administrativas. La navegación ya realizada pasó por esos flujos: no se puede certificar ausencia absoluta de efectos automáticos en DB. La revisión automática rechazó repetir esos GET en el smoke HTTP por contradecir la instrucción de no alterar datos comerciales. Se detuvieron las consultas adicionales y se solicitó decisión al responsable; no se sorteó el rechazo. Los contratos/privacidad de API y las transacciones completas se acreditan con pruebas aisladas sobre el código desplegado. La continuidad de cuentas se apoya en esas pruebas y en conservar JWT/esquemas/configuración; no se acredita mediante login de personas reales en producción.
+
+El registro y control **runtime** del service worker en producción no pudo acreditarse con las interfaces disponibles: el evaluador del navegador no expone navigator y la inspección auxiliar de escritorio no llegó a cargar el origen. No confundir esa limitación de inspección con un fallo demostrado del worker. HTTP, hashes, manifest y cache-policy aprobados; activación/control real quedan pendientes, junto con lectores de pantalla, dispositivos físicos y CWV de campo. No se declara WCAG ni CWV completos.
+
+DEV propio permanece disponible en http://127.0.0.1:4207; demo temporal expirada, flags experimentales apagados por defecto. Producción: [bienvenida](https://mio-web.onrender.com/bienvenida), [tiendas](https://mio-web.onrender.com/tiendas), [salud](https://mio-api-ahq2.onrender.com/api/salud). Entrega identificada por el release [Comercio Visual Public](https://github.com/TonyBSosa/Mio/releases/tag/comercio-visual-public), apuntando al SHA desplegado; verificar su existencia en el cierre externo. Sin B, 04D ni nuevas funcionalidades.
