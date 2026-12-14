@@ -1,9 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
+import { App } from '../../app';
+import { AccountPolicyService } from '../../services/account-policy.service';
 import { routes } from '../../app.routes';
 import { AuthService } from '../../services/auth.service';
 import { ExplorarPublicoService } from '../../services/explorar-publico.service';
@@ -62,6 +64,25 @@ describe('Rutas públicas de tiendas y vitrinas', () => {
       ],
     });
   });
+  it('mantiene un único landmark principal al integrarse con el shell real', async () => {
+    Object.assign(auth, {
+      iniciarVigilanciaSesion: vi.fn(),
+      cancelarTemporizadorExpiracion: vi.fn(),
+      verificarSesionActiva: () => false,
+    });
+    TestBed.configureTestingModule({ imports: [App] });
+    TestBed.overrideProvider(AccountPolicyService, {
+      useValue: { enabled: signal(false), load: () => of(false) },
+    });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/tiendas');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('main').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('main main')).toBeNull();
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Explora tiendas');
+  });
   it.each([null, 'cliente', 'vendedor'])(
     'abre /tiendas directamente con rol %s y navega a vitrina pública',
     async (rol) => {
@@ -73,7 +94,7 @@ describe('Rutas públicas de tiendas y vitrinas', () => {
       expect(h.routeNativeElement?.querySelector('a[href="/catalogo/' + id + '"]')).toBeTruthy();
       await h.navigateByUrl('/catalogo/' + id, CatalogoPublico);
       expect(TestBed.inject(Router).url).toBe('/catalogo/' + id);
-    expect(document.title).toBe('Vitrina pública | MIO');
+      expect(document.title).toBe('Vitrina pública | MIO');
     },
   );
   it.each([null, 'vendedor'])('conserva /cliente/inicio protegida frente a %s', async (rol) => {
