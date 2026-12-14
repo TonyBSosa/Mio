@@ -1,53 +1,25 @@
-# Estado compacto de MIO — integración UX/UI 04 Public
+# Estado compacto de MIO — UX/UI 04C.5 (Auditoría final pública)
 
 ## Base conservada
 
-Develop/origin/develop confirmado por fetch: 30a8be9. Módulo 9, identidad, comercio,
-respaldos y configuración publicada permanecen independientes. Respaldos reales:
-scripts/backup conserva su ejecutor cifrado y tarea Windows; no se ejecutó ni se
-modificó aquí. Estado operativo histórico: docs/operacion.md y docs/bitacora/semana-9.md.
-Main, producción, checkout principal con cambios ajenos y otros worktrees intactos.
+Rama `antigravity/ux-ui-04c5` creada desde el commit integrado `7dad230` (`integration/ux-ui-04-public`, candidato funcional `8c07a7d`, base `origin/develop` `30a8be9`). Main, producción, checkout principal y servicios DEV pertenecientes a Codex permanecen intactos. No se modificaron backend, contratos de API, guards, autenticación, privacidad ni reglas de negocio.
 
-## Integración para revisión conjunta — 13/12/2026
+## Cambios y auditoría 04C.5 — 13/12/2026
 
-Rama integration/ux-ui-04-public desde develop. Fuentes intactas:
-antigravity/ux-ui-04 (2a34a99) y codex/auditoria-tiendas-publicas (274851b).
-Cherry-picks auditados con trazabilidad; no merge a develop ni push/despliegue.
-Candidato funcional: 8c07a7d. Commit documental final: consultar git log -1.
-Informe y evidencia: docs/INTEGRACION-UX-UI-04-PUBLIC.md y
- docs/integracion/ux-ui-04-public/.
+Se completó la auditoría visual, responsive (`1440×900` y `390×844`) y de navegación por teclado sobre la experiencia pública en el build de producción servido en puerto aislado `127.0.0.1:4217` (detenido al cierre):
 
-Conservada la identidad Comercio Visual y templates aprobados. Ayuda fue el único
-conflicto textual: estructura/clases de Antigravity y destino /tiendas. app.html
-revisado conserva su diseño con tres enlaces públicos corregidos. /tiendas usa
-lógica pública de Codex y el template/estilos compartidos 04C.3; /cliente/inicio
-conserva guards. Corregidos títulos de catálogo/login, Cancelar y selección táctil
-≥44 px y main anidado por section, sin rediseño. DESIGN/skill/estilos globales y
-vitrina HTML/CSS conservan contenido aprobado. Backend mantiene privacidad, sesión,
-rol activo, propiedad, inventario e idempotencia; sin enriquecimiento B.
+- `/bienvenida`: corregido contraste blanco del enlace activo `"Inicio"` sobre fotografía hero sin scroll (`styles.css`), visibilidad de `.skip-link` (`Saltar al contenido`) por encima de banners fijos y altura `44 px` en `.brand` (`app.css`).
+- `/tiendas` y `/cliente/inicio`: corregido envoltorio responsive de `.explore-tabs` sin recorte en `390 px`, padding de anillo de foco y eliminación de contorno rectangular interno en el buscador (`inicio-cliente.css`).
+- Páginas legales (`/terminos-y-condiciones`, `/politica-de-privacidad`) y `404` (`no-encontrado.ts`): alineadas a «Comercio Visual» (`Newsreader`, `--paper`, `--rule`, eliminación de eyebrows en mayúsculas y controles `>= 44 px`).
+- Autenticación (`/login`, `/register-vendedor`, `/register-cliente`, `/recuperar`, `/verificar-correo`): botones `Mostrar`, pestañas de rol y enlaces inferiores elevados a `44 px`. (Nota: `/verificacion` no existe como ruta; la ruta activa es `/verificar-correo`).
 
-## Validación
+## Validación y deuda técnica
 
-Regresión final dev:test: 174 unitarias backend, 89 wrappers Mongo, 167 internas
-de reservas y 28 credenciales, aprobadas sin fallos/omisiones; 272 Angular; build
-producción aprobado con 11 avisos CSS. Smokes: general 8/8 y vitrina final 13/13.
-Navegador real: visita pública, tiendas/vitrina, login con retorno al producto,
-solicitud pendiente sin teléfono, Mis compras, favoritos, bolsa y separación
-vendedor/comprador/visitante. Sin cobros ni proveedores reales.
+- **Angular unitario completo (`ng test --watch=false`):** `39` archivos de prueba, `272 passed` (`0` fallos, `0` omitidas).
+- **Build de producción (`npm --prefix frontend run build`):** aprobado (`495.84 kB` inicial bruto, `127.56 kB` transferencia estimada, PWA `18` recursos de arranque).
+- **Deuda técnica CSS (11 avisos sin modificar límites de `angular.json`):** públicos `catalogo-publico.css` (`11.66 kB`), `inicio-cliente.css` (`8.72 kB`), `app.css` (`8.62 kB`); privados `04D` `dashboard.css` (`11.96`), `usuarios.css` (`11.95`), `live-activo.css` (`11.47`), `cabina-eventos.css` (`11.38`), `productos.css` (`10.53`), `pedidos.css` (`10.09`), `resumen.css` (`8.94`), `entrega-dialog.css` (`8.49`). Riesgo real: `catalogo-publico.css`, `dashboard.css` y `usuarios.css` están a menos de `0.35 kB` del error de build (`12.00 kB`).
+- **Comprobaciones pendientes (no realizadas):** auditoría manual con lector de pantalla real (NVDA/JAWS/VoiceOver), pruebas en dispositivos físicos y Core Web Vitals de campo en red móvil/Render. No se declara cumplimiento WCAG completo.
 
-Responsive: 21 casos en siete anchos sin overflow ni botones principales <44 px.
-PWA activa, 62 hashes verificados, API sin caché y bloqueo comercial al caer el
-preview; recuperación comprobada. Contraste calculable/etiquetas/landmarks medidos;
-no certificación WCAG/lector de pantalla. 18 muestras de rendimiento locales con
-build producción y caché caliente; no acreditan CWV de campo, carga fría o móvil real.
+## Siguiente paso
 
-## Entorno y siguiente paso
-
-DEV propio disponible: 4207 web, 3007 API, 3008 control, 27207 Mongo; loopback y
-propiedad comprobados. Preview producción 4307 y referencia 4308. SMTP/Storage
-simulados, OAuth y LIVE reales apagados. Flags por defecto apagados; demo simulada
-vence 14/12/2026 03:48:26 Honduras. Credenciales solo en .local/dev-access.json.
-
-Pendiente revisión manual conjunta y aprobación para integrar/publicar; presupuestos
-CSS próximos a 12 kB, medición CWV de campo y auditoría asistiva completa. Paginación
-requiere contrato posterior. B y UX/UI 04D no iniciados. Consumo: N/D.
+Entrega lista en `antigravity/ux-ui-04c5` para que Codex realice la integración final hacia `develop`/producción. No se realizó merge, push, despliegue ni avance a `04D`. Consumo: N/D.

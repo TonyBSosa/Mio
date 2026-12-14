@@ -69,3 +69,14 @@ MIO proyecta cercanía con comerciantes reales de Honduras y rigor comercial mod
 3. **Ruta `/registro`:** devuelve 404 de cliente (las rutas activas son `/register-vendedor` y `/register-cliente`).
 4. **Placeholder de contraseña en registro:** resuelto en UX/UI 04C.2 (placeholder corto `"Mínimo 15 caracteres"` + requisito explícito `"Mínimo 15 caracteres y máximo 72 bytes UTF-8."`).
 5. **Campos de descubrimiento en `/api/public/explorar/vendedores`:** actualmente el DTO público expone `vendedorId`, `nombrePublico`, `descripcion`, redes (`facebook`, `instagram`, `tiktok`, `whatsapp` si `mostrarWhatsApp !== false`) y `enlaceLive`, sin fotografía de portada, categoría ni conteo de artículos visibles. Para enriquecer la exploración visual con fotografía real de cada tienda se requerirá ampliación controlada del DTO público por parte de Codex.
+
+---
+
+## 7. Cierre UX/UI 04C.5 y deuda técnica de presupuestos CSS
+
+- **Correcciones públicas aplicadas (`antigravity/ux-ui-04c5` desde `7dad230`):** contraste blanco de `"Inicio"` sobre fotografía hero sin scroll, visibilidad del `.skip-link` (`Saltar al contenido`) por encima de banners fijos, altura táctil `>= 44 px` en `.brand`, controles de autenticación (`Mostrar`, pestañas de rol, enlaces inferiores) y documentos legales, alineación visual de páginas legales y `404` a «Comercio Visual», y ajuste envolvente/foco en pestañas y buscador de `/tiendas` y `/cliente/inicio`.
+- **Deuda técnica — 11 avisos de presupuesto CSS (`8.00 kB` warning / `12.00 kB` error en `angular.json`):**
+  - *Públicos / compartidos (3):* `catalogo-publico.css` (`11.66 kB`), `inicio-cliente.css` (`8.72 kB`), `app.css` (`8.62 kB`).
+  - *Privados `04D` (8, fuera de alcance actual):* `dashboard.css` (`11.96 kB`), `usuarios.css` (`11.95 kB`), `live-activo.css` (`11.47 kB`), `cabina-eventos.css` (`11.38 kB`), `productos.css` (`10.53 kB`), `pedidos.css` (`10.09 kB`), `resumen.css` (`8.94 kB`), `entrega-dialog.css` (`8.49 kB`).
+  - *Riesgo real:* `catalogo-publico.css` (`11.66 kB`), `dashboard.css` (`11.96 kB`) y `usuarios.css` (`11.95 kB`) están a menos de `0.35 kB` del umbral de error (`12.00 kB`); agregar reglas nuevas sin extraer utilidades a `styles.css` o dividir subcomponentes puede romper el build de producción.
+- **Límites de accesibilidad y rendimiento:** la auditoría con lector de pantalla real (NVDA/VoiceOver), pruebas en dispositivos físicos y medición de Core Web Vitals de campo siguen pendientes y no se declara certificación WCAG completa.

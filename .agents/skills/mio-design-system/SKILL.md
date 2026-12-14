@@ -32,7 +32,7 @@ Fuente de verdad del sistema visual de **MIO**, basado en la **Propuesta A — C
 ## 4. Criterios responsive y accesibilidad
 
 - Validar siempre `360px`, `390px`, `430px`, `768px`, `1024px`, `1440px` y `1920px` sin desbordamiento horizontal.
-- Controles táctiles mínimos de `44×44 px`, contraste WCAG 2.2 AA (`≥ 4.5:1` texto normal), `:focus-visible` nítido y soporte a `prefers-reduced-motion: reduce`.
+- Controles táctiles mínimos de `44×44 px` (incluyendo `.brand`, botones de cierre de modales, pestañas, `Mostrar` contraseña, legales y `404`), contraste WCAG 2.2 AA (`≥ 4.5:1` texto normal), `:focus-visible` nítido (`.skip-link` visible por encima de banners fijos) y soporte a `prefers-reduced-motion: reduce`.
 - No cargar diferidamente la imagen principal del hero (`fetchpriority="high"` + dimensiones explícitas).
 
 ## 5. Patrones prohibidos (anti-slop)
