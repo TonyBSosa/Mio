@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-14T12:36:14.177Z",
+  "errors": 0,
+  "hasClientLine": true,
+  "isWorkerDiagnostic": true,
+  "manifest": "37b84dac309ea6be7880cef29f3dac6c74c151ce",
+  "state": "NORMAL ((nominal))",
+  "versionCount": 1,
+  "clientsPresent": true,
+  "count": 1,
+  "method": "Angular worker-owned ngsw/state diagnostic after public shell navigation",
+  "servedManifestHash": "37b84dac309ea6be7880cef29f3dac6c74c151ce",
+  "result": "PASSED"
+}
