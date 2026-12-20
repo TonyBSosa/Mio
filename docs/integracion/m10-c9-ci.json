@@ -32,12 +32,28 @@
       24
     ]
   },
-  "angularPassed": [272],
+  "angularPassed": [
+    272
+  ],
   "angularTestFilesPassed": 39,
   "cssWarnings": 11,
   "remoteMongoWrapperClaimed": false,
   "localFullRegression": "docs/integracion/m10-c8-regresion.json",
   "branchProtection": "develop_not_protected",
   "artifactHtmlSha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872",
-  "artifactHtmlMatchesApproved": true
+  "artifactHtmlMatchesApproved": true,
+  "documentaryVerification": {
+    "verifiedCommit": "ebd5b4a58ce05f7f2b251320e85b386911cf992a",
+    "pushRun": {
+      "id": 50566005236,
+      "url": "https://github.com/TonyBSosa/Mio/actions/runs/50566005236",
+      "conclusion": "success"
+    },
+    "pullRequestRun": {
+      "id": 50566006906,
+      "url": "https://github.com/TonyBSosa/Mio/actions/runs/50566006906",
+      "conclusion": "success"
+    },
+    "onlyDocumentationChangesSinceFirstVerification": true
+  }
 }

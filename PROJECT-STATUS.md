@@ -65,5 +65,6 @@ Tras aprobación: verificar árbol/CI de integración, reconfirmar baseline y pu
 sin cambiar configuración/flags/DB. Rollback al par 35f0981; revertir API retira
 guarda C5, no es rollback de datos. Solo después preparar tres cuentas demo y
 evidencia real de seis flujos/permisos/archivos/reportes/avisos/cuatro URLs.
+Rollback exige artefacto retenido; alternativa reconstruir SHA 35f0981, sin DB.
 Sin aprobación no ejecutar esa etapa. Mínimo 20 y demás pendientes preservados.
 Consumo de entrada/salida/cache, llamadas, archivos y localización: N/D.

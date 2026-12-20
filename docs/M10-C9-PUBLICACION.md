@@ -40,6 +40,14 @@ aprobado. El commit documental final se consulta con git log -1; sus checks debe
 estar aprobados antes de integrar. develop no tiene protección de rama configurada
 según GitHub; no se modificó esa política. No hay etiqueta/release semana-10 nueva.
 
+El cierre documental ebd5b4a58ce05f7f2b251320e85b386911cf992a también tiene
+[push CI](https://github.com/TonyBSosa/Mio/actions/runs/50566005236) y
+[PR CI](https://github.com/TonyBSosa/Mio/actions/runs/50566006906) aprobados.
+Solo modifica documentación/evidencias frente a 2d2c3bb. Live 35f0981 es ancestro
+de develop 1602ee7: entre ambos solo hay tres commits documentales. Frente a Live,
+los cambios de modelos de la candidata son únicamente las guardas de auditoría;
+sin cambios de configuración ni lockfiles, sin migración de datos.
+
 ## Baseline real de Render, solo lectura
 
 [Evidencia](integracion/m10-c9-render-baseline.json). Panel autenticado existente,
@@ -108,6 +116,19 @@ del worker sin borrar datos del usuario. No restaurar/borrar bases, comprobantes
 auditorías, identidades o reservas; rollback de código no es recuperación de datos.
 El mecanismo de vuelta al artefacto/SHA se reconfirma antes de ejecutar; no se afirma
 que el rollback se haya ensayado en producción. [Plan C8](M10-C8-DESPLIEGUE-ROLLBACK.md).
+
+Según la [política oficial de Render](https://render.com/docs/rollbacks), el rollback
+requiere un despliegue anterior elegible y un artefacto retenido. En un servicio web
+Free, un artefacto expira a los siete días salvo que siga Live: no asumir que un
+Live antiguo conservará elegibilidad tras reemplazarlo. Comprobar disponibilidad
+de la vuelta antes de publicar y justo después de cada despliegue. Si no está
+retenido, la alternativa es Manual Deploy > Deploy a specific commit con el SHA
+35f09815024813f3751e42f029e28e7304692140, conservando la configuración vigente;
+requiere reconstrucción, no es reversión instantánea. No actualizar dependencias
+para reconstruirlo. Render reutiliza variables/archivos de entorno del deploy en
+un rollback nativo, por lo que también se reconfirma compatibilidad con el baseline
+sin copiar secretos. El rollback no recupera datos ni cambia las reglas actuales
+de redirects/headers de un sitio estático.
 
 ## Ejecución posterior, condicionada
 

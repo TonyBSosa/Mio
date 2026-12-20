@@ -5,7 +5,7 @@
   "localLinksChecked": 95,
   "brokenLinks": 0,
   "jsonC8C9Parsed": 15,
-  "projectStatusWordCount": 502,
+  "projectStatusWordCount": 512,
   "htmlSha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872",
   "ciEvidence": "docs/integracion/m10-c9-ci.json",
   "renderBaseline": "docs/integracion/m10-c9-render-baseline.json",
@@ -17,5 +17,9 @@
   "minimum20": "NO_ACREDITADO",
   "credentialsPatternScanFindings": 0,
   "scanScope": "Changed text; scoped patterns, not a universal guarantee",
-  "metrics": "N/D"
+  "metrics": "N/D",
+  "rollbackPolicyVerified": "https://render.com/docs/rollbacks",
+  "liveCommitIsAncestorOfDevelop": true,
+  "liveToDevelopChanges": "Three documentation-only commits",
+  "rollbackInstantNotAssumed": true
 }
