@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-20T12:44:18.148Z",
+  "result": "PASSED",
+  "scope": "Nueve informes de la raíz y aclaración de la fila Base de datos",
+  "artifact": "frontend/public/presentacion-mio.html",
+  "sha256": "c6877f8b5f7d7f078bbc36a676cfc5de1319b79792721d0e1daa176e3886ffa4",
+  "bytes": 388043,
+  "onlyRequestedTextRemoved": true,
+  "sections": [
+    "problema",
+    "solucion",
+    "funcionalidades",
+    "arquitectura",
+    "tecnologias",
+    "manual",
+    "segmento",
+    "autor"
+  ],
+  "wordsInMainExcludingSvg": 1142,
+  "imagesDecoded": 4,
+  "inlineSvg": 1,
+  "internalAnchorsValid": true,
+  "externalAssetReferences": 0,
+  "deletedReports": 9,
+  "historicalReferencesValid": true,
+  "method": "JSDOM sin scripts/red y Sharp de dependencias existentes en lectura; igualdad exacta de bytes y Git cat-file",
+  "functionalRegression": "No repetida: solo documentación y HTML estático; CI se comprueba antes de publicar",
+  "servicesStarted": false
+}
