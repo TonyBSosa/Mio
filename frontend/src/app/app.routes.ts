@@ -28,7 +28,8 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/ayuda/ayuda-articulo').then((m) => m.AyudaArticulo),
     title: 'Tutorial | Centro de ayuda MIO',
   },
-  { path: 'login', component: Login },
+  { path: 'tiendas', loadComponent: () => import('./pages/tiendas/tiendas').then(m => m.Tiendas), title: 'Tiendas | MIO' },
+  { path: 'login', component: Login, title: 'Iniciar sesión | MIO' },
   {
     path: 'register',
     loadComponent: () => import('./pages/register/register').then((m) => m.Register),
@@ -136,6 +137,7 @@ export const routes: Routes = [
   },
   {
     path: 'catalogo/:vendedorId',
+    title: 'Vitrina pública | MIO',
     loadComponent: () =>
       import('./pages/catalogo-publico/catalogo-publico').then((m) => m.CatalogoPublico),
   },

@@ -1,115 +1,229 @@
 <div class="ayuda-page">
+  <!-- 1. BUSCADOR PROTAGONISTA -->
   <header class="ayuda-hero">
-    <span class="section-eyebrow">Centro de ayuda</span>
     <h1>¿En qué podemos ayudarte?</h1>
-    <p>Tutoriales paso a paso para vender y comprar en MIO. Busca por palabra o elige una categoría.</p>
+    <p class="ayuda-hero__lead">
+      Guías paso a paso y respuestas rápidas para vender y comprar en MIO.
+    </p>
 
     <form class="ayuda-buscador" role="search" (submit)="$event.preventDefault()">
       <label for="ayuda-buscar" class="sr-only">Buscar en el Centro de ayuda</label>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
-      <input id="ayuda-buscar" type="search" name="q" placeholder="Ej. apartar, cobro, QR, contraseña…" autocomplete="off"
-        [ngModel]="consulta()" (ngModelChange)="consulta.set($event)" />
-      @if (consulta()) { <button type="button" class="btn-ghost btn-small" (click)="limpiar()">Limpiar</button> }
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m16 16 4 4" stroke-linecap="round" />
+      </svg>
+      <input
+        id="ayuda-buscar"
+        type="search"
+        name="q"
+        placeholder="Buscar: apartar, cobro, QR…"
+        autocomplete="off"
+        [ngModel]="consulta()"
+        (ngModelChange)="consulta.set($event)"
+      />
+      @if (consulta()) {
+        <button type="button" class="ayuda-clear-btn" (click)="limpiar()">Limpiar</button>
+      }
     </form>
 
     <div class="ayuda-chips" role="group" aria-label="Categorías de ayuda">
+      <button
+        type="button"
+        class="ayuda-chip"
+        [class.ayuda-chip--on]="categoria() === ''"
+        [attr.aria-pressed]="categoria() === ''"
+        (click)="elegirCategoria('')"
+      >
+        Todos
+      </button>
       @for (c of categorias; track c.id) {
-        <button type="button" class="seg-btn ayuda-chip" [class.ayuda-chip--on]="categoria() === c.id"
-          [attr.aria-pressed]="categoria() === c.id" (click)="elegirCategoria(c.id)">{{ c.etiqueta }}</button>
+        <button
+          type="button"
+          class="ayuda-chip"
+          [class.ayuda-chip--on]="categoria() === c.id"
+          [attr.aria-pressed]="categoria() === c.id"
+          (click)="elegirCategoria(c.id)"
+        >
+          {{ c.etiqueta }}
+        </button>
       }
     </div>
   </header>
 
-  <section class="ayuda-recursos" aria-label="Guía rápida y futuros video tutoriales">
-    <article class="ayuda-recurso">
-      <div class="ayuda-recurso__copy">
-        <span class="ayuda-recurso__eyebrow">Guía interactiva</span>
-        <h2>Primeros pasos en MIO</h2>
-        <p>Reabre tu lista de inicio en cualquier momento, incluso si elegiste no volver a mostrarla en la cabecera.</p>
-      </div>
-      <div class="ayuda-recurso__actions">
-        @if (rolGuiaUsuario(); as rol) {
-          <button type="button" class="btn btn-primary btn-small" (click)="abrirGuia(rol)">
-            Abrir guía de primeros pasos
-          </button>
-        } @else {
-          <button type="button" class="btn btn-primary btn-small" (click)="abrirGuia('vendedor')">
-            Guía para vendedores
-          </button>
-          <button type="button" class="btn btn-secondary btn-small" (click)="abrirGuia('cliente')">
-            Guía para compradores
-          </button>
-        }
-      </div>
-    </article>
-
-    <article class="ayuda-recurso ayuda-recurso--videos" aria-labelledby="ayuda-videos-t">
-      <div class="ayuda-recurso__copy">
-        <span class="ayuda-recurso__badge">Próximamente</span>
-        <h2 id="ayuda-videos-t">Video tutoriales</h2>
-        <p>Espacio reservado para futuras cápsulas en video. Mientras tanto, todos los flujos están disponibles en los tutoriales escritos.</p>
-      </div>
-    </article>
+  <!-- 2. ACCESO RÁPIDO A PRIMEROS PASOS -->
+  <section class="ayuda-strip" aria-labelledby="ayuda-guia-title">
+    <div class="ayuda-strip__copy">
+      <h2 id="ayuda-guia-title">Primeros pasos en MIO</h2>
+      <p>Reabre la lista interactiva de inicio en cualquier momento para repasar lo esencial.</p>
+    </div>
+    <div class="ayuda-strip__actions">
+      @if (rolGuiaUsuario(); as rol) {
+        <button type="button" class="btn-ayuda-primary" (click)="abrirGuia(rol)">
+          Abrir guía de primeros pasos
+        </button>
+      } @else {
+        <button type="button" class="btn-ayuda-primary" (click)="abrirGuia('vendedor')">
+          Guía para vendedores
+        </button>
+        <button type="button" class="btn-ayuda-secondary" (click)="abrirGuia('cliente')">
+          Guía para compradores
+        </button>
+      }
+    </div>
   </section>
 
-  <p class="sr-only" role="status" aria-live="polite">{{ articulos().length }} tutoriales y {{ preguntas().length }} preguntas encontradas.</p>
-
-  @if (articulos().length) {
-    <section aria-labelledby="ayuda-tutoriales">
-      <h2 id="ayuda-tutoriales">Tutoriales <span class="ayuda-count">{{ articulos().length }}</span></h2>
-      <ul class="ayuda-grid">
-        @for (a of articulos(); track a.slug) {
-          <li>
-            <a class="ayuda-card" [routerLink]="['/ayuda', a.slug]">
-              <span class="ayuda-card__meta">
-                <mio-status-badge tone="neutral">{{ etiquetaAudiencia(a.audiencia) }}</mio-status-badge>
-                @if (a.estado === 'experimental') { <mio-status-badge tone="warning">Experimental</mio-status-badge> }
-              </span>
-              <strong>{{ a.titulo }}</strong>
-              <span class="ayuda-card__resumen">{{ a.resumen }}</span>
-              <span class="ayuda-card__go">{{ a.pasos.length }} pasos →</span>
-            </a>
-          </li>
-        }
-      </ul>
+  @if (mostrarVideoTutoriales()) {
+    <section class="ayuda-strip" aria-labelledby="ayuda-videos-t">
+      <div class="ayuda-strip__copy">
+        <h2 id="ayuda-videos-t">Video tutoriales</h2>
+        <p>Cápsulas breves de uso en MIO.</p>
+      </div>
     </section>
   }
 
+  <p class="sr-only" role="status" aria-live="polite">
+    {{ articulos().length }} tutoriales y {{ preguntas().length }} preguntas encontradas.
+  </p>
+
+  <!-- 3. TUTORIALES ABIERTOS CON SEPARACIÓN POR AUDIENCIA -->
+  @if (articulos().length) {
+    <section class="ayuda-tutoriales" aria-labelledby="ayuda-tutoriales-title">
+      <div class="ayuda-section-head">
+        <h2 id="ayuda-tutoriales-title">Tutoriales</h2>
+        <span class="ayuda-count">{{ articulos().length }}</span>
+      </div>
+
+      <div class="ayuda-audience-cols" [class.ayuda-audience-cols--single]="!articulosVendedor().length || !articulosComprador().length">
+        @if (articulosVendedor().length) {
+          <div class="ayuda-topic-group">
+            <h3>Para vendedores</h3>
+            <ul class="ayuda-index-list">
+              @for (a of articulosVendedor(); track a.slug) {
+                <li>
+                  <a class="ayuda-index-row" [routerLink]="['/ayuda', a.slug]">
+                    <div class="ayuda-index-row__main">
+                      <div class="ayuda-index-row__title">
+                        <strong>{{ a.titulo }}</strong>
+                        @if (a.estado === 'experimental') {
+                          <mio-status-badge tone="warning">Experimental</mio-status-badge>
+                        }
+                      </div>
+                      <span class="ayuda-index-row__summary">{{ a.resumen }}</span>
+                    </div>
+                    <span class="ayuda-index-row__steps">{{ a.pasos.length }} pasos</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+
+        @if (articulosComprador().length) {
+          <div class="ayuda-topic-group">
+            <h3>Para compradores</h3>
+            <ul class="ayuda-index-list">
+              @for (a of articulosComprador(); track a.slug) {
+                <li>
+                  <a class="ayuda-index-row" [routerLink]="['/ayuda', a.slug]">
+                    <div class="ayuda-index-row__main">
+                      <div class="ayuda-index-row__title">
+                        <strong>{{ a.titulo }}</strong>
+                        @if (a.estado === 'experimental') {
+                          <mio-status-badge tone="warning">Experimental</mio-status-badge>
+                        }
+                      </div>
+                      <span class="ayuda-index-row__summary">{{ a.resumen }}</span>
+                    </div>
+                    <span class="ayuda-index-row__steps">{{ a.pasos.length }} pasos</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+
+      @if (articulosGenerales().length) {
+        <div class="ayuda-topic-group ayuda-topic-group--general">
+          <h3>Cuenta y acceso</h3>
+          <ul class="ayuda-index-list">
+            @for (a of articulosGenerales(); track a.slug) {
+              <li>
+                <a class="ayuda-index-row" [routerLink]="['/ayuda', a.slug]">
+                  <div class="ayuda-index-row__main">
+                    <div class="ayuda-index-row__title">
+                      <strong>{{ a.titulo }}</strong>
+                      @if (a.estado === 'experimental') {
+                        <mio-status-badge tone="warning">Experimental</mio-status-badge>
+                      }
+                    </div>
+                    <span class="ayuda-index-row__summary">{{ a.resumen }}</span>
+                  </div>
+                  <span class="ayuda-index-row__steps">{{ a.pasos.length }} pasos</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- 4. PREGUNTAS FRECUENTES -->
   @if (preguntas().length) {
     <section aria-labelledby="ayuda-faq">
-      <h2 id="ayuda-faq">Preguntas frecuentes <span class="ayuda-count">{{ preguntas().length }}</span></h2>
+      <div class="ayuda-section-head">
+        <h2 id="ayuda-faq">Preguntas frecuentes</h2>
+        <span class="ayuda-count">{{ preguntas().length }}</span>
+      </div>
       <mio-faq-lista [items]="preguntas()" grupo="faq-ayuda" />
     </section>
   }
 
   @if (sinResultados()) {
-    <div class="mio-empty-state">
+    <div class="ayuda-empty">
       <h3>No encontramos resultados</h3>
       <p>Prueba con otra palabra (por ejemplo «apartar», «pedido» o «correo») o quita la categoría elegida.</p>
-      <button type="button" class="btn-secondary btn-small" (click)="limpiar()">Ver toda la ayuda</button>
+      <button type="button" class="btn-ayuda-secondary" (click)="limpiar()">Ver toda la ayuda</button>
     </div>
   }
 
+  <!-- 5. MIO EN TU DISPOSITIVO (CONTENIDO DENTRO DE .ayuda-page) -->
+  <section class="ayuda-strip" aria-labelledby="instalar-mio-title">
+    <div class="ayuda-strip__copy">
+      <h2 id="instalar-mio-title">MIO en tu dispositivo</h2>
+      <p>
+        La instalación depende de tu navegador. En iPhone, abre MIO en Safari y usa Compartir → Añadir a pantalla de inicio. Las operaciones comerciales siempre requieren Internet.
+      </p>
+      @if (pwa.instalada()) { <p role="status">MIO está disponible como aplicación instalada.</p> }
+      @if (pwa.mensaje()) { <p role="status">{{ pwa.mensaje() }}</p> }
+    </div>
+    @if (pwa.instalable() || pwa.actualizacion()) {
+      <div class="ayuda-strip__actions">
+        @if (pwa.instalable()) {
+          <button type="button" class="btn-ayuda-primary" [disabled]="pwa.instalando()" (click)="pwa.instalar()">
+            Instalar MIO
+          </button>
+        }
+        @if (pwa.actualizacion()) {
+          <button type="button" class="btn-ayuda-secondary" (click)="pwa.pedirActualizacion()">
+            Actualizar MIO
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- 6. CIERRE DE SOPORTE -->
   <section class="ayuda-soporte" aria-labelledby="ayuda-soporte-t">
-    <h2 id="ayuda-soporte-t">¿No encontraste lo que buscabas?</h2>
-    <p>Para dudas sobre una compra, pago o envío, escribe a la tienda desde los canales de su vitrina. El canal oficial de soporte de MIO se publicará cuando el titular confirme sus datos de contacto.</p>
+    <h2 id="ayuda-soporte-t">¿Tienes dudas sobre un pedido o pago?</h2>
+    <p>
+      Para consultas sobre una compra, apartado o envío, escribe directamente a la tienda desde los canales publicados en su vitrina.
+    </p>
     <div class="ayuda-soporte__actions">
-      <a class="btn btn-primary" routerLink="/cliente/inicio">Explorar tiendas</a>
-      <a class="btn btn-secondary" routerLink="/terminos-y-condiciones">Términos y condiciones</a>
-      <a class="btn btn-secondary" routerLink="/politica-de-privacidad">Política de privacidad</a>
+      <a class="btn-soporte-primary" routerLink="/tiendas">Explorar tiendas</a>
+      <a class="btn-soporte-ghost" routerLink="/terminos-y-condiciones">Términos y condiciones</a>
+      <a class="btn-soporte-ghost" routerLink="/politica-de-privacidad">Política de privacidad</a>
     </div>
   </section>
 </div>
-
-<section class="ayuda-recurso" aria-labelledby="instalar-mio-title">
-  <div class="ayuda-recurso__copy">
-    <h2 id="instalar-mio-title">MIO en tu dispositivo</h2>
-    <p>La instalación depende de tu navegador. En iPhone, abre MIO en Safari y usa Compartir → Añadir a pantalla de inicio. Las operaciones comerciales siempre requieren Internet.</p>
-    @if (pwa.instalada()) { <p role="status">MIO está disponible como aplicación instalada.</p> }
-    @if (pwa.mensaje()) { <p role="status">{{ pwa.mensaje() }}</p> }
-  </div>
-  <div class="ayuda-recurso__actions">
-    @if (pwa.instalable()) { <button type="button" class="btn-primary" [disabled]="pwa.instalando()" (click)="pwa.instalar()">Instalar MIO</button> }
-    @if (pwa.actualizacion()) { <button type="button" class="btn-secondary" (click)="pwa.pedirActualizacion()">Actualizar MIO</button> }
-  </div>
-</section>

@@ -21,7 +21,7 @@ export class SeoService {
   }
   apply(url: string) {
     const path = url.split(/[?#]/, 1)[0];
-    const visible = path === '/' || path === '/bienvenida' || /^\/ayuda(?:\/[a-z0-9-]+)?$/.test(path) || /^\/catalogo\/[a-f0-9]{24}$/i.test(path) || ['/terminos-y-condiciones', '/politica-de-privacidad'].includes(path);
+    const visible = path === '/tiendas' || path === '/' || path === '/bienvenida' || /^\/ayuda(?:\/[a-z0-9-]+)?$/.test(path) || /^\/catalogo\/[a-f0-9]{24}$/i.test(path) || ['/terminos-y-condiciones', '/politica-de-privacidad'].includes(path);
     this.meta.updateTag({ name: 'robots', content: visible ? 'index,follow' : 'noindex,nofollow,noarchive' });
     let link = this.doc.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!visible) { link?.remove(); return; }
@@ -32,6 +32,7 @@ export class SeoService {
     if (!link) { link = this.doc.createElement('link'); link.rel = 'canonical'; this.doc.head.appendChild(link); }
     link.href = canonical;
     this.meta.updateTag({ property: 'og:url', content: canonical });
+    if (path === '/tiendas') this.title.setTitle('Tiendas | MIO');
     if (path === '/' || path === '/bienvenida') this.title.setTitle('MIO | Ventas mediante transmisiones en vivo');
   }
 }

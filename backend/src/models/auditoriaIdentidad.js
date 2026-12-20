@@ -10,4 +10,5 @@ const schema = new mongoose.Schema({
   at: { type: Date, required: true },
 }, { collection: 'auditorias_identidad', versionKey: false });
 schema.index({ vendedorId: 1, targetId: 1, at: 1 });
+schema.plugin(require('./plugins/appendOnlyAudit'));
 module.exports = mongoose.model('AuditoriaIdentidad', schema);

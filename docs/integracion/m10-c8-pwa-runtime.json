@@ -1,0 +1,29 @@
+{
+  "result": "PASSED",
+  "at": "2026-12-20T00:59:42.736Z",
+  "environment": "LOCAL_PRODUCTION_BUILD_WITH_OWN_DEV_API",
+  "workerState": "NORMAL",
+  "latestManifestHash": "a65c05e16926a6bb502f392e7ca02163c54faf90",
+  "latestVersionHasClient": true,
+  "observedVersionCount": 2,
+  "physicalInstallation": false,
+  "realNetworkOffline": false,
+  "outage": {
+    "method": "ONLY_OWN_PREVIEW_SERVER_STOPPED; host network and DEV API kept online",
+    "cachedShellLoaded": true,
+    "interruptionScreenVisible": true,
+    "businessUiRemoved": true,
+    "physicalDevice": false,
+    "recovered": true,
+    "devApiRemainedHealthy": true,
+    "explicitRetry": true
+  },
+  "buildManifestMatchesWorker": true,
+  "finishedAt": "2026-12-20T01:01:02.851Z",
+  "browserMetrics": {
+    "measuredAt": "2026-12-20T00:59:18.982Z",
+    "swActive": 1,
+    "swControlled": 1,
+    "method": "PerformanceObserver; event durationThreshold=16; CLS session windows 1s/5s"
+  }
+}

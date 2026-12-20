@@ -11,8 +11,7 @@ const buscarVendedorPorId = async (vendedorId) => {
 
 const buscarPerfilPorVendedor = (vendedorId) => {
   return PerfilVendedor.findOne({
-    vendedorId,
-    activo: true
+    vendedorId
   });
 };
 
@@ -23,7 +22,7 @@ const listarLivesPublicosPorVendedor = (vendedorId) => {
   return Live.find({
     vendedorId,
     estado: { $in: ["programado", "activo"] }
-  }).sort({ fecha: 1, createdAt: -1 });
+  }).select("_id nombre descripcion fecha estado").sort({ fecha: 1, createdAt: -1 });
 };
 
 module.exports = {

@@ -1,130 +1,135 @@
 # MIO
 
-> **Worktree de integración MIO-DEV — incremento 7.0.** Arranque aislado: `npm run dev:setup` y `npm run dev:start`, desde `D:\VANGUARDIA\MIO-DEV`. Interfaz: `http://127.0.0.1:4207`. Usa únicamente fixtures y MongoDB propios; TikTok está deshabilitado. Instrucciones, credenciales locales, pruebas, límites y plan siguiente en [INCREMENTO-7.0.md](INCREMENTO-7.0.md). No ejecutar el arranque normal de backend en este worktree.
+MIO organiza el catálogo, apartados, pedidos, cobros registrados y entregas de
+pequeñas tiendas hondureñas que venden por redes sociales. No procesa pagos ni
+custodia dinero. Autor: Tony Sosa. Segmento objetivo, sin cliente formal acreditado.
 
-> **Incremento 7.1 — consolidado localmente antes de 7.2.** Identidades externas y emisores sin registro mediante contratos internos, sin OAuth real ni endpoints ficticios. Preparar índices solo en DEV: `npm run dev:identity-indexes`. Regresión completa: `npm run dev:test`. Modelos, seguridad, resultados y decisiones pendientes en [INCREMENTO-7.1.md](INCREMENTO-7.1.md). Los flags siguen apagados.
+Token público de propiedad académica: `LEARN-CAP-D03DECFA`.
 
-> **Incremento 7.2 — consolidado localmente antes de 7.3.** Inventario único para piezas, pedidos, reservas, vencimientos y comprobantes; sin migración cuantitativa. Ver [INCREMENTO-7.2.md](INCREMENTO-7.2.md) y sus contratos. TikTok continúa apagado.
+## Estado de entrega — M10-C9
 
-> **Incremento 7.3 — consolidado localmente antes de 7.4.** Solicitudes sin cuenta, recuperación por vínculo verificado y carrito por vendedor sobre reservas existentes. Ver [INCREMENTO-7.3.md](INCREMENTO-7.3.md). No activa OAuth ni TikTok reales.
+Candidata `codex/m10-cierre` publicada, base develop `1602ee7`;
+[PR #32 borrador a develop](https://github.com/TonyBSosa/Mio/pull/32).
+[CI aprobado en 2d2c3bb](https://github.com/TonyBSosa/Mio/actions/runs/50564985765):
+backend 203 aprobadas/24 omitidas, Angular 272 aprobadas y build correcto.
+La regresión Mongo completa corresponde a DEV/C8. Integración y despliegue pendientes
+de autorización; [publicación y rollback C9](docs/M10-C9-PUBLICACION.md).
+C1/C2 aprobados; C3/C4 de nuevas colecciones cancelados. Se conserva MongoDB/Mongoose,
+aceptados por el docente, y el modelo actual. **Mínimo de 20 entidades: NO ACREDITADO**.
+Existen 14 entidades de negocio conservadoras, tres auxiliares y cinco AUTH;
+los documentos embebidos no se cuentan como colecciones adicionales.
 
-> **Incremento 7.4 — consolidado localmente antes de 7.5.** Cabina existente con proveedor simulado, inventario y reservas integrados. Ver [INCREMENTO-7.4.md](INCREMENTO-7.4.md). TikTok real sigue bloqueado.
+C5 comprobó seis flujos por HTTP con Mongo real local y proveedores simulados.
+C6 preparó documentación, ocho capturas ficticias por rol y un simulacro de
+recuperación del formato 2 del respaldo programado en una réplica desechable.
+Eso no acredita seis recorridos de navegador en producción, correo real,
+instalación PWA física, sincronización remota o recuperación de paquetes reales.
 
-> **Incremento 7.5 — rama de revisión `codex/7.5-vitrina-publica`.** Una sola vitrina con políticas públicas, bolsa de visita y compras verificadas. Vendedor: `http://127.0.0.1:4207/live-activo`; comprador en sesión independiente: `http://localhost:4207/catalogo/507f1f77bcf86cd799439101`. Preparación: `dev:start`, `dev:demo:live`, reinicio DEV y `dev:demo:live:prepare`. Después de aceptar comentarios de ana.demo: `npm run dev:demo:buyer:link` (solo fixture privado). Regresión: `npm run dev:test`; HTTP: `npm run dev:smoke:vitrina`. Instrucciones, datos de acceso privados, límites, capturas y reversión en [INCREMENTO-7.5.md](INCREMENTO-7.5.md). Sin OAuth real, pagos nuevos o implementación de 7.6. Valores predeterminados apagados; demo controlada de ocho horas.
+- [Estado compacto](PROJECT-STATUS.md) y [matriz de cumplimiento](docs/M10-MATRIZ-CUMPLIMIENTO.md).
+- [Manual por rol](docs/manual.md), [guion de cinco minutos y recorrido de cuatro pasos](docs/DEMO-M10.md).
+- [HTML final C7 aprobado](frontend/public/presentacion-mio.html), integrado sin cambios en C8.
+- [Contenido documental previo](docs/PRESENTACION-CONTENIDO-M10.md), antecedente C6 conservado.
+- [Cierre documental C6](docs/M10-C6-DOCUMENTACION.md), [verificación C5](docs/M10-C5-VERIFICACION.md).
+- [Resultados C8](docs/M10-C8-VERIFICACION.md) y [plan de despliegue/rollback](docs/M10-C8-DESPLIEGUE-ROLLBACK.md).
 
-Aplicación web para organizar clientes, piezas únicas y pedidos de tiendas que venden por redes sociales o transmisiones en vivo.
+Presentación independiente sin sesión: `http://127.0.0.1:4207/presentacion-mio.html`,
+con DEV activo. Validada también en el preview del build en 4307. URL productiva
+propuesta: `https://mio-web.onrender.com/presentacion-mio.html`; aún no publicada.
+Conserva los bytes aprobados, 1.150 palabras de main y recursos embebidos. UX/UI
+04C.5 ya está integrado; no se reaplica. DEV/preview detenidos al cierre.
 
-Token de propiedad del curso: `LEARN-CAP-D03DECFA`
+## Ejecutar en DEV aislado
 
-## Módulo 8 — Seguridad
+Requiere Node 24 o superior, npm compatible con los lockfiles y MongoDB local con
+soporte de replica set. Usar un worktree autorizado desde la referencia aprobada
+de develop; no trabajar en main/develop ni usar el checkout principal. Solo una
+instancia DEV y un runner de integración pueden ocupar los puertos compartidos.
+No copiar configuraciones de producción, otros worktrees o POC.
 
-- [Revisión de amenazas y evidencia aplicable a MIO](docs/seguridad.md).
-- [Bitácora y pendientes de la semana 8](docs/bitacora/semana-8.md).
+En una instalación nueva autorizada, las dependencias se preparan con
+`npm --prefix backend ci` y `npm --prefix frontend ci`. C6 reutilizó dependencias
+existentes: no instaló ni actualizó paquetes.
 
-Documentación preparada; entrega completa pendiente de resolver dependencias críticas,
-cabeceras y privacidad, y de verificar el entorno publicado. Pantalla administrativa
-de auditoría excluida por decisión del titular. Versión documental: [semana-8](https://github.com/TonyBSosa/Mio/releases/tag/semana-8).
+Desde la raíz del worktree:
 
-## Módulo 7 — Pruebas e integración continua
+```powershell
+npm run dev:setup
+npm run dev:start
+npm run dev:status
+```
 
-- [Estrategia por riesgo, comandos y límites de cobertura](docs/pruebas.md).
-- [Bitácora de la semana 7](docs/bitacora/semana-7.md).
-- [Workflow de pruebas y compilación](.github/workflows/pruebas.yml).
+Interfaz: `http://127.0.0.1:4207`; API: `http://127.0.0.1:3007/api`.
+`dev:setup` crea o valida el perfil privado `.env.dev` y la instalación propia;
+`dev:start` usa las guardas de raíz, instancia y Mongo y prepara fixtures según su
+estado. Accesos ficticios en `.local/dev-access.json`, fuera de Git. Para el admin
+DEV existente usar `npm run dev:admin:prepare`; acceso en `.local/admin-access.json`.
+No publicar esos archivos ni contraseñas. No arrancar `backend/server.js` directamente
+para este DEV. Terminar con `npm run dev:stop`.
 
-Rama: `codex/semana-7-pruebas-ci`. CI ejecuta backend, pruebas Angular y build
-en cada push y PR. El cierre completo requiere además E2E real, integraciones
-MongoDB, protección de main y verificación del tercer flujo en producción;
-consultar la estrategia para el estado y alcance de esta entrega.
+Las funciones experimentales tienen banderas independientes. El manual explica
+las acciones condicionadas; preparar documentación no autoriza activarlas en otros
+entornos. LIVE externo/OAuth y multirrol no se habilitan por arrancar el DEV.
+La banda académica visible en DEV no prueba que una bandera experimental esté activa.
 
-## Entrega de la semana 1
+## Verificar
 
-- Aplicación: https://mio-web.onrender.com
-- Repositorio: https://github.com/TonyBSosa/Mio
-- API: https://mio-api-ahq2.onrender.com
-- [Visión, problema, evidencia, Lean Canvas, hipótesis y alcance](docs/vision.md).
-- [Bitácora de la semana 1](docs/bitacora/semana-1.md).
-- Versión requerida por el curso: etiqueta o release `semana-1` (pendiente de publicar).
+```powershell
+npm run dev:test
+```
 
-## Preparación de la semana 2
+La regresión usa sus propias instancias Mongo desechables. El resultado nuevo C8 fue:
+185 unitarias, 94 wrappers Mongo, 167 internas de reservas, 28 de credenciales y
+272 Angular; sin fallos/omisiones, build con 11 avisos CSS. No sumar grupos anidados
+como pruebas únicas. [Evidencia](docs/integracion/m10-c8-regresion.json).
 
-- [Mapa de historias por rol y cortes](docs/mapa-historias.md).
-- [Backlog: 18 historias y criterios de aceptación](docs/backlog.md).
-- [MVP y plan de diez semanas](docs/plan.md).
-- [Definición de Hecho](docs/definicion-de-hecho.md).
-- [Lista de entrega y aceptación de la primera historia](docs/ENTREGA_SEMANA_2.md).
-- [Bitácora de semana 2](docs/bitacora/semana-2.md).
-- [Estudio previo al reto del módulo 2](docs/academico/PREPARACION_RETO_MODULO_2.md).
+`npm run dev:verify:presentation` comprueba el HTML aprobado sin modificarlo.
+Preview del build con API DEV propia: `npm run dev:preview:public -- --candidate-only`.
+C8 comprobó iconos/manifest/worker, caché sin API e indisponibilidad/recuperación del
+preview. No sustituye instalación PWA física o producción.
 
-El [backlog está publicado en GitHub Issues](https://github.com/TonyBSosa/Mio/issues): 18 historias, 11 del MVP. HU-01 fue [verificada en producción](docs/evidencias/HU-01-produccion.md), incluyendo códigos por tienda y vista móvil. Versión de entrega: [semana-2](https://github.com/TonyBSosa/Mio/releases/tag/semana-2).
+`dev:smoke` necesita fixtures y un LIVE propio activo; `dev:smoke:m10` necesita además
+la demo SIMULATED y el admin DEV preparados. No ejecutar smokes contra producción
+ni activar banderas por inferencia. [Pruebas, comandos y límites](docs/pruebas.md).
 
-## Entrega de la semana 3
+El nuevo `npm run dev:backup:drill:v2` es solo un simulacro sintético sin argumentos:
+usa las herramientas portables autorizadas en `.local`, crea su réplica loopback y
+restaura una copia formato 2 en una DB nueva. No recibe paquetes reales, credenciales
+ni destinos externos. [Procedimiento y límites](docs/RESPALDOS-RESTAURACION.md).
 
-- [Modelo de datos completo en Mermaid y diccionario](docs/modelo-datos.md).
-- [Bitácora y flujo central con persistencia real](docs/bitacora/semana-3.md).
-- [Repaso del módulo 3 con ejemplos de MIO](docs/academico/PREPARACION_RETO_MODULO_3.md).
-- Versión de entrega: [semana-3](https://github.com/TonyBSosa/Mio/releases/tag/semana-3).
+## Arquitectura, configuración y publicación
 
-El modelo distingue las seis colecciones implementadas del diseño futuro. Continúa MongoDB; no se ejecutó una migración ni se implementaron abonos como parte de esta entrega.
+Angular 21/TypeScript → API Express/Node → servicios → repositorios/Mongoose → MongoDB.
+Los roles, precios, propiedad y estados se validan en servidor. Las transacciones
+protegen reservas y ventas; Storage privado mantiene archivos y la API autoriza
+concesiones temporales. Socket.IO utiliza salas privadas.
 
-## Estado del prototipo
+- [Arquitectura](docs/arquitectura.md), [modelo y embebidos](docs/MODELO-DATOS-ACTUAL.md), [export DEV](docs/db-export.json).
+- [Seguridad](docs/seguridad.md), [permisos](docs/permisos.md), [decisiones técnicas](docs/decisiones/004-cierre-fase-i.md).
+- [Respaldo, restauración y operación](docs/RESPALDOS-RESTAURACION.md), [evidencias](docs/pruebas.md).
 
-Prototipo publicado con registro/inicio de sesión, clientes, catálogo de productos, eventos live, pedidos con o sin live y resúmenes. Los pedidos se capturan manualmente; MIO no transmite video ni lee comentarios de redes sociales automáticamente. Los pagos actuales se clasifican como pendientes o pagados; no hay registro de abonos parciales.
+`backend/.env.example` es referencia de nombres, no un perfil listo para producción.
+Mongo, JWT, correo y Storage se configuran solo en servidor; Angular recibe únicamente
+su URL pública de API. Ninguna credencial debe llegar al bundle, documentación o Git.
+`render.yaml` describe servicios existentes, cabeceras y reescritura SPA, con despliegue
+automático apagado. La guía [PUBLICACION.md](docs/PUBLICACION.md) documenta perfiles y
+prerrequisitos: su lectura no autoriza aplicar variables o habilitar funciones.
 
-El despliegue y la conexión con MongoDB se observaron en los registros de Render compartidos durante la preparación. Las pruebas de servicio usan repositorios simulados; no certifican concurrencia ni integridad de la base real. La validación con tiendas sigue pendiente.
+Una futura publicación requiere autorización del SHA concreto y entorno, validaciones,
+configuración privada por perfil, despliegue manual y comprobación posterior de salud,
+rutas, proveedores y rollback. C6 no ejecuta esos pasos, merges, pushes o etiquetas.
 
-## Preparación de la semana 5 — Pruebas con usuarios
+Referencias configuradas anteriormente, sin nueva verificación productiva C6:
+[aplicación](https://mio-web.onrender.com), [API](https://mio-api-ahq2.onrender.com/api/salud),
+[repositorio](https://github.com/TonyBSosa/Mio).
 
-- [Guion, métricas, fichas y ejemplo simulado](docs/pruebas-usuarios.md).
-- [Bitácora de semana 5 y pendientes de cierre](docs/bitacora/semana-5.md).
+## Historial y pendientes
 
-Versión documental: [semana-5](https://github.com/TonyBSosa/Mio/releases/tag/semana-5). Las sesiones reales siguen pendientes. El ejemplo está identificado como ficticio y no valida las hipótesis; la publicación de la versión no completa el requisito de usuarios reales.
+[Consolidación C1/C2](docs/M10-CONSOLIDACION.md), [bitácora 10](docs/bitacora/semana-10.md),
+[visión original](docs/vision.md), [semana 8](docs/ENTREGA_MODELO_DATOS_SEMANA_8.md) y
+[snapshot histórico](docs/evidencias/db-export-semana-8.json) conservan procedencia.
+No confundir versiones documentales anteriores con la entrega actual.
 
-## Preparación de la semana 6 — Segundo flujo y decisiones
-
-- [Arquitectura: contexto, contenedores, capas y carpetas](docs/arquitectura.md).
-- Decisiones: [interfaz y API separadas](docs/decisiones/001-interfaz-api-separadas.md) y [comprobantes privados](docs/decisiones/002-comprobantes-privados.md).
-- [Bitácora y uso de IA](docs/bitacora/semana-6.md).
-- [Flujo de entregas: modalidad, lugar, fecha y confirmación](docs/flujo-entregas.md), con [su decisión registrada](docs/decisiones/003-programacion-entregas.md).
-- [Requisitos, evidencia y pasos de cierre](docs/ENTREGA_SEMANA_6.md).
-
-El flujo de entregas está implementado localmente y compila. Faltan vincularlo a pruebas reales de usuarios, verificarlo en producción, acreditar dos PR conformes y publicar `semana-6`.
-
-## Tecnologías y ejecución local
-
-Angular 21 y TypeScript para la interfaz; Node.js, Express 5, Mongoose 9 y MongoDB para la API y persistencia. Se requiere una versión de Node compatible con las dependencias de ambos package.json y npm.
-
-1. Desde `backend`, ejecutar `npm ci`.
-2. Copiar `backend/.env.example` a `backend/.env`; configurar `MONGO_URI` para una base de desarrollo y un `JWT_SECRET` propio. No versionar el archivo `.env`.
-3. Desde `backend`, ejecutar `npm run dev` (API local en el puerto 3000, salvo configuración distinta).
-4. Desde `frontend`, ejecutar `npm ci` y `npm start` (interfaz en http://localhost:4200).
-
-La configuración local de Angular utiliza http://localhost:3000/api. En Render, `npm run build:deploy` genera la configuración pública a partir de `PUBLIC_API_URL`. Credenciales y conexión MongoDB permanecen exclusivamente en el backend. Desarrollo y producción deben usar bases y secretos distintos.
-
-## Verificación
-
-- Backend: ejecutar `npm test` desde `backend`.
-- Frontend: ejecutar `npm run build` desde `frontend`.
-- Despliegue: consultar [PUBLICACION.md](docs/PUBLICACION.md).
-- Prueba manual de entrega: registrar un vendedor de prueba, iniciar sesión, crear cliente y producto, registrar pedido y recargar una ruta interna. Documentar el resultado antes de afirmar que todo el flujo está verificado.
-
-En el plan gratuito la API puede suspenderse por inactividad; abrirla antes de una demostración.
-
-## Entrega de la semana 4 — Login y roles
-
-- [Matriz de permisos, roles y propiedad del dato](docs/permisos.md).
-- [Bitácora de implementación, pruebas y pendientes de producción](docs/bitacora/semana-4.md).
-- Versión: [semana-4](https://github.com/TonyBSosa/Mio/releases/tag/semana-4).
-- Recuperación de contraseña en `/recuperar`; requiere configurar SMTP en el backend. Ver [configuración de publicación](docs/PUBLICACION.md).
-
-La sesión vence en 30 minutos y se revoca en servidor al cerrar sesión. Tras desplegar esta versión hay que volver a iniciar sesión. Los tres roles se validan contra MongoDB en cada petición y cada vendedor opera sobre su propia tienda. Las cuentas de demostración y sus credenciales se comparten por el canal privado del curso.
-
-## Módulo 8 — Seguridad
-
-- [Revisión de seguridad aplicable a MIO](docs/seguridad.md).
-- [Bitácora de la semana 8](docs/bitacora/semana-8.md).
-- [Versión documental semana-8](https://github.com/TonyBSosa/Mio/releases/tag/semana-8).
-
-La revisión documenta controles existentes y pendientes; no certifica cierre de seguridad
-ni despliegue. Pantalla administrativa de auditoría excluida por decisión del titular.
-
-Modelo de datos de semana 8: [valores, regla y límites](docs/ENTREGA_MODELO_DATOS_SEMANA_8.md), [export DEV](docs/db-export.json).
+Restan criterio docente sobre el déficit de entidades, demostración autorizada en
+producción, PWA física, notificaciones/proveedor real, publicación del HTML aprobado y
+verificación de historial/CI/etiqueta semana-10. La recuperación formato 2 fue ensayada
+en DEV; el comando operativo y el ejercicio con paquetes reales siguen pendientes.

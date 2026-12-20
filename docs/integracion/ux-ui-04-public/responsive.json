@@ -1,0 +1,149 @@
+[
+  {
+    "route": "/bienvenida",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 360
+  },
+  {
+    "route": "/bienvenida",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 390
+  },
+  {
+    "route": "/bienvenida",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 430
+  },
+  {
+    "route": "/bienvenida",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 768
+  },
+  {
+    "route": "/bienvenida",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1024
+  },
+  {
+    "route": "/bienvenida",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1440
+  },
+  {
+    "route": "/bienvenida",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1920
+  },
+  {
+    "route": "/tiendas",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 360
+  },
+  {
+    "route": "/tiendas",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 390
+  },
+  {
+    "route": "/tiendas",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 430
+  },
+  {
+    "route": "/tiendas",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 768
+  },
+  {
+    "route": "/tiendas",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1024
+  },
+  {
+    "route": "/tiendas",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1440
+  },
+  {
+    "route": "/tiendas",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1920
+  },
+  {
+    "route": "/catalogo/507f1f77bcf86cd799439101",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 360
+  },
+  {
+    "route": "/catalogo/507f1f77bcf86cd799439101",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 390
+  },
+  {
+    "route": "/catalogo/507f1f77bcf86cd799439101",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 430
+  },
+  {
+    "route": "/catalogo/507f1f77bcf86cd799439101",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 768
+  },
+  {
+    "route": "/catalogo/507f1f77bcf86cd799439101",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1024
+  },
+  {
+    "route": "/catalogo/507f1f77bcf86cd799439101",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1440
+  },
+  {
+    "route": "/catalogo/507f1f77bcf86cd799439101",
+    "font": "Newsreader, Georgia, serif",
+    "overflow": false,
+    "smallButtons": [],
+    "width": 1920
+  }
+]

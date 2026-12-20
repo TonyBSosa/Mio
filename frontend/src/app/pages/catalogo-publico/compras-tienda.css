@@ -32,7 +32,7 @@
 .buyer-item-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-block-end: 1px solid var(--border-subtle); }
 .buyer-item-row:last-of-type { border-block-end: 0; }
 .buyer-item-row--card { padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
-.buyer-check-wrap { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 28px; min-block-size: 28px; cursor: pointer; flex-shrink: 0; }
+.buyer-check-wrap { display: inline-flex; align-items: center; justify-content: center; min-inline-size: 44px; min-block-size: 44px; cursor: pointer; flex-shrink: 0; }
 .buyer-check-wrap input { inline-size: 18px; block-size: 18px; accent-color: var(--brand); margin: 0; }
 .buyer-item-thumb { inline-size: 52px; block-size: 52px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; background: var(--surface-subtle); }
 .buyer-item-thumb--code { display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 750; color: var(--brand); background: var(--brand-soft); border-color: var(--brand-border); padding: 4px; text-align: center; }
@@ -55,9 +55,19 @@
 .buyer-empty p { margin: 0; font-size: var(--text-xs); color: var(--muted); }
 .repeat-bar { margin-block-start: var(--space-3); display: flex; justify-content: flex-end; }
 
+.buyer-summary-links button,
+.buyer-tabs .view-tab,
+.bag-item-btns button,
+.repeat-bar button {
+  min-block-size: 44px !important;
+}
+
 @media (max-width: 600px) {
   .buyer-item-row { flex-wrap: wrap; }
   .buyer-item-end { flex-basis: 100%; flex-direction: row; align-items: center; justify-content: space-between; padding-block-start: 4px; }
   .quote-card__actions { inline-size: 100%; }
   .quote-card__actions button { flex: 1; }
 }
+
+/* Incluye cancelación/confirmación y retorno: mismos objetivos táctiles aprobados. */
+:host button.btn-small { min-inline-size: 44px; min-block-size: 44px !important; }

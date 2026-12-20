@@ -352,13 +352,12 @@
     </div>
   } @else {
     <!-- SHELL PÚBLICO / STOREFRONT / AUTENTICACIÓN -->
-    <header class="app-header" [class.app-header--scrolled]="headerConSombra()">
+    <header class="app-header" [class.app-header--landing]="esBienvenida()" [class.app-header--scrolled]="headerConSombra()">
       <div class="app-header__inner">
-        <a class="brand" routerLink="/bienvenida" aria-label="MIO, inicio">
-          <span class="brand-mark" aria-hidden="true">m</span>
+        <a class="brand brand--public" routerLink="/bienvenida" aria-label="MIO, inicio">
+          <span class="brand-mark brand-mark--sm" aria-hidden="true">m</span>
           <span class="brand-text">
             <strong>MIO</strong>
-            <small>Tiendas y ventas en vivo</small>
           </span>
         </a>
 
@@ -382,7 +381,7 @@
 
         <nav class="app-nav" aria-label="Navegación principal">
           <a class="nav-link" routerLink="/bienvenida" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">Inicio</a>
-          <a class="nav-link" routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
+          <a class="nav-link" routerLink="/tiendas" routerLinkActive="active" ariaCurrentWhenActive="page">Explorar tiendas</a>
           <a class="nav-link" routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page">Ayuda</a>
           @if (estaAutenticado()) {
             @if (accountPolicy.enabled()) { <a class="nav-link" routerLink="/cuenta">Roles y TikTok</a> }
@@ -390,8 +389,9 @@
               Ir a mi espacio
             </button>
           } @else {
-            <a class="nav-cta-secondary" routerLink="/login" routerLinkActive="active">Mi cuenta</a>
-            <a class="nav-cta-primary" routerLink="/register-vendedor" routerLinkActive="active">Abrir mi tienda</a>
+            <span class="app-nav__sep" aria-hidden="true"></span>
+            <a class="nav-cta-secondary" routerLink="/login" routerLinkActive="active">Iniciar sesión</a>
+            <a class="nav-cta-primary" routerLink="/register-vendedor" routerLinkActive="active">Crear mi tienda</a>
           }
         </nav>
       </div>
@@ -405,13 +405,13 @@
           </div>
           <nav class="public-mobile-menu__nav" aria-label="Navegación móvil">
             <a class="nav-link" routerLink="/bienvenida" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Inicio</a>
-            <a class="nav-link" routerLink="/cliente/inicio" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Explorar tiendas</a>
+            <a class="nav-link" routerLink="/tiendas" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Explorar tiendas</a>
             <a class="nav-link" routerLink="/ayuda" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="cerrarMenuPublico()">Ayuda</a>
             @if (estaAutenticado()) {
               <button type="button" class="nav-cta-primary" (click)="irAMiEspacio()">Ir a mi espacio</button>
             } @else {
-              <a class="nav-cta-primary" routerLink="/register-vendedor" (click)="cerrarMenuPublico()">Abrir mi tienda</a>
-              <a class="nav-cta-secondary" routerLink="/login" (click)="cerrarMenuPublico()">Mi cuenta</a>
+              <a class="nav-cta-primary" routerLink="/register-vendedor" (click)="cerrarMenuPublico()">Crear mi tienda</a>
+              <a class="nav-cta-secondary" routerLink="/login" (click)="cerrarMenuPublico()">Iniciar sesión</a>
             }
           </nav>
         </div>
@@ -442,7 +442,7 @@
             <h2>Plataforma</h2>
             <ul>
               <li><a routerLink="/bienvenida">Inicio</a></li>
-              <li><a routerLink="/cliente/inicio">Explorar tiendas</a></li>
+              <li><a routerLink="/tiendas">Explorar tiendas</a></li>
               <li><a routerLink="/register-vendedor">Abrir mi tienda</a></li>
               <li><a routerLink="/login">Iniciar sesión</a></li>
             </ul>

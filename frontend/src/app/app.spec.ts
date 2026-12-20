@@ -236,35 +236,31 @@ describe('App', () => {
     expect(perfilComp.contarCanalesActivos()).toBe(3);
   });
 
-  it('should render Bienvenida with trust line, 4-card cap + expand toggle, accessible FAQ accordion, and no unaccredited photos', () => {
+  it('should render Bienvenida with editorial hero, interactive vitrina demo, trust line, and no unaccredited photos', () => {
     const fixture = TestBed.createComponent(Bienvenida);
     const comp = fixture.componentInstance;
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.textContent).toContain('Lo que puedes hacer hoy en MIO');
-    expect(el.textContent).toContain('Todo lo que ves aquí ya funciona');
+    expect(el.textContent).toContain('Tu tienda en vivo');
     expect(el.textContent).toContain('Sin comisiones por venta');
-    expect(el.querySelectorAll('.func-card').length).toBe(8);
+    expect(el.textContent).toContain('Datos ilustrativos');
+    expect(el.textContent).toContain('Funciones LIVE en ensayo controlado');
     expect(el.querySelector('img[src*="/imagens/"]')).toBeNull();
 
-    const expandBtn = el.querySelector<HTMLButtonElement>('button[aria-controls="funcionalidades"]');
-    expect(expandBtn?.getAttribute('aria-expanded')).toBe('false');
-    comp.alternarFunciones();
-    fixture.detectChanges();
-    expect(expandBtn?.getAttribute('aria-expanded')).toBe('true');
-    expect(el.querySelectorAll('.func-card').length).toBe(10);
+    const pickerBtns = el.querySelectorAll<HTMLButtonElement>('.piece-btn');
+    expect(pickerBtns.length).toBe(2);
+    expect(pickerBtns[0].getAttribute('aria-pressed')).toBe('true');
+    expect(el.textContent).toContain('Disponible en vitrina');
 
-    const faqBtns = el.querySelectorAll<HTMLButtonElement>('.faq__trigger');
-    expect(faqBtns.length).toBeGreaterThanOrEqual(8);
-    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('false');
-    faqBtns[0].click();
+    comp.alternarApartado();
     fixture.detectChanges();
-    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('true');
-    faqBtns[1].click();
+    expect(el.textContent).toContain('Apartado en espera de cobro');
+
+    comp.seleccionarPieza(1);
     fixture.detectChanges();
-    expect(faqBtns[0].getAttribute('aria-expanded')).toBe('false');
-    expect(faqBtns[1].getAttribute('aria-expanded')).toBe('true');
+    expect(pickerBtns[1].getAttribute('aria-pressed')).toBe('true');
+    expect(el.textContent).toContain('Bolso lona beige');
   });
 
   it('should filter tutorials and FAQs in Ayuda by search query and category', () => {
@@ -343,8 +339,8 @@ describe('App', () => {
     ayudaFixture.detectChanges();
     const ayudaEl = ayudaFixture.nativeElement as HTMLElement;
     expect(ayudaEl.querySelector('video, iframe')).toBeNull();
-    expect(ayudaEl.textContent).toContain('Video tutoriales');
-    expect(ayudaEl.textContent).toContain('Próximamente');
+    expect(ayudaEl.textContent).not.toContain('Video tutoriales');
+    expect(ayudaEl.textContent).not.toContain('Próximamente');
 
     const reopenBtn = Array.from(ayudaEl.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Abrir guía de primeros pasos'),

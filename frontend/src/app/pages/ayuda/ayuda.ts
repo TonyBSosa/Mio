@@ -24,7 +24,13 @@ export class Ayuda {
   readonly categorias = CATEGORIAS_AYUDA;
   readonly consulta = signal('');
   readonly categoria = signal<CategoriaAyuda | ''>('');
+  /** Se mantiene apagado mientras no existan cápsulas de video reales publicadas. */
+  readonly mostrarVideoTutoriales = signal(false);
+
   readonly articulos = computed(() => buscarArticulos(this.consulta(), this.categoria()));
+  readonly articulosVendedor = computed(() => this.articulos().filter((a) => a.audiencia === 'vendedor'));
+  readonly articulosComprador = computed(() => this.articulos().filter((a) => a.audiencia === 'comprador'));
+  readonly articulosGenerales = computed(() => this.articulos().filter((a) => a.audiencia === 'ambos'));
   readonly preguntas = computed(() => buscarPreguntas(this.consulta(), this.categoria()));
   readonly sinResultados = computed(() => !this.articulos().length && !this.preguntas().length);
   readonly total = ARTICULOS_AYUDA.length;
@@ -38,7 +44,12 @@ export class Ayuda {
     this.guia.abrir(rol);
   }
 
-  elegirCategoria(id: CategoriaAyuda | '') { this.categoria.set(this.categoria() === id ? '' : id); }
-  limpiar() { this.consulta.set(''); this.categoria.set(''); }
-  etiquetaAudiencia(a: string) { return a === 'vendedor' ? 'Vendedores' : a === 'comprador' ? 'Compradores' : 'Todos'; }
+  elegirCategoria(id: CategoriaAyuda | '') {
+    this.categoria.set(this.categoria() === id ? '' : id);
+  }
+
+  limpiar() {
+    this.consulta.set('');
+    this.categoria.set('');
+  }
 }

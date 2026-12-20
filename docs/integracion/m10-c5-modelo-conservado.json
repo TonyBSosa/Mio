@@ -1,0 +1,17 @@
+{
+  "status": "PASSED",
+  "comparedTo": "docs/integracion/modelo-datos-m10.json",
+  "current": "docs/integracion/modelo-datos-m10-c5.json",
+  "schemas": 22,
+  "exportedCollections": 17,
+  "sameSchemaInventory": true,
+  "sameFieldRelationshipEmbeddedIndexAndAccessDescriptors": true,
+  "businessEntities": 14,
+  "minimum20": "NO_ACREDITADO",
+  "updatedAuditModelHashes": [
+    "auditorias_administrativas",
+    "auditorias_comerciales",
+    "auditorias_identidad"
+  ],
+  "promotedExportSha256": "587de8445ab7c5fda5eed5268b835f880e509d4890b23d39a62a4b59a24725d3"
+}

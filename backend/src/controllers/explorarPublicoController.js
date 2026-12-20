@@ -34,7 +34,7 @@ const listarEventos = async (req, res) => {
 
 const buscar = async (req, res) => {
   try {
-    const resultado = await explorarPublicoService.buscar(req.query.texto || "");
+    const resultado = await explorarPublicoService.buscar(req.query.texto ?? "");
 
     res.json(resultado);
   } catch (error) {

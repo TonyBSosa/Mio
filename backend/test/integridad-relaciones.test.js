@@ -178,7 +178,7 @@ test("resumen soporta ventas directas, resumen general y escape seguro en busque
   const escapado = explorarPublicoRepository.escaparRegex("[BLUSA-01] (L.200)+?");
   assert.equal(escapado, "\\[BLUSA-01\\] \\(L\\.200\\)\\+\\?");
 
-  // Catalogo publico incluye codigo de pieza y fallback de nombre del vendedor
+  // Catalogo publico incluye codigo de pieza sin publicar el nombre personal del vendedor
   t.mock.method(catalogoPublicoRepository, "buscarVendedorPorId", async () => ({
     _id: VENDEDOR_ID,
     nombre: "Tienda Moda HN",
@@ -196,6 +196,6 @@ test("resumen soporta ventas directas, resumen general y escape seguro en busque
   t.mock.method(catalogoPublicoRepository, "listarLivesPublicosPorVendedor", async () => []);
 
   const catalogo = await catalogoPublicoService.obtenerCatalogo(VENDEDOR_ID);
-  assert.equal(catalogo.perfil.nombrePublico, "Tienda Moda HN");
+  assert.equal(catalogo.perfil.nombrePublico, "");
   assert.equal(catalogo.productos[0].codigo, "BLUSA-01");
 });

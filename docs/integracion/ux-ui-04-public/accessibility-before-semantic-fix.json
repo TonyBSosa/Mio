@@ -1,0 +1,29 @@
+[
+  {
+    "route": "/bienvenida",
+    "contrastFailures": [],
+    "h1s": 1,
+    "mains": 1,
+    "nestedMains": 0,
+    "testedContrasts": 2,
+    "unnamedInputs": []
+  },
+  {
+    "route": "/tiendas",
+    "contrastFailures": [],
+    "h1s": 1,
+    "mains": 2,
+    "nestedMains": 1,
+    "testedContrasts": 16,
+    "unnamedInputs": []
+  },
+  {
+    "route": "/catalogo/507f1f77bcf86cd799439101",
+    "contrastFailures": [],
+    "h1s": 1,
+    "mains": 1,
+    "nestedMains": 0,
+    "testedContrasts": 30,
+    "unnamedInputs": []
+  }
+]

@@ -1,0 +1,157 @@
+{
+  "at": "2026-12-19T19:05:53.398990+00:00",
+  "scope": "M10-C1 y M10-C2; modelo actual conservado",
+  "result": "PASSED",
+  "branch": "codex/m10-cierre",
+  "base": "1602ee77ae40fd3c64ccf0b4e739ecb0ad0e1058",
+  "complementarySource": "fcdcde1b8c2061f8b7395599108a089c42219e9c",
+  "newCommits": false,
+  "mergePushDeploy": false,
+  "newModels": 0,
+  "modelsAndLockfilesUnchanged": true,
+  "historicalReportsRestored": true,
+  "snapshotSemana8Unchanged": true,
+  "directed": {
+    "firstRunPassed": 19,
+    "finalExporterPassed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "note": "La segunda ejecución amplió el caso Mongo de arrays embebidos; no se suman repeticiones."
+  },
+  "regression": {
+    "measuredAt": "2026-12-19T19:00:49.489Z",
+    "baseCommit": "1602ee77ae40fd3c64ccf0b4e739ecb0ad0e1058",
+    "mongo": "REAL_LOCAL_ONLY",
+    "externalProviders": "SIMULATED",
+    "groups": [
+      {
+        "name": "backend-unit",
+        "exitCode": 0,
+        "tests": 185,
+        "passed": 185,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "backend-mongo-transactions",
+        "exitCode": 0,
+        "tests": 89,
+        "passed": 89,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "backend-reservations-nested",
+        "tests": 167,
+        "passed": 167,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "backend-mongo-credentials",
+        "exitCode": 0,
+        "tests": 28,
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "angular-tests",
+        "exitCode": 0,
+        "passed": 272
+      },
+      {
+        "name": "angular-build",
+        "exitCode": 0,
+        "cssBudgetWarnings": 11
+      }
+    ],
+    "result": "PASSED"
+  },
+  "firstAttempt": {
+    "result": "FAILED",
+    "reason": "Build: acceso sandbox a dependencias existentes; pruebas aprobadas. Sin cambios de presupuestos; regresión completa repetida con acceso aprobado."
+  },
+  "smokeGeneral": {
+    "measuredAt": "2026-12-19T18:57:26.448Z",
+    "environment": "MIO-DEV-7.0",
+    "mongodb": "REAL_LOCAL_REPLICA_SET",
+    "smtp": "SIMULATED",
+    "storage": "SIMULATED",
+    "tiktok": "DISABLED",
+    "checks": [
+      "conventional_login_4_accounts",
+      "cabina_products_clients_active_live",
+      "existing_transactional_reservation",
+      "buyer_seller_isolation",
+      "manual_order_existing_service",
+      "inventory_single_piece_no_double_sale",
+      "public_catalog_marks_reserved_piece_unavailable",
+      "unauthorized_rejected"
+    ],
+    "passed": 8,
+    "failed": 0
+  },
+  "smokeVitrina": {
+    "measuredAt": "2026-12-19T18:58:53.531Z",
+    "source": "SIMULATED",
+    "identity": "PRIVATE_FIXTURE_VERIFICATION_ONLY",
+    "mongodb": "REAL_DEV_REPLICA_SET",
+    "http": "REAL_LOOPBACK",
+    "checks": [
+      "public_complete_catalog_sanitized",
+      "hidden_products_and_direct_requests_blocked",
+      "progressive_and_chat_only_policy_enforced",
+      "featured_changes_keep_previous_presentations",
+      "cabina_two_reservations_share_real_inventory",
+      "public_availability_updates_without_buyer_information",
+      "private_fixture_link_and_conventional_buyer_recovery",
+      "other_buyer_cannot_recover_reservations",
+      "server_quote_and_tampered_price_rejection",
+      "joint_confirmation_idempotent_unpaid_no_new_orders",
+      "live_end_restores_normal_publication",
+      "reserves_prices_and_expiry_survive_live_end",
+      "canonical_qr_generated_locally"
+    ],
+    "passed": 13,
+    "failed": 0
+  },
+  "export": {
+    "generatedAt": "2026-12-19T19:00:13.781Z",
+    "summary": {
+      "tablas": 17,
+      "relaciones": 63,
+      "entidades_negocio": 14,
+      "registros_administracion_identidad": 3,
+      "claves_foraneas_impuestas_por_motor": 0,
+      "tablas_con_datos": 12,
+      "tabla_con_mas_filas": "productos",
+      "filas_maximas": 9,
+      "relaciones_entre_tablas_exportadas": 32
+    },
+    "integrity": {
+      "resultado": "SIN_HALLAZGOS_EN_REFERENCIAS_OBSERVADAS",
+      "relaciones_con_datos": 37,
+      "referencias_observadas": 77,
+      "tipos_invalidos": 0,
+      "sin_destino": 0,
+      "otra_tienda": 0,
+      "indices_declarados_no_observados": 0,
+      "limites": "Lecturas secuenciales sin snapshot global. No verifica roles/estados ni referencias polimórficas; cero referencias no acredita un flujo."
+    },
+    "sha256": "93414ee49f21cc18a0ff53ca0c41fae6312c0b66f71ffd6d700e2c6c2de2b03a",
+    "overwriteCheck": "docs/integracion/m10-exportador-sobrescritura.json"
+  },
+  "devStopped": true,
+  "demoOff": true,
+  "externalProviders": "SIMULATED_ONLY",
+  "productionAccessInThisIncrement": false,
+  "limitations": [
+    "Lecturas secuenciales sin snapshot global",
+    "Solo datos ficticios DEV; no acredita Atlas ni identidades externas reales",
+    "No verifica referencias polimórficas, roles/estados o flujos sin datos",
+    "Mínimo académico de 20 no acreditado",
+    "11 avisos CSS preexistentes"
+  ],
+  "consumption": "N/D"
+}

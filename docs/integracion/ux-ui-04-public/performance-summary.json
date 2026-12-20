@@ -1,0 +1,116 @@
+{
+  "candidate": "8c07a7d",
+  "scope": "LOCAL_PRODUCTION_WARM_CACHE_LAB_ONLY",
+  "fieldCWVApproved": false,
+  "coldCacheMeasured": false,
+  "networkThrottling": false,
+  "cpuThrottling": false,
+  "realMobileDevice": false,
+  "interactionsPerRun": 1,
+  "repetitionsPerCohort": 3,
+  "groups": [
+    {
+      "device": "desktop",
+      "page": "landing",
+      "n": 3,
+      "lcpMedianMs": 108,
+      "clsMedian": 0,
+      "inpMedianMs": 48,
+      "lcpRangeMs": [
+        104,
+        140
+      ],
+      "inpRangeMs": [
+        32,
+        56
+      ]
+    },
+    {
+      "device": "desktop",
+      "page": "tiendas",
+      "n": 3,
+      "lcpMedianMs": 84,
+      "clsMedian": 0.00009148581727342942,
+      "inpMedianMs": 32,
+      "lcpRangeMs": [
+        80,
+        88
+      ],
+      "inpRangeMs": [
+        24,
+        40
+      ]
+    },
+    {
+      "device": "desktop",
+      "page": "catalogo",
+      "n": 3,
+      "lcpMedianMs": 124,
+      "clsMedian": 0,
+      "inpMedianMs": 32,
+      "lcpRangeMs": [
+        112,
+        148
+      ],
+      "inpRangeMs": [
+        24,
+        72
+      ]
+    },
+    {
+      "device": "mobile",
+      "page": "landing",
+      "n": 3,
+      "lcpMedianMs": 88,
+      "clsMedian": 0,
+      "inpMedianMs": 32,
+      "lcpRangeMs": [
+        80,
+        116
+      ],
+      "inpRangeMs": [
+        32,
+        40
+      ]
+    },
+    {
+      "device": "mobile",
+      "page": "tiendas",
+      "n": 3,
+      "lcpMedianMs": 88,
+      "clsMedian": 0.00012957637824923327,
+      "inpMedianMs": 24,
+      "lcpRangeMs": [
+        84,
+        92
+      ],
+      "inpRangeMs": [
+        24,
+        24
+      ]
+    },
+    {
+      "device": "mobile",
+      "page": "catalogo",
+      "n": 3,
+      "lcpMedianMs": 120,
+      "clsMedian": 0,
+      "inpMedianMs": 32,
+      "lcpRangeMs": [
+        100,
+        120
+      ],
+      "inpRangeMs": [
+        24,
+        48
+      ]
+    }
+  ],
+  "environment": {
+    "platform": "win32",
+    "arch": "x64",
+    "node": "v24.14.0",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+  }
+}

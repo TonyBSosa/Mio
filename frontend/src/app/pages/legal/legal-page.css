@@ -9,11 +9,10 @@
 }
 
 .legal-hero {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--paper);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   padding: var(--space-8);
-  box-shadow: var(--shadow-xs);
   margin-block-end: var(--space-6);
 }
 
@@ -30,15 +29,9 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0.3rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background: var(--brand-soft);
-  border: 1px solid var(--brand-border);
   color: var(--brand);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .legal-switcher {
@@ -46,18 +39,18 @@
   flex-wrap: wrap;
   gap: 4px;
   padding: 4px;
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
+  background: var(--canvas-public);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-md);
 }
 
 .legal-switcher a {
-  min-block-size: 36px;
+  min-block-size: 44px;
   display: inline-flex;
   align-items: center;
-  padding: 0.35rem 0.85rem;
+  padding: 0.45rem 0.95rem;
   border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--ink-secondary);
   text-decoration: none;
@@ -70,16 +63,16 @@
 }
 
 .legal-switcher a.is-active {
-  background: var(--surface);
+  background: var(--paper);
   color: var(--brand);
   font-weight: 700;
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-xs);
+  border-color: var(--rule);
 }
 
 .legal-hero h1 {
-  font-size: var(--text-2xl);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+  font-weight: 500;
   color: var(--ink);
   margin-block: 0 var(--space-2);
 }
@@ -153,20 +146,17 @@
 .legal-toc {
   position: sticky;
   inset-block-start: 84px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--paper);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-md);
   padding: var(--space-4);
-  box-shadow: var(--shadow-xs);
 }
 
 .legal-toc__title {
   display: block;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
   margin-block-end: var(--space-3);
   padding-inline: var(--space-2);
 }
@@ -181,41 +171,45 @@
 }
 
 .legal-toc a {
-  min-block-size: 36px;
+  min-block-size: 44px;
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0.4rem 0.6rem;
+  padding: 0.45rem 0.6rem;
   border-radius: var(--radius-xs);
   color: var(--ink-secondary);
-  font-size: var(--text-xs);
-  font-weight: 550;
+  font-size: 0.84rem;
+  font-weight: 500;
   line-height: 1.35;
   text-decoration: none;
 }
 
 .legal-toc a:hover {
-  background: var(--surface-subtle);
+  background: var(--canvas-public);
   color: var(--brand);
 }
 
 .legal-toc__num {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 600;
   color: var(--muted);
   flex-shrink: 0;
 }
 
 .legal-article {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--paper);
+  border: 1px solid var(--rule);
   border-radius: var(--radius-lg);
   padding: var(--space-8);
-  box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
+}
+
+.legal-article h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
 }
 
 .legal-section {

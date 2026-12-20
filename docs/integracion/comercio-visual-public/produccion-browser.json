@@ -1,0 +1,26 @@
+{
+  "at": "2026-12-14T12:29:21.985Z",
+  "afterHeaders": {
+    "canonical": "https://mio-web.onrender.com/bienvenida",
+    "dmSans": true,
+    "fontFaces": 37,
+    "fontStatus": "loaded",
+    "heroLoaded": true,
+    "mono": true,
+    "newsreader": true,
+    "path": "/bienvenida",
+    "robots": "index,follow",
+    "title": "MIO | Ventas mediante transmisiones en vivo"
+  },
+  "observedBeforeReadOnlyRestriction": {
+    "directoryLoadedWithoutSession": true,
+    "catalogLoadedWithoutSession": true,
+    "availabilityVisible": true,
+    "requestRedirectedToLoginWithLocalReturn": true,
+    "privateBuyerRouteRedirectedToLogin": true
+  },
+  "limitations": [
+    "No login de usuarios reales",
+    "Registro y control runtime del service worker no acreditados en producción; HTTP e integridad aprobados"
+  ]
+}

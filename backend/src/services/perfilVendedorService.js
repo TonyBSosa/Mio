@@ -60,6 +60,39 @@ const normalizarModalidadesEntrega = (modalidades) => {
   };
 };
 
+// Proyección pública compartida; nunca mezclar con User o identidades OAuth.
+const urlPublica = valor => {
+  if (typeof valor !== 'string' || /[\u0000-\u0020\u007f\\]/.test(valor.trim())) return '';
+  try {
+    const u = new URL(valor.trim());
+    if (u.protocol !== 'https:' || u.username || u.password ||
+        require('node:net').isIP(u.hostname.replace(/^\[|\]$/g, '')) ||
+        !u.hostname.includes('.') || /(?:^|\.)(?:localhost|local|internal)$/.test(u.hostname)) return '';
+    return u.href;
+  } catch { return ''; }
+};
+const formatearPerfilPublico = (perfil = {}) => {
+  perfil = perfil || {};
+  const modalidades = normalizarModalidadesEntrega(perfil.modalidadesEntrega);
+  const vacias = crearModalidadesVacias();
+  for (const tipo of Object.keys(vacias)) {
+    if (!modalidades[tipo].activo) modalidades[tipo] = vacias[tipo];
+  }
+  modalidades.local.googleMapsUrl = urlPublica(modalidades.local.googleMapsUrl);
+  modalidades.local.fotoUrl = urlPublica(modalidades.local.fotoUrl);
+  const telefono = limpiarTexto(perfil.whatsapp, 120);
+  return {
+    nombrePublico: limpiarTexto(perfil.nombrePublico, 150),
+    descripcion: limpiarTexto(perfil.descripcion, 500),
+    facebook: urlPublica(perfil.facebook), instagram: urlPublica(perfil.instagram),
+    tiktok: urlPublica(perfil.tiktok), enlaceLive: urlPublica(perfil.enlaceLive),
+    whatsapp: perfil.mostrarWhatsApp === false || !/^\+?[\d ()-]{7,40}$/.test(telefono) ? '' : telefono,
+    mostrarPrecios: perfil.mostrarPrecios !== false,
+    mostrarWhatsApp: perfil.mostrarWhatsApp !== false,
+    modalidadesEntrega: modalidades,
+  };
+};
+
 const crearPerfilVacio = (vendedorId) => {
   return perfilVendedorRepository.crearPerfil({
     vendedorId,
@@ -125,5 +158,7 @@ const guardarMiPerfil = (vendedorId, data = {}) => {
 module.exports = {
   obtenerMiPerfil,
   guardarMiPerfil,
-  normalizarModalidadesEntrega
+  normalizarModalidadesEntrega,
+  formatearPerfilPublico,
+  urlPublica
 };

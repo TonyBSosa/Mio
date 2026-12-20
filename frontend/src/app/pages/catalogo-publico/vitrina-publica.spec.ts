@@ -4,7 +4,7 @@ import { of as buyerLinkOf } from 'rxjs';
 import { TikTokLoginService } from '../../services/tiktok-login.service';
 import { of as oauthOf } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { CatalogoPublico } from './catalogo-publico';
 import { CatalogoPublicoService } from '../../services/catalogo-publico.service';
@@ -22,6 +22,14 @@ describe('Vitrina pública integrada',()=>{
     TestBed.configureTestingModule({imports:[CatalogoPublico],providers:[{provide:DeseosService,useValue:wishes},{provide:BuyerLiveLinkService,useValue:{state:()=>buyerLinkOf({available:false,linked:false})}},{provide:TikTokLoginService,useValue:{status:()=>oauthOf({enabled:false})}},provideRouter([]),{provide:ActivatedRoute,useValue:{paramMap:of(convertToParamMap({vendedorId:'s'})),snapshot:{queryParamMap:convertToParamMap({})}}},
       {provide:CatalogoPublicoService,useValue:api},{provide:SolicitudApartadoService,useValue:{crear:vi.fn()}},
       {provide:AuthService,useValue:auth}, {provide:CarritoService,useValue:{consultar:vi.fn(()=>of({vendedores:[]}))}}]});
+  });
+  it('pide login conservando el destino sin ejecutar operaciones como visitante',()=>{
+    const f=create(),c=f.componentInstance,id='507f1f77bcf86cd799439101',producto={...p,_id:'507f1f77bcf86cd799439103'};
+    c.vendedorId=id;const navigate=vi.spyOn(TestBed.inject(Router),'navigate').mockResolvedValue(true);
+    c.solicitarApartado(producto);expect(navigate).toHaveBeenLastCalledWith(['/login'],{queryParams:{volver:'/catalogo/'+id+'?producto='+producto._id}});
+    c.alternarDeseo(producto);expect(navigate).toHaveBeenLastCalledWith(['/login'],{queryParams:{volver:'/catalogo/'+id+'?deseo='+producto._id}});
+    c.abrirCompras();expect(navigate).toHaveBeenLastCalledWith(['/login'],{queryParams:{volver:'/catalogo/'+id+'?compras=1'}});
+    expect(TestBed.inject(SolicitudApartadoService).crear).not.toHaveBeenCalled();expect(wishes.guardar).not.toHaveBeenCalled();
   });
   function create(){const f=TestBed.createComponent(CatalogoPublico);f.detectChanges();return f;}
   it('sin LIVE mantiene tienda, catálogo, bolsa sin reserva y acceso a compras',()=>{const f=create();expect(f.nativeElement.textContent).toContain('Consultar mis compras');f.componentInstance.agregarBolsa(p);expect(f.componentInstance.bolsa.size).toBe(1);expect(f.componentInstance.solicitudesEnviadas.size).toBe(0);});

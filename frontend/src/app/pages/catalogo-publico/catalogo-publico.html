@@ -22,44 +22,43 @@
   @if (perfil && !cargando) {
     <!-- ENCABEZADO DE TIENDA SIN BOTONES REDUNDANTES -->
     <header class="catalogo-header">
-      <div class="catalogo-header__identity">
+      <div class="catalogo-header__top">
         <div class="store-avatar" aria-hidden="true">
           {{ obtenerInicialesTienda() }}
         </div>
 
-        <div class="store-identity">
-          <div class="store-title-row">
-            <h1>{{ perfil.nombrePublico || 'Catálogo del vendedor' }}</h1>
-            <span class="store-count-pill">
-              {{ conteoDisponiblesCatalogo }} {{ conteoDisponiblesCatalogo === 1 ? 'disponible' : 'disponibles' }}
-              @if (conteoApartadosCatalogo > 0) {
-                · {{ conteoApartadosCatalogo }} {{ conteoApartadosCatalogo === 1 ? 'apartado' : 'apartados' }}
-              }
-            </span>
-          </div>
-
-          @if (perfil.descripcion) {
-            <p class="store-description">{{ perfil.descripcion }}</p>
-          }
-
-          <div class="buyer-actions">
-            <button type="button" class="btn btn-primary btn-small" (click)="abrirCompras()">
-              <span>Consultar mis compras</span>
-              @if (bolsa.size > 0) {
-                <span class="bag-badge">Bolsa: {{ bolsa.size }}</span>
-              }
-            </button>
-            <button
-              type="button"
-              class="btn btn-secondary btn-small"
-              [disabled]="!urlCanonica"
-              (click)="qrAbierto = true"
-            >
-              Compartir QR
-            </button>
-          </div>
+        <div class="store-heading">
+          <h1>{{ perfil.nombrePublico || 'Catálogo del vendedor' }}</h1>
+          <p class="store-count-meta">
+            {{ conteoDisponiblesCatalogo }} {{ conteoDisponiblesCatalogo === 1 ? 'disponible' : 'disponibles' }}
+            @if (conteoApartadosCatalogo > 0) {
+              · {{ conteoApartadosCatalogo }} {{ conteoApartadosCatalogo === 1 ? 'apartado' : 'apartados' }}
+            }
+          </p>
         </div>
       </div>
+
+      @if (perfil.descripcion) {
+        <p class="store-description">{{ perfil.descripcion }}</p>
+      }
+
+      <div class="catalogo-header__bar">
+        <div class="buyer-actions">
+          <button type="button" class="btn btn-primary btn-small" (click)="abrirCompras()">
+            <span>Consultar mis compras</span>
+            @if (bolsa.size > 0) {
+              <span class="bag-badge">Bolsa: {{ bolsa.size }}</span>
+            }
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-small"
+            [disabled]="!urlCanonica"
+            (click)="qrAbierto = true"
+          >
+            Compartir QR
+          </button>
+        </div>
 
       @if (tieneCanalesContacto()) {
         <div class="redes" aria-label="Canales de contacto de la tienda">
@@ -100,6 +99,7 @@
           }
         </div>
       }
+      </div>
     </header>
 
     <!-- MODALIDADES DE ENTREGA -->
@@ -441,7 +441,10 @@
               [class.product-card--apartado]="estProd === 'apartado'"
               [class.product-card--vendido]="estProd === 'vendido'"
             >
-              <div class="product-card__media">
+              <div
+                class="product-card__media"
+                [class.product-card__media--empty]="!tieneFotoValida(producto)"
+              >
                 @if (tieneFotoValida(producto)) {
                   <img
                     class="producto-foto"
@@ -465,18 +468,16 @@
                   </div>
                 }
 
-                <!-- ETIQUETAS SUPERIORES ORDENADAS SIN CÓDIGOS REPETIDOS -->
-                <div class="product-card__badges">
-                  <mio-status-badge [tone]="tonoEstadoProducto(producto)" [dot]="estProd === 'disponible'">
-                    {{ etiquetaEstadoProducto(producto) }}
-                  </mio-status-badge>
-
-                  @if (producto.destacado) {
-                    <span class="live-stage-pill live-stage-pill--now">EN PRESENTACIÓN</span>
-                  } @else if (producto.presentado) {
-                    <span class="live-stage-pill">Presentado anteriormente</span>
-                  }
-                </div>
+                <!-- ETIQUETAS SUPERIORES SOLO PARA ESTADOS DESTACADOS O EN PRESENTACIÓN -->
+                @if (producto.destacado || producto.presentado) {
+                  <div class="product-card__badges">
+                    @if (producto.destacado) {
+                      <span class="live-stage-pill live-stage-pill--now">EN PRESENTACIÓN</span>
+                    } @else if (producto.presentado) {
+                      <span class="live-stage-pill">Presentado anteriormente</span>
+                    }
+                  </div>
+                }
 
                 @if (estProd === 'apartado') {
                   <div class="product-card__state-banner product-card__state-banner--apartado">
@@ -492,14 +493,30 @@
               <div class="producto-info">
                 <div class="producto-info__top">
                   <div class="producto-meta-line">
+                    <mio-status-badge [tone]="tonoEstadoProducto(producto)" [dot]="estProd === 'disponible'">
+                      {{ etiquetaEstadoProducto(producto) }}
+                    </mio-status-badge>
                     @if (producto.codigo) {
-                      <span class="producto-codigo">{{ producto.codigo }}</span>
+                      <span class="producto-codigo-inline">{{ producto.codigo }}</span>
                     }
                     @if (producto.categoria) {
                       <span class="producto-cat">{{ producto.categoria }}</span>
                     }
                   </div>
-                  <h3>{{ producto.nombre }}</h3>
+                  <div class="producto-title-row">
+                    <h3>{{ producto.nombre }}</h3>
+                    <button
+                      type="button"
+                      class="wishlist-icon-btn"
+                      [class.is-saved]="deseos.has(producto._id)"
+                      [disabled]="cargandoDeseos || !!errorDeseos || guardandoDeseos[producto._id]"
+                      [attr.aria-pressed]="deseos.has(producto._id)"
+                      [attr.aria-label]="deseos.has(producto._id) ? 'Quitar de lista de deseos' : 'Guardar en lista de deseos'"
+                      (click)="alternarDeseo(producto)"
+                    >
+                      <span aria-hidden="true">{{ deseos.has(producto._id) ? '♥' : '♡' }}</span>
+                    </button>
+                  </div>
                   @if (producto.descripcion) {
                     <p class="producto-desc">{{ producto.descripcion }}</p>
                   }
@@ -560,7 +577,6 @@
                     <p class="solicitud-locked-note">Solicitudes habilitadas solo por chat durante el Live.</p>
                   }
                 </div>
-                <button type="button" class="btn-secondary card-cta-btn" [disabled]="cargandoDeseos || !!errorDeseos || guardandoDeseos[producto._id]" [attr.aria-pressed]="deseos.has(producto._id)" (click)="alternarDeseo(producto)">{{ deseos.has(producto._id) ? '♥ En tu lista de deseos' : '♡ Lista de deseos' }}</button>
               </div>
             </article>
           }
@@ -625,19 +641,35 @@
 
 @if (productoSolicitud; as producto) {
   <mio-modal [open]="true" title="Solicitar apartado" size="sm" [closeDisabled]="guardandoSolicitud" (closed)="cancelarSolicitud()">
-    <p>¿Solicitar el apartado de <strong>{{ producto.nombre }}</strong>? La tienda revisará la disponibilidad antes de confirmar.</p>
-    @if (puedeConfirmarSolicitud()) {
-      <p>¿Deseás agregar un número de teléfono para que la tienda se comunique directamente con vos?</p>
-      <label><input type="checkbox" [(ngModel)]="compartirTelefono" [disabled]="guardandoSolicitud || cargandoTelefono" /> Compartir mi teléfono con esta tienda para este apartado</label>
-      @if (compartirTelefono) {
-        <label for="solicitud-telefono">Teléfono con código de país</label>
-        <input id="solicitud-telefono" type="tel" maxlength="26" autocomplete="tel" placeholder="+504 9999 9999" [(ngModel)]="telefonoSolicitud" [disabled]="guardandoSolicitud" />
-        <p>Se guardará en tu perfil y se compartirá con la tienda para esta solicitud. No se publicará en la vitrina.</p>
+    <div class="solicitud-modal-body">
+      <p class="solicitud-modal-lead">¿Solicitar el apartado de <strong>{{ producto.nombre }}</strong>? La tienda revisará la disponibilidad antes de confirmar.</p>
+      @if (puedeConfirmarSolicitud()) {
+        <p class="solicitud-modal-note">¿Deseás agregar un número de teléfono para que la tienda se comunique directamente con vos?</p>
+        <label class="solicitud-phone-toggle">
+          <input type="checkbox" [(ngModel)]="compartirTelefono" [disabled]="guardandoSolicitud || cargandoTelefono" />
+          <span>Compartir mi teléfono con esta tienda para este apartado</span>
+        </label>
+        @if (compartirTelefono) {
+          <div class="solicitud-phone-field">
+            <label for="solicitud-telefono">Teléfono con código de país</label>
+            <input id="solicitud-telefono" type="tel" maxlength="26" autocomplete="tel" placeholder="+504 9999 9999" [(ngModel)]="telefonoSolicitud" [disabled]="guardandoSolicitud" />
+            <p class="solicitud-modal-hint">Se guardará en tu perfil y se compartirá con la tienda para esta solicitud. No se publicará en la vitrina.</p>
+          </div>
+        }
+        @if (cargandoTelefono) { <p class="solicitud-modal-hint" role="status">Consultando tu teléfono…</p> }
       }
-      @if (cargandoTelefono) { <p role="status">Consultando tu teléfono…</p> }
-      <button type="button" class="btn-primary btn-small" [disabled]="guardandoSolicitud || cargandoTelefono || (compartirTelefono && !telefonoSolicitud.trim())" (click)="confirmarSolicitud()">{{ guardandoSolicitud ? 'Enviando…' : compartirTelefono ? 'Confirmar y compartir teléfono' : 'Confirmar sin teléfono' }}</button>
-    }
-    <button type="button" class="btn-secondary btn-small" [disabled]="guardandoSolicitud" (click)="cancelarSolicitud()">Cancelar</button>
-    @if (errorSolicitud) { <p role="alert">{{ errorSolicitud }}</p><a routerLink="/cliente/perfil">Consultar Mis apartados</a> }
+      @if (errorSolicitud) {
+        <div class="solicitud-modal-error" role="alert">
+          <p>{{ errorSolicitud }}</p>
+          <a routerLink="/cliente/perfil">Consultar Mis apartados</a>
+        </div>
+      }
+      <div class="solicitud-modal-actions">
+        @if (puedeConfirmarSolicitud()) {
+          <button type="button" class="btn-primary" [disabled]="guardandoSolicitud || cargandoTelefono || (compartirTelefono && !telefonoSolicitud.trim())" (click)="confirmarSolicitud()">{{ guardandoSolicitud ? 'Enviando…' : compartirTelefono ? 'Confirmar y compartir teléfono' : 'Confirmar sin teléfono' }}</button>
+        }
+        <button type="button" class="btn-secondary" [disabled]="guardandoSolicitud" (click)="cancelarSolicitud()">Cancelar</button>
+      </div>
+    </div>
   </mio-modal>
 }

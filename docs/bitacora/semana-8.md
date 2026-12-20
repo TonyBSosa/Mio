@@ -1,5 +1,9 @@
 # Bitácora — semana 8: app protegida
 
+> Antecedente conservado en M10. El export original está en
+> [db-export-semana-8.json](../evidencias/db-export-semana-8.json).
+> Modelo vigente: [MODELO-DATOS-ACTUAL.md](../MODELO-DATOS-ACTUAL.md).
+
 Fecha: 4 de diciembre de 2026 (America/Tegucigalpa). Responsable: Tony Sosa.
 
 ## Alcance

@@ -1,14 +1,16 @@
 {
-  "generado_at": "2026-12-06T01:11:30.479Z",
+  "generado_at": "2026-12-19T19:31:38.286Z",
   "motor": "MongoDB",
   "ambiente": "DEV aislado",
-  "alcance": "Metadatos y conteos de fixtures DEV existentes; no producción ni registros personales.",
+  "alcance": "Metadatos y conteos agregados de fixtures DEV existentes; no producción ni registros personales.",
   "origen_columnas": "Esquemas Mongoose locales; no validadores impuestos por MongoDB.",
   "lectura": "Secuencial; conteos exactos por consulta, sin snapshot transaccional global.",
+  "control_acceso": "servidor",
+  "verificacion_path": "backend/src/services/adminAccountService.js",
   "tablas": [
     {
       "nombre": "auditorias_administrativas",
-      "filas": 2,
+      "filas": 0,
       "columnas": [
         {
           "nombre": "usuarioId",
@@ -111,6 +113,23 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [
+        {
+          "ruta": "anterior",
+          "forma": "campos_agrupados",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        },
+        {
+          "ruta": "posterior",
+          "forma": "campos_agrupados",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        }
+      ],
+      "clasificacion": "administracion_identidad",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -135,14 +154,14 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/auditoriaAdministrativa.js",
-      "esquema_sha256": "30821f9b9d9cce6fcfb31f8ee2e637cfbd17ed00bb648a7f8ec852b3033c29da",
+      "esquema_sha256": "8f6d076895e2bfc60e8f09e150c128d03297807e16a312256ccde6776619b9b4",
       "control_acceso": "servidor",
       "verificacion_path": "backend/src/services/adminAccountService.js",
       "verificacion_sha256": "d5902a026219d7ecf4e2ade010b5bdfbbb11f0cbab006d09865c398bc9a64415"
     },
     {
       "nombre": "auditorias_comerciales",
-      "filas": 0,
+      "filas": 12,
       "columnas": [
         {
           "nombre": "tipo",
@@ -210,6 +229,10 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -233,11 +256,14 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/auditoriaComercial.js",
-      "esquema_sha256": "1b0c56a1a27b3a81a657818196df725cdbc0d83e805df4384fcae756d1ce6e4f"
+      "esquema_sha256": "59b36efc551744957129c62a5293fdbc7e1327fd428d160bee02e585073c9d6b",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/carritoService.js",
+      "verificacion_sha256": "15377d9623bb00dbf7a330668aa5a6f702478181b5a103ac0e5621c3b7fddfdb"
     },
     {
       "nombre": "auditorias_identidad",
-      "filas": 0,
+      "filas": 2,
       "columnas": [
         {
           "nombre": "action",
@@ -317,6 +343,10 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [],
+      "clasificacion": "administracion_identidad",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -341,7 +371,10 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/auditoriaIdentidad.js",
-      "esquema_sha256": "84fa6462851e3126e087b57f22bd305ea61a9ac7bb39bd71fd661842a99cdf55"
+      "esquema_sha256": "e9bca421ab860b3d0229f24edca20b83e50a65e4567a4962c23d30f7f093cdef",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/externalIdentityService.js",
+      "verificacion_sha256": "4a8816688a93312ba0f63ecabbb4ebe27b803e40eccf64dcdf009267e710f8af"
     },
     {
       "nombre": "clientes",
@@ -431,6 +464,10 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -481,7 +518,7 @@
     },
     {
       "nombre": "comprobantes",
-      "filas": 0,
+      "filas": 2,
       "columnas": [
         {
           "nombre": "reservaId",
@@ -628,6 +665,10 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -691,7 +732,7 @@
     },
     {
       "nombre": "confirmaciones_compra",
-      "filas": 0,
+      "filas": 4,
       "columnas": [
         {
           "nombre": "compradorId",
@@ -777,6 +818,17 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [
+        {
+          "ruta": "lineas",
+          "forma": "lista",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        }
+      ],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -801,11 +853,126 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/confirmacionCompra.js",
-      "esquema_sha256": "bc3c7693d424f30f8d8ad68709f6a362fd3b8abb50ce417d154634109ed23ef4"
+      "esquema_sha256": "bc3c7693d424f30f8d8ad68709f6a362fd3b8abb50ce417d154634109ed23ef4",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/carritoService.js",
+      "verificacion_sha256": "15377d9623bb00dbf7a330668aa5a6f702478181b5a103ac0e5621c3b7fddfdb"
+    },
+    {
+      "nombre": "deseos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "compradorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "productoId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "compradorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        },
+        {
+          "columna": "productoId",
+          "tabla_referencia": "productos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_mongoose",
+          "impuesta_por_motor": false
+        }
+      ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "compradorId_1_productoId_1",
+          "columnas": {
+            "compradorId": 1,
+            "productoId": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_productoId_1",
+          "columnas": {
+            "vendedorId": 1,
+            "productoId": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/deseo.js",
+      "esquema_sha256": "788febf15e6d40e3f4861b6431ca5d43cecfcfb3827797f8eb716ca57b48e1f7",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/deseoService.js",
+      "verificacion_sha256": "0647aace93697ba2a066ae32a35b3e67e8c278437aa7fd6268413f12f7e26abc"
     },
     {
       "nombre": "emisores_externos",
-      "filas": 0,
+      "filas": 2,
       "columnas": [
         {
           "nombre": "plataforma",
@@ -969,6 +1136,23 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [
+        {
+          "ruta": "usernameHistory",
+          "forma": "lista",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        },
+        {
+          "ruta": "evidence",
+          "forma": "campos_agrupados",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        }
+      ],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -995,11 +1179,14 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/emisorExterno.js",
-      "esquema_sha256": "fcc3f0b58270b56885c13b74934546f6063440d69c6679e139edf6a4cddbefa5"
+      "esquema_sha256": "fcc3f0b58270b56885c13b74934546f6063440d69c6679e139edf6a4cddbefa5",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/externalIdentityService.js",
+      "verificacion_sha256": "4a8816688a93312ba0f63ecabbb4ebe27b803e40eccf64dcdf009267e710f8af"
     },
     {
       "nombre": "lives",
-      "filas": 2,
+      "filas": 6,
       "columnas": [
         {
           "nombre": "cabina.providerMode",
@@ -1164,6 +1351,17 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [
+        {
+          "ruta": "cabina",
+          "forma": "campos_agrupados",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        }
+      ],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -1189,11 +1387,186 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/lives.js",
-      "esquema_sha256": "2cdff735b30f6bee5db36035de0bf75f007dba9a6d4471595ee7b9e7fdb001a2"
+      "esquema_sha256": "2cdff735b30f6bee5db36035de0bf75f007dba9a6d4471595ee7b9e7fdb001a2",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/repositories/liveRepository.js",
+      "verificacion_sha256": "2bfb18a9e5bd481b6a049b2a7f52021352cea3486e6b234042dccf17d79981ff"
+    },
+    {
+      "nombre": "notificaciones_reserva",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "reservaId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "compradorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "vendedorId",
+          "tipo": "ObjectId",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "destinatarioHash",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "verificadoEn",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "estado",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "intentos",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "proximoIntento",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": true
+        },
+        {
+          "nombre": "bloqueoHasta",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "claim",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "correlacion",
+          "tipo": "String",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "_id",
+          "tipo": "ObjectId",
+          "pk": true,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "createdAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "updatedAt",
+          "tipo": "Date",
+          "pk": false,
+          "obligatorio_odm": false
+        },
+        {
+          "nombre": "__v",
+          "tipo": "Number",
+          "pk": false,
+          "obligatorio_odm": false
+        }
+      ],
+      "relaciones": [
+        {
+          "columna": "reservaId",
+          "tabla_referencia": "solicitudes_apartado",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/notificacionReservaService.js"
+        },
+        {
+          "columna": "compradorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/notificacionReservaService.js"
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/notificacionReservaService.js"
+        }
+      ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
+      "indices": [
+        {
+          "nombre": "_id_",
+          "columnas": {
+            "_id": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "reservaId_1",
+          "columnas": {
+            "reservaId": 1
+          },
+          "unico": true,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "estado_1_proximoIntento_1",
+          "columnas": {
+            "estado": 1,
+            "proximoIntento": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        },
+        {
+          "nombre": "estado_1_bloqueoHasta_1",
+          "columnas": {
+            "estado": 1,
+            "bloqueoHasta": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
+        }
+      ],
+      "politicas_rls": [],
+      "esquema_path": "backend/src/models/notificacionReserva.js",
+      "esquema_sha256": "2912ca97e041294039c231ba75db5bdafc87e724d3ebaa195175458c29ff01dd",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/notificacionReservaService.js",
+      "verificacion_sha256": "4dec2e6de57cb6186d7e494f3c8a1d6f59f9162dc3d56eb6ab3d59353fe29216"
     },
     {
       "nombre": "observaciones_live",
-      "filas": 0,
+      "filas": 4,
       "columnas": [
         {
           "nombre": "vendedorId",
@@ -1298,7 +1671,60 @@
           "obligatorio_odm": false
         }
       ],
-      "relaciones": [],
+      "relaciones": [
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/live/cabinaService.js"
+        },
+        {
+          "columna": "liveId",
+          "tabla_referencia": "lives",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/live/cabinaService.js"
+        },
+        {
+          "columna": "emisorId",
+          "tabla_referencia": "emisores_externos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/live/cabinaService.js"
+        },
+        {
+          "columna": "productoContextoId",
+          "tabla_referencia": "productos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/live/cabinaService.js"
+        },
+        {
+          "columna": "productoId",
+          "tabla_referencia": "productos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/live/cabinaService.js"
+        },
+        {
+          "columna": "solicitudId",
+          "tabla_referencia": "solicitudes_apartado",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/live/cabinaService.js"
+        }
+      ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -1334,11 +1760,14 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/observacionLive.js",
-      "esquema_sha256": "c9ca138794096f07d7ad4c01491dcd10b9f0db3ed55a122021e0900765d249e9"
+      "esquema_sha256": "c9ca138794096f07d7ad4c01491dcd10b9f0db3ed55a122021e0900765d249e9",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/live/cabinaService.js",
+      "verificacion_sha256": "a48d36141933eebf9304f8075af383a56540018127f57ec1b0ca43560e96270a"
     },
     {
       "nombre": "pedidos",
-      "filas": 0,
+      "filas": 4,
       "columnas": [
         {
           "nombre": "confirmacionCompraId",
@@ -1590,6 +2019,17 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [
+        {
+          "ruta": "planEntrega",
+          "forma": "documento",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        }
+      ],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -1613,11 +2053,22 @@
               "$type": "objectId"
             }
           }
+        },
+        {
+          "nombre": "vendedorId_1_productoId_1_canceladoEn_1",
+          "columnas": {
+            "vendedorId": 1,
+            "productoId": 1,
+            "canceladoEn": 1
+          },
+          "unico": false,
+          "parcial": false,
+          "sparse": false
         }
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/pedidos.js",
-      "esquema_sha256": "e40731f8f6fd5b5498c44df3bb6d8d2d09c41c4cb98e75b03f6ace6c26e3e89f",
+      "esquema_sha256": "33c520eff41e3859f2ea3485f98ba95c1464cd648ec813cb4d0a8b5a9776a134",
       "control_acceso": "servidor",
       "verificacion_path": "backend/src/repositories/pedidoRepository.js",
       "verificacion_sha256": "703b7cea413e6e54a022acc0d2d07aec77229b35856d64867b8148e045032506"
@@ -1822,6 +2273,35 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [
+        {
+          "ruta": "modalidadesEntrega",
+          "forma": "campos_agrupados",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        },
+        {
+          "ruta": "modalidadesEntrega.local",
+          "forma": "campos_agrupados",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        },
+        {
+          "ruta": "modalidadesEntrega.encomienda",
+          "forma": "campos_agrupados",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        },
+        {
+          "ruta": "modalidadesEntrega.puntoComun",
+          "forma": "campos_agrupados",
+          "identificador_propio": false,
+          "coleccion_independiente": false
+        }
+      ],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -1844,11 +2324,14 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/perfilVendedor.js",
-      "esquema_sha256": "560645b8993b25356b94e449cd9d89b78f769021146bc0e16cee96cb91de7d27"
+      "esquema_sha256": "917de8ade2bdcb433a49cfe8997bf2739cf1bd61af6e1870d180e1ba5294d51b",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/repositories/perfilVendedorRepository.js",
+      "verificacion_sha256": "88f70ab3721df7e056372be814cfc6d64c8d645054d55e4e9c1475874251002e"
     },
     {
       "nombre": "productos",
-      "filas": 6,
+      "filas": 14,
       "columnas": [
         {
           "nombre": "registroOperacion",
@@ -1970,6 +2453,10 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -1979,6 +2466,21 @@
           "unico": true,
           "parcial": false,
           "sparse": false
+        },
+        {
+          "nombre": "vendedorId_1_registroOperacion_1",
+          "columnas": {
+            "vendedorId": 1,
+            "registroOperacion": 1
+          },
+          "unico": true,
+          "parcial": true,
+          "sparse": false,
+          "filtro_parcial": {
+            "registroOperacion": {
+              "$type": "string"
+            }
+          }
         },
         {
           "nombre": "vendedorId_1_codigo_1",
@@ -1998,10 +2500,10 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/productos.js",
-      "esquema_sha256": "47eb7c5b9ecc90d1e906680d637aafd4431ea79d65861a884c5b0896d9551146",
+      "esquema_sha256": "47f6b2f519b5c969b54dd9f072b71f81850f7d81ff1d3f0fd379a8b3f6045881",
       "control_acceso": "servidor",
       "verificacion_path": "backend/src/repositories/productoRepository.js",
-      "verificacion_sha256": "1e584957cb3542e674adfa813a4f58fbcdfa897b6f4f92abfa4391bc9b98db37"
+      "verificacion_sha256": "18ffa0c7763e520958e89a860f2d54bb39688340020746419601a6e8dfadc5a9"
     },
     {
       "nombre": "reclamaciones_reserva",
@@ -2110,7 +2612,60 @@
           "obligatorio_odm": false
         }
       ],
-      "relaciones": [],
+      "relaciones": [
+        {
+          "columna": "identityId",
+          "tabla_referencia": "identidades_externas",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/deferredBuyerLinkService.js"
+        },
+        {
+          "columna": "usuarioId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/deferredBuyerLinkService.js"
+        },
+        {
+          "columna": "reservaId",
+          "tabla_referencia": "solicitudes_apartado",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/deferredBuyerLinkService.js"
+        },
+        {
+          "columna": "emisorId",
+          "tabla_referencia": "emisores_externos",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/deferredBuyerLinkService.js"
+        },
+        {
+          "columna": "vendedorId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/deferredBuyerLinkService.js"
+        },
+        {
+          "columna": "liveId",
+          "tabla_referencia": "lives",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/deferredBuyerLinkService.js"
+        }
+      ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -2144,11 +2699,14 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/reclamacionReserva.js",
-      "esquema_sha256": "cfd18f38c0230518fa038287348e2acad33c070144a6f80a2204ea5ec01ee284"
+      "esquema_sha256": "cfd18f38c0230518fa038287348e2acad33c070144a6f80a2204ea5ec01ee284",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/deferredBuyerLinkService.js",
+      "verificacion_sha256": "ea3163f520c33415e2331ddb4f903268d03bb33cc127b013457e6225e9670be7"
     },
     {
       "nombre": "solicitudes_apartado",
-      "filas": 0,
+      "filas": 6,
       "columnas": [
         {
           "nombre": "commercialVersion",
@@ -2473,6 +3031,10 @@
           "impuesta_por_motor": false
         }
       ],
+      "embebidos": [],
+      "clasificacion": "negocio",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -2651,14 +3213,14 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/solicitudApartado.js",
-      "esquema_sha256": "48a0ff6d65bbb6f157bf7130d0cccf71980294370874bf4bd3700eef606e935e",
+      "esquema_sha256": "d4b4b5afaa3ebf6bf1e683b61f972c2b5d4fd8e483e96516bcafb9dc525b848a",
       "control_acceso": "servidor",
       "verificacion_path": "backend/src/services/solicitudApartadoService.js",
-      "verificacion_sha256": "25e5344f3534c79b7f6a7d7f14231590bacb24e383bdbfe89aa4eb99d5d30b52"
+      "verificacion_sha256": "b78e97785a9abff0a51f56860823171b9f543a7471b041241b871a8b31191df3"
     },
     {
       "nombre": "titulares_emisor",
-      "filas": 0,
+      "filas": 1,
       "columnas": [
         {
           "nombre": "plataforma",
@@ -2709,7 +3271,20 @@
           "obligatorio_odm": false
         }
       ],
-      "relaciones": [],
+      "relaciones": [
+        {
+          "columna": "usuarioId",
+          "tabla_referencia": "usuarios",
+          "columna_referencia": "_id",
+          "tipo": "referencia_logica_servidor",
+          "impuesta_por_motor": false,
+          "verificacion_path": "backend/src/services/deferredBuyerLinkService.js"
+        }
+      ],
+      "embebidos": [],
+      "clasificacion": "administracion_identidad",
+      "validador_mongo_presente": false,
+      "indices_declarados_no_observados": [],
       "indices": [
         {
           "nombre": "_id_",
@@ -2734,17 +3309,22 @@
       ],
       "politicas_rls": [],
       "esquema_path": "backend/src/models/titularEmisor.js",
-      "esquema_sha256": "8b5276f62c55065746dd61c68d9f9b544889159f5cd21f27c398acf87ac4310c"
+      "esquema_sha256": "8b5276f62c55065746dd61c68d9f9b544889159f5cd21f27c398acf87ac4310c",
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/services/deferredBuyerLinkService.js",
+      "verificacion_sha256": "ea3163f520c33415e2331ddb4f903268d03bb33cc127b013457e6225e9670be7"
     }
   ],
   "resumen": {
-    "tablas": 15,
-    "relaciones": 44,
+    "tablas": 17,
+    "relaciones": 63,
+    "entidades_negocio": 14,
+    "registros_administracion_identidad": 3,
     "claves_foraneas_impuestas_por_motor": 0,
-    "tablas_con_datos": 5,
+    "tablas_con_datos": 14,
     "tabla_con_mas_filas": "productos",
-    "filas_maximas": 6,
-    "relaciones_entre_tablas_exportadas": 22
+    "filas_maximas": 14,
+    "relaciones_entre_tablas_exportadas": 32
   },
   "exclusiones": {
     "autenticacion": [
@@ -2754,22 +3334,776 @@
       "sesiones",
       "usuarios"
     ],
-    "modelos_sin_coleccion": [
-      "deseos"
-    ],
+    "modelos_sin_coleccion": [],
     "tecnicas": [
       "_dev_metadata"
     ]
   },
+  "esquemas": [
+    {
+      "coleccion": "auditorias_administrativas",
+      "clasificacion": "administracion_identidad",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "auditorias_comerciales",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "auditorias_identidad",
+      "clasificacion": "administracion_identidad",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "clientes",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "comprobantes",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "confirmaciones_compra",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "desafios_identidad",
+      "clasificacion": "autenticacion",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "deseos",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "emisores_externos",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "identidades_externas",
+      "clasificacion": "autenticacion",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "lives",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "notificaciones_reserva",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "observaciones_live",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "pedidos",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "perfiles_vendedores",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "productos",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "reclamaciones_reserva",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "recuperaciones",
+      "clasificacion": "autenticacion",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "sesiones",
+      "clasificacion": "autenticacion",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "solicitudes_apartado",
+      "clasificacion": "negocio",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "titulares_emisor",
+      "clasificacion": "administracion_identidad",
+      "existente_en_base": true
+    },
+    {
+      "coleccion": "usuarios",
+      "clasificacion": "autenticacion",
+      "existente_en_base": true
+    }
+  ],
+  "integridad": {
+    "resultado": "SIN_HALLAZGOS_EN_REFERENCIAS_OBSERVADAS",
+    "relaciones_con_datos": 51,
+    "referencias_observadas": 205,
+    "tipos_invalidos": 0,
+    "sin_destino": 0,
+    "otra_tienda": 0,
+    "indices_declarados_no_observados": 0,
+    "comprobaciones": [
+      {
+        "tabla": "auditorias_administrativas",
+        "columna": "usuarioId",
+        "destino": "usuarios",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "auditorias_administrativas",
+        "columna": "actorId",
+        "destino": "usuarios",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "auditorias_comerciales",
+        "columna": "actorId",
+        "destino": "usuarios",
+        "referencias": 12,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "auditorias_comerciales",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 12,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "auditorias_comerciales",
+        "columna": "reservaIds",
+        "destino": "solicitudes_apartado",
+        "referencias": 14,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "auditorias_identidad",
+        "columna": "usuarioId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "auditorias_identidad",
+        "columna": "actorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "auditorias_identidad",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "clientes",
+        "columna": "emisorId",
+        "destino": "emisores_externos",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "clientes",
+        "columna": "usuarioId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "clientes",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "comprobantes",
+        "columna": "reservaId",
+        "destino": "solicitudes_apartado",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "comprobantes",
+        "columna": "compradorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "comprobantes",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "comprobantes",
+        "columna": "revisadoPor",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "confirmaciones_compra",
+        "columna": "compradorId",
+        "destino": "usuarios",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "confirmaciones_compra",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "confirmaciones_compra",
+        "columna": "lineas.reservaId",
+        "destino": "solicitudes_apartado",
+        "referencias": 6,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "deseos",
+        "columna": "compradorId",
+        "destino": "usuarios",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "deseos",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "deseos",
+        "columna": "productoId",
+        "destino": "productos",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "emisores_externos",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "emisores_externos",
+        "columna": "liveId",
+        "destino": "lives",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "emisores_externos",
+        "columna": "usuarioId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "lives",
+        "columna": "cabina.productosIds",
+        "destino": "productos",
+        "referencias": 6,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "lives",
+        "columna": "cabina.publicadosIds",
+        "destino": "productos",
+        "referencias": 6,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "lives",
+        "columna": "cabina.destacadoId",
+        "destino": "productos",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "lives",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 6,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "notificaciones_reserva",
+        "columna": "reservaId",
+        "destino": "solicitudes_apartado",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "notificaciones_reserva",
+        "columna": "compradorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "notificaciones_reserva",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "observaciones_live",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "observaciones_live",
+        "columna": "liveId",
+        "destino": "lives",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "observaciones_live",
+        "columna": "emisorId",
+        "destino": "emisores_externos",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "observaciones_live",
+        "columna": "productoContextoId",
+        "destino": "productos",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "observaciones_live",
+        "columna": "productoId",
+        "destino": "productos",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "observaciones_live",
+        "columna": "solicitudId",
+        "destino": "solicitudes_apartado",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "confirmacionCompraId",
+        "destino": "confirmaciones_compra",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "reservaSolicitudId",
+        "destino": "solicitudes_apartado",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "comprobanteId",
+        "destino": "comprobantes",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "clienteId",
+        "destino": "clientes",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "liveId",
+        "destino": "lives",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "productoId",
+        "destino": "productos",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "pedidos",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "perfiles_vendedores",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "productos",
+        "columna": "asignacionPedidoId",
+        "destino": "pedidos",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "productos",
+        "columna": "reservaSolicitudId",
+        "destino": "solicitudes_apartado",
+        "referencias": 6,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "productos",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 14,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "reclamaciones_reserva",
+        "columna": "identityId",
+        "destino": "identidades_externas",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "reclamaciones_reserva",
+        "columna": "usuarioId",
+        "destino": "usuarios",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "reclamaciones_reserva",
+        "columna": "reservaId",
+        "destino": "solicitudes_apartado",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "reclamaciones_reserva",
+        "columna": "emisorId",
+        "destino": "emisores_externos",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "reclamaciones_reserva",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "reclamaciones_reserva",
+        "columna": "liveId",
+        "destino": "lives",
+        "referencias": 0,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "solicitudes_apartado",
+        "columna": "compradorId",
+        "destino": "usuarios",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "solicitudes_apartado",
+        "columna": "emisorId",
+        "destino": "emisores_externos",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "solicitudes_apartado",
+        "columna": "liveId",
+        "destino": "lives",
+        "referencias": 4,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "solicitudes_apartado",
+        "columna": "confirmacionCompraId",
+        "destino": "confirmaciones_compra",
+        "referencias": 6,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "solicitudes_apartado",
+        "columna": "productoId",
+        "destino": "productos",
+        "referencias": 6,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "solicitudes_apartado",
+        "columna": "vendedorId",
+        "destino": "usuarios",
+        "referencias": 6,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      },
+      {
+        "tabla": "solicitudes_apartado",
+        "columna": "comprobanteActualId",
+        "destino": "comprobantes",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "solicitudes_apartado",
+        "columna": "pedidoId",
+        "destino": "pedidos",
+        "referencias": 2,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": true
+      },
+      {
+        "tabla": "titulares_emisor",
+        "columna": "usuarioId",
+        "destino": "usuarios",
+        "referencias": 1,
+        "tipos_invalidos": 0,
+        "sin_destino": 0,
+        "otra_tienda": 0,
+        "propiedad_tienda_comprobada": false
+      }
+    ],
+    "limites": "Lecturas secuenciales sin snapshot global. No verifica roles/estados ni referencias polimórficas; cero referencias no acredita un flujo."
+  },
   "notas": [
     "Las referencias a usuarios se conservan como vínculos lógicos externos; usuarios no cuenta como tabla del negocio.",
+    "resumen.tablas conserva el formato histórico; entidades_negocio excluye además registros de administración e identidad.",
+    "Los documentos embebidos no se cuentan como colecciones. La aceptación de MongoDB no acredita el mínimo académico de 20.",
     "La ausencia de RLS de MongoDB se documenta con control_acceso servidor solo donde se enlaza código verificado.",
     "No se crean tablas para cumplir mínimos académicos. La pantalla de auditoría continúa fuera del alcance acordado."
   ],
   "origen_codigo": {
-    "commit": "54b8617628157e13d6876e0659e45f4d58b0c8b0",
-    "modelos_modificados": false
-  },
-  "control_acceso": "servidor",
-  "verificacion_path": "backend/src/services/comprobanteService.js"
+    "commit": "1602ee77ae40fd3c64ccf0b4e739ecb0ad0e1058",
+    "exportador_sha256": "017ab0b2eb57c44c8ef63fcf688e23a3c8e1e44e176d11507ee2d6568eb3d543",
+    "exportador_modificado": true,
+    "modelos_modificados": true
+  }
 }

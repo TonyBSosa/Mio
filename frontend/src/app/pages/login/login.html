@@ -1,94 +1,103 @@
-<section class="auth-page" aria-labelledby="login-title">
-  <div class="login-container">
-    <div class="auth-header">
-      <h1 id="login-title">Iniciar sesión</h1>
-      <p class="auth-intro">
-        Ingresa a tu cuenta de MIO para gestionar tu tienda o explorar catálogos.
-      </p>
-    </div>
-
-    @if (mensaje) {
-      <div class="auth-alert auth-alert--error" role="alert">
-        <strong>No se pudo iniciar sesión</strong>
-        <span>{{ mensaje }}</span>
-      </div>
-    }
-
-    <form class="auth-form" #formulario="ngForm" (ngSubmit)="login(formulario)" [attr.aria-busy]="cargando" novalidate>
-      <div class="form-group">
-        <label for="login-email">Correo electrónico</label>
-        <input
-          id="login-email"
-          #correo="ngModel"
-          [attr.aria-invalid]="correo.invalid && (correo.touched || formulario.submitted) ? 'true' : null"
-          [attr.aria-describedby]="correo.invalid && (correo.touched || formulario.submitted) ? 'login-email-error' : null"
-          type="email"
-          email
-          name="email"
-          autocomplete="username"
-          placeholder="nombre@ejemplo.com"
-          [(ngModel)]="email"
-          [disabled]="cargando"
-          required
-        />
-        @if (correo.invalid && (correo.touched || formulario.submitted)) {
-          <p id="login-email-error" class="field-hint">Escribe un correo electrónico válido, por ejemplo nombre@ejemplo.com.</p>
-        }
+<section class="auth-split" aria-labelledby="login-title">
+  <div class="auth-main">
+    <div class="login-container">
+      <div class="auth-header">
+        <h1 id="login-title">Iniciar sesión</h1>
+        <p class="auth-intro">
+          Ingresa a tu cuenta de MIO para gestionar tu tienda o revisar tus compras.
+        </p>
       </div>
 
-      <div class="form-group">
-        <div class="label-row">
-          <label for="login-password">Contraseña</label>
-          <a class="forgot-inline" routerLink="/recuperar">¿Olvidaste tu contraseña?</a>
+      @if (mensaje) {
+        <div class="auth-alert auth-alert--error" role="alert">
+          <strong>No se pudo iniciar sesión</strong>
+          <span>{{ mensaje }}</span>
         </div>
-        <div class="password-input-wrap">
+      }
+
+      <form class="auth-form" #formulario="ngForm" (ngSubmit)="login(formulario)" [attr.aria-busy]="cargando" novalidate>
+        <div class="form-group">
+          <label for="login-email">Correo electrónico</label>
           <input
-            id="login-password"
-            #clave="ngModel"
-            [attr.aria-invalid]="clave.invalid && (clave.touched || formulario.submitted) ? 'true' : null"
-            [attr.aria-describedby]="clave.invalid && (clave.touched || formulario.submitted) ? 'login-password-error' : null"
-            [type]="mostrarPassword ? 'text' : 'password'"
-            name="password"
-            autocomplete="current-password"
-            placeholder="Tu contraseña"
-            [(ngModel)]="password"
+            id="login-email"
+            #correo="ngModel"
+            [attr.aria-invalid]="correo.invalid && (correo.touched || formulario.submitted) ? 'true' : null"
+            [attr.aria-describedby]="correo.invalid && (correo.touched || formulario.submitted) ? 'login-email-error' : null"
+            type="email"
+            email
+            name="email"
+            autocomplete="username"
+            placeholder="nombre@ejemplo.com"
+            [(ngModel)]="email"
             [disabled]="cargando"
             required
           />
-          <button
-            type="button"
-            class="btn-ghost password-toggle"
-            (click)="alternarPassword()"
-            [attr.aria-pressed]="mostrarPassword"
-            [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-          >
-            {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
-          </button>
+          @if (correo.invalid && (correo.touched || formulario.submitted)) {
+            <p id="login-email-error" class="field-hint field-hint--error">Escribe un correo electrónico válido, por ejemplo nombre@ejemplo.com.</p>
+          }
         </div>
-        @if (clave.invalid && (clave.touched || formulario.submitted)) {
-          <p id="login-password-error" class="field-hint">Escribe tu contraseña.</p>
-        }
-      </div>
 
-      <button type="submit" class="auth-submit-btn" [disabled]="cargando">
-        {{ cargando ? 'Verificando...' : 'Iniciar sesión' }}
-      </button>
-    </form>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="login-password">Contraseña</label>
+            <a class="forgot-inline" routerLink="/recuperar">¿Olvidaste tu contraseña?</a>
+          </div>
+          <div class="password-input-wrap">
+            <input
+              id="login-password"
+              #clave="ngModel"
+              [attr.aria-invalid]="clave.invalid && (clave.touched || formulario.submitted) ? 'true' : null"
+              [attr.aria-describedby]="clave.invalid && (clave.touched || formulario.submitted) ? 'login-password-error' : null"
+              [type]="mostrarPassword ? 'text' : 'password'"
+              name="password"
+              autocomplete="current-password"
+              placeholder="Tu contraseña"
+              [(ngModel)]="password"
+              [disabled]="cargando"
+              required
+            />
+            <button
+              type="button"
+              class="btn-ghost password-toggle"
+              (click)="alternarPassword()"
+              [attr.aria-pressed]="mostrarPassword"
+              [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            >
+              {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (clave.invalid && (clave.touched || formulario.submitted)) {
+            <p id="login-password-error" class="field-hint field-hint--error">Escribe tu contraseña.</p>
+          }
+        </div>
 
-    <app-tiktok-login [volver]="volverTikTok" />
+        <button type="submit" class="auth-submit-btn" [disabled]="cargando">
+          {{ cargando ? 'Verificando...' : 'Iniciar sesión' }}
+        </button>
+      </form>
 
-    <footer class="auth-footer">
-      <p class="auth-footer__title">¿Aún no tienes una cuenta?</p>
-      <div class="auth-footer__links">
-        <a routerLink="/register-vendedor">Crear cuenta de vendedor</a>
-        <span aria-hidden="true">·</span>
-        <a routerLink="/register-cliente">Registrarme como comprador</a>
-      </div>
-      <div class="auth-legal-links">
-        <a routerLink="/terminos-y-condiciones">Términos y condiciones</a>
-        <span aria-hidden="true">·</span>
-        <a routerLink="/politica-de-privacidad">Política de privacidad</a>
-      </div>
-    </footer>
+      <app-tiktok-login [volver]="volverTikTok" [hideWhenDisabled]="true" />
+
+      <footer class="auth-footer">
+        <p class="auth-footer__title">¿Aún no tienes una cuenta?</p>
+        <div class="auth-footer__stack">
+          <a routerLink="/register-vendedor">Crear cuenta de vendedor</a>
+          <a routerLink="/register-cliente">Crear cuenta de comprador</a>
+        </div>
+        <div class="auth-legal-links">
+          <a routerLink="/terminos-y-condiciones">Términos y condiciones</a>
+          <a routerLink="/politica-de-privacidad">Política de privacidad</a>
+        </div>
+      </footer>
+    </div>
   </div>
+
+  <aside class="auth-visual" aria-hidden="true">
+    <img src="/assets/bienvenida/hero-live-honduras.jpg" alt="" width="1440" height="810" />
+    <div class="auth-visual__scrim"></div>
+    <div class="auth-visual__caption">
+      <strong>Tus ventas en vivo, en un solo lugar.</strong>
+      <span>Sin comisiones por venta · MIO no procesa pagos ni custodia dinero.</span>
+    </div>
+  </aside>
 </section>

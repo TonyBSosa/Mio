@@ -1,0 +1,28 @@
+{
+  "at": "2026-12-14T12:19:27.538Z",
+  "commit": "35f09815024813f3751e42f029e28e7304692140",
+  "mode": "SIDE_EFFECT_FREE_HTTP",
+  "checks": [
+    "health",
+    "role_switching_off",
+    "protected_routes_reject_anonymous_before_business_logic",
+    "static_spa_rewrites_no_js_execution",
+    "pwa_worker_manifest_hashes_no_api_cache",
+    "three_external_font_families_reachable"
+  ],
+  "limitations": [
+    "Sin consultar catálogo/exploración: GET aplica expiraciones",
+    "Sin autenticación ni escrituras comerciales reales",
+    "Sin métricas CWV de campo"
+  ],
+  "webHeaders": {
+    "csp": null,
+    "frame": null,
+    "type": "nosniff",
+    "referrer": null,
+    "cache": "public, max-age=0, s-maxage=300"
+  },
+  "workerManifestCache": "public, max-age=0, s-maxage=300",
+  "pwaAssets": 62,
+  "result": "PASSED_WITH_HEADER_DEBT"
+}

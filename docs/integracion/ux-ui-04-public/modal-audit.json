@@ -1,0 +1,64 @@
+{
+  "dialogs": [
+    {
+      "controls": [
+        {
+          "height": 44,
+          "text": "Cerrar ventana",
+          "width": 44
+        },
+        {
+          "height": 44,
+          "text": "Actualizar",
+          "width": 84.0250015258789
+        },
+        {
+          "height": 44,
+          "text": "Subir comprobantes",
+          "width": 144.47500610351562
+        },
+        {
+          "height": 44,
+          "text": "Reservas activas 1",
+          "width": 153.4375
+        },
+        {
+          "height": 44,
+          "text": "Pendientes de pago 0",
+          "width": 170.78750610351562
+        },
+        {
+          "height": 44,
+          "text": "Mi bolsa 1",
+          "width": 103.20000457763672
+        },
+        {
+          "height": 44,
+          "text": "Historial 0",
+          "width": 103.8125
+        },
+        {
+          "height": 36,
+          "text": "Cancelar",
+          "width": 77.7125015258789
+        },
+        {
+          "height": 0,
+          "text": "Solicitar apartado",
+          "width": 0
+        },
+        {
+          "height": 0,
+          "text": "Quitar",
+          "width": 0
+        }
+      ],
+      "name": "mio-modal-title-6"
+    }
+  ],
+  "overflow": false,
+  "viewport": {
+    "height": 844,
+    "width": 390
+  }
+}

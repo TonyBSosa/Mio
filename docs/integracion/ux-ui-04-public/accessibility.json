@@ -1,0 +1,88 @@
+{
+  "beforeSemanticCorrection": [
+    {
+      "route": "/bienvenida",
+      "contrastFailures": [],
+      "h1s": 1,
+      "mains": 1,
+      "nestedMains": 0,
+      "testedContrasts": 2,
+      "unnamedInputs": []
+    },
+    {
+      "route": "/tiendas",
+      "contrastFailures": [],
+      "h1s": 1,
+      "mains": 2,
+      "nestedMains": 1,
+      "testedContrasts": 16,
+      "unnamedInputs": []
+    },
+    {
+      "route": "/catalogo/507f1f77bcf86cd799439101",
+      "contrastFailures": [],
+      "h1s": 1,
+      "mains": 1,
+      "nestedMains": 0,
+      "testedContrasts": 30,
+      "unnamedInputs": []
+    }
+  ],
+  "finalProductionExploration": {
+    "heading": "Explora tiendas y transmisiones",
+    "mainCount": 1,
+    "nestedMainCount": 0
+  },
+  "finalPurchaseModal": {
+    "controls": [
+      {
+        "height": 44,
+        "name": "Cerrar ventana",
+        "width": 44
+      },
+      {
+        "height": 44,
+        "name": "Actualizar",
+        "width": 84.0250015258789
+      },
+      {
+        "height": 44,
+        "name": "Subir comprobantes",
+        "width": 144.47500610351562
+      },
+      {
+        "height": 44,
+        "name": "Reservas activas 1",
+        "width": 153.4375
+      },
+      {
+        "height": 44,
+        "name": "Pendientes de pago 2",
+        "width": 170.78750610351562
+      },
+      {
+        "height": 44,
+        "name": "Mi bolsa 0",
+        "width": 103.20000457763672
+      },
+      {
+        "height": 44,
+        "name": "Historial 0",
+        "width": 103.8125
+      },
+      {
+        "height": 44,
+        "name": "Cancelar",
+        "width": 77.7125015258789
+      }
+    ],
+    "overflow": false
+  },
+  "responsiveCases": 21,
+  "selectedTextContrastSamples": 48,
+  "selectedTextContrastFailures": 0,
+  "screenReaderAudit": false,
+  "fullWCAGCertification": false,
+  "keyboardScope": "Foco inicial, recorrido Tab observado y Escape; se conserva el comportamiento nativo del dialog aprobado; no se acredita un ciclo continuo con lector de pantalla",
+  "notes": "La secuencia de teclado exportada contiene una transición BODY. No se declara conformidad WCAG completa."
+}

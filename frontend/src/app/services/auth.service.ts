@@ -307,7 +307,7 @@ export class AuthService {
 
   private esRutaProtegida(url: string): boolean {
     const limpia = (url || '').split('?')[0].split('#')[0];
-    if (!limpia || limpia === '/') return false;
+    if (!limpia || limpia === '/' || limpia === '/tiendas') return false;
     return !PREFIJOS_RUTAS_PUBLICAS.some((prefijo) => limpia.startsWith(prefijo));
   }
 }

@@ -1,0 +1,36 @@
+{
+  "browser": {
+    "run": "pwa-registration",
+    "port": 4307,
+    "measuredAt": "2026-12-14T02:08:17.741Z",
+    "lcp": 280,
+    "cls": 0.00012957637824923327,
+    "inp": null,
+    "inpUpperBound": null,
+    "interactions": 0,
+    "inputEvents": 0,
+    "fcp": 180,
+    "ttfb": 23.599999994039536,
+    "width": 390,
+    "height": 844,
+    "swActive": 1,
+    "swControlled": 1,
+    "supported": [
+      "event",
+      "largest-contentful-paint",
+      "layout-shift"
+    ],
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "method": "PerformanceObserver; event durationThreshold=16; CLS session windows 1s/5s"
+  },
+  "manifestFilesVerified": 62,
+  "apiCached": false,
+  "dataGroups": 0,
+  "outage": {
+    "previewOnly": true,
+    "devPreserved": true,
+    "cachedShellVisible": true,
+    "commercialOperationsBlocked": true,
+    "recoveryAfterRetry": true
+  }
+}

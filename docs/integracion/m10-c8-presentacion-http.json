@@ -1,0 +1,55 @@
+{
+  "result": "PASSED",
+  "at": "2026-12-20T00:57:44.160Z",
+  "publicMeans": "UNAUTHENTICATED_LOOPBACK_DEV_NOT_INTERNET_DEPLOYMENT",
+  "checks": [
+    {
+      "url": "http://127.0.0.1:4207/presentacion-mio.html",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "cookieSent": false,
+      "authorizationSent": false,
+      "setsCookie": false,
+      "redirect": false,
+      "bodyBytes": 388100,
+      "sha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872"
+    },
+    {
+      "url": "http://127.0.0.1:4207/presentacion-mio.html",
+      "method": "HEAD",
+      "status": 200,
+      "contentType": "text/html;charset=utf-8",
+      "cookieSent": false,
+      "authorizationSent": false,
+      "setsCookie": false,
+      "redirect": false,
+      "bodyBytes": 0,
+      "sha256": null
+    },
+    {
+      "url": "http://127.0.0.1:4307/presentacion-mio.html",
+      "method": "GET",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cookieSent": false,
+      "authorizationSent": false,
+      "setsCookie": false,
+      "redirect": false,
+      "bodyBytes": 388100,
+      "sha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872"
+    },
+    {
+      "url": "http://127.0.0.1:4307/presentacion-mio.html",
+      "method": "HEAD",
+      "status": 200,
+      "contentType": "text/html; charset=utf-8",
+      "cookieSent": false,
+      "authorizationSent": false,
+      "setsCookie": false,
+      "redirect": false,
+      "bodyBytes": 0,
+      "sha256": null
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 # Modelo de datos — evidencia para la entrega de semana 8
 
+> Antecedente histórico recuperado en M10. Sus valores pertenecen al
+> [snapshot de semana 8](evidencias/db-export-semana-8.json), no a una nueva captura.
+> Para el modelo vigente consultar [MODELO-DATOS-ACTUAL.md](MODELO-DATOS-ACTUAL.md).
+
 Fecha local: 5 de diciembre de 2026 (America/Tegucigalpa).
 Fuente: MongoDB DEV existente, con guardas de perfil, worktree propietario, réplica, carpeta y marcador de instalación aprobadas. No se conectó Atlas ni producción.
 
@@ -19,7 +23,7 @@ Las 44 relaciones son referencias declaradas mediante `ref` en esquemas Mongoose
 
 ## Evidencia y límites
 
-[docs/db-export.json](db-export.json) contiene `generado_at`, `motor`, `tablas` con `nombre`, `filas`, `columnas`/`pk`, `indices`, `relaciones`, `politicas_rls`, más `control_acceso: servidor` y `verificacion_path` donde se identificó el control en código. El formato sigue los campos visibles en las capturas; no se ha confirmado un esquema JSON adicional del módulo 3 ni probado el archivo contra el validador del curso.
+[snapshot original](evidencias/db-export-semana-8.json) contiene `generado_at`, `motor`, `tablas` con `nombre`, `filas`, `columnas`/`pk`, `indices`, `relaciones`, `politicas_rls`, más `control_acceso: servidor` y `verificacion_path` donde se identificó el control en código. El formato sigue los campos visibles en las capturas; no se ha confirmado un esquema JSON adicional del módulo 3 ni probado el archivo contra el validador del curso.
 
 Se registran únicamente nombres, estructura, hashes de esquemas/control de acceso y conteos. No contiene documentos de compradores, nombres, correos, credenciales, teléfonos, archivos, URI ni datos bancarios. Las columnas proceden de los esquemas; los conteos y los índices proceden de MongoDB. No se afirma que las validaciones Mongoose sean validadores de colección del motor.
 

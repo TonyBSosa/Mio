@@ -19,7 +19,7 @@ const PASOS_VENDEDOR: readonly PasoGuia[] = [
 ];
 
 const PASOS_CLIENTE: readonly PasoGuia[] = [
-  { id: 'explorar', titulo: 'Busca una tienda o abre el enlace que te compartieron', ruta: '/cliente/inicio', tutorial: 'comprador-primeros-pasos' },
+  { id: 'explorar', titulo: 'Busca una tienda o abre el enlace que te compartieron', ruta: '/tiendas', tutorial: 'comprador-primeros-pasos' },
   { id: 'apartar', titulo: 'Solicita el apartado de una pieza Disponible', ruta: '/cliente/inicio', tutorial: 'comprador-apartar' },
   { id: 'compras', titulo: 'Revisa «Mi bolsa y mis compras» en la vitrina', ruta: '/cliente/inicio', tutorial: 'comprador-mis-compras' },
 ];

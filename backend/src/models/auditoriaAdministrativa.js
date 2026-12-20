@@ -56,4 +56,5 @@ const schema = new mongoose.Schema(
   { collection: "auditorias_administrativas", versionKey: false },
 );
 schema.index({ usuarioId: 1, fecha: -1, _id: -1 });
+schema.plugin(require('./plugins/appendOnlyAudit'), { finishPending: true });
 module.exports = mongoose.model("AuditoriaAdministrativa", schema);

@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-20T00:52:35.796Z",
+  "result": "ALREADY_INTEGRATED",
+  "originalCommit": "7c7d9ab",
+  "integratedCommit": "38432cf2172a3f9cf242e7a1d594320026dcfb6d",
+  "documentationCommit": "b48a88d030793b25236d05d0b1dbc7a99be207ca",
+  "integratedCommitIsAncestor": true,
+  "stablePatchId": "b39268732758bfba86ebca62d1f54892626c7cbe",
+  "originalAndIntegratedPatchIdsEqual": true,
+  "files": [
+    {
+      "file": "frontend/src/app/app.css",
+      "sameAsIntegratedCommit": true
+    },
+    {
+      "file": "frontend/src/app/pages/catalogo-publico/catalogo-publico.css",
+      "sameAsIntegratedCommit": true
+    },
+    {
+      "file": "frontend/src/app/pages/cliente/inicio-cliente/inicio-cliente.css",
+      "sameAsIntegratedCommit": true
+    },
+    {
+      "file": "frontend/src/app/pages/legal/legal-page.css",
+      "sameAsIntegratedCommit": true
+    },
+    {
+      "file": "frontend/src/app/pages/login/login.css",
+      "sameAsIntegratedCommit": true
+    },
+    {
+      "file": "frontend/src/app/pages/no-encontrado/no-encontrado.ts",
+      "sameAsIntegratedCommit": true
+    },
+    {
+      "file": "frontend/src/app/pages/register/register.css",
+      "sameAsIntegratedCommit": true
+    },
+    {
+      "file": "frontend/src/styles.css",
+      "sameAsIntegratedCommit": true
+    }
+  ],
+  "reapplied": false
+}

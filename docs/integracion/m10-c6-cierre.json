@@ -1,0 +1,37 @@
+{
+  "result": "PASSED",
+  "at": "2026-12-19T22:33:43.017Z",
+  "branch": "codex/m10-cierre",
+  "baseCommit": "1602ee77ae40fd3c64ccf0b4e739ecb0ad0e1058",
+  "documents": 14,
+  "localLinksChecked": 127,
+  "presentation": {
+    "sections": 8,
+    "words": 1414,
+    "localVisuals": 3,
+    "htmlPublished": false
+  },
+  "demo": {
+    "plannedSeconds": 300,
+    "guidedSteps": 4,
+    "performedTimedDemo": false
+  },
+  "capturedRoles": 3,
+  "captures": 8,
+  "backupFormat2": "PASSED",
+  "backupTests": {
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0
+  },
+  "fullRegression": "C5_RETAINED_NOT_RERUN_DOCUMENTATION_ONLY",
+  "sameExportedModelHashesAsC5": true,
+  "scheduledImplementationUnchanged": true,
+  "frontendAndLockfilesUnchanged": true,
+  "historicalReportsPreserved": true,
+  "minimum20": "NO_ACREDITADO",
+  "devStatus": "stopped",
+  "demoEnabled": false,
+  "listeningCheckedPorts": [],
+  "statusWords": 470
+}
