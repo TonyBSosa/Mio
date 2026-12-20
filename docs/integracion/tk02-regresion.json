@@ -1,0 +1,197 @@
+{
+  "measuredAt": "2026-12-20T04:12:14.742Z",
+  "baseCommit": "51cabbec97db6206305198183a9213e0ef733bcd",
+  "mongo": "REAL_LOCAL_ONLY",
+  "externalProviders": "SIMULATED",
+  "groups": [
+    {
+      "name": "backend-unit",
+      "exitCode": 0,
+      "tests": 194,
+      "passed": 194,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-transactions",
+      "exitCode": 0,
+      "tests": 94,
+      "passed": 94,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-reservations-nested",
+      "tests": 177,
+      "passed": 177,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-credentials",
+      "exitCode": 0,
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "angular-tests",
+      "exitCode": 0,
+      "passed": 272
+    },
+    {
+      "name": "angular-build",
+      "exitCode": 0,
+      "cssBudgetWarnings": 11
+    }
+  ],
+  "result": "PASSED",
+  "branch": "codex/tk-02",
+  "command": "npm run dev:test",
+  "finalExitCode": 0,
+  "firstRun": {
+    "testsPassed": true,
+    "buildExitCode": 1,
+    "cause": "WINDOWS_SANDBOX_JUNCTION_ACCESS_DENIED",
+    "resolvedBy": "Access to existing dependency target; no package changes"
+  },
+  "directed": {
+    "mongo": {
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0
+    },
+    "newUnit": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "smokes": {
+    "commercial": {
+      "measuredAt": "2026-12-20T04:10:17.079Z",
+      "environment": "MIO-DEV-7.0",
+      "mongodb": "REAL_LOCAL_REPLICA_SET",
+      "smtp": "SIMULATED",
+      "storage": "SIMULATED",
+      "tiktok": "DISABLED",
+      "checks": [
+        "conventional_login_4_accounts",
+        "cabina_products_clients_active_live",
+        "existing_transactional_reservation",
+        "buyer_seller_isolation",
+        "manual_order_existing_service",
+        "inventory_single_piece_no_double_sale",
+        "public_catalog_marks_reserved_piece_unavailable",
+        "unauthorized_rejected"
+      ],
+      "passed": 8,
+      "failed": 0
+    },
+    "vitrina": {
+      "measuredAt": "2026-12-20T04:11:46.759Z",
+      "source": "SIMULATED",
+      "identity": "PRIVATE_FIXTURE_VERIFICATION_ONLY",
+      "mongodb": "REAL_DEV_REPLICA_SET",
+      "http": "REAL_LOOPBACK",
+      "checks": [
+        "public_complete_catalog_sanitized",
+        "hidden_products_and_direct_requests_blocked",
+        "progressive_and_chat_only_policy_enforced",
+        "featured_changes_keep_previous_presentations",
+        "cabina_two_reservations_share_real_inventory",
+        "public_availability_updates_without_buyer_information",
+        "private_fixture_link_and_conventional_buyer_recovery",
+        "other_buyer_cannot_recover_reservations",
+        "server_quote_and_tampered_price_rejection",
+        "joint_confirmation_idempotent_unpaid_no_new_orders",
+        "live_end_restores_normal_publication",
+        "reserves_prices_and_expiry_survive_live_end",
+        "canonical_qr_generated_locally"
+      ],
+      "passed": 13,
+      "failed": 0
+    }
+  },
+  "detector": {
+    "unchanged": true,
+    "sha256": "8790444f96d7b5a3600c8eae9234a9be9c85c87bff11651de12ccccaed80f3bb"
+  },
+  "testedSources": [
+    {
+      "file": "backend/src/live/cabinaService.js",
+      "sha256": "62c019064eceaab1474fbabe09a22e3cc114314acd9bebc7acade21e2e7e45b4"
+    },
+    {
+      "file": "backend/src/live/tiktokProvider.js",
+      "sha256": "4cbf18af244c5675c43491e9096296f9c9a87fc30b21db1d34baa03c8ff6e328"
+    },
+    {
+      "file": "backend/src/services/operationalLog.js",
+      "sha256": "b1c0b1688341d1020f0ff72ecfae440098b691de84d21d449e5d73639b852b25"
+    },
+    {
+      "file": "backend/src/services/solicitudApartadoService.js",
+      "sha256": "166d217f0f3521ba8da00647eac4aec2b08c6634e4f5d986aaed1be0edacce47"
+    },
+    {
+      "file": "backend/src/services/solicitudOrigenService.js",
+      "sha256": "fdc336139c2b5c3b27335108e7fd6f213411d5fb155f77ebb118a98ac1d77bbc"
+    },
+    {
+      "file": "backend/src/scripts/auditarReservasLive.js",
+      "sha256": "6237e63df1bdcfb99e428ad9261bd056803a5af1cdce0ccbf8fea8a4d77d4774"
+    },
+    {
+      "file": "backend/test/live-processing-trace.test.js",
+      "sha256": "9cb918351e43b81aaea350e5c68a8028647c1e4c1f9aaee1bcd42943e02cf07b"
+    },
+    {
+      "file": "backend/test/live-audit.test.js",
+      "sha256": "a9581da0b8d7d290398d228a0d1e8ef6d7639d13c8400dd25d1f354ff661a1c6"
+    },
+    {
+      "file": "backend/test/live-stabilization-mongo.test.js",
+      "sha256": "11f2eb9b3865af5227007834f41d2e66341e35f6d75fbc39d9587b9269b76205"
+    },
+    {
+      "file": "backend/test/operacion.test.js",
+      "sha256": "1dcc38f1a404d760a69dfbe5d5893e074d03c25ce1c03255c128c40b5d4b4d0b"
+    },
+    {
+      "file": "backend/test/reservas-aisladas.test.js",
+      "sha256": "302a726a998243d493e1ce7d8dde0959bbf3c834ba11c4709275cedbcce6404e"
+    },
+    {
+      "file": "frontend/src/app/services/cabina.service.ts",
+      "sha256": "ff340cb457538bbf5ae9b25f3606ff135edb003ccc3d01a4d026a1f180ba9f9a"
+    },
+    {
+      "file": "scripts/dev/test.cjs",
+      "sha256": "66e52f238631337ace27b54ec3052f5b8f22e3ca6667197da4f4255fccbb9025"
+    }
+  ],
+  "environment": {
+    "providers": "SIMULATED",
+    "mongo": "LOCAL_ISOLATED",
+    "newDependencies": false,
+    "defaultFlags": "OFF",
+    "devState": "STOPPED",
+    "demoActive": false
+  },
+  "limitations": [
+    "No real TikTok LIVE test",
+    "Remote existing-reservations diagnosis deferred by user",
+    "Nested reservations group is not additive to its wrapper"
+  ],
+  "consumption": {
+    "inputTokens": "N/D",
+    "outputTokens": "N/D",
+    "cacheTokens": "N/D",
+    "toolCalls": "N/D",
+    "filesOpened": "N/D",
+    "localizationTime": "N/D"
+  },
+  "implementationCommit": "5d7bc857d2fb66448e3cdeb18f1ed329d3f3bbc8"
+}

@@ -198,3 +198,11 @@ Pruebas: selección Mongo `MIO_RESERVAS_SUITE=live-reservations` mediante wrappe
 última pieza, modos manual/automático, OAuth básico, identidad/sesión/replay, recuperación
 en LIVE posterior y vencimiento. Las pruebas usan exclusivamente el runner Mongo local
 existente y dobles de conexión/OAuth, sin acceder a proveedores ni datos reales.
+
+## Estabilización TK-02 preparada, sin publicar (20/12/2026)
+
+La candidata local conserva clasificación LIVE con comercio habilitado, añade
+etiqueta neutral sin atribuir titularidad y trazas sanitizadas por etapa. Detector
+sin cambios. No modifica datos históricos ni acredita prueba LIVE real.
+Resultados y límite del diagnóstico remoto: [TK-02.md](TK-02.md).
+Ensayo futuro: [TK-02-LIVE-PROTOCOLO.md](TK-02-LIVE-PROTOCOLO.md).
