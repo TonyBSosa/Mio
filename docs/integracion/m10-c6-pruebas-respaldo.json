@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-19T22:20:03.011Z",
+  "exitCode": 0,
+  "files": [
+    "backup-safety.test.js",
+    "real-backup.test.js"
+  ],
+  "tests": 20,
+  "passed": 20,
+  "failed": 0,
+  "skipped": 0,
+  "providers": "SIMULATED",
+  "reporter": "spec; counts extracted from summary"
+}

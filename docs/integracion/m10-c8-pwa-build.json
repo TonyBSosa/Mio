@@ -1,0 +1,49 @@
+{
+  "result": "PASSED",
+  "at": "2026-12-20T00:56:38.878Z",
+  "build": "PRODUCTION_MODE_LOCAL_API_RELATIVE_ONLY",
+  "presentation": {
+    "sha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872",
+    "byteIdentical": true,
+    "spaNavigationIntercepted": false,
+    "addedToOfflineCache": false
+  },
+  "manifest": {
+    "id": "/",
+    "name": "MIO",
+    "startUrl": "/bienvenida",
+    "display": "standalone",
+    "lang": "es",
+    "icons": [
+      {
+        "file": "/icons/icon-192.png",
+        "size": "192x192",
+        "purpose": "any"
+      },
+      {
+        "file": "/icons/icon-512.png",
+        "size": "512x512",
+        "purpose": "any"
+      },
+      {
+        "file": "/icons/maskable-512.png",
+        "size": "512x512",
+        "purpose": "maskable"
+      },
+      {
+        "file": "/icons/apple-touch-icon.png",
+        "size": "180x180",
+        "purpose": "apple-touch-icon"
+      }
+    ]
+  },
+  "worker": {
+    "hashTableFilesVerified": 62,
+    "initialJavaScriptDependenciesPrefetched": 16,
+    "shellAssetCount": 24,
+    "dataGroups": 0,
+    "apiNavigationExcluded": true
+  },
+  "physicalInstall": false,
+  "productionHttpsVerified": false
+}

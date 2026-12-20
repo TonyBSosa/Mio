@@ -1,59 +1,83 @@
-# Estrategia de pruebas — módulo 7
+# Pruebas y evidencias — cierre Fase I
 
-Se prioriza el daño de un fallo: acceso a otra tienda, importes incorrectos,
-duplicación de una pieza única y pérdida del recorrido comercial.
+Actualización M10-C8, evidencias 20/12/2026 UTC. La evidencia conserva fecha, entorno y
+proveedores; no convertir mocks, omisiones o capturas de lectura en E2E productivos.
 
-| Foco | Qué se comprueba | Nivel y evidencia existente |
-|---|---|---|
-| Reglas del negocio | Una pieza no se vende dos veces; cantidades válidas; entrega con modalidad y lugar válidos | Unitarias y servicios: `backend/test/pedido-venta-directa.test.js`, `entregas.test.js`, `producto-codigo.test.js` |
-| Permisos y propiedad | Sesión requerida, rol leído del servidor, aislamiento de tienda, revocación | Integración HTTP con repositorios simulados: `backend/test/auth-permisos.test.js`, `solicitudes-apartado.test.js` |
-| Dinero | Indicadores, pago independiente de entrega y consistencia de comprobantes | Unitarias: `indicadores.test.js`, `entregas.test.js`; MongoDB: `comprobantes-mongo.test.js` |
-| Flujo central | Cliente, pieza, pedido, pago y entrega conservan estado | Componentes Angular: `frontend/src/app/pages/pedidos/pedidos.spec.ts`; integración: `entregas-mongo.test.js`, `reservas-mongo.test.js` |
+## Evidencia disponible
 
-## Ejecutar y reproducir
+| Evidencia | Resultado | Qué acredita / límite |
+| --- | --- | --- |
+| [Regresión C8](integracion/m10-c8-regresion.json) | 185 unitarias; 94 wrappers Mongo; 167 internas de reservas; 28 credenciales; 272 Angular; build con 11 avisos CSS | Repetición completa solicitada para la candidata con HTML estático. Cero fallos/omisiones, grupos anidados no sumables. |
+| [HTML C8](integracion/m10-c8-presentacion-academica.json), [HTTP](integracion/m10-c8-presentacion-http.json) y [navegador](integracion/m10-c8-presentacion-browser.json) | Ocho apartados, 1.150 palabras en main, cuatro imágenes y SVG; acceso anónimo GET/HEAD 200 | Bytes de origen/copia/build/GET iguales, sin estilos/scripts/assets externos. Solo DEV, sin publicación en Internet. |
+| [PWA build](integracion/m10-c8-pwa-build.json) y [runtime](integracion/m10-c8-pwa-runtime.json) | 62 recursos íntegros, iconos, worker vigente, indisponibilidad y recuperación tras Reintentar | Solo se detuvo el preview loopback; no instalación física, modo avión ni HTTPS productivo. |
+| [Regresión C5](integracion/m10-c5-regresion.json) | 185 unitarias; 94 wrappers Mongo; 167 internas de reservas; 28 credenciales; 272 Angular; build aprobado con 11 avisos CSS | Candidata local y Mongo desechable real en sus wrappers; cero fallos/omisiones. Grupos anidados no sumables como casos únicos. No repetida por cambios documentales C6. |
+| [Seis flujos C5](integracion/m10-c5-flujos.json) | F1–F6 aprobados | HTTP + Mongo real local, proveedores simulados. `browserJourney:false`. Fuente/texto de seis pantallas comprobados; no E2E de navegador. |
+| [Auditoría C5](integracion/m10-c5-auditoria.json) | Cuatro casos nuevos reprodujeron defecto; wrapper final 21/21 | Hooks de tres modelos; rechazo de mutación/borrado y cierre administrativo CAS. No protege un operador Mongo. |
+| [Dirigidas C5](integracion/m10-c5-dirigidas.json) | 29/29 | Permisos, imágenes/Storage, avisos, reporte y respaldos con adaptadores simulados. Se solapan con otras suites. |
+| [Smoke general](integracion/m10-c5-smoke-general.json) / [vitrina](integracion/m10-c5-smoke-vitrina.json) | 8/8 y 13/13 | DEV propietario, datos sintéticos; vinculación privada de fixtures no acredita OAuth/Webcast real. |
+| [Export C5](integracion/modelo-datos-m10-c5.json) | 205 referencias, cero hallazgos observados | No FK, snapshot global, estados completos o producción. |
+| [Respaldo formato 1 C5](integracion/m10-c5-respaldo-restauracion.json) | 33 documentos, 70 índices, 3 archivos, 12 checks API | Base/archivos desechables, formato DEV anterior. |
+| [Respaldo formato 2 C6](integracion/m10-c6-restauracion-formato2.json) | 7 documentos, 70 índices y una imagen, roundtrip real | Empaquetador programado con fuente local/Storage simulado; no recupera paquete real o nube. Valida fixtures de aplicación con Mongoose. |
+| [Pruebas respaldo C6](integracion/m10-c6-pruebas-respaldo.json) | 20/20, cero fallos/omisiones | Guardas, integridad y retención existentes; proveedores simulados. |
+| [Capturas C6](integracion/m10-c6-capturas.json) | 8 JPEG, 3 roles | Login, lectura, navegación y logout reales DEV. No seis flujos de escritura por navegador, prueba física o producción. |
 
-Node 24 y npm; desde la raíz:
+Los resultados fallidos relevantes se conservan y explican: primer F6/C5 usó un
+filtro LIVE para una venta directa y se corrigió el smoke; el primer harness C6
+omitió el prefijo private/ requerido por safeAsset y se corrigió su ruta. No se
+relajaron reglas del producto para que pasaran.
 
-```sh
-npm --prefix backend ci
-npm --prefix frontend ci
-npm --prefix backend test
-npm --prefix frontend test -- --watch=false
-npm --prefix frontend run build
+## Reproducir en la candidata
+
+Dependencias existentes y Mongo local, sin secretos/proveedores reales. Desde raíz:
+
+```powershell
+npm run dev:test
 ```
 
-Cada prueba debe preparar datos propios, ejecutar una acción y comprobar un
-resultado observable. Debe fallar si se rompe la regla que nombra. Las pruebas
-HTTP locales abren puertos loopback; necesitan permiso de conexión a localhost.
-Los mocks se restauran por el runner y no acreditan persistencia real.
+Este wrapper prepara instancias Mongo y variables de prueba propias; no improvisar
+URIs. Un `npm --prefix backend test` genérico puede omitir Mongo si falta el entorno:
+verde con omitidas no acredita integración. Para pruebas dirigidas usar el archivo
+y su wrapper/entorno documentado; no heredar credenciales del host a subprocesos.
 
-## Persistencia aislada
+Con DEV propio preparado, `npm run dev:smoke` exige un LIVE fixture activo y
+`npm run dev:smoke:vitrina` su demo SIMULATED. `npm run dev:smoke:m10` requiere además
+admin DEV, replica/instalación propietarias y captura simulada; dura más de un minuto
+por la expiración real del enlace privado. No son comandos de producción.
 
-La ejecución predeterminada omite las integraciones MongoDB cuando faltan sus
-variables. El workflow inicial conserva ese comportamiento; verde no significa
-que MongoDB se haya probado. Nunca configurar estas variables con producción.
+El simulacro nuevo no necesita la aplicación activa:
 
-`MIO_ENTREGAS_MONGOD`, `MIO_CONCURRENCIA_MONGOD` y `MIO_RESERVAS_MONGOD` indican
-la ruta de un binario mongod para iniciar instancias desechables. Las otras suites
-declaran en su cabecera la URI de pruebas requerida; reservas y comprobantes
-necesitan transacciones y replica set. Revisar sus validaciones antes de ejecutarlas.
-SMTP y almacenamiento se simulan; no se envían mensajes ni se suben comprobantes reales.
+```powershell
+npm run dev:backup:drill:v2
+```
 
-## Integración continua
+Usa herramientas portables 100.20.1 previamente autorizadas, no acepta argumentos,
+no lee configuración real y detiene su réplica. [Detalles](RESPALDOS-RESTAURACION.md).
 
-`.github/workflows/pruebas.yml` corre en cada push y pull request: obtiene código,
-prepara Node, instala con lockfiles, ejecuta backend/Angular y compila producción.
-Un error impide publicar el artefacto. El workflow no despliega por sí mismo.
+## Trazabilidad de flujos y consumidores
 
-El check que debe exigirse al integrar es **Pruebas y build**. La protección de
-`main` se verifica por separado en GitHub. Render debe configurarse para desplegar
-después de los checks; subir un workflow no cambia esa configuración externa.
+La tabla [F1–F6](M10-C5-VERIFICACION.md#seis-flujos-y-trazabilidad) relaciona URL,
+archivo Angular distinto, texto literal y prueba. El [manual](manual.md) explica
+roles/banderas, y el [guion](DEMO-M10.md) distingue demostración preparada de
+pruebas automatizadas. Las imágenes incluyen hashes y solo datos ficticios.
 
-## Pendientes del cierre completo
+Para documentación se verifican enlaces locales, rutas/strings contra código,
+JSON, índice y diff, sin arrancar servicios por cada edición. C6 no cambia lógica
+de aplicación ni estilos; no repite la regresión completa sin un cambio funcional
+que lo justifique. El harness de respaldo se comprobó ejecutando su roundtrip real.
+C8 sí repite regresión/build por solicitud expresa del responsable.
 
-- Añadir una prueba de navegador del flujo central con frontend, API y base aislada reales. Las pruebas Angular con servicios simulados no son extremo a extremo.
-- Ejecutar las integraciones MongoDB en CI y distinguirlas de las omitidas.
-- Verificar protección de main, publicación condicionada y tercer flujo en producción.
+## CI y verificación pendiente
 
-Esta estrategia registra cobertura existente y límites observados; no presenta
-las capturas del curso como evidencia de ejecución de MIO.
+`.github/workflows/pruebas.yml` define Node 24, dependencias con lockfiles, backend,
+Angular y build; ramas TK-01 tienen selección dirigida propia. No sustituir una
+selección dirigida por regresión completa sin explicar alcance. C8 no publicó
+commits: no existe resultado remoto nuevo para estos cambios locales.
+
+Restan seis recorridos completos de navegador en entorno de entrega autorizado,
+pruebas con proveedor real/correo recibido, aislamiento de archivos en ese entorno,
+instalación y offline PWA en dispositivo físico, headers/salud/latencia actuales,
+recuperación de paquete real y sincronización remota. Revisar protección de ramas,
+CI del SHA concreto, historial y release/tag antes de declarar terminada la entrega.
+No fabricar actividad, líneas o evidencias para cumplir cuotas.
+
+[Estado compacto](../PROJECT-STATUS.md) y [matriz](M10-MATRIZ-CUMPLIMIENTO.md).

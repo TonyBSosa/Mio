@@ -1,0 +1,39 @@
+{
+  "observedAt": "2026-12-20T01:23:54.188Z",
+  "method": "Authenticated existing Chrome Render dashboard; AX plus visual values; read-only",
+  "environmentValuesRead": false,
+  "settingsChanged": false,
+  "deployTriggered": false,
+  "services": [
+    {
+      "name": "mio-api",
+      "id": "srv-dbjbr1p42hec73cilof0",
+      "type": "web-service",
+      "branch": "develop",
+      "liveCommit": "35f09815024813f3751e42f029e28e7304692140",
+      "liveDeployId": "dep-dcftqr8m7kps73fjnf1g",
+      "autoDeploy": "Off",
+      "pullRequestPreviews": "Off",
+      "rootDirectory": "backend/",
+      "buildCommand": "npm ci",
+      "startCommand": "npm start",
+      "healthPath": "/api/salud",
+      "url": "https://mio-api-ahq2.onrender.com"
+    },
+    {
+      "name": "mio-web",
+      "id": "srv-dbjc29fb9u1s73djso60",
+      "type": "static-site",
+      "branch": "develop",
+      "liveCommit": "35f09815024813f3751e42f029e28e7304692140",
+      "liveDeployId": "dep-dcftr8nf3r2c73a33qu0",
+      "autoDeploy": "Off",
+      "pullRequestPreviews": "Off",
+      "rootDirectory": "frontend/",
+      "buildCommand": "npm ci && npm run build:deploy",
+      "publishDirectory": "dist/mio/browser",
+      "specificCommitMenuObserved": true,
+      "url": "https://mio-web.onrender.com"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "result": "PASSED",
+  "at": "2026-12-20T00:53:11.384Z",
+  "artifact": "frontend/public/presentacion-mio.html",
+  "sha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872",
+  "sourceIdentical": true,
+  "bytes": 388100,
+  "language": "es",
+  "title": "MIO — Presentación académica y técnica (M10)",
+  "academicSections": [
+    "problema",
+    "solucion",
+    "funcionalidades",
+    "arquitectura",
+    "tecnologias",
+    "manual",
+    "segmento",
+    "autor"
+  ],
+  "coverSections": 1,
+  "wordsInMainExcludingSvg": 1150,
+  "minimumWords": 700,
+  "images": [
+    {
+      "alt": "Vista principal pública de MIO con dirección visual Comercio Visual y acceso para vendedores y compradores",
+      "format": "jpeg",
+      "width": 1425,
+      "height": 891
+    },
+    {
+      "alt": "Catálogo DEV del vendedor con búsqueda de una pieza ficticia VT002 y controles de disponibilidad",
+      "format": "jpeg",
+      "width": 511,
+      "height": 980
+    },
+    {
+      "alt": "Vitrina pública ficticia consultada por el comprador en entorno DEV con precios en lempiras y estado disponible",
+      "format": "jpeg",
+      "width": 511,
+      "height": 666
+    },
+    {
+      "alt": "Panel administrativo DEV de MIO mostrando consulta de cuentas sintéticas de prueba",
+      "format": "jpeg",
+      "width": 511,
+      "height": 666
+    }
+  ],
+  "inlineSvg": 1,
+  "externalStyles": 0,
+  "scripts": 0,
+  "externalAssetReferences": 0,
+  "internalAnchorsValid": true,
+  "academicToken": true,
+  "appAndRepositoryLinks": true,
+  "author": "Tony Sosa",
+  "client": "SEGMENT_ONLY_NO_FORMAL_CLIENT",
+  "method": "JSDOM structural parsing without scripts/resources; Sharp image decode; SHA256 source equality",
+  "deploymentAccredited": false
+}

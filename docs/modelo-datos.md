@@ -1,5 +1,11 @@
 # Modelo de datos de MIO
 
+> Lectura actual — M10 (19/12/2026): [modelo vigente e integridad](MODELO-DATOS-ACTUAL.md).
+> El texto siguiente conserva la fotografía del módulo 3: su conteo de seis
+> colecciones y evaluación de PostgreSQL no describen la base actual. MongoDB y
+> Mongoose están aceptados para Fase I. No se autoriza migrar ni crear colecciones
+> para completar el mínimo académico.
+
 Entrega del módulo 3, preparada el 1 de noviembre de 2026. Se documentan el modelo físico existente y el diseño del producto completo del plan de diez semanas. Fuente de verdad del estado implementado: `backend/src/models`, servicios y repositorios. Las funciones futuras se identifican como propuestas y no se presentan como desplegadas.
 
 ## 1. Del negocio a las entidades
@@ -326,3 +332,7 @@ Datos ficticios reproducibles para pruebas: vendedor A y B; cliente de A; pieza 
 Se conserva MongoDB para esta entrega, por continuidad del prototipo y evidencia existente. PostgreSQL sigue siendo una opción a evaluar antes de la parte financiera; no hay una migración autorizada ni implementada. El modelo completo hace explícitas las reglas necesarias para decidir con fundamento. La simple cantidad de entidades no decide el motor.
 
 Flujo central comprobado en producción el 1 de noviembre: cliente ficticio + pieza `M3-PIEZA-001`, L300 → pedido directo → consulta tras recarga → confirmación manual ficticia de pago/entrega → resumen con un pedido, L300 vendido/pagado, L0 pendiente y una entrega. La pieza ya no apareció en el selector de activas después de recargar pedidos. [Bitácora de semana 3](bitacora/semana-3.md). No se enviaron pagos reales ni se probó concurrencia en este recorrido.
+
+## Evidencia posterior conservada
+
+La [entrega de semana 8](ENTREGA_MODELO_DATOS_SEMANA_8.md) y su [JSON histórico](evidencias/db-export-semana-8.json) conservan los valores originales, separados del [export actual](db-export.json). Para M10 consultar [la consolidación](M10-CONSOLIDACION.md).

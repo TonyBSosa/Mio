@@ -1,0 +1,50 @@
+{
+  "measuredAt": "2026-12-06T01:30:48.836Z",
+  "baseCommit": "7e751ec3853a4e365f5f322437767f6c107434fd",
+  "mongo": "REAL_LOCAL_ONLY",
+  "externalProviders": "SIMULATED",
+  "groups": [
+    {
+      "name": "backend-unit",
+      "exitCode": 0,
+      "tests": 129,
+      "passed": 129,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-transactions",
+      "exitCode": 0,
+      "tests": 89,
+      "passed": 89,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-reservations-nested",
+      "tests": 132,
+      "passed": 132,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "backend-mongo-credentials",
+      "exitCode": 0,
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "angular-tests",
+      "exitCode": 0,
+      "passed": 199
+    },
+    {
+      "name": "angular-build",
+      "exitCode": 0,
+      "cssBudgetWarnings": 12
+    }
+  ],
+  "result": "PASSED"
+}

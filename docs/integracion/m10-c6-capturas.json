@@ -1,0 +1,79 @@
+{
+  "status": "CAPTURED_DEV_ONLY",
+  "data": "SYNTHETIC_FIXTURES",
+  "roles": [
+    "admin",
+    "vendedor",
+    "cliente"
+  ],
+  "uiScope": "LOGIN_READ_NAVIGATION_LOGOUT; not complete six-flow browser E2E",
+  "captureType": "UNALTERED_BROWSER_JPEG",
+  "physicalDevice": false,
+  "productionVerified": false,
+  "captures": [
+    {
+      "file": "docs/evidencias/m10-c6/administrador-dev.jpg",
+      "url": "http://127.0.0.1:4207/admin/usuarios",
+      "visibleText": "Administración de usuarios",
+      "modifiedAt": "2026-12-19T22:16:13.093Z",
+      "sha256": "9ba8dcc0f8a606b3a012e3996ca1a191d9af7e750f06478062e2c6c3f13ec171",
+      "bytes": 41282
+    },
+    {
+      "file": "docs/evidencias/m10-c6/administrador-ficha-dev.jpg",
+      "url": "http://127.0.0.1:4207/admin/usuarios",
+      "visibleText": "Información y seguridad",
+      "modifiedAt": "2026-12-19T22:16:27.750Z",
+      "sha256": "0736cd264e47df19bf429c687e614f1464031c257a00892aa43851667fa9a328",
+      "bytes": 63750
+    },
+    {
+      "file": "docs/evidencias/m10-c6/vendedor-dev.jpg",
+      "url": "http://127.0.0.1:4207/dashboard",
+      "visibleText": "Buenas tardes, Ficticio sellerA",
+      "modifiedAt": "2026-12-19T22:17:00.031Z",
+      "sha256": "4cb2d65e5d18d502c1cb994f8d9b8a2e5aa91ad5f2e103a8e98277ef83c95caf",
+      "bytes": 130803
+    },
+    {
+      "file": "docs/evidencias/m10-c6/vendedor-productos-dev.jpg",
+      "url": "http://127.0.0.1:4207/productos",
+      "visibleText": "Catálogo de productos",
+      "modifiedAt": "2026-12-19T22:17:11.558Z",
+      "sha256": "0785a20ece6fc3773c3c13431753f7783b161f6638401e79057800d03d68af8a",
+      "bytes": 48041
+    },
+    {
+      "file": "docs/evidencias/m10-c6/vendedor-resumen-dev.jpg",
+      "url": "http://127.0.0.1:4207/resumen",
+      "visibleText": "Resumen de ventas, pagos y entregas",
+      "modifiedAt": "2026-12-19T22:17:25.464Z",
+      "sha256": "fe317fff8f23b656aeb7e7ad003a91352f24e5c6c1643082a9fa5397b9b64439",
+      "bytes": 279909
+    },
+    {
+      "file": "docs/evidencias/m10-c6/comprador-dev.jpg",
+      "url": "http://127.0.0.1:4207/cliente/inicio",
+      "visibleText": "Explora tiendas y transmisiones",
+      "modifiedAt": "2026-12-19T22:17:54.573Z",
+      "sha256": "836afe108a655553ed198b58fc413cd7aab63f2a457883197eab1a4f3a32ebf9",
+      "bytes": 78413
+    },
+    {
+      "file": "docs/evidencias/m10-c6/comprador-vitrina-dev.jpg",
+      "url": "http://127.0.0.1:4207/catalogo/507f1f77bcf86cd799439101",
+      "visibleText": "Tienda ficticia DEV 1",
+      "modifiedAt": "2026-12-19T22:18:00.118Z",
+      "sha256": "c4270e5a6076b34ccb75defe0ac4e8c7ceeeeb0cfd47ebab0fef053b848ca689",
+      "bytes": 39480
+    },
+    {
+      "file": "docs/evidencias/m10-c6/comprador-apartados-dev.jpg",
+      "url": "http://127.0.0.1:4207/cliente/perfil",
+      "visibleText": "Mis apartados",
+      "modifiedAt": "2026-12-19T22:18:39.850Z",
+      "sha256": "b090cdf7cb202840685169c366461013816210353e7b680ada1d530a8e3eeeeb",
+      "bytes": 119863
+    }
+  ]
+}

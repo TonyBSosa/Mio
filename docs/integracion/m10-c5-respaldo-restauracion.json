@@ -1,0 +1,240 @@
+{
+  "status": "PASSED",
+  "startedAt": "2026-12-19T19:35:47.583Z",
+  "finishedAt": "2026-12-19T19:35:56.966Z",
+  "environment": "DISPOSABLE_LOOPBACK_DEV_ONLY",
+  "providers": "SIMULATED",
+  "productionAccess": false,
+  "format": 1,
+  "format2ScheduledRestoreAccredited": false,
+  "tools": {
+    "version": "100.20.1",
+    "source": "https://fastdl.mongodb.org/tools/db/mongodb-database-tools-windows-x86_64-100.20.1.zip",
+    "zipSha256": "5a1a8aa2c87ca0685ffdcad403601b110d495d44afe579473b8f75ec46621c80",
+    "checksumOfficialEndpoint": "HTTP_ACCESS_DENIED",
+    "checksumSecondarySource": "https://community.chocolatey.org/packages/mongodb-database-tools/100.20.1",
+    "authenticode": "NOT_SIGNED",
+    "portable": true,
+    "pathChanged": false
+  },
+  "stages": {
+    "seed": {
+      "durationMs": 903,
+      "result": "PASSED"
+    },
+    "initial_integrity": {
+      "durationMs": 46,
+      "result": "PASSED"
+    },
+    "backup": {
+      "durationMs": 1583,
+      "result": "PASSED"
+    },
+    "verify": {
+      "durationMs": 13,
+      "result": "PASSED"
+    },
+    "independent_copy_verify": {
+      "durationMs": 14,
+      "result": "PASSED"
+    },
+    "restore": {
+      "durationMs": 2226,
+      "result": "PASSED"
+    },
+    "relations": {
+      "durationMs": 15,
+      "result": "PASSED"
+    },
+    "application_checks": {
+      "durationMs": 1288,
+      "result": "PASSED"
+    }
+  },
+  "checks": [
+    "damaged_archive_rejected",
+    "corruption_rejected_before_target_write",
+    "raw_bson_types_and_hashes_equal",
+    "all_index_definitions_equal",
+    "business_totals_equal",
+    "files_hashes_equal",
+    "unique_product_index_enforced",
+    "existing_target_rejected"
+  ],
+  "collections": [
+    {
+      "name": "_m905_bson_probe",
+      "before": 1,
+      "after": 1,
+      "indexes": 1
+    },
+    {
+      "name": "auditorias_administrativas",
+      "before": 0,
+      "after": 0,
+      "indexes": 2
+    },
+    {
+      "name": "auditorias_comerciales",
+      "before": 3,
+      "after": 3,
+      "indexes": 2
+    },
+    {
+      "name": "auditorias_identidad",
+      "before": 0,
+      "after": 0,
+      "indexes": 2
+    },
+    {
+      "name": "clientes",
+      "before": 3,
+      "after": 3,
+      "indexes": 3
+    },
+    {
+      "name": "comprobantes",
+      "before": 1,
+      "after": 1,
+      "indexes": 5
+    },
+    {
+      "name": "confirmaciones_compra",
+      "before": 1,
+      "after": 1,
+      "indexes": 2
+    },
+    {
+      "name": "desafios_identidad",
+      "before": 0,
+      "after": 0,
+      "indexes": 2
+    },
+    {
+      "name": "deseos",
+      "before": 0,
+      "after": 0,
+      "indexes": 3
+    },
+    {
+      "name": "emisores_externos",
+      "before": 0,
+      "after": 0,
+      "indexes": 2
+    },
+    {
+      "name": "identidades_externas",
+      "before": 0,
+      "after": 0,
+      "indexes": 4
+    },
+    {
+      "name": "lives",
+      "before": 2,
+      "after": 2,
+      "indexes": 2
+    },
+    {
+      "name": "notificaciones_reserva",
+      "before": 0,
+      "after": 0,
+      "indexes": 4
+    },
+    {
+      "name": "observaciones_live",
+      "before": 0,
+      "after": 0,
+      "indexes": 3
+    },
+    {
+      "name": "pedidos",
+      "before": 3,
+      "after": 3,
+      "indexes": 3
+    },
+    {
+      "name": "perfiles_vendedores",
+      "before": 2,
+      "after": 2,
+      "indexes": 2
+    },
+    {
+      "name": "productos",
+      "before": 6,
+      "after": 6,
+      "indexes": 3
+    },
+    {
+      "name": "reclamaciones_reserva",
+      "before": 0,
+      "after": 0,
+      "indexes": 3
+    },
+    {
+      "name": "recuperaciones",
+      "before": 0,
+      "after": 0,
+      "indexes": 3
+    },
+    {
+      "name": "sesiones",
+      "before": 4,
+      "after": 4,
+      "indexes": 3
+    },
+    {
+      "name": "solicitudes_apartado",
+      "before": 3,
+      "after": 3,
+      "indexes": 11
+    },
+    {
+      "name": "titulares_emisor",
+      "before": 0,
+      "after": 0,
+      "indexes": 2
+    },
+    {
+      "name": "usuarios",
+      "before": 4,
+      "after": 4,
+      "indexes": 3
+    }
+  ],
+  "relations": {
+    "products": 6,
+    "orders": 3,
+    "reservations": 3,
+    "receipt": 1,
+    "confirmation": 1
+  },
+  "totalsBefore": {
+    "salesCents": 29000,
+    "paidCents": 21000,
+    "pendingCents": 8000,
+    "deliveredCents": 12000,
+    "undeliveredCents": 17000
+  },
+  "totalsAfter": {
+    "salesCents": 29000,
+    "paidCents": 21000,
+    "pendingCents": 8000,
+    "deliveredCents": 12000,
+    "undeliveredCents": 17000
+  },
+  "restoredFiles": 3,
+  "api": [
+    "health_200",
+    "seller_products_4",
+    "seller_orders_2",
+    "other_seller_denied",
+    "public_catalog_sanitized",
+    "public_image_bytes",
+    "other_buyer_receipt_denied",
+    "receipt_restored_bytes",
+    "receipt_grant_expires",
+    "private_directory_not_public",
+    "create_order_201",
+    "double_sale_409"
+  ]
+}

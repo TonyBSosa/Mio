@@ -1,0 +1,9 @@
+{
+  "recordedAt": "2026-12-20T01:07:12.683Z",
+  "command": "node --test frontend/scripts/build.test.cjs",
+  "tests": 2,
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "observedInThisRun": true
+}

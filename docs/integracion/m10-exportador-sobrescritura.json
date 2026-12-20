@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-19T19:00:47.753Z",
+  "result": "PASSED",
+  "existingOutputRejected": true,
+  "originalUnchanged": true,
+  "exportSha256": "93414ee49f21cc18a0ff53ca0c41fae6312c0b66f71ffd6d700e2c6c2de2b03a",
+  "promotedTo": "docs/db-export.json",
+  "integrity": "SIN_HALLAZGOS_EN_REFERENCIAS_OBSERVADAS"
+}

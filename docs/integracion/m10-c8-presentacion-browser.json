@@ -1,0 +1,36 @@
+{
+  "result": "PASSED",
+  "at": "2026-12-20T00:59:42.767Z",
+  "directUrl": "http://127.0.0.1:4207/presentacion-mio.html",
+  "title": "MIO — Presentación académica y técnica (M10)",
+  "loginRequired": false,
+  "internalArchitectureAnchor": "http://127.0.0.1:4207/presentacion-mio.html#arquitectura",
+  "images": [
+    {
+      "alt": "Vista principal pública de MIO con dirección visual Comercio Visual y acceso para vendedores y compradores",
+      "complete": true,
+      "height": 891,
+      "width": 1425
+    },
+    {
+      "alt": "Catálogo DEV del vendedor con búsqueda de una pieza ficticia VT002 y controles de disponibilidad",
+      "complete": true,
+      "height": 980,
+      "width": 511
+    },
+    {
+      "alt": "Vitrina pública ficticia consultada por el comprador en entorno DEV con precios en lempiras y estado disponible",
+      "complete": true,
+      "height": 666,
+      "width": 511
+    },
+    {
+      "alt": "Panel administrativo DEV de MIO mostrando consulta de cuentas sintéticas de prueba",
+      "complete": true,
+      "height": 666,
+      "width": 511
+    }
+  ],
+  "consoleErrors": 0,
+  "designEdited": false
+}
