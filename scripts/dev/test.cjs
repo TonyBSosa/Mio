@@ -92,6 +92,7 @@ async function run(name, args, cwd, env) {
     "comercio-mongo.test.js",
     "vitrina-mongo.test.js",
     "live-reservations-mongo.test.js",
+    "live-stabilization-mongo.test.js",
     "cabina-mongo.test.js",
     "deferred-link-mongo.test.js",
     "carrito-mongo.test.js",

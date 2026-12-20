@@ -1,4 +1,5 @@
 const { EventEmitter } = require('node:events');
+const log = require('../services/operationalLog');
 const failure = code => Object.assign(new Error(code), { code, status: 503 });
 const stableId = value => {
   if (typeof value === 'number' && !Number.isSafeInteger(value)) return null;
@@ -26,7 +27,7 @@ function normalizeTikTok(type, raw, { roomId, vendedorId, liveId, generation, se
   if (['like','viewers'].includes(type) && (!Number.isSafeInteger(counter) || counter < 0 || counter > 1e9)) return null;
   return Object.freeze({
     id: eventId ? roomId+':'+eventId : generation+':'+sequence,
-    type, content: type === 'comment' ? content.trim() : '', username: label, nickname: label,
+    type, content: type === 'comment' ? content.trim() : '', username: label, nickname: label || 'Comprador de LIVE',
     sender: senderId ? Object.freeze({platform:'tiktok',namespace:'webcast-user-id',externalId:senderId}) : null,
     value: ['like','viewers'].includes(type) ? counter : 1, receivedAt:new Date(now).toISOString(),
     source:'TIKTOK_LIVE', context:Object.freeze({vendedorId,liveId,roomId,generation})
@@ -62,9 +63,17 @@ class TikTokLiveProvider extends EventEmitter {
         reconnect:false,requestTimeoutMs:15000,connectTimeoutMs:15000,signTimeoutMs:15000,logger:()=>{}});
       this.connection=connection;this.bindings.set(connection,[]);
       const receive=(type,raw)=>{
-        if(generation!==this.generation||this.state!=='connected'||!this.permitted()) return;
-        const event=normalizeTikTok(type,raw,{roomId:this.roomId,vendedorId:this.vendedorId,liveId:this.liveId,generation:String(generation),sequence:++this.sequence,now:this.now()});
-        if(event) this.emit('event',event);
+        const processEvent=()=>{
+          if(type==='comment')log.liveStep('live_received');
+          if(generation!==this.generation||this.state!=='connected'||!this.permitted()) {
+            if(type==='comment')log.liveStep('live_dropped','rejected',{codigo:'LIVE_CONTEXT_CONFLICT'});
+            return;
+          }
+          const event=normalizeTikTok(type,raw,{roomId:this.roomId,vendedorId:this.vendedorId,liveId:this.liveId,generation:String(generation),sequence:++this.sequence,now:this.now()});
+          if(type==='comment')log.liveStep(event?'live_normalized':'live_dropped',event?'accepted':'rejected',event?{}:{codigo:'LIVE_INVALID_EVENT'});
+          if(event) this.emit('event',event);
+        };
+        return type==='comment'?log.withLiveComment(processEvent):processEvent();
       };
       const listen=(name,fn)=>{connection.on(name,fn);this.bindings.get(connection).push([name,fn]);};
       for(const [name,type] of [['chat','comment'],['like','like'],['gift','gift'],['follow','follow'],['roomUser','viewers']])listen(name,d=>receive(type,d));

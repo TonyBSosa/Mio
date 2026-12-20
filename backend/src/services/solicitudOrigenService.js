@@ -55,7 +55,8 @@ function createSolicitudOrigenService({ enabled = () => {
         const perfil = await Perfil.findOne({ vendedorId: vendedor._id }).session(session).lean();
         const [request] = await Solicitud.create([{ emisorId, emisorSubjectKey: subject, origenEventKey: event,
           comentarioId: contexto.event?.id, comentadoEn: contexto.event?.receivedAt ? new Date(contexto.event.receivedAt) : new Date(),
-          usernameObservado: sender.usernameObserved, compradorNombre: sender.usernameObserved,
+          // La etiqueta no participa en la identidad ni sustituye al sujeto Webcast.
+          usernameObservado: sender.usernameObserved, compradorNombre: sender.usernameObserved || 'Comprador de LIVE',
           ...(betaLive ? {commercialVersion:real.VERSION,esPrueba:true} : {}),
           productoId, vendedorId: vendedor._id, liveId: datos.liveId, canalOrigen: datos.canalOrigen,
           productoNombre: estado.producto.nombre, productoCodigo: estado.producto.codigo || '',
