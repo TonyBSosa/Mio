@@ -1,4 +1,4 @@
-# Estado compacto de MIO — ajuste de reserva y presentación
+# Estado compacto de MIO — reserva y presentación publicadas
 
 ## Alcance autorizado
 
@@ -36,15 +36,23 @@ Graphify auxiliar: hash AST de Pedidos coincide; referencias contrastadas con c�
 
 ## Publicación y rollback
 
-Baseline Render leído: web b00741f / dep-dcjt29k0916s73bvlj00;
-API b00741f / dep-dcjt2om1egvs73cq0vl0. Publicar solo web, conservar API,
-configuración, flags, datos y almacenamiento. Reconfirmar Live y Auto-Deploy antes
-de desplegar; rama/PR/CI deben quedar publicados y aprobados. Rollback web al
-artefacto/SHA registrado, sujeto a retención; alternativa reconstruir el SHA exacto.
-Sin restauración de DB. Evidencia: docs/integracion/ui-reserva-presentacion.json.
+PR #36 integrado en develop: e62301eb1c2b96aba0e342bd8dfe353ea02eca16,
+árbol idéntico a la candidata revisada. CI de push/PR e integración aprobado:
+213 backend aprobadas, 25 omitidas, 278 Angular y build; no acredita wrappers Mongo.
+Render web Live e62301e / dep-dcjtj84s728c739ibhpg, 20/12/2026 13:38 UTC.
+Solo frontend desplegado; API b00741f / dep-dcjt2om1egvs73cq0vl0 sin redespliegue
+por esta tarea. Configuración, flags, datos y almacenamiento conservados.
+Auto-Deploy Off. Rollback disponible en panel al web anterior b00741f /
+dep-dcjt29k0916s73bvlj00; no ejecutado, sin restaurar DB.
 
-Siguiente paso: publicar rama/PR a develop, verificar CI, integrar y desplegar el
-SHA autorizado; comprobar HTTPS/HTML/hash/recursos y registrar los resultados reales.
-No iniciar otros incrementos o pruebas con escrituras sobre datos comerciales.
+HTTPS posterior: presentación 200 y SHA256 exacto, texto correcto observado en
+Chrome; 1.142 palabras, ocho secciones, cuatro imágenes y SVG, cero externos.
+62 recursos PWA publicados con hashes correctos y CSS/JS de la tarjeta nueva;
+inicio/login/dashboard responden documento 200 y salud API 200/ok. Un documento
+SPA 200 no acredita guardas ni seis flujos autenticados. Evidencia:
+docs/integracion/ui-reserva-presentacion.json. Matriz actualizada solo en lo verificado.
+
+Trabajo funcional publicado; el cierre documental conserva estas evidencias y no
+requiere otro despliegue. No hay otro incremento o escritura comercial autorizado.
 Mínimo académico 20 NO ACREDITADO; proveedores reales, PWA física y recuperación
 operativa de paquetes reales conservan sus salvedades. Consumo real: N/D.

@@ -6,14 +6,15 @@ custodia dinero. Autor: Tony Sosa. Segmento objetivo, sin cliente formal acredit
 
 Token público de propiedad académica: `LEARN-CAP-D03DECFA`.
 
-## Estado de entrega — M10-C9
+## Estado de entrega — M10, frontend publicado
 
-Candidata `codex/m10-cierre` publicada, base develop `1602ee7`;
-[PR #32 borrador a develop](https://github.com/TonyBSosa/Mio/pull/32).
-[CI aprobado en 2d2c3bb](https://github.com/TonyBSosa/Mio/actions/runs/50564985765):
-backend 203 aprobadas/24 omitidas, Angular 272 aprobadas y build correcto.
-La regresión Mongo completa corresponde a DEV/C8. Integración y despliegue pendientes
-de autorización; [publicación y rollback C9](docs/M10-C9-PUBLICACION.md).
+M10 integrado por [PR #32](https://github.com/TonyBSosa/Mio/pull/32).
+Frontend actual publicado en Render: `e62301e`, [PR #36](https://github.com/TonyBSosa/Mio/pull/36),
+tarjeta de reserva según referencia y texto «MongoDB y Mongoose.» en la presentación.
+[CI de integración aprobado](https://github.com/TonyBSosa/Mio/actions/runs/50631846411):
+backend 213 aprobadas/25 omitidas, Angular 278 aprobadas y build correcto.
+La regresión Mongo completa corresponde a DEV/C8; esta publicación no repite seis
+flujos autenticados en producción. [Evidencia y rollback actuales](docs/integracion/ui-reserva-presentacion.json).
 C1/C2 aprobados; C3/C4 de nuevas colecciones cancelados. Se conserva MongoDB/Mongoose,
 aceptados por el docente, y el modelo actual. **Mínimo de 20 entidades: NO ACREDITADO**.
 Existen 14 entidades de negocio conservadoras, tres auxiliares y cinco AUTH;
@@ -34,8 +35,9 @@ instalación PWA física, sincronización remota o recuperación de paquetes rea
 
 Presentación independiente sin sesión: `http://127.0.0.1:4207/presentacion-mio.html`,
 con DEV activo. Validada también en el preview del build en 4307. URL productiva
-propuesta: `https://mio-web.onrender.com/presentacion-mio.html`; aún no publicada.
-Conserva los bytes aprobados, 1.150 palabras de main y recursos embebidos. UX/UI
+verificada: [presentación pública](https://mio-web.onrender.com/presentacion-mio.html).
+Conserva el artefacto salvo el paréntesis retirado por solicitud expresa;
+1.142 palabras de main y recursos embebidos. UX/UI
 04C.5 ya está integrado; no se reaplica. DEV/preview detenidos al cierre.
 
 ## Ejecutar en DEV aislado
