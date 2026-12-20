@@ -1,4 +1,4 @@
-# Estado compacto de MIO — TK-02 integración validada, publicación en curso
+# Estado compacto de MIO — TK-02 integrada y publicada
 
 ## Autorización y base
 
@@ -33,16 +33,19 @@ nuevas reclasificaciones. Impide declarar saneados inventario/historial antiguos
 Resolución futura: conteos con acceso confirmado y reparación concreta aprobada.
 Evaluación: docs/TK-02-PUBLICACION.md.
 
-Render comprobado en lectura: API/web sirven 51cabbe, ambos develop, Auto-Deploy
-Off. Conservar configuración y flags. Candidata a publicar para CI mediante PR a
-main; solo tras validación, integrar/avanzar develop sin force y desplegar API y
-web con mismo SHA. Reconfirmar referencias antes de actualizar. Baseline rollback
-51cabbe, sin rollback de datos; esa versión reintroduce el defecto preventivo.
+PR #33 integrada preservando ancestros; main y develop avanzaron sin force a
+a667b80. CI de push/PR y de ambas ramas aprobado. CI backend: 212 aprobadas,
+25 omitidas por entorno, cero fallos; no sustituye Mongo local sin omisiones.
+API/web publicadas manualmente en Render con a667b80 y estado Live. Salud API,
+inicio, login y ngsw.json: 200 tras publicación (20/12/2026 04:49 UTC).
+Configuración/flags intactos, Auto-Deploy Off, sin migraciones. Rollback previo
+51cabbe disponible; no revierte datos y reintroduce el defecto preventivo.
 
 ## Evidencia y siguiente paso
 
-docs/integracion/tk02-integracion.json registra validación local; CI y despliegues
-se completan en el cierre. Protocolo: docs/TK-02-LIVE-PROTOCOLO.md. Durante LIVE,
+docs/integracion/tk02-integracion.json registra pruebas, CI y despliegues. Cierre
+documental posterior sin cambios funcionales ni necesidad de redesplegar.
+Protocolo: docs/TK-02-LIVE-PROTOCOLO.md. Durante LIVE,
 filtrar logs API por live_processing y requestId igual al processingTraceId de la
 fila privada. Solo live_commit acredita resultado; commit incierto exige revisar
 estado. No se ha ejecutado el LIVE real. Consumo de tokens/cache/llamadas/archivos

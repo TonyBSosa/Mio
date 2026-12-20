@@ -1,7 +1,9 @@
 # TK-02 — protocolo de TikTok LIVE real
 
-Preparado, no ejecutado. TK-02 no hizo merge, push ni despliegue. La versión
-publicada no obtiene estas trazas por haber preparado el protocolo.
+Ensayo preparado, no ejecutado. TK-02 fue integrada mediante PR #33 y publicada
+el 20/12/2026: API/web en `a667b80`, ambas Live. Las trazas están disponibles en
+esa versión; la salud y el despliegue no acreditan el ensayo real. Evidencia:
+[publicación TK-02](TK-02-PUBLICACION.md).
 
 ## Preparación
 

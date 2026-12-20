@@ -54,9 +54,11 @@ los 11 avisos CSS previos. Las nueve unitarias nuevas también se ejecutaron
 dirigidamente. Proveedores simulados y Mongo local aislado, con configuración
 privada propia y sin instalar/actualizar paquetes.
 
-Los smokes, CI y despliegues se registran en el cierre de esta publicación y en
-`docs/integracion/tk02-integracion.json`. No se atribuye cobertura Mongo al CI
-si el runner remoto omite sus pruebas por no disponer de sus wrappers/entorno.
+Smokes comercial 8/8 y vitrina 13/13 aprobados. El
+[registro estructurado](integracion/tk02-integracion.json) conserva la evidencia.
+CI backend: 212 aprobadas, 25 omitidas por entorno, cero fallos; Angular y build
+aprobados. Las omisiones no se cuentan como cobertura Mongo: esta se acreditó
+localmente con wrappers y Mongo aislado reales, sin omisiones.
 
 ## Plan de publicación y rollback
 
@@ -76,6 +78,42 @@ versión reintroduce el defecto que TK-02 previene; no hacerlo como reparación 
 históricos. Ante un fallo de publicación, conservar evidencias y verificar el
 estado efectivo antes de repetir acciones. No modificar permisos o flags para
 forzar un arranque fallido.
+
+## Publicación verificada
+
+[PR #33](https://github.com/TonyBSosa/Mio/pull/33) integrada con merge el
+20/12/2026. SHA funcional publicado:
+`a667b80e2e3e758170881e61f94a4b0ef7c0384e`. Main y develop conservan los ancestros
+previos y TK-02; develop avanzó por fast-forward, sin force. CI de candidata,
+PR y SHA integrado aprobado:
+[main](https://github.com/TonyBSosa/Mio/actions/runs/50581809292),
+[develop](https://github.com/TonyBSosa/Mio/actions/runs/50581992173).
+
+Despliegues manuales por commit específico, primero API y luego web tras salud:
+
+| Servicio | Despliegue | SHA | Estado observado |
+| --- | --- | --- | --- |
+| mio-api | [dep-dcjlr1e1egvs73c44250](https://dashboard.render.com/web/srv-dbjbr1p42hec73cilof0/deploys/dep-dcjlr1e1egvs73c44250) | a667b80 | Live, arranque correcto |
+| mio-web | [dep-dcjls356e07s73devo1g](https://dashboard.render.com/static/srv-dbjc29fb9u1s73djso60/deploys/dep-dcjls356e07s73devo1g) | a667b80 | Live, publicación correcta |
+
+Comprobación pública posterior, 20/12/2026 04:49:15 UTC: API `/api/salud` devuelve
+200 y `ok:true`; web `/`, `/login` y `/ngsw.json` devuelven 200, HTML y manifiesto
+con hashTable válidos. Sin sesiones ni operaciones comerciales remotas de prueba.
+No se cambiaron variables, credenciales, permisos, flags ni pre-deploy. Se conserva
+Auto-Deploy Off. El cierre documental posterior no altera el código desplegado.
+Local/CI usaron Node 24; Render API eligió 26.15.1 por el rango existente `>=24`.
+Build, arranque y salud de ese runtime aprobaron. La regresión completa con Mongo
+se ejecutó en Node 24, no dentro de Render; no se cambió el rango ni el lockfile.
+
+El build informó dos avisos de vulnerabilidad de dependencias existentes en API
+(uno moderado y uno alto); TK-02 no cambia dependencias/lockfile. No se aplicó
+`npm audit fix`. El build y el arranque aprobaron; la revisión de dependencias
+requiere tratamiento propio y no se presenta como resuelta por TK-02.
+
+No se ejecutó aún el TikTok LIVE real ni se diagnosticaron/repararon históricos.
+DEV local quedó detenido, demo retirada y flags privados apagados. El checkout
+principal y las otras ramas/worktrees mantienen sus cambios. El commit documental
+de cierre se obtiene con `git log -1`; no es otro despliegue funcional.
 
 ## Consultar las trazas en el LIVE
 

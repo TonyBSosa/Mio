@@ -123,6 +123,8 @@ servicios Render existentes solo sin bloqueos. Usar worktree independiente
 tk-02-integracion; no reescribir referencias ni incorporar cambios ajenos.
 No cambiar detector, flags, credenciales/permisos ni reparar históricos. Diagnóstico
 remoto pendiente se conserva; decisión de riesgo documentada en docs/TK-02-PUBLICACION.md.
+Cierre ejecutado: PR #33, SHA funcional a667b80 en main/develop y API/web Render.
+La autorización no habilita cambios del detector, reparación histórica ni otro incremento.
 
 TK-02 (20/12/2026): estabilización local autorizada en codex/tk-02, worktree
 D:/VANGUARDIA/MIO/.worktrees/tk-02, desde origin/develop 51cabbe. Conservar la
@@ -133,7 +135,8 @@ de chat/identidad/negocio o excepción cruda. Solo commit acredita éxito; resul
 de commit desconocido no se anuncia como rollback. Detector sin cambios hasta
 evidencia de LIVE real. Diagnóstico remoto de históricos pendiente por decisión
 del responsable; sin más intentos, cambios de credenciales/permisos ni reparación.
-No merge, push o despliegue de TK-02 sin autorización posterior.
+La restricción inicial de merge/push/despliegue fue levantada exclusivamente por
+la autorización de publicación del 20/12/2026 descrita arriba.
 
 Integración LIVE/reservas (06/12/2026): el responsable validó captura real desde
 Render y autorizó integrarla/publicarla exclusivamente en origin/codex/tk-01.

@@ -1,6 +1,6 @@
 {
-  "phase": "LOCAL_VALIDATED_PENDING_CI",
-  "measuredAt": "2026-12-20T04:36:03.750Z",
+  "phase": "PUBLISHED",
+  "measuredAt": "2026-12-20T04:50:47.411Z",
   "branch": "codex/tk-02-integracion",
   "approvedTk02": "ed0cf637ea565be986396b19cbcee6786c971924",
   "previousMain": "980360a1b9a8b9d3180ef4c173eb4e43cc759613",
@@ -175,9 +175,187 @@
     "branch": "develop",
     "autoDeploy": "OFF"
   },
-  "ci": null,
-  "deployment": null,
+  "ci": {
+    "result": "SUCCESS",
+    "runs": [
+      {
+        "kind": "candidate-push",
+        "id": 50581607527,
+        "url": "https://github.com/TonyBSosa/Mio/actions/runs/50581607527",
+        "conclusion": "success"
+      },
+      {
+        "kind": "candidate-pr",
+        "id": 50581612090,
+        "url": "https://github.com/TonyBSosa/Mio/actions/runs/50581612090",
+        "conclusion": "success"
+      },
+      {
+        "kind": "main-release",
+        "id": 50581809292,
+        "url": "https://github.com/TonyBSosa/Mio/actions/runs/50581809292",
+        "conclusion": "success"
+      },
+      {
+        "kind": "develop-release",
+        "id": 50581992173,
+        "url": "https://github.com/TonyBSosa/Mio/actions/runs/50581992173",
+        "conclusion": "success"
+      }
+    ],
+    "backend": {
+      "tests": 237,
+      "passed": 212,
+      "failed": 0,
+      "skipped": 25,
+      "omissionReason": "Environment-dependent Mongo tests; real Mongo coverage was executed locally without omissions."
+    },
+    "angularTests": "PASSED",
+    "productionBuild": "PASSED"
+  },
+  "deployment": {
+    "release": "a667b80e2e3e758170881e61f94a4b0ef7c0384e",
+    "branch": "develop",
+    "autoDeploy": "OFF",
+    "configChanged": false,
+    "flagsChanged": false,
+    "credentialsOrPermissionsChanged": false,
+    "migration": false,
+    "api": {
+      "service": "mio-api",
+      "id": "dep-dcjlr1e1egvs73c44250",
+      "url": "https://dashboard.render.com/web/srv-dbjbr1p42hec73cilof0/deploys/dep-dcjlr1e1egvs73c44250",
+      "state": "LIVE",
+      "publicUrl": "https://mio-api-ahq2.onrender.com",
+      "build": "npm ci",
+      "start": "npm start",
+      "nodeObserved": "26.15.1"
+    },
+    "web": {
+      "service": "mio-web",
+      "id": "dep-dcjls356e07s73devo1g",
+      "url": "https://dashboard.render.com/static/srv-dbjc29fb9u1s73djso60/deploys/dep-dcjls356e07s73devo1g",
+      "state": "LIVE",
+      "publicUrl": "https://mio-web.onrender.com",
+      "build": "npm ci && npm run build:deploy"
+    },
+    "publicBefore": {
+      "measuredAt": "2026-12-20T04:42:05.969Z",
+      "stage": "BEFORE_DEPLOY",
+      "checks": [
+        {
+          "name": "api-health",
+          "status": 200,
+          "health": {
+            "ok": true
+          }
+        },
+        {
+          "name": "web-home",
+          "status": 200,
+          "html": true
+        },
+        {
+          "name": "web-login",
+          "status": 200,
+          "html": true
+        },
+        {
+          "name": "web-worker",
+          "status": 200,
+          "worker": true
+        }
+      ]
+    },
+    "publicAfter": {
+      "measuredAt": "2026-12-20T04:49:15.018Z",
+      "stage": "AFTER_DEPLOY",
+      "release": "a667b80e2e3e758170881e61f94a4b0ef7c0384e",
+      "checks": [
+        {
+          "name": "api-health",
+          "status": 200,
+          "health": {
+            "ok": true
+          }
+        },
+        {
+          "name": "web-home",
+          "status": 200,
+          "html": true
+        },
+        {
+          "name": "web-login",
+          "status": 200,
+          "html": true
+        },
+        {
+          "name": "web-worker",
+          "status": 200,
+          "worker": true
+        }
+      ]
+    },
+    "realLiveExecuted": false,
+    "remoteBusinessWritesForVerification": false,
+    "dependencyBuildNotices": {
+      "apiModerate": 1,
+      "apiHigh": 1,
+      "lockfilesChanged": false,
+      "automaticFixApplied": false
+    }
+  },
   "devStopped": true,
   "defaultFlags": "OFF",
-  "consumption": "N/D"
+  "consumption": "N/D",
+  "releaseCommit": "a667b80e2e3e758170881e61f94a4b0ef7c0384e",
+  "pullRequest": {
+    "number": 33,
+    "url": "https://github.com/TonyBSosa/Mio/pull/33",
+    "state": "MERGED",
+    "mergedAt": "2026-12-20T04:38:50Z"
+  },
+  "closure": {
+    "documentationOnly": true,
+    "redeployRequired": false,
+    "finalCi": "See CI of the documentation commit obtained with git log -1; release CI above is already successful."
+  },
+  "sourceVerification": {
+    "hashMode": "SHA256 Git blob / canonical LF; Windows checkout uses CRLF",
+    "releaseSourcesMatching": 13,
+    "totalSources": 13,
+    "workingSourcesMatchingAfterLineEndingNormalization": 13
+  },
+  "filesChangedFromPreviousMain": [
+    "AGENTS.md",
+    "PROJECT-STATUS.md",
+    "backend/src/live/cabinaService.js",
+    "backend/src/live/tiktokProvider.js",
+    "backend/src/scripts/auditarReservasLive.js",
+    "backend/src/services/operationalLog.js",
+    "backend/src/services/solicitudApartadoService.js",
+    "backend/src/services/solicitudOrigenService.js",
+    "backend/test/live-audit.test.js",
+    "backend/test/live-processing-trace.test.js",
+    "backend/test/live-stabilization-mongo.test.js",
+    "backend/test/operacion.test.js",
+    "backend/test/reservas-aisladas.test.js",
+    "docs/TK-02-LIVE-PROTOCOLO.md",
+    "docs/TK-02-PUBLICACION.md",
+    "docs/TK-02.md",
+    "docs/TK-LIVE-OBSERVACION.md",
+    "docs/integracion/tk02-integracion.json",
+    "docs/integracion/tk02-regresion.json",
+    "docs/integracion/tk02-reservas-existentes.json",
+    "frontend/src/app/services/cabina.service.ts",
+    "scripts/dev/test.cjs"
+  ],
+  "runtimeVerification": {
+    "local": "24.14.0",
+    "ci": "24",
+    "renderApi": "26.15.1",
+    "renderBuildAndStartup": "PASSED",
+    "fullRegressionOnRenderRuntime": false,
+    "enginesOrLockfilesChanged": false
+  }
 }
