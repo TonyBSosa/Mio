@@ -124,6 +124,11 @@ Referencias configuradas anteriormente, sin nueva verificación productiva C6:
 
 ## Historial y pendientes
 
+Los nueve informes `INCREMENTO-7.*.md` de la raíz se retiraron del árbol actual;
+no son dependencias de la aplicación. Siguen disponibles en Git, por ejemplo:
+`git show 8997f607bff283081f21559ba5eb879e7b25b49e:INCREMENTO-7.0.md`.
+Para el estado vigente consultar [PROJECT-STATUS.md](PROJECT-STATUS.md).
+
 [Consolidación C1/C2](docs/M10-CONSOLIDACION.md), [bitácora 10](docs/bitacora/semana-10.md),
 [visión original](docs/vision.md), [semana 8](docs/ENTREGA_MODELO_DATOS_SEMANA_8.md) y
 [snapshot histórico](docs/evidencias/db-export-semana-8.json) conservan procedencia.

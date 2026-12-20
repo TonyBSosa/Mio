@@ -1,10 +1,16 @@
 {
   "at": "2026-12-20T00:52:35.325Z",
-  "approvedByUser": "M10-C7",
+  "approvedByUser": "M10-C7 y corrección textual explícita del responsable",
   "filename": "presentacion-mio-m10-c7.html",
-  "sha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872",
-  "bytes": 388100,
+  "sha256": "c6877f8b5f7d7f078bbc36a676cfc5de1319b79792721d0e1daa176e3886ffa4",
+  "bytes": 388043,
   "integration": "frontend/public/presentacion-mio.html",
-  "contentEdited": false,
-  "designEdited": false
+  "contentEdited": true,
+  "designEdited": false,
+  "contentRevision": {
+    "authorization": "Solicitud explícita del responsable: retirar la aclaración sobre la decisión del docente de la fila Base de datos.",
+    "previousSha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872",
+    "previousBytes": 388100,
+    "previousApprovedByUser": "M10-C7"
+  }
 }

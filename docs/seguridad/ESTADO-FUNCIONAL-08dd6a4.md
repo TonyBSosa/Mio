@@ -60,6 +60,6 @@ AST sin IA; métricas entrada/salida/cache/archivos/tiempo N/D.
 ## Operación y siguientes límites
 DEV activo en http://127.0.0.1:4207; perfil privado de demo/OAuth conservado, defaults apagados.
 Consultar dev:status y dev:oauth:status para vigencia; no renovar ni ampliar sin autorización.
-Guion manual INCREMENTO-7.7.1.md; repetir aislado: npm run dev:smoke:academic.
+Guion manual histórico: `git show 8997f607bff283081f21559ba5eb879e7b25b49e:INCREMENTO-7.7.1.md`; repetir aislado: npm run dev:smoke:academic.
 No dev:reset ni borrar vínculos: nuevo comprador de ensayo usa nuevo ID ficticio.
 Propuesta remota 7.7 pendiente. No captura externa, ampliar ngrok, contratar, firmador ni incremento 8.
