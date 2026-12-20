@@ -24,6 +24,28 @@ Checkout principal/cambios ajenos preservados; sin servicios DEV ni instalacione
 Este cierre solo añade documentación y no requiere otro despliegue.
 Consumo de tokens/cache/llamadas/archivos/tiempo de localización: N/D.
 
+## Limpieza documental local
+
+Retirados los nueve informes INCREMENTO-7.*.md de la raíz a petición del responsable;
+sin consumidores de aplicación/pruebas, conservados en Git en la base
+8997f607bff283081f21559ba5eb879e7b25b49e de origin/develop. README y dos referencias
+históricas indican cómo consultarlos. Rama codex/limpieza-incrementos, worktree
+.worktrees/limpieza-incrementos; checkout principal y cambios ajenos intactos.
+Solo documentación: sin servicios, fixtures, dependencias ni cambios funcionales.
+Validación: diff, referencias históricas y hash del HTML original; Graphify sin
+índice disponible, contraste mediante rg. Sin regresión funcional por este alcance.
+Responsable autoriza commit, integración y publicación de ambos cambios. Main y
+develop remotos b00741f incluyen TK-03 aún no publicado en web; se preserva en Git.
+La publicación web se prepara desde Live a667b80, incorporando solo esta limpieza;
+API y configuración existentes no requieren cambios. Integración/despliegue en curso.
+Consumo de tokens/cache/llamadas/archivos/tiempo de localización: N/D.
+
+Corrección textual posterior solicitada: la fila Base de datos de la presentación
+queda «MongoDB y Mongoose.». Se retiró únicamente el paréntesis sobre el docente;
+comparación byte a byte contra HEAD confirma el alcance. Manifiesto de integridad
+actualizado con hash/tamaño nuevos y procedencia anterior conservada. Sin cambios
+visuales; validación estructural con dependencias existentes, sin activar DEV.
+
 ## Autorización y base
 
 El responsable aprobó integrar TK-02 con main vigente, preservar otros avances,
