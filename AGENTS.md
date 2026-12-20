@@ -117,6 +117,24 @@ Para documentación/exclusiones, verificar diff, enlaces, índice y consultas;
 no arrancar servicios ni modificar fixtures innecesariamente.
 
 ## Git y cierre
+Publicación TK-02 autorizada (20/12/2026): revisar/integrar contra main vigente,
+preservar ancestros de main/develop, validar localmente y en CI y publicar en los
+servicios Render existentes solo sin bloqueos. Usar worktree independiente
+tk-02-integracion; no reescribir referencias ni incorporar cambios ajenos.
+No cambiar detector, flags, credenciales/permisos ni reparar históricos. Diagnóstico
+remoto pendiente se conserva; decisión de riesgo documentada en docs/TK-02-PUBLICACION.md.
+
+TK-02 (20/12/2026): estabilización local autorizada en codex/tk-02, worktree
+D:/VANGUARDIA/MIO/.worktrees/tk-02, desde origin/develop 51cabbe. Conservar la
+clasificación de origen LIVE al confirmar aunque comercio esté habilitado.
+Etiqueta neutral no sustituye username observado, sujeto estable ni titularidad.
+Trazas LIVE usan correlación aleatoria, etapas/resultados cerrados y ningún dato
+de chat/identidad/negocio o excepción cruda. Solo commit acredita éxito; resultado
+de commit desconocido no se anuncia como rollback. Detector sin cambios hasta
+evidencia de LIVE real. Diagnóstico remoto de históricos pendiente por decisión
+del responsable; sin más intentos, cambios de credenciales/permisos ni reparación.
+No merge, push o despliegue de TK-02 sin autorización posterior.
+
 Integración LIVE/reservas (06/12/2026): el responsable validó captura real desde
 Render y autorizó integrarla/publicarla exclusivamente en origin/codex/tk-01.
 TIKTOK_LIVE_RESERVATIONS_ENABLED apagado por defecto habilita la captura comercial

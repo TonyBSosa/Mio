@@ -11,6 +11,7 @@ const capture = require('../services/solicitudOrigenService').createSolicitudOri
 const policy = require('../services/reservasPruebaPolicy');
 const { experimentalFlags } = require('../config/experimentalFlags');
 const { detect } = require('./intent');
+const log = require('../services/operationalLog');
 const { SimulatedProvider, normalize } = require('./provider');
 const {TikTokLiveProvider}=require('./tiktokProvider');
 const {ControlledTikTokProvider}=require('./controlledTikTokProvider');
@@ -215,72 +216,115 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
     // La observación y la solicitud nacen juntas. Un retry transaccional no emite
     // eventos ni procesa dos veces el efecto comercial.
     if (!observationOnly) await Promise.all([Sender, Observation, Request, require('../models/auditoriaComercial')].map(m => m.createIndexes()));
-    return inventory.transaccion(async session => {
-      const live = await authorize(user, liveId, true, session);
-      if (observationOnly && (!purchasing() || runtime(user,liveId)?.provider.roomId !== event.context?.roomId || live.cabina.roomId !== event.context?.roomId)) throw fail(403,'Contexto comercial LIVE no vigente');
-      const eventKey = crypto.createHash('sha256').update(event.id).digest('hex');
-      const old = await Observation.findOne({ vendedorId: user._id, liveId, eventKey }).session(session);
-      if (old) return { duplicate: true, tipo: old.tipo };
-      // Bloquea la política frente a cambios/finalización concurrentes del LIVE.
-      await Live.updateOne({ _id: liveId, estado: 'activo' }, { $inc: { 'cabina.revision': 1 } }, { session });
-      const catalog = await products(live, session);
-      const result = live.cabina.captura ? detect(event.content, catalog, live.cabina.toObject ? live.cabina.toObject() : live.cabina) : { tipo: 'general' };
-      // La identidad proviene del proveedor interno; username solo es una etiqueta.
-      if (['general', 'consulta', 'negacion'].includes(result.tipo)) return result;
-      const { platform, namespace, externalId } = event.sender;
-      const priorSender=await Sender.findOne({vendedorId:user._id,liveId,plataforma:platform,namespace,externalId}).session(session);
-      const history=priorSender?.usernameObserved && priorSender.usernameObserved!==event.username ? {$push:{usernameHistory:{username:priorSender.usernameObserved,observedAt:priorSender.lastObservedAt}}} : {};
-      const sender = await Sender.findOneAndUpdate({ vendedorId: user._id, liveId, plataforma: platform, namespace, externalId },
-        { ...history, $set: { usernameObserved: event.username, lastObservedAt: new Date() }, $setOnInsert: { firstObservedAt: new Date(), status: 'unlinked', revision: 0 } },
-        { session, upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
-      const obs = { vendedorId: user._id, liveId, eventKey, emisorId: sender._id, username: event.username,
-        content: event.content, source: event.source, tipo: result.tipo, motivo: result.motivo,
-        productoContextoId: live.cabina.destacadoId, productoId: result.productoId };
-      if (result.tipo === 'clara') {
-        const stock = await inventory.consultar(result.productoId, user._id, session);
-        if (!stock?.disponible) obs.tipo = 'agotado';
-        else {
-          // Comprobar duplicado del sujeto sin abortar el resto de la transacción.
-          const subject = crypto.createHash('sha256').update(JSON.stringify([platform, namespace, externalId])).digest('hex');
-          const previous = await Request.findOne({ vendedorId: user._id, emisorSubjectKey: subject, productoId: result.productoId,
-            estado: { $in: ['pendiente', 'confirmada', 'comprobante_en_revision', 'comprobante_rechazado', 'pagada'] } }).session(session);
-          if (previous) { obs.tipo = 'duplicada'; obs.motivo = 'Ya existe una solicitud activa de este comprador para la pieza'; }
+    let outcome = 'observed';
+    try {
+      const operation = async session => {
+        log.liveStep('live_context');
+        const live = await authorize(user, liveId, true, session);
+        if (observationOnly && (!purchasing() || runtime(user,liveId)?.provider.roomId !== event.context?.roomId || live.cabina.roomId !== event.context?.roomId)) throw fail(403,'Contexto comercial LIVE no vigente');
+        const eventKey = crypto.createHash('sha256').update(event.id).digest('hex');
+        const old = await Observation.findOne({ vendedorId: user._id, liveId, eventKey }).session(session);
+        if (old) { outcome = 'duplicate'; return { duplicate: true, tipo: old.tipo }; }
+        // Bloquea la política frente a cambios/finalización concurrentes del LIVE.
+        await Live.updateOne({ _id: liveId, estado: 'activo' }, { $inc: { 'cabina.revision': 1 } }, { session });
+        log.liveStep('live_catalog');
+        const catalog = await products(live, session);
+        log.liveStep('live_detection');
+        const result = live.cabina.captura ? detect(event.content, catalog, live.cabina.toObject ? live.cabina.toObject() : live.cabina) : { tipo: 'general' };
+        log.liveStep('live_detection', result.tipo);
+        outcome = result.tipo;
+        // La identidad proviene del proveedor interno; username solo es una etiqueta.
+        if (['general', 'consulta', 'negacion'].includes(result.tipo)) return result;
+        log.liveStep('live_sender');
+        const { platform, namespace, externalId } = event.sender;
+        const priorSender=await Sender.findOne({vendedorId:user._id,liveId,plataforma:platform,namespace,externalId}).session(session);
+        const history=priorSender?.usernameObserved && priorSender.usernameObserved!==event.username ? {$push:{usernameHistory:{username:priorSender.usernameObserved,observedAt:priorSender.lastObservedAt}}} : {};
+        const sender = await Sender.findOneAndUpdate({ vendedorId: user._id, liveId, plataforma: platform, namespace, externalId },
+          { ...history, $set: { usernameObserved: event.username, lastObservedAt: new Date() }, $setOnInsert: { firstObservedAt: new Date(), status: 'unlinked', revision: 0 } },
+          { session, upsert: true, returnDocument: 'after', setDefaultsOnInsert: true });
+        const obs = { vendedorId: user._id, liveId, eventKey, emisorId: sender._id, username: event.username,
+          content: event.content, source: event.source, tipo: result.tipo, motivo: result.motivo,
+          productoContextoId: live.cabina.destacadoId, productoId: result.productoId };
+        if (result.tipo === 'clara') {
+          log.liveStep('live_inventory');
+          const stock = await inventory.consultar(result.productoId, user._id, session);
+          log.liveStep('live_inventory', stock?.disponible ? 'available' : 'unavailable');
+          if (!stock?.disponible) obs.tipo = 'agotado';
           else {
-            const req = await capture.crear({ emisorId: String(sender._id), productoId: result.productoId, liveId,
-              canalOrigen: 'live', eventoId: `${liveId}:${event.id}` }, user, { session, event });
-            const profile=await require('../models/perfilVendedor').findOne({vendedorId:user._id}).session(session).lean();
-            if(profile?.aceptacionLive==='automatica')await requests.confirmarReserva({_id:req._id,vendedorId:user._id},profile.plazoReservaDias||3,{session,modo:'automatica'});
-            obs.solicitudId = req._id;
+            // Comprobar duplicado del sujeto sin abortar el resto de la transacción.
+            const subject = crypto.createHash('sha256').update(JSON.stringify([platform, namespace, externalId])).digest('hex');
+            const previous = await Request.findOne({ vendedorId: user._id, emisorSubjectKey: subject, productoId: result.productoId,
+              estado: { $in: ['pendiente', 'confirmada', 'comprobante_en_revision', 'comprobante_rechazado', 'pagada'] } }).session(session);
+            if (previous) { obs.tipo = 'duplicada'; obs.motivo = 'Ya existe una solicitud activa de este comprador para la pieza'; }
+            else {
+              log.liveStep('live_request');
+              const req = await capture.crear({ emisorId: String(sender._id), productoId: result.productoId, liveId,
+                canalOrigen: 'live', eventoId: `${liveId}:${event.id}` }, user, { session, event });
+              log.liveStep('live_request','tentative');
+              log.liveStep('live_reservation');
+              const profile=await require('../models/perfilVendedor').findOne({vendedorId:user._id}).session(session).lean();
+              if(profile?.aceptacionLive==='automatica') {
+                await requests.confirmarReserva({_id:req._id,vendedorId:user._id},profile.plazoReservaDias||3,{session,modo:'automatica'});
+                outcome = 'confirmed';
+              } else outcome = 'pending';
+              log.liveStep('live_reservation','tentative');
+              obs.solicitudId = req._id;
+            }
           }
         }
+        if (['agotado','duplicada'].includes(obs.tipo)) outcome = obs.tipo;
+        log.liveStep('live_observation');
+        await Observation.create([obs], { session });
+        return { tipo: obs.tipo };
+      };
+      const committed = await inventory.transaccion(async session => {
+        outcome = 'observed';
+        log.liveStep('live_transaction');
+        const result = await operation(session);
+        log.liveStep('live_commit_attempt','tentative');
+        return result;
+      });
+      log.liveStep('live_commit',outcome);
+      return committed;
+    } catch (error) { log.liveFailure(error,true); throw error; }
+  }
+  function ingest(user,liveId,r,event){
+    if(event.type!=='comment'||event.source!=='TIKTOK_LIVE')return ingestEvent(user,liveId,r,event);
+    return log.withLiveComment(async()=>{
+      if(log.context.getStore().liveComment.etapa==='live_received') {
+        log.liveStep('live_received'); log.liveStep('live_normalized','accepted');
       }
-      await Observation.create([obs], { session });
-      return { tipo: obs.tipo };
+      try { return await ingestEvent(user,liveId,r,event); }
+      catch(error) { log.liveFailure(error); throw error; }
     });
   }
-  async function ingest(user,liveId,r,event){
+  async function ingestEvent(user,liveId,r,event){
+    log.liveStep('live_queue');
     if(r.pending>=20)throw fail(429,'Cola llena');
     if(Date.now()-r.rate.at>1000)r.rate={at:Date.now(),n:0};
     if(++r.rate.n>20)throw fail(429,'Máximo 20 eventos por segundo');
     r.pending++;
     try{return await serialized(user,liveId,async()=>{
+      log.liveStep('live_context');
       const live=await authorize(user,liveId,true);
       if(runtime(user,liveId)!==r)throw fail(409,'La conexión cambió');
       if(observationOnly && (live.observationIdentity.handle!==r.provider.handle || live.observationIdentity.identityId!==r.identity.identityId || live.observationIdentity.identityRevision!==r.identity.identityRevision)) throw fail(403,'La identidad TikTok cambió');
       if(observationOnly && !['connected','ended'].includes(r.provider.status().state)) throw fail(409,'Captura desconectada');
       if(r.source!==event.source)throw fail(403,'Procedencia de evento incorrecta');
       if(r.source!=='SIMULATED' && (event.context?.vendedorId!==String(user._id)||event.context?.liveId!==liveId||event.context?.roomId!==r.provider.roomId||event.context?.generation!==String(r.provider.generation)||!Object.isFrozen(event)))throw fail(403,'Evento fuera de contexto');
-      if(r.seen.has(event.id))return {duplicate:true};
+      if(r.seen.has(event.id)){log.liveStep('live_dropped','duplicate');return {duplicate:true};}
       let result={};
       if(event.type==='comment'){
         if(r.bridge?.isChallenge(event.content)){
-          await r.bridge.drain();r.seen.add(event.id);return {accepted:true,challenge:true};
+          await r.bridge.drain();r.seen.add(event.id);log.liveStep('live_challenge','challenge');return {accepted:true,challenge:true};
         }
         try { result=observationOnly && !purchasing()?{tipo:'general'}:await comment(user,liveId,event); }
         catch(error){if(!observationOnly)throw error;r.counts.errors++;result={tipo:'error',processingFailed:true};}
         if(result.duplicate)return result;
         const existing=r.comments.findIndex(c=>c.id===event.id);
-        const row={id:event.id,content:event.content,username:event.username,nickname:event.nickname,receivedAt:event.receivedAt,sequence:++r.sequence,tipo:result.tipo,source:event.source};
+        if(observationOnly&&!purchasing())log.liveStep('live_dropped','observation_only');
+        const traceId=log.context.getStore()?.liveComment?log.context.getStore().requestId:undefined;
+        const row={id:event.id,content:event.content,username:event.username,nickname:event.nickname,receivedAt:event.receivedAt,sequence:++r.sequence,tipo:result.tipo,source:event.source,...(traceId?{processingTraceId:traceId}:{})};
         if(existing<0){r.counts.comments++;r.comments.push(row);}else r.comments[existing]=row;
         if(r.comments.length>100)r.comments.shift();
       }

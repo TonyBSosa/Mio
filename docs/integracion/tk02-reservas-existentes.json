@@ -1,0 +1,26 @@
+{
+  "status": "PENDING",
+  "readOnly": true,
+  "database": "mio_staging",
+  "attempts": 2,
+  "lastAttempt": {
+    "status": "FAILED",
+    "readOnly": true,
+    "phase": "connection",
+    "code": "LIVE_AUDIT_CONNECTION_FAILED"
+  },
+  "counts": null,
+  "decision": "User has no other confirmed profile; leave remote diagnosis pending and finalize TK-02",
+  "furtherAttempts": false,
+  "credentialsChanged": false,
+  "permissionsChanged": false,
+  "productionDataChanged": false,
+  "localFixtureCheck": {
+    "passed": true,
+    "suspectedMisclassified": 2,
+    "overdueMisclassified": 1,
+    "holdingOwnStockReference": 1,
+    "documentsUnchanged": true,
+    "scope": "LOCAL_SYNTHETIC_ONLY"
+  }
+}

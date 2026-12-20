@@ -100,14 +100,16 @@ test('correo conserva clasificación segura y el contexto de la solicitud', t =>
   assert.equal(lines.length,1);assert.equal(lines[0].component,'mail');assert.equal(lines[0].codigo,'EAUTH');
   assert.equal(lines[0].category,'autenticacion');assert.doesNotMatch(JSON.stringify(lines),/SECRETO/);
 });
-test('una desconexión externa queda aislada, sin registrar comentarios LIVE', async t => {
+test('una desconexión externa queda aislada; trazas LIVE sin contenido de comentarios', async t => {
   const lines=collect(t);let instance;
   class Connector extends EventEmitter {constructor(){super();instance=this;}async connect(){return{roomId:'123'};}async disconnect(){}}
   const {TikTokLiveProvider}=require('../src/live/tiktokProvider');
   const p=new TikTokLiveProvider({handle:'fixture',vendedorId:'507f1f77bcf86cd799439101',liveId:'507f1f77bcf86cd799439102',authorize:()=>true,loadConnector:async()=>({VERSION:'0.2.2',TikTokLiveConnection:Connector})});
-  await p.start();instance.emit('chat',{content:'SECRETO'});assert.equal(lines.length,0);
-  instance.emit('disconnected');assert.equal(p.status().state,'disconnected');assert.equal(lines.length,1);
-  assert.equal(lines[0].event,'connection_lost');assert.doesNotMatch(JSON.stringify(lines),/fixture|SECRETO/);
+  await p.start();instance.emit('chat',{content:'SECRETO'});
+  assert.deepEqual(lines.map(l=>l.etapa),['live_received','live_dropped']);
+  assert.equal(lines[0].requestId,lines[1].requestId);assert.equal(lines[1].codigo,'LIVE_INVALID_EVENT');
+  instance.emit('disconnected');assert.equal(p.status().state,'disconnected');assert.equal(lines.length,3);
+  assert.equal(lines[2].event,'connection_lost');assert.doesNotMatch(JSON.stringify(lines),/fixture|SECRETO|"content"/);
   const app=express();app.get('/api/salud',createHealthHandler({connection:{readyState:1,db:{command:async()=>({ok:1})}}}));
   const url=await serve(t,app);assert.equal((await fetch(url+'/api/salud')).status,200);await p.stop();
 });
