@@ -626,7 +626,7 @@
                       <td><div class="cell-primary">{{ obtenerNombreCompradorApartado(r) }}</div><div class="cell-sub">{{ obtenerOrigenApartado(r) }}</div>
                         @if (telefonoEnlace(r.compradorTelefono); as enlace) { <a [href]="enlace">{{ r.compradorTelefono }}</a> }
                       </td>
-                      <td><strong>{{ r.productoNombre }}</strong> <span class="chip-codigo">{{ r.productoCodigo }}</span>
+                      <td><div class="cell-product"><strong class="prod-title">{{ r.productoNombre }}</strong> <span class="chip-codigo">{{ r.productoCodigo }}</span></div>
                         <div class="cell-sub">Vence: {{ r.venceEn | date:'dd/MM/yyyy, HH:mm' }} · {{ r.plazoReservaDias }} días</div>
                       </td>
                       <td class="col-qty">1</td><td class="col-total">L {{ formatearMonto(importeSolicitud(r)) }}</td>
