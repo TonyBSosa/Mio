@@ -1,7 +1,7 @@
 {
   "observedAt": "2026-12-20T01:23:54.188Z",
   "method": "Authenticated existing Chrome Render dashboard; AX plus visual values; read-only",
-  "environmentValuesRead": false,
+  "environmentValuesRead": "ONLY_THREE_NONSECRET_FLAGS; no credentials or URIs",
   "settingsChanged": false,
   "deployTriggered": false,
   "services": [
@@ -35,5 +35,11 @@
       "specificCommitMenuObserved": true,
       "url": "https://mio-web.onrender.com"
     }
-  ]
+  ],
+  "nonSecretFlagReviewAt": "2026-12-20T01:30:47.369Z",
+  "nonSecretFlagsObserved": {
+    "COMMERCE_ENABLED": "true",
+    "COMMERCIAL_RESERVATION_EMAIL_ENABLED": "true",
+    "MIO_BETA_PROFILE": "render-sandbox"
+  }
 }

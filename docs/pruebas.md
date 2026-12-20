@@ -66,12 +66,23 @@ de aplicación ni estilos; no repite la regresión completa sin un cambio funcio
 que lo justifique. El harness de respaldo se comprobó ejecutando su roundtrip real.
 C8 sí repite regresión/build por solicitud expresa del responsable.
 
-## CI y verificación pendiente
+## CI C9 y verificación pendiente
 
 `.github/workflows/pruebas.yml` define Node 24, dependencias con lockfiles, backend,
 Angular y build; ramas TK-01 tienen selección dirigida propia. No sustituir una
 selección dirigida por regresión completa sin explicar alcance. C8 no publicó
-commits: no existe resultado remoto nuevo para estos cambios locales.
+commits; C9 sí publicó la rama y preparó PR #32 borrador a develop.
+
+CI del commit 2d2c3bbc3c8a2cfb97989844f771995c85d4a6a2 aprobado en
+[push](https://github.com/TonyBSosa/Mio/actions/runs/50564985765) y
+[PR](https://github.com/TonyBSosa/Mio/actions/runs/50565049409): 227 casos backend,
+203 aprobados, 24 omitidos, cero fallos; 272 Angular en 39 archivos y build correcto
+con 11 avisos CSS. Las omitidas no se cuentan como aprobadas: el job genérico no
+prepara las réplicas Mongo de dev:test. La regresión completa C8 continúa separada.
+El HTML descargado del artefacto Linux conserva los bytes aprobados.
+[Evidencia resumida](integracion/m10-c9-ci.json), sin logs ni credenciales en Git.
+El commit documental final y la integración deben tener sus propios checks verdes.
+C9 no repite regresión local sin cambios funcionales nuevos; DEV sigue detenido.
 
 Restan seis recorridos completos de navegador en entorno de entrega autorizado,
 pruebas con proveedor real/correo recibido, aislamiento de archivos en ese entorno,

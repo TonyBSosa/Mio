@@ -6,9 +6,14 @@ custodia dinero. Autor: Tony Sosa. Segmento objetivo, sin cliente formal acredit
 
 Token público de propiedad académica: `LEARN-CAP-D03DECFA`.
 
-## Estado de entrega — M10-C8
+## Estado de entrega — M10-C9
 
-Candidata local `codex/m10-cierre`, base develop `1602ee7`; no publicada.
+Candidata `codex/m10-cierre` publicada, base develop `1602ee7`;
+[PR #32 borrador a develop](https://github.com/TonyBSosa/Mio/pull/32).
+[CI aprobado en 2d2c3bb](https://github.com/TonyBSosa/Mio/actions/runs/50564985765):
+backend 203 aprobadas/24 omitidas, Angular 272 aprobadas y build correcto.
+La regresión Mongo completa corresponde a DEV/C8. Integración y despliegue pendientes
+de autorización; [publicación y rollback C9](docs/M10-C9-PUBLICACION.md).
 C1/C2 aprobados; C3/C4 de nuevas colecciones cancelados. Se conserva MongoDB/Mongoose,
 aceptados por el docente, y el modelo actual. **Mínimo de 20 entidades: NO ACREDITADO**.
 Existen 14 entidades de negocio conservadoras, tres auxiliares y cinco AUTH;

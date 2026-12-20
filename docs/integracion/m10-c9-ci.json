@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-12-20T01:32:05.173Z",
+  "verifiedCommit": "2d2c3bbc3c8a2cfb97989844f771995c85d4a6a2",
+  "pushRun": {
+    "id": 50564985765,
+    "url": "https://github.com/TonyBSosa/Mio/actions/runs/50564985765",
+    "conclusion": "success"
+  },
+  "pullRequestRun": {
+    "id": 50565049409,
+    "url": "https://github.com/TonyBSosa/Mio/actions/runs/50565049409",
+    "conclusion": "success"
+  },
+  "pr": {
+    "number": 32,
+    "url": "https://github.com/TonyBSosa/Mio/pull/32",
+    "base": "develop",
+    "draft": true,
+    "mergeable": true
+  },
+  "backendSummaries": {
+    "tests": [
+      227
+    ],
+    "passed": [
+      203
+    ],
+    "failed": [
+      0
+    ],
+    "skipped": [
+      24
+    ]
+  },
+  "angularPassed": [272],
+  "angularTestFilesPassed": 39,
+  "cssWarnings": 11,
+  "remoteMongoWrapperClaimed": false,
+  "localFullRegression": "docs/integracion/m10-c8-regresion.json",
+  "branchProtection": "develop_not_protected",
+  "artifactHtmlSha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872",
+  "artifactHtmlMatchesApproved": true
+}

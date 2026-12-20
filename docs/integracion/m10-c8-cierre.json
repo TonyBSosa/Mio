@@ -1,0 +1,31 @@
+{
+  "result": "PASSED_WITH_DOCUMENTED_GAPS",
+  "at": "2026-12-20T01:09:30.874Z",
+  "branch": "codex/m10-cierre",
+  "baseCommit": "1602ee77ae40fd3c64ccf0b4e739ecb0ad0e1058",
+  "codeTreeFingerprint": "180371b24944cbcf6f8bc4f9a1eebf623ec0c2b4f14c7a7817db3e50060b487f",
+  "workingCopyNotNewCommit": true,
+  "htmlUnmodified": true,
+  "htmlPublicWithoutAuthenticationInDev": true,
+  "internetDeployment": false,
+  "ux04c5": "ALREADY_INTEGRATED_NOT_REAPPLIED",
+  "fullRegression": "PASSED",
+  "existingCssWarnings": 11,
+  "htmlWordsInMain": 1150,
+  "pwaRuntime": "PASSED",
+  "physicalPwaInstallationAccredited": false,
+  "minimum20": "NO_ACREDITADO",
+  "previousFilesPreserved": 68,
+  "historicalReportsPreserved": true,
+  "devStatus": "stopped",
+  "demoEnabled": false,
+  "liveCaptureMode": "off",
+  "listeningCheckedPorts": [],
+  "originalCheckout": {
+    "branch": "codex/cabina-captura-rapida",
+    "head": "773e9715c709a26117ddaa7e38a6a9b7c2059d0d"
+  },
+  "merge": false,
+  "push": false,
+  "deployment": false
+}

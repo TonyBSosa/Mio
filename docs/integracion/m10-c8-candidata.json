@@ -1,0 +1,388 @@
+{
+  "recordedAt": "2026-12-20T01:08:33.856Z",
+  "branch": "codex/m10-cierre",
+  "baseCommit": "1602ee77ae40fd3c64ccf0b4e739ecb0ad0e1058",
+  "newCommitCreated": false,
+  "codeTreeFingerprint": {
+    "algorithm": "SHA256 over sorted file path + SHA256; no docs or env profiles",
+    "sha256": "180371b24944cbcf6f8bc4f9a1eebf623ec0c2b4f14c7a7817db3e50060b487f",
+    "files": 498
+  },
+  "previousChanges": {
+    "files": 68,
+    "allStillPresent": true,
+    "unchangedOutsideAuthorizedDocumentationAndPackage": true,
+    "updatedInC8": [
+      "AGENTS.md",
+      "PROJECT-STATUS.md",
+      "README.md",
+      "docs/pruebas.md",
+      "package.json",
+      "docs/M10-MATRIZ-CUMPLIMIENTO.md",
+      "docs/bitacora/semana-10.md"
+    ]
+  },
+  "presentationSha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872",
+  "pendingFiles": [
+    {
+      "file": ".gitattributes",
+      "sha256": "39f592e41f75fb21a823dcb405190ba34c8b7460c0e775c3ba0dfdb6d5973e18"
+    },
+    {
+      "file": "AGENTS.md",
+      "sha256": "a07f448de7257c038dd727b9d94083d0044aa70a023508af7e1e631851da9695"
+    },
+    {
+      "file": "PROJECT-STATUS.md",
+      "sha256": "34cf2d54545f8b66adf5cd50ed28791e03753cb495b1298c8ae87974fbaa0425"
+    },
+    {
+      "file": "README.md",
+      "sha256": "6e5485cb78b6f0e89f527b2cee379c51e6b25e7e5efad9e50b68cc52e2dd917b"
+    },
+    {
+      "file": "backend/src/models/auditoriaAdministrativa.js",
+      "sha256": "8f6d076895e2bfc60e8f09e150c128d03297807e16a312256ccde6776619b9b4"
+    },
+    {
+      "file": "backend/src/models/auditoriaComercial.js",
+      "sha256": "59b36efc551744957129c62a5293fdbc7e1327fd428d160bee02e585073c9d6b"
+    },
+    {
+      "file": "backend/src/models/auditoriaIdentidad.js",
+      "sha256": "e9bca421ab860b3d0229f24edca20b83e50a65e4567a4962c23d30f7f093cdef"
+    },
+    {
+      "file": "backend/src/models/plugins/appendOnlyAudit.js",
+      "sha256": "7498d226e89a146e71b438fac1e4a17f3f1d5dd553b85f413850da32600f5255"
+    },
+    {
+      "file": "backend/src/scripts/exportarModeloDatos.js",
+      "sha256": "017ab0b2eb57c44c8ef63fcf688e23a3c8e1e44e176d11507ee2d6568eb3d543"
+    },
+    {
+      "file": "backend/test/admin-account.test.js",
+      "sha256": "5e03939971eade480970ca9cf405c1761914222ab74542ac2eb4d0b848cd8b7f"
+    },
+    {
+      "file": "backend/test/helpers/audit-integrity-cases.cjs",
+      "sha256": "47fb1d0cc29ef702d95767eb9f459ee46a921efde08c8d64e1a1051fbb51f9ce"
+    },
+    {
+      "file": "backend/test/modelo-datos-export.test.js",
+      "sha256": "8169daa97d1606512bef97f43dc486bb4759e09305f21fd5379a3171694a0ba9"
+    },
+    {
+      "file": "backend/test/render-beta.test.js",
+      "sha256": "5007980515bdbf7c7f609bdd225edd3ff6ab9a3e555b16e590eec9bdbbb2606b"
+    },
+    {
+      "file": "docs/DEMO-M10.md",
+      "sha256": "99a3a355af873f6f63e7095aaadb0f710167ff94b98983551e8d5c4777a04a15"
+    },
+    {
+      "file": "docs/ENTREGA_MODELO_DATOS_SEMANA_8.md",
+      "sha256": "cbaeee1b5fadaa19cd449f6d11f1e2cfe75d1a161abf01c06cdf18854d6bb8d2"
+    },
+    {
+      "file": "docs/M10-C5-VERIFICACION.md",
+      "sha256": "8e45c12961e02838f129db9684dee371d16eabb6d7185003deb67fef46c2d009"
+    },
+    {
+      "file": "docs/M10-C6-DOCUMENTACION.md",
+      "sha256": "93b734a6da54fa93de06c84bd897dc0804dd323ab9166b087b20cc245bd92cf7"
+    },
+    {
+      "file": "docs/M10-C8-DESPLIEGUE-ROLLBACK.md",
+      "sha256": "71f60159e5fdac4f92cf439d2cd5f9bea0c46eef9048c072717f2b5008334a9f"
+    },
+    {
+      "file": "docs/M10-C8-VERIFICACION.md",
+      "sha256": "47d396ee167b84092a18a52d912ffdd774ea92a0a3e1a3c026cf1a798572ea14"
+    },
+    {
+      "file": "docs/M10-CONSOLIDACION.md",
+      "sha256": "dfb9a0b8dcc0940bc0dc02cabc79f24ef40a9c060f285660c684b53561dc0af1"
+    },
+    {
+      "file": "docs/M10-MATRIZ-CUMPLIMIENTO.md",
+      "sha256": "3ea3dd8bc36e63d51dd6c2cde765a15d9b76c4f8a922cdaa6954be872dd8a0b9"
+    },
+    {
+      "file": "docs/MODELO-DATOS-ACTUAL.md",
+      "sha256": "29c5905eb835708a716bdf9180b4c94219a821a5be15193a96d968ef594b7102"
+    },
+    {
+      "file": "docs/PRESENTACION-CONTENIDO-M10.md",
+      "sha256": "88be23929ff0c391460a3abbc66ce5518c7b212afda9f1eeb0ec9ad2a0fc2a0b"
+    },
+    {
+      "file": "docs/RESPALDOS-RESTAURACION.md",
+      "sha256": "de87c044b8fa5bcd86c58ab9bdcfbab8c1b2466538c0dfcaca73d50d6987d812"
+    },
+    {
+      "file": "docs/arquitectura.md",
+      "sha256": "b3411e636a777afc82f6e86e256e77ab8ae915927ecc1669d268e405fa8d2361"
+    },
+    {
+      "file": "docs/bitacora/semana-10.md",
+      "sha256": "249d2bf11da40c73207b4127776b2d4c984c3232c34b558ae5a7f0a65fcc3894"
+    },
+    {
+      "file": "docs/bitacora/semana-8.md",
+      "sha256": "d11d64e41ff68db3df204b29a933c6a16a5ea348020d8d5ae3c31f7fd61f3863"
+    },
+    {
+      "file": "docs/db-export.json",
+      "sha256": "587de8445ab7c5fda5eed5268b835f880e509d4890b23d39a62a4b59a24725d3"
+    },
+    {
+      "file": "docs/decisiones/004-cierre-fase-i.md",
+      "sha256": "5b084cabe927120d40ee13a7fbafd644b7eaef1fb7a3baeae716ecb45bdd8350"
+    },
+    {
+      "file": "docs/evidencias/db-export-semana-8.json",
+      "sha256": "b918099c660b973674091cf01b5c3ac6bb71a83f6563a54d012f64cf26f2e9c1"
+    },
+    {
+      "file": "docs/evidencias/m10-c6/administrador-dev.jpg",
+      "sha256": "9ba8dcc0f8a606b3a012e3996ca1a191d9af7e750f06478062e2c6c3f13ec171"
+    },
+    {
+      "file": "docs/evidencias/m10-c6/administrador-ficha-dev.jpg",
+      "sha256": "0736cd264e47df19bf429c687e614f1464031c257a00892aa43851667fa9a328"
+    },
+    {
+      "file": "docs/evidencias/m10-c6/comprador-apartados-dev.jpg",
+      "sha256": "b090cdf7cb202840685169c366461013816210353e7b680ada1d530a8e3eeeeb"
+    },
+    {
+      "file": "docs/evidencias/m10-c6/comprador-dev.jpg",
+      "sha256": "836afe108a655553ed198b58fc413cd7aab63f2a457883197eab1a4f3a32ebf9"
+    },
+    {
+      "file": "docs/evidencias/m10-c6/comprador-vitrina-dev.jpg",
+      "sha256": "c4270e5a6076b34ccb75defe0ac4e8c7ceeeeb0cfd47ebab0fef053b848ca689"
+    },
+    {
+      "file": "docs/evidencias/m10-c6/vendedor-dev.jpg",
+      "sha256": "4cb2d65e5d18d502c1cb994f8d9b8a2e5aa91ad5f2e103a8e98277ef83c95caf"
+    },
+    {
+      "file": "docs/evidencias/m10-c6/vendedor-productos-dev.jpg",
+      "sha256": "0785a20ece6fc3773c3c13431753f7783b161f6638401e79057800d03d68af8a"
+    },
+    {
+      "file": "docs/evidencias/m10-c6/vendedor-resumen-dev.jpg",
+      "sha256": "fe317fff8f23b656aeb7e7ad003a91352f24e5c6c1643082a9fa5397b9b64439"
+    },
+    {
+      "file": "docs/evidencias/m10-c8/presentacion-arquitectura-dev.jpg",
+      "sha256": "4a89c24b561abe209e1b95d723f3ce9b7a5efb905d455e93e52358e68b6fa976"
+    },
+    {
+      "file": "docs/evidencias/m10-c8/presentacion-dev.jpg",
+      "sha256": "aa8c0d15b0a785cf1cce879711a0de9a1acd4889d704acf4cc6d3f7d76b2fe5e"
+    },
+    {
+      "file": "docs/evidencias/m10-c8/pwa-indisponibilidad-dev.jpg",
+      "sha256": "0ccbe480d961012e0bb77502df867977f7af906d02af2e491c6adb30da220767"
+    },
+    {
+      "file": "docs/evidencias/m10-c8/pwa-online-dev.jpg",
+      "sha256": "5ee7a35ee4f9f37b4fce43863acfec8cd5bf9ff3e59edba5d2619ff79b27a051"
+    },
+    {
+      "file": "docs/evidencias/m10-c8/pwa-recuperada-dev.jpg",
+      "sha256": "5ee7a35ee4f9f37b4fce43863acfec8cd5bf9ff3e59edba5d2619ff79b27a051"
+    },
+    {
+      "file": "docs/evidencias/validacion-web-semana-8.md",
+      "sha256": "6164f651670e6dfe83bddc7eb60faedb03b33ddd586a1a17ed52a7734f6b01ec"
+    },
+    {
+      "file": "docs/integracion/m10-c1-c2.json",
+      "sha256": "262747b3b46d86a7828a79761f97098cec3f615a57eb5be7fa070607df90ab2b"
+    },
+    {
+      "file": "docs/integracion/m10-c5-auditoria.json",
+      "sha256": "02f5af271dfb992c45f2de2e26e16a49494716ec693810e54a4f2e3c21673ad6"
+    },
+    {
+      "file": "docs/integracion/m10-c5-cierre.json",
+      "sha256": "fa43a3d9d243492ca5da875d77653048e299506c42b2a74a7a593e5738931c9e"
+    },
+    {
+      "file": "docs/integracion/m10-c5-dirigidas.json",
+      "sha256": "10c9745e413a4fa57412a6c7158f1704ac4bc02beafd88b36a1e8d1c2c8a8c46"
+    },
+    {
+      "file": "docs/integracion/m10-c5-flujos-primer-intento.json",
+      "sha256": "540a92ed0631a88b3206f46689029947cb30e30a5ca5a09e7ff71fbebf3cc30f"
+    },
+    {
+      "file": "docs/integracion/m10-c5-flujos.json",
+      "sha256": "fa7d578da3ca46f697c406cd7068c6281b9f49414766b683ee6492400a70ede7"
+    },
+    {
+      "file": "docs/integracion/m10-c5-modelo-conservado.json",
+      "sha256": "00302f0c053e58e0677ba34c49fd5028981a1fb44add0b93e6979029b4490640"
+    },
+    {
+      "file": "docs/integracion/m10-c5-regresion.json",
+      "sha256": "76a595a666387749e12a39aec217dd72bc8ac4e697587691cef7cfcad5917241"
+    },
+    {
+      "file": "docs/integracion/m10-c5-respaldo-restauracion.json",
+      "sha256": "df8f4f5c696f68d78cf2d8fd6d6cf068b163ffcf08eee485e70ee5be6f3db72e"
+    },
+    {
+      "file": "docs/integracion/m10-c5-smoke-cleanup.json",
+      "sha256": "20dde6dd813ddb152c63f387f9bbbaae130c4da2f385398c33f3a3c6e34b729c"
+    },
+    {
+      "file": "docs/integracion/m10-c5-smoke-general.json",
+      "sha256": "6c3581de061c30bf0706389e7bc0577e3330195209c4cf927d5125461ede09e1"
+    },
+    {
+      "file": "docs/integracion/m10-c5-smoke-vitrina.json",
+      "sha256": "e161b053b4f4b8c3c04a07cc11a4b6b74780aebff6bc913f7e5c3dbcb9b3693a"
+    },
+    {
+      "file": "docs/integracion/m10-c6-capturas.json",
+      "sha256": "4d0a3935ee862ff3158c3092e51086ecae2d66549f31504cc0ec0c22ecbd2c3f"
+    },
+    {
+      "file": "docs/integracion/m10-c6-cierre.json",
+      "sha256": "e6018739b6097cb9a744f69164a4801e5ef4c30c10e843861b8f87bda7c7db7f"
+    },
+    {
+      "file": "docs/integracion/m10-c6-pruebas-respaldo.json",
+      "sha256": "fd80101c7b8dd1ba3be3be1bb24a8347ac223c1692786e5198c59263414d4b7b"
+    },
+    {
+      "file": "docs/integracion/m10-c6-restauracion-formato2.json",
+      "sha256": "556225dd3867381cca4c3f70143688e418181d4a759bba1a160ea12cf24690c1"
+    },
+    {
+      "file": "docs/integracion/m10-c8-build-helper.json",
+      "sha256": "f4eb91ccd7f7ad37b8748bb33feddeb7fb610d406730cc7ed4914c2342fb6d6e"
+    },
+    {
+      "file": "docs/integracion/m10-c8-presentacion-academica.json",
+      "sha256": "967fa22d5b4ac7ea32fbe42eea6e0fafafead96fe18588e35bee31e27b99da8b"
+    },
+    {
+      "file": "docs/integracion/m10-c8-presentacion-browser.json",
+      "sha256": "4b395d54aab912989a5bac2a5c8f14c403f0e86bccffc2874dcbe19990765c69"
+    },
+    {
+      "file": "docs/integracion/m10-c8-presentacion-http.json",
+      "sha256": "e0f0b1e0a59067ade52d092a5a3a810f74d7aecae60f3031633d34f3411997ff"
+    },
+    {
+      "file": "docs/integracion/m10-c8-presentacion-origen.json",
+      "sha256": "b3a2089c4da42f1525a63cec71153519c475c7343d2de6096d439e916d03260d"
+    },
+    {
+      "file": "docs/integracion/m10-c8-pwa-build.json",
+      "sha256": "5f71f4289a9aa7fff423150d965866cfc4dc07015bf569d1f89cf25f689d812e"
+    },
+    {
+      "file": "docs/integracion/m10-c8-pwa-runtime.json",
+      "sha256": "31ea1e9eeeefddf1e2197f2290f8f4d296fb4233873a9e990ff86500559b2663"
+    },
+    {
+      "file": "docs/integracion/m10-c8-regresion.json",
+      "sha256": "896bd016fc742742dcd797cef146805d0160a6ddcbf5bab08e7e96ea45f6b233"
+    },
+    {
+      "file": "docs/integracion/m10-c8-smoke-general.json",
+      "sha256": "b58448763e7acdaf600134774e34b98dc1d4100dfabc162fdd7f2b7bb4ecb811"
+    },
+    {
+      "file": "docs/integracion/m10-c8-ux04c5.json",
+      "sha256": "df2f3bc20ec31b35de5ecf88dfe3d6c4c4b30c4cb4f8899e2b6450fbc1f06f60"
+    },
+    {
+      "file": "docs/integracion/m10-exportador-sobrescritura.json",
+      "sha256": "005c05ada9e156de2e45ee55a8a7fcda19e62cb47eb8e6e991c1577476f651e8"
+    },
+    {
+      "file": "docs/integracion/m10-regresion.json",
+      "sha256": "cc96c1aa1935f9b72560ccbd260cc8ccd8e9068903dd056583251d399200513d"
+    },
+    {
+      "file": "docs/integracion/m10-smoke-general.json",
+      "sha256": "f2744d449afbddd0b8167fa2fc3d2f1593a8404231b498122552b00606051de3"
+    },
+    {
+      "file": "docs/integracion/m10-smoke-vitrina.json",
+      "sha256": "73e6d667da59a467ee96e21f65a3e3395fe62bdbda14121e5457eeb88aed8eb8"
+    },
+    {
+      "file": "docs/integracion/modelo-datos-m10-c5.json",
+      "sha256": "587de8445ab7c5fda5eed5268b835f880e509d4890b23d39a62a4b59a24725d3"
+    },
+    {
+      "file": "docs/integracion/modelo-datos-m10.json",
+      "sha256": "93414ee49f21cc18a0ff53ca0c41fae6312c0b66f71ffd6d700e2c6c2de2b03a"
+    },
+    {
+      "file": "docs/integracion/tests-main-tk01.json",
+      "sha256": "f1abbaff71866cad57342ef405cf7a384e6cd17cb86cb3d682ab6f21bf1a69dd"
+    },
+    {
+      "file": "docs/manual.md",
+      "sha256": "9bc867476d314e9e1f1e08c751b99babe1b424d6181933efc1ab557786586e7f"
+    },
+    {
+      "file": "docs/modelo-datos.md",
+      "sha256": "a5912edd6208a482662f4e7372554c3cdcbafc9e632e539efa32a2faef527168"
+    },
+    {
+      "file": "docs/permisos.md",
+      "sha256": "fad4776130a1bd3ee295e9569f214e7ab2e5a57b3212c5011a4a05fd727f8fcc"
+    },
+    {
+      "file": "docs/pruebas.md",
+      "sha256": "d51923595d7b4bb9c7d3801fd935855f1e60b1b2fe84904986a7dfa6c1c2fd62"
+    },
+    {
+      "file": "docs/seguridad.md",
+      "sha256": "9952e2118f4175a9ff458329bc32758395c575a6298192eef4fa5f871aa4c7b0"
+    },
+    {
+      "file": "frontend/public/presentacion-mio.html",
+      "sha256": "115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872"
+    },
+    {
+      "file": "package.json",
+      "sha256": "c7d0e6a280adb98a962a98097c064aa868992ffcf60f711b047d17a46cb33107"
+    },
+    {
+      "file": "scripts/dev/backup-v2-drill.cjs",
+      "sha256": "5af9668be1b1215b6779a5d420a265069bdafc28727a71025fab1d8013f65e9b"
+    },
+    {
+      "file": "scripts/dev/public-preview.cjs",
+      "sha256": "96dae6c4d745368d657b6e8025a8eb88fcf3a9b42bab221a6e2e2f069f2faaef"
+    },
+    {
+      "file": "scripts/dev/smoke-m10.cjs",
+      "sha256": "9eb95a1e54f8e5e7e56caa6b9f3455612fb8ed7d8ab9f38e04e1fdad48a09bd8"
+    },
+    {
+      "file": "scripts/dev/smoke.cjs",
+      "sha256": "1f0ad445c2507d51ec58f94ab8ae45196f785346249db4b30007fee327e09f03"
+    },
+    {
+      "file": "scripts/dev/verify-presentation.cjs",
+      "sha256": "4faa902f68ec718963e665793e0610910045b258b0422d711b321c3aa80bf79b"
+    }
+  ],
+  "selfAndClosureReportsExcludedFromPendingHashes": true,
+  "merge": false,
+  "push": false,
+  "deployment": false
+}

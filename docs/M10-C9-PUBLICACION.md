@@ -11,6 +11,7 @@ La revisión inicial verificó los 89 archivos del manifiesto C8 y el hash del H
 aprobado. Sin cambios nuevos de producto, modelos, dependencias o arquitectura.
 Los patrones de credenciales revisados no dieron hallazgos; .local, perfiles,
 herramientas, bases, logs e índices no se agregan al índice Git.
+[Comprobaciones del cierre documental](integracion/m10-c9-preparacion.json).
 
 | Commit | Contenido y decisión |
 | --- | --- |
@@ -23,9 +24,21 @@ conservan manual/evidencias/decisiones y registran resultados de publicación.
 
 La regresión completa C8 permanece válida para el código revisado: 185 unitarias,
 94 wrappers Mongo, 167 internas de reservas, 28 credenciales y 272 Angular,
-sin fallos/omisiones; build con 11 avisos CSS. C9 no cambia ese código. CI remoto
-debe comprobarse por SHA y su alcance; un job genérico con Mongo omitido no acredita
-otra regresión completa contra bases reales.
+sin fallos/omisiones; build con 11 avisos CSS. C9 no cambia ese código.
+
+Rama publicada sin force push. [PR #32](https://github.com/TonyBSosa/Mio/pull/32)
+borrador, base develop, sin conflictos observados. CI del SHA
+2d2c3bbc3c8a2cfb97989844f771995c85d4a6a2 aprobado tanto en
+[push](https://github.com/TonyBSosa/Mio/actions/runs/50564985765) como en
+[PR](https://github.com/TonyBSosa/Mio/actions/runs/50565049409): backend 227 casos,
+203 aprobados, 24 omitidos y cero fallos; Angular 272/272 en 39 archivos;
+build correcto con 11 avisos CSS. El backend genérico sin entorno Mongo no acredita
+los wrappers locales. [Evidencia CI](integracion/m10-c9-ci.json).
+
+El HTML descargado del artefacto Linux de CI conserva exactamente el SHA256
+aprobado. El commit documental final se consulta con git log -1; sus checks deben
+estar aprobados antes de integrar. develop no tiene protección de rama configurada
+según GitHub; no se modificó esa política. No hay etiqueta/release semana-10 nueva.
 
 ## Baseline real de Render, solo lectura
 
@@ -43,21 +56,58 @@ Frontend: frontend/, npm ci && npm run build:deploy, publicación dist/mio/brows
 El menú de frontend ofrece desplegar un commit específico; no se ejecutó ninguna
 opción. Se volverá a comprobar el baseline inmediatamente antes de un despliegue.
 
+Se leyeron únicamente tres banderas no secretas: COMMERCE_ENABLED=true,
+COMMERCIAL_RESERVATION_EMAIL_ENABLED=true y MIO_BETA_PROFILE=render-sandbox.
+Se ocultaron de nuevo sin guardar cambios. No se leyeron credenciales o URIs.
+La configuración vigente admite comercio activo; no sustituirla por plantillas
+históricas que lo apagaban. Estos valores no prueban entrega real de correo.
+
 ## Integración y despliegue pendientes de aprobación
 
-Se publicará exclusivamente la rama autorizada y se preparará PR borrador a develop,
-sin tocar main. Se fijarán enlaces de PR, commits y CI reales en la evidencia C9.
-No se cambiará la rama de Render, se habilitará auto-deploy ni se usará un deploy hook.
+Se solicita autorización conjunta para integrar únicamente PR #32 en develop y
+desplegar esa versión en los dos servicios existentes. No se ejecuta esa aprobación
+por anticipado. La rama de Render permanece develop; Auto-Deploy y PR Previews Off.
+main, deploy hooks y configuración de proveedores quedan fuera de esta operación.
 
-La propuesta es desplegar el SHA revisado primero en mio-api y después en mio-web,
-con las configuraciones vigentes, sin migración, cambio de bases o flags. C5 añade
-protección de auditoría al backend; C8 añade el HTML estático al frontend. La decisión
-concreta de integración/deploy se solicita por separado, no se infiere del push.
+Secuencia concreta después de la aprobación:
 
-Rollback: detener publicación, volver al artefacto Live registrado de cada servicio
-afectado, sin restaurar/borrar datos o modificar identidades/reservas. Revertir la
-API también retiraría la guarda ODM C5 y requiere revisar esa consecuencia. Ver
-[plan previo](M10-C8-DESPLIEGUE-ROLLBACK.md).
+1. Confirmar HEAD remoto/local de codex/m10-cierre, CI del commit final, base develop
+   sin cambios y ausencia de conflictos. Si la base avanzó, detenerse para revisar
+   los cambios; no incorporar trabajo ajeno por inferencia. Conservar PR y SHA
+   aprobados como referencias, sin una etiqueta académica inventada.
+2. Marcar el PR listo e integrarlo en develop conservando los commits revisados.
+   Registrar el SHA resultante, comprobar que su árbol coincide con el de la candidata
+   y esperar su CI aprobado. No integrar main ni ramas antiguas.
+3. Reconfirmar en Render los dos Live/IDs de rollback, acceso al artefacto y banderas
+   vigentes. Si difieren del baseline, detenerse y revisar antes de publicar.
+4. Despliegue manual del SHA integrado exacto en mio-api; esperar Live, salud 2xx y
+   arranque sin errores de configuración/índices. Después desplegar el mismo SHA
+   en mio-web y comprobar HTML, shell/login y conexión con API. Conservar builds,
+   variables, datos, almacenamiento, flags y Auto-Deploy Off. No hay migraciones.
+5. Registrar deploy IDs/SHA, fechas y resultados reales; ejecutar las comprobaciones
+   posteriores de abajo solo con cuentas y datos ficticios. Un bloqueo se conserva
+   como pendiente; no se relajan permisos para completar la evaluación.
+
+C5 añade protección de auditoría al backend; C8 añade el HTML estático al frontend.
+No subir el build QA local: Render construye con su configuración existente.
+
+Rollback preparado, no ejecutado: detener la secuencia ante build/salud fallidos,
+pérdida de sesión/aislamiento, error nuevo de API o HTML con hash distinto.
+Si falla solo el frontend, volver únicamente mio-web al deploy
+dep-dcftr8nf3r2c73a33qu0 / SHA 35f09815024813f3751e42f029e28e7304692140.
+Si falla la API, no publicar el frontend; recuperar mio-api desde
+dep-dcftqr8m7kps73fjnf1g / el mismo SHA 35f0981. Si ambos ya cambiaron, devolver
+primero web y después API al par anterior. La reversión de API retira la guarda ODM
+C5: registrarlo como regresión de protección y revisar antes de continuar operaciones.
+No revertir API por un defecto exclusivamente estático.
+
+Tras revertir, comprobar salud, login/guardas y shell/PWA con sesiones ficticias;
+registrar IDs y versión realmente servida. El HTML puede desaparecer con la versión
+anterior: una respuesta SPA 200 no acredita la presentación. Revisar actualización
+del worker sin borrar datos del usuario. No restaurar/borrar bases, comprobantes,
+auditorías, identidades o reservas; rollback de código no es recuperación de datos.
+El mecanismo de vuelta al artefacto/SHA se reconfirma antes de ejecutar; no se afirma
+que el rollback se haya ensayado en producción. [Plan C8](M10-C8-DESPLIEGUE-ROLLBACK.md).
 
 ## Ejecución posterior, condicionada
 
@@ -65,6 +115,12 @@ Solo después de autorización y despliegue se verificará el HTML público y se
 prepararán tres cuentas demo con datos ficticios. No reutilizar cuentas privadas
 ni elevar un comprador/vendedor a admin. Aplicar mecanismos existentes y registrar
 credenciales solo por canal privado, no en Git o evidencias.
+
+Las tres cuentas corresponden a administrador, vendedor y comprador. Respetar la
+allowlist del perfil render-sandbox y los mecanismos de alta existentes; no leer
+contraseñas de otras cuentas ni modificar allowlists por inferencia. Si faltan
+direcciones autorizadas o una bandeja para avisos, registrar el bloqueo y solicitar
+el dato concreto. Correos ficticios sin bandeja no acreditan recepción de SMTP.
 
 Se comprobarán los seis flujos y permisos, archivos privados, reportes y avisos
 que permitan las guardas del entorno. No habilitar comercio o experimentos por

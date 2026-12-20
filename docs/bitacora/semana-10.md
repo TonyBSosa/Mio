@@ -174,11 +174,44 @@ DEV/preview detenidos al cierre; flags anteriores conservados.
 aprobado por Tony; Codex preservó sus bytes, integró y verificó. Sin fabricar
 actividad o acreditación. Consumo: N/D.
 
+## M10-C9: rama publicada, CI y despliegue preparado
+
+C8 aprobado; el responsable autorizó crear commits, publicar codex/m10-cierre y
+comprobar CI. Merge y despliegue productivo requieren aprobación posterior.
+Se verificaron por hash los 89 archivos del manifiesto aprobado y se revisaron
+patrones de credenciales sin hallazgos; no se incorporan perfiles/herramientas/logs.
+
+Commits reales 6bd3665 (inmutabilidad ODM con CAS administrativo) y 34a5cb2
+(herramientas/HTML aprobado), asistidos por Codex. Se aceptan la corrección confirmada
+y reutilización del modelo; se rechazan colecciones artificiales y afirmaciones
+de protección contra el operador Mongo. Los commits documentales conservan toda
+la evidencia aprobada, incluidos manifiesto y cierre C8. No se fabricó historia.
+
+Rama publicada sin force, [PR #32](https://github.com/TonyBSosa/Mio/pull/32)
+borrador a develop, sin conflictos observados. En 2d2c3bb ambos CI push/PR pasan:
+203 backend aprobadas/24 omitidas/cero fallos, 272 Angular y build con 11 avisos
+CSS. Artefacto Linux con SHA256 HTML idéntico. No se confunden las omitidas Mongo
+con integración aprobada; C8 conserva la regresión local completa.
+
+Panel Render leído con sesión existente: API y web Live 35f0981, Auto-Deploy y
+PR Previews Off. Se registraron IDs/ajustes de build para rollback sin guardar
+configuración o desplegar. Solo tres banderas no secretas revisadas: comercio y
+correo de reservas true, perfil render-sandbox; se ocultaron de nuevo. No se
+leyeron claves/URIs. develop sin protección configurada; no se alteró su política.
+
+[Plan C9](../M10-C9-PUBLICACION.md): aprobación, integrar PR conservando commits,
+verificar árbol/CI y baseline, desplegar API y después web. Rollback al par Live
+35f0981 sin restaurar DB; revertir API retira la guarda C5 y requiere documentarlo.
+Cuentas ficticias, seis flujos, cuatro URLs y matriz de producción siguen
+condicionados al despliegue autorizado. No hay evidencia productiva nueva de la
+candidata ni etiqueta/release nueva. Consumo real: N/D.
+
 ## Pendientes
 
 Mínimo de 20 no acreditado: presentar modelo real y justificación sin falsear conteos.
 Manual/materiales preparados y HTML C7 integrado; restan revisión y publicación autorizada,
-demo productiva autorizada con cuentas ficticias, ensayo físico PWA e historial/
-CI/etiqueta semana-10. Formato 2 sintético comprobado; procedimiento operativo,
+demo productiva autorizada con cuentas ficticias, ensayo físico PWA y medición
+del historial/etiqueta semana-10; CI de rama aprobado con su alcance.
+Formato 2 sintético comprobado; procedimiento operativo,
 paquetes reales y sincronización remota siguen pendientes. Las oportunidades de
 integridad no amplían automáticamente el alcance. Consumo: N/D.
