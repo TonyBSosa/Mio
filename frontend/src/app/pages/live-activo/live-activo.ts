@@ -73,6 +73,9 @@ export class LiveActivo implements OnInit {
   nuevoArticulo = productoVacio();
   private operacionArticulo = '';
   accionConfirmando: '' | 'finalizar' | 'cancelar' = '';
+  confirmandoReemplazoLive = false;
+  reemplazandoLive = false;
+  nuevoLiveNombre = '';
   filtroPedidosLive: FiltroPedidosLive = 'todos';
   paginaPedidosLive = 1;
   porPaginaPedidosLive = 8;
@@ -619,6 +622,45 @@ export class LiveActivo implements OnInit {
   finalizarLive() {
     this.accionConfirmando = '';
     this.cambiarEstadoLive('finalizado', 'Live finalizado correctamente');
+  }
+
+  abrirConfirmacionReemplazo() {
+    const fecha = new Date().toLocaleDateString('es-HN', { day: '2-digit', month: '2-digit' });
+    this.nuevoLiveNombre = `LIVE ${fecha}`;
+    this.confirmandoReemplazoLive = true;
+    this.detectorCambios.markForCheck();
+  }
+
+  confirmarReemplazoLive() {
+    const nombre = this.nuevoLiveNombre.trim();
+    if (!this.liveActivo || !nombre || this.reemplazandoLive) return;
+    this.reemplazandoLive = true;
+    this.error = '';
+    this.liveService.cambiarEstado(this.liveActivo._id, 'finalizado').subscribe({
+      next: () => {
+        this.liveService.crearLive({ nombre, estado: 'activo' }).subscribe({
+          next: (nuevoLive: any) => {
+            this.liveActivo = nuevoLive;
+            this.pedido.liveId = nuevoLive._id;
+            this.confirmandoReemplazoLive = false;
+            this.reemplazandoLive = false;
+            this.mensaje = 'Evento anterior finalizado. Nuevo LIVE listo para conectar.';
+            this.consultarResumen();
+            this.detectorCambios.detectChanges();
+          },
+          error: (err) => {
+            this.reemplazandoLive = false;
+            this.error = err.error?.mensaje || 'Se finalizó el evento anterior, pero no se pudo crear el nuevo LIVE.';
+            this.detectorCambios.detectChanges();
+          },
+        });
+      },
+      error: (err) => {
+        this.reemplazandoLive = false;
+        this.error = this.obtenerMensajeErrorEstado(err);
+        this.detectorCambios.detectChanges();
+      },
+    });
   }
 
   cancelarLive() {

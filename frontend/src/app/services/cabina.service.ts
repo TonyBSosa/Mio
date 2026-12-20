@@ -10,6 +10,7 @@ export interface CabinaProduct {
   codigo: string;
   precio: number;
   foto?: string;
+  categoria?: string;
   disponibilidad?: string;
   disponible?: boolean;
 }
@@ -55,7 +56,16 @@ export interface CabinaState {
   startedAt: string | null;
   externalCaptureAllowed?: boolean;
   revisionesIdentidad?: {_id:string;usernameAutenticado:string;usernameObservado?:string;producto?:string;codigo?:string;createdAt:string}[];
-  politicaReservas?: {aceptacionLive:'manual'|'automatica';reclamacionHoras:number};
+  politicaReservas?: {
+    aceptacionLive: 'manual' | 'automatica';
+    reclamacionHoras: number;
+    codigoSoloLive?: boolean;
+    catalogoScopeLive?: 'todos' | 'categorias' | 'manual';
+    categoriasLive?: string[];
+  };
+  limiteCatalogoLive?: number;
+  totalElegibles?: number;
+  catalogoTruncado?: boolean;
   config: {
     handle?: string;
     providerMode?: 'simulated' | 'controlled' | 'tiktok';

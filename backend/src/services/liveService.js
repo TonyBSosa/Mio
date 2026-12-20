@@ -109,12 +109,39 @@ const crearLive = async (data, vendedorId) => {
     }
   }
 
+  let cabinaInicial;
+  if (mongoose.connection.readyState === 1) {
+    const PerfilVendedor = require("../models/perfilVendedor");
+    const Producto = require("../models/productos");
+    const perfil = await PerfilVendedor.findOneAndUpdate(
+      { vendedorId },
+      { $setOnInsert: { vendedorId, aceptacionLive: "automatica", catalogoScopeLive: "todos", codigoSoloLive: false, categoriasLive: [] } },
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
+    ).lean();
+    const scope = perfil?.catalogoScopeLive || "todos";
+    let productosIds = [];
+    if (scope !== "manual") {
+      const filtro = { vendedorId, estado: "activo", reservaSolicitudId: null, asignacionPedidoId: null };
+      if (scope === "categorias" && Array.isArray(perfil?.categoriasLive) && perfil.categoriasLive.length) {
+        filtro.categoria = { $in: perfil.categoriasLive };
+      }
+      const elegibles = await Producto.find(filtro).select("_id").sort({ createdAt: -1 }).limit(100).lean();
+      productosIds = elegibles.map((p) => p._id);
+    }
+    cabinaInicial = {
+      captura: true,
+      codigoSolo: Boolean(perfil?.codigoSoloLive),
+      productosIds
+    };
+  }
+
   return liveRepository.crearLive({
     nombre: nombreLimpio,
     descripcion: typeof descripcion === "string" ? descripcion.trim() : descripcion,
     fecha: fechaNormalizada || undefined,
     estado: estadoNormalizado,
-    vendedorId
+    vendedorId,
+    ...(cabinaInicial ? { cabina: cabinaInicial } : {})
   });
 };
 

@@ -15,7 +15,7 @@ function installCabina(server, app, service, { origins, observationOnly = false 
   router.use(auth, role('vendedor'), (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   const actor = req => observationOnly ? {_id:req.usuario._id,rol:req.usuario.rol,liveSessionId:req.sesionId} : req.usuario;
   const handle = fn => async (req, res) => {
-    try { res.json(await fn(req)); } catch (e) { res.status(e.status || 503).json({ mensaje: e.status ? e.message : 'Operación no disponible; actualiza el estado' }); }
+    try { res.json(await fn(req)); } catch (e) { res.status(e.status || 503).json({ mensaje: e.status ? e.message : 'Operación no disponible; actualiza el estado', ...(e.status && e.code ? { errorCode: e.code } : {}) }); }
   };
   router.get('/:liveId', handle(r => service.snapshot(actor(r), r.params.liveId)));
   router.post('/:liveId/connect', handle(r => service.connect(actor(r), r.params.liveId, r.body)));

@@ -1,0 +1,131 @@
+<mio-modal
+  [open]="abierto"
+  title="Personalizar captura del LIVE"
+  subtitle="Define qué piezas participan y cómo se procesan las solicitudes."
+  [closeDisabled]="busy"
+  (closed)="cerrar.emit()"
+>
+  <div class="pc-modal">
+    <fieldset class="pc-group">
+      <legend>Aceptación de solicitudes claras</legend>
+      <div class="pc-choices">
+        <label class="pc-choice" [class.pc-choice--active]="aceptacionLive === 'automatica'">
+          <input type="radio" name="aceptacionLive" value="automatica" [(ngModel)]="aceptacionLive" />
+          <span>
+            <strong>Automática</strong>
+            <small>Aparta al instante comentarios con código claro y stock.</small>
+          </span>
+        </label>
+        <label class="pc-choice" [class.pc-choice--active]="aceptacionLive === 'manual'">
+          <input type="radio" name="aceptacionLive" value="manual" [(ngModel)]="aceptacionLive" />
+          <span>
+            <strong>Manual</strong>
+            <small>Cada solicitud queda pendiente para tu aprobación.</small>
+          </span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="pc-group">
+      <legend>Formato de código en comentarios</legend>
+      <div class="pc-choices">
+        <label class="pc-choice" [class.pc-choice--active]="!codigoSolo">
+          <input type="radio" name="codigoSolo" [value]="false" [(ngModel)]="codigoSolo" />
+          <span>
+            <strong>Frase de compra + código</strong>
+            <small>Ejemplo: «mio P-37E0E6» (recomendado).</small>
+          </span>
+        </label>
+        <label class="pc-choice" [class.pc-choice--active]="codigoSolo">
+          <input type="radio" name="codigoSolo" [value]="true" [(ngModel)]="codigoSolo" />
+          <span>
+            <strong>También código solo</strong>
+            <small>Acepta «P-37E0E6» sin palabra de compra.</small>
+          </span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="pc-group">
+      <legend>Piezas habilitadas en este LIVE</legend>
+      <div class="pc-tabs" role="radiogroup" aria-label="Alcance del catálogo">
+        <button type="button" class="pc-tab" [class.is-active]="scope === 'todos'" (click)="scope = 'todos'">
+          Todo disponible ({{ productosDisponibles.length }})
+        </button>
+        <button type="button" class="pc-tab" [class.is-active]="scope === 'categorias'" (click)="scope = 'categorias'">
+          Por categorías
+        </button>
+        <button type="button" class="pc-tab" [class.is-active]="scope === 'manual'" (click)="scope = 'manual'">
+          Elegir piezas
+        </button>
+      </div>
+
+      @if (scope === 'categorias') {
+        <div class="pc-cats">
+          @for (cat of categoriasDisponibles; track cat.nombre) {
+            <label class="pc-cat-chip" [class.is-checked]="categoriasSeleccionadas[cat.nombre]">
+              <input type="checkbox" [(ngModel)]="categoriasSeleccionadas[cat.nombre]" />
+              <span>{{ cat.nombre }} ({{ cat.cantidad }})</span>
+            </label>
+          } @empty {
+            <p class="pc-empty">No tienes piezas disponibles con categoría asignada.</p>
+          }
+        </div>
+      }
+
+      @if (scope === 'manual') {
+        <div class="pc-search-box">
+          <input
+            type="search"
+            class="pc-search"
+            [(ngModel)]="busqueda"
+            placeholder="Buscar por nombre, código o categoría..."
+            aria-label="Buscar producto para el LIVE"
+          />
+          <div class="pc-list">
+            @for (p of productosFiltrados; track p._id) {
+              <label class="pc-item" [class.is-unavailable]="p.disponible === false">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="productosSeleccionados[p._id]"
+                  [disabled]="!puedeSeleccionarMas(p._id)"
+                />
+                <span class="pc-item__main">
+                  <strong>{{ p.nombre }}</strong>
+                  <small class="mono">{{ p.codigo }} · {{ p.categoria || 'General' }} · {{ moneda(p.precio) }}</small>
+                </span>
+                @if (p.disponible === false) {
+                  <span class="pc-item__tag">Sin stock</span>
+                }
+              </label>
+            } @empty {
+              <p class="pc-empty">No hay coincidencias para «{{ busqueda }}».</p>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="pc-summary" [class.pc-summary--warn]="excedeLimite">
+        <strong>{{ idsResultantes.length }} / {{ limite }} piezas se habilitarán</strong>
+        @if (excedeLimite) {
+          <span>
+            Hay {{ totalCoincidenciasSinTope }} piezas elegibles, pero el límite por LIVE es {{ limite }}.
+            Filtra por categoría o selecciona manualmente para no dejar piezas clave fuera.
+          </span>
+        }
+      </div>
+    </fieldset>
+
+    <label class="pc-pref-check">
+      <input type="checkbox" [(ngModel)]="guardarPreferencias" />
+      <span>Guardar esta configuración como predeterminada para futuras transmisiones</span>
+    </label>
+
+    <div class="pc-actions">
+      <button type="button" class="btn-ghost" (click)="cerrar.emit()" [disabled]="busy">Cancelar</button>
+      <button type="button" class="btn-primary" (click)="emitirGuardar()" [disabled]="busy">
+        {{ busy ? 'Guardando...' : 'Guardar configuración' }}
+      </button>
+    </div>
+  </div>
+</mio-modal>

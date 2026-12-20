@@ -95,10 +95,12 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
       catalog.push({ _id: p._id, nombre: p.nombre, codigo: p.codigo, precio: p.precio, foto: p.foto,
         disponibilidad: s.disponibilidad, disponible: s.disponible });
     }
-    const available = await Product.find({ vendedorId: user._id }).select('nombre codigo precio foto').limit(201).lean();
+    const availableRaw = await Product.find({ vendedorId: user._id }).select('nombre codigo precio foto categoria estado reservaSolicitudId asignacionPedidoId').limit(201).lean();
+    const available = availableRaw.map(p => ({ _id: p._id, nombre: p.nombre, codigo: p.codigo, precio: p.precio, foto: p.foto, categoria: p.categoria || 'General', disponible: p.estado === 'activo' && !p.reservaSolicitudId && !p.asignacionPedidoId }));
+    const totalElegibles = await Product.countDocuments({ vendedorId: user._id, estado: 'activo', reservaSolicitudId: null, asignacionPedidoId: null });
     const observations = await Observation.find({ vendedorId: user._id, liveId }).sort({ createdAt: -1 }).limit(200).lean();
     const rows = await Request.find({ vendedorId: user._id, liveId }).sort({ createdAt: -1 }).limit(501).lean();
-    if (rows.length > 500 || available.length > 200) throw fail(503, 'Se requiere paginación para este catálogo o transmisión');
+    if (rows.length > 500 || availableRaw.length > 200) throw fail(503, 'Se requiere paginación para este catálogo o transmisión');
     const byRequest = new Map(rows.map(r => [String(r._id), r]));
     const reviews = observations.map(o => {
       const r = byRequest.get(String(o.solicitudId));
@@ -113,7 +115,7 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
     const sellerPolicy = await require('../models/perfilVendedor').findOne({vendedorId:user._id}).lean();
     const claims=await require('../models/reclamacionReserva').find({vendedorId:user._id,liveId,estado:'revision'}).select('_id reservaId emisorId usernameAutenticado createdAt').limit(101).lean();
     if(claims.length>100)throw fail(503,'Demasiadas revisiones');
-    return { observationOnly, reservationsEnabled:purchasing(), profileRequired:observationOnly && !live.observationIdentity.handle, revisionesIdentidad:claims.map(c=>{const request=byRequest.get(String(c.reservaId));return {_id:c._id,usernameAutenticado:c.usernameAutenticado,usernameObservado:request?.usernameObservado,producto:request?.productoNombre,codigo:request?.productoCodigo,createdAt:c.createdAt};}), politicaReservas:{aceptacionLive:sellerPolicy?.aceptacionLive||'manual',reclamacionHoras:sellerPolicy?.reclamacionHoras||24}, version: 1, liveId, estadoLive: live.estado, source: observationOnly?'TIKTOK_LIVE':sourceFor(live), externalCaptureAllowed: externalAccess({vendedorId:String(user._id),liveId})===true, config: {...(live.cabina?.toObject() || live.cabina || {}),...(observationOnly?{providerMode:'tiktok',handle:live.observationIdentity.handle}: {})},
+    return { observationOnly, reservationsEnabled:purchasing(), profileRequired:observationOnly && !live.observationIdentity.handle, revisionesIdentidad:claims.map(c=>{const request=byRequest.get(String(c.reservaId));return {_id:c._id,usernameAutenticado:c.usernameAutenticado,usernameObservado:request?.usernameObservado,producto:request?.productoNombre,codigo:request?.productoCodigo,createdAt:c.createdAt};}), politicaReservas:{aceptacionLive:sellerPolicy?.aceptacionLive||'manual',reclamacionHoras:sellerPolicy?.reclamacionHoras||24,codigoSoloLive:Boolean(sellerPolicy?.codigoSoloLive),catalogoScopeLive:sellerPolicy?.catalogoScopeLive||'todos',categoriasLive:sellerPolicy?.categoriasLive||[]}, limiteCatalogoLive:100, totalElegibles, catalogoTruncado:totalElegibles>100, version: 1, liveId, estadoLive: live.estado, source: observationOnly?'TIKTOK_LIVE':sourceFor(live), externalCaptureAllowed: externalAccess({vendedorId:String(user._id),liveId})===true, config: {...(live.cabina?.toObject() || live.cabina || {}),...(observationOnly?{providerMode:'tiktok',handle:live.observationIdentity.handle}: {})},
       catalogo: catalog, productosVendedor: available, solicitudes: reviews,
       connection: r?.provider.status() || { provider: observationOnly?'tiktok':'simulated', state: 'disconnected', retries: 0 },
       startedAt: r?.startedAt || null, comments: r?.comments || [],
@@ -122,14 +124,16 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
   }
   async function configure(user, liveId, data) {
     if (observationOnly && !purchasing()) throw fail(403, 'Observación sin cambios comerciales');
-    if (observationOnly && (!data || Object.keys(data).some(k=>!['aceptacionLive','reclamacionHoras','mostrarAgotados','codigoSolo','usarDestacado','captura','productosIds','destacadoId'].includes(k)))) throw fail(400,'Configuración no permitida en beta LIVE');
+    if (observationOnly && (!data || Object.keys(data).some(k=>!['aceptacionLive','reclamacionHoras','mostrarAgotados','codigoSolo','usarDestacado','captura','productosIds','destacadoId','guardarPreferencias','catalogoScopeLive','categoriasLive'].includes(k)))) throw fail(400,'Configuración no permitida en beta LIVE');
     return serialized(user, liveId, async () => {
       await authorize(user, liveId, true);
       if (!purchasing() && !experimentalFlags().LIVE_CATALOG_POLICY_ENABLED) throw fail(503, 'Políticas deshabilitadas');
-      const allowed = ['aceptacionLive', 'reclamacionHoras', 'providerMode', 'handle', 'catalogo', 'canales', 'mostrarAgotados', 'codigoSolo', 'usarDestacado', 'captura', 'productosIds', 'destacadoId'];
+      const allowed = ['aceptacionLive', 'reclamacionHoras', 'providerMode', 'handle', 'catalogo', 'canales', 'mostrarAgotados', 'codigoSolo', 'usarDestacado', 'captura', 'productosIds', 'destacadoId', 'guardarPreferencias', 'catalogoScopeLive', 'categoriasLive'];
       if (!data || Object.keys(data).some(k => !allowed.includes(k))) throw fail(400, 'Configuración inválida');
       if(data.aceptacionLive!==undefined && !['manual','automatica'].includes(data.aceptacionLive))throw fail(400,'Modo de aceptación inválido');
       if(data.reclamacionHoras!==undefined && ![12,24,48].includes(data.reclamacionHoras))throw fail(400,'Plazo de reclamación inválido');
+      if(data.catalogoScopeLive!==undefined && !['todos','categorias','manual'].includes(data.catalogoScopeLive))throw fail(400,'Alcance de catálogo inválido');
+      if(data.categoriasLive!==undefined && (!Array.isArray(data.categoriasLive) || data.categoriasLive.length>50 || data.categoriasLive.some(c=>typeof c!=='string'||!c.trim()||c.length>60)))throw fail(400,'Categorías inválidas');
       if(data.providerMode!==undefined && !['simulated','controlled','tiktok'].includes(data.providerMode))throw fail(400,'Proveedor inválido');
       if(data.providerMode==='controlled' && experimentalFlags().BUYER_LINKING_MODE!=='experimental')throw fail(503,'Demostración académica deshabilitada');
       if(runtime(user,liveId) && (data.providerMode!==undefined || data.handle!==undefined))throw fail(409,'Desconecta antes de cambiar cuenta o proveedor');
@@ -153,8 +157,13 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
           if (data.destacadoId && !live.cabina.publicadosIds.some(p => String(p) === data.destacadoId)) live.cabina.publicadosIds.push(data.destacadoId);
         }
         const policyData={};for(const k of ['aceptacionLive','reclamacionHoras'])if(data[k]!==undefined)policyData[k]=data[k];
+        if (data.guardarPreferencias === true) {
+          if (data.codigoSolo !== undefined) policyData.codigoSoloLive = data.codigoSolo;
+          if (data.catalogoScopeLive !== undefined) policyData.catalogoScopeLive = data.catalogoScopeLive;
+          if (data.categoriasLive !== undefined) policyData.categoriasLive = data.categoriasLive.map(c => c.trim());
+        }
         if(Object.keys(policyData).length)await require('../models/perfilVendedor').findOneAndUpdate({vendedorId:user._id},{$set:policyData},{upsert:true,runValidators:true,session});
-        for (const k of allowed.filter(k => !['aceptacionLive','reclamacionHoras','productosIds', 'destacadoId'].includes(k))) if (data[k] !== undefined) live.cabina[k] = data[k];
+        for (const k of allowed.filter(k => !['aceptacionLive','reclamacionHoras','productosIds', 'destacadoId', 'guardarPreferencias', 'catalogoScopeLive', 'categoriasLive'].includes(k))) if (data[k] !== undefined) live.cabina[k] = data[k];
         live.cabina.revision++; await live.save({ session });
       });
       publish(user, liveId, 'config', {}); return snapshot(user, liveId);

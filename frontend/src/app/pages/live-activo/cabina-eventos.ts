@@ -2,8 +2,10 @@ import {
   Component,
   HostBinding,
   Input,
+  OnChanges,
   OnInit,
   OnDestroy,
+  SimpleChanges,
   ChangeDetectorRef,
   inject,
   Output,
@@ -19,6 +21,10 @@ import { TikTokLoginService } from '../../services/tiktok-login.service';
 import { CabinaReview, CabinaService, CabinaState } from '../../services/cabina.service';
 import { BadgeTone, StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
 import {
+  PersonalizarCapturaModal,
+  PersonalizarCapturaPayload,
+} from './personalizar-captura-modal';
+import {
   formatearCentavosHnl,
   formatearMontoEsHn,
   traducirAccionSimulador,
@@ -31,14 +37,15 @@ export type VistaMovilCabina = 'ambos' | 'solicitudes' | 'chat';
 
 @Component({
   selector: 'mio-cabina-eventos',
-  imports: [FormsModule, DatePipe, StatusBadgeComponent],
+  imports: [FormsModule, DatePipe, StatusBadgeComponent, PersonalizarCapturaModal],
   templateUrl: './cabina-eventos.html',
   styleUrl: './cabina-eventos.css',
 })
-export class CabinaEventos implements OnInit, OnDestroy {
+export class CabinaEventos implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) liveId = '';
   @Output() disponibilidadCambiada = new EventEmitter<void>();
   @Output() estadoCambiado = new EventEmitter<string>();
+  @Output() reemplazarLive = new EventEmitter<void>();
   @ViewChild('chatFeed') chatFeed?: ElementRef<HTMLElement>;
 
   private api = inject(CabinaService);
@@ -58,6 +65,8 @@ export class CabinaEventos implements OnInit, OnDestroy {
   filtroSolicitudes: FiltroSolicitudesCabina = 'todas';
   vistaMovil: VistaMovilCabina = 'ambos';
   confirmandoAccionKey = '';
+  personalizarAbierto = false;
+  lastConnectErrorCode = '';
 
   username = 'ana.demo';
   text = 'Mío BLUSA-01';
@@ -93,6 +102,19 @@ export class CabinaEventos implements OnInit, OnDestroy {
       this.now = Date.now();
       this.cd.markForCheck();
     }, 1000);
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['liveId'] && !changes['liveId'].firstChange && this.liveId) {
+      this.socket?.removeAllListeners();
+      this.socket?.disconnect();
+      this.socket = undefined;
+      this.state = undefined;
+      this.lastConnectErrorCode = '';
+      this.error = '';
+      this.enabledProducts = {};
+      this.load(true);
+    }
   }
 
   ngOnDestroy() {
@@ -153,6 +175,50 @@ export class CabinaEventos implements OnInit, OnDestroy {
       );
     }
     return todas;
+  }
+
+  get codigoErrorConexion(): string {
+    if (this.state?.connection?.state === 'connected') return '';
+    return this.lastConnectErrorCode || this.state?.connection?.errorCode || '';
+  }
+
+  get bloqueoDefinitivoReconexion(): boolean {
+    const s = this.state;
+    if (!s || s.estadoLive !== 'activo') return false;
+    if (s.connection?.state === 'ended') return true;
+    return ['RECONNECT_LIMIT', 'ROOM_CHANGED_REQUIRES_NEW_CONTEXT'].includes(
+      this.codigoErrorConexion,
+    );
+  }
+
+  get falloTemporalConexion(): string {
+    const s = this.state;
+    if (!s || s.estadoLive !== 'activo' || s.connection?.state === 'connected') return '';
+    if (this.bloqueoDefinitivoReconexion) return '';
+    const code = this.codigoErrorConexion;
+    if (code === 'OFFLINE' || code === 'ROOM_NOT_FOUND') {
+      return 'Aún no detectamos tu transmisión en vivo en TikTok. Inicia el LIVE en TikTok y vuelve a intentar conectar.';
+    }
+    if (
+      ['TIMEOUT', 'RATE_LIMITED', 'SIGN_FAILED', 'CAPTURE_ERROR', 'CONNECTION_FAILED'].includes(
+        code,
+      )
+    ) {
+      return 'Hubo una interrupción temporal al conectar con TikTok. Puedes volver a intentar cuando quieras.';
+    }
+    if (s.connection?.state === 'error' || (s.connection?.retries || 0) > 0) {
+      return 'La conexión se interrumpió temporalmente. Puedes reintentar la captura.';
+    }
+    return '';
+  }
+
+  get resumenConfiguracion(): string {
+    const s = this.state;
+    if (!s) return '';
+    const modo = s.politicaReservas?.aceptacionLive === 'manual' ? 'Manual' : 'Automático';
+    const piezas = s.catalogo?.length || 0;
+    const formato = s.config?.codigoSolo ? 'Código solo o con frase' : 'Frase + código';
+    return `Apartado ${modo} · ${piezas} piezas habilitadas · ${formato}`;
   }
 
   estadoConexionTexto(estado?: string): string {
@@ -290,6 +356,7 @@ export class CabinaEventos implements OnInit, OnDestroy {
     const previousLive = this.state?.estadoLive;
     const old = this.state?.stats.reservas;
     this.state = s;
+    if (s.connection?.state === 'connected') this.lastConnectErrorCode = '';
     if (previousLive && previousLive !== s.estadoLive) this.estadoCambiado.emit(s.estadoLive);
     if (old !== undefined && old !== s.stats.reservas) this.disponibilidadCambiada.emit();
     this.error = '';
@@ -297,7 +364,7 @@ export class CabinaEventos implements OnInit, OnDestroy {
     if (this.autoScroll && this.chatFeed) this.chatFeed.nativeElement.scrollTop = 0;
   }
 
-  run(request: Observable<unknown>) {
+  run(request: Observable<unknown>, onSuccess?: () => void) {
     if (this.busy) return;
     this.busy = true;
     this.error = '';
@@ -305,17 +372,26 @@ export class CabinaEventos implements OnInit, OnDestroy {
       request.subscribe({
         next: () => {
           this.busy = false;
+          this.lastConnectErrorCode = '';
+          onSuccess?.();
           this.load();
           this.disponibilidadCambiada.emit();
         },
         error: (e) => {
           this.busy = false;
+          if (e.error?.errorCode) this.lastConnectErrorCode = e.error.errorCode;
           this.error =
             e.error?.mensaje || 'El servidor no confirmó la acción. Actualiza antes de repetirla.';
           this.cd.markForCheck();
         },
       }),
     );
+  }
+
+  guardarPersonalizacion(payload: PersonalizarCapturaPayload) {
+    this.run(this.api.config(this.liveId, payload), () => {
+      this.personalizarAbierto = false;
+    });
   }
 
   async connect() {

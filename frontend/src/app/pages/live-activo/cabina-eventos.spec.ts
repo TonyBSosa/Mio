@@ -196,4 +196,46 @@ describe('Cabina integrada: eventos, reservas y errores', () => {
     expect(el.textContent).toContain('Manual');
     expect(el.textContent).toContain('Automática');
   });
+
+  it('distingue OFFLINE/ROOM_NOT_FOUND como temporales y RECONNECT_LIMIT como bloqueo definitivo', () => {
+    api.state.mockReturnValue(of({
+      ...structuredClone(state),
+      observationOnly: true,
+      reservationsEnabled: true,
+      source: 'TIKTOK_LIVE',
+      connection: { provider: 'tiktok', state: 'error', retries: 0, errorCode: 'OFFLINE' },
+    }));
+    const f = create();
+    expect(f.componentInstance.bloqueoDefinitivoReconexion).toBe(false);
+    expect(f.nativeElement.textContent).toContain('Aún no detectamos tu transmisión en vivo en TikTok');
+    expect(f.nativeElement.textContent).not.toContain('Este evento ya no puede reconectarse');
+
+    f.componentInstance.receive({
+      ...structuredClone(state),
+      observationOnly: true,
+      reservationsEnabled: true,
+      source: 'TIKTOK_LIVE',
+      connection: { provider: 'tiktok', state: 'error', retries: 2, errorCode: 'RECONNECT_LIMIT' },
+    });
+    f.detectChanges();
+    expect(f.componentInstance.bloqueoDefinitivoReconexion).toBe(true);
+    expect(f.nativeElement.textContent).toContain(
+      'Este evento ya no puede reconectarse. Finaliza el evento actual y crea uno nuevo para continuar transmitiendo.',
+    );
+  });
+
+  it('informa explícitamente cuando el inventario supera el límite de 100 piezas por LIVE', () => {
+    api.state.mockReturnValue(of({
+      ...structuredClone(state),
+      observationOnly: true,
+      reservationsEnabled: true,
+      source: 'TIKTOK_LIVE',
+      limiteCatalogoLive: 100,
+      totalElegibles: 145,
+      catalogoTruncado: true,
+    }));
+    const f = create();
+    expect(f.nativeElement.textContent).toContain('Límite de 100 piezas por LIVE alcanzado');
+    expect(f.nativeElement.textContent).toContain('145 piezas disponibles');
+  });
 });

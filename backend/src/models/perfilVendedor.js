@@ -7,6 +7,9 @@ const perfilVendedorSchema = new mongoose.Schema(
     plazoReservaDias: { type: Number, enum: [3, 7], default: 3 },
     aceptacionLive: { type: String, enum: ['manual', 'automatica'], default: 'manual' },
     reclamacionHoras: { type: Number, enum: [12, 24, 48], default: 24 },
+    codigoSoloLive: { type: Boolean, default: false },
+    catalogoScopeLive: { type: String, enum: ['todos', 'categorias', 'manual'], default: 'todos' },
+    categoriasLive: { type: [String], default: [] },
     vendedorId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

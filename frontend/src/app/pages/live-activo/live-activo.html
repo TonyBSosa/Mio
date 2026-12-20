@@ -31,7 +31,7 @@
   }
 
   @if (liveActivo) {
-    <mio-cabina-eventos [liveId]="liveActivo._id" (disponibilidadCambiada)="listarProductos()" (estadoCambiado)="liveActivo.estado = $event" />
+    <mio-cabina-eventos [liveId]="liveActivo._id" (disponibilidadCambiada)="listarProductos()" (estadoCambiado)="liveActivo.estado = $event" (reemplazarLive)="abrirConfirmacionReemplazo()" />
     <!-- BARRA DE CONTROL DE TRANSMISIÓN (Estado inequívoco + Acciones protegidas) -->
     <section
       class="live-control-strip"
@@ -695,4 +695,34 @@
     <mio-producto-form [producto]="nuevoArticulo" [cargando]="guardandoArticulo"
       etiquetaGuardar="Guardar y seleccionar artículo" (guardar)="guardarNuevoArticulo()" (cancelar)="cerrarNuevoArticulo()" />
   }
+</mio-modal>
+
+<mio-modal
+  [open]="confirmandoReemplazoLive"
+  title="Finalizar evento y crear uno nuevo"
+  subtitle="Se conservarán todos los pedidos, reservas e historial del evento actual."
+  [closeDisabled]="reemplazandoLive"
+  (closed)="confirmandoReemplazoLive = false"
+>
+  <form class="live-edit-form" (ngSubmit)="confirmarReemplazoLive()">
+    <div class="form-group">
+      <label for="nuevo-live-nombre">Nombre del nuevo evento LIVE</label>
+      <input
+        id="nuevo-live-nombre"
+        name="nuevoLiveNombre"
+        type="text"
+        required
+        [(ngModel)]="nuevoLiveNombre"
+        [disabled]="reemplazandoLive"
+      />
+    </div>
+    <div class="live-edit-actions">
+      <button type="submit" class="btn-primary" [disabled]="reemplazandoLive || !nuevoLiveNombre.trim()">
+        {{ reemplazandoLive ? 'Creando nuevo LIVE...' : 'Confirmar y crear nuevo LIVE' }}
+      </button>
+      <button type="button" class="btn-secondary" (click)="confirmandoReemplazoLive = false" [disabled]="reemplazandoLive">
+        Cancelar
+      </button>
+    </div>
+  </form>
 </mio-modal>
