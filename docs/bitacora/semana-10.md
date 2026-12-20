@@ -206,6 +206,32 @@ Cuentas ficticias, seis flujos, cuatro URLs y matriz de producción siguen
 condicionados al despliegue autorizado. No hay evidencia productiva nueva de la
 candidata ni etiqueta/release nueva. Consumo real: N/D.
 
+## Publicación del ajuste de reserva y presentación — 20/12/2026
+
+El responsable solicitó la tarjeta según imagen y retirar el paréntesis de la
+fila Base de datos, con autorización expresa de producción. Worktree propio desde
+develop 0ab5834; preservados checkout principal, otros trabajos y TK-02/TK-03.
+Cambios solo de presentación: cabecera/importe, bloque de comprobante y vencimiento,
+acciones al pie y adaptación de ancho. Condiciones de cobro y servidor conservadas.
+El cobro externo de vitrina no se habilita por este cambio visual.
+
+278 Angular aprobadas, cuatro casos DOM nuevos. El primer build excedió el límite
+CSS de Pedidos; se consolidaron estilos en el bloque compartido existente sin
+aumentar presupuestos. Build final correcto con 11 avisos previos; revisión visual
+del DOM Angular ficticio en Chrome, escritorio y zoom 400%, sin afirmar móvil físico.
+
+PR #36 integrado como e62301e con árbol idéntico y CI aprobado: 213 backend
+aprobadas/25 omitidas, 278 Angular y build. Publicación manual solo web,
+dep-dcjtj84s728c739ibhpg, Live observado. API/configuración/flags/DB conservados.
+Rollback web anterior b00741f / dep-dcjt29k0916s73bvlj00 disponible, no ejecutado.
+
+HTTPS: presentación 200 y bytes exactos, «MongoDB y Mongoose.» observado en Chrome,
+ocho secciones/1.142 palabras/cuatro imágenes/SVG/cero externos. 62 recursos PWA
+verificados y CSS/JS nuevos presentes. Inicio/login/dashboard documentos 200 y
+salud API 200/ok; no acredita recorridos privados o seis flujos. Matriz actualizada
+solo en lo comprobado. [Evidencia](../integracion/ui-reserva-presentacion.json).
+Mínimo 20 NO ACREDITADO y demás salvedades preservados. DEV detenido; consumo N/D.
+
 ## Pendientes
 
 Mínimo de 20 no acreditado: presentar modelo real y justificación sin falsear conteos.

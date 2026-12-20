@@ -21,7 +21,14 @@
     "sha256": "c6877f8b5f7d7f078bbc36a676cfc5de1319b79792721d0e1daa176e3886ffa4",
     "bytes": 388043,
     "onlyParenthesisRemovedVsLive": true,
-    "alreadyCorrectInGitBase": true
+    "alreadyCorrectInGitBase": true,
+    "academic": {
+      "sections": 8,
+      "words": 1142,
+      "images": 4,
+      "inlineSvg": 1,
+      "externalAssets": 0
+    }
   },
   "pwa": {
     "hashTableResourcesVerified": 62,
@@ -52,9 +59,103 @@
     "apiSha": "b00741fdbc5aabd3f139c61b9fe2a784397df0e1",
     "apiDeployId": "dep-dcjt2om1egvs73cq0vl0"
   },
-  "productionDeploymentExecuted": false,
-  "ci": "PENDING_PUBLICATION",
+  "productionDeploymentExecuted": true,
+  "ci": {
+    "integrationSha": "e62301eb1c2b96aba0e342bd8dfe353ea02eca16",
+    "url": "https://github.com/TonyBSosa/Mio/actions/runs/50631846411",
+    "conclusion": "success",
+    "backend": {
+      "tests": [
+        238
+      ],
+      "passed": [
+        213
+      ],
+      "failed": [
+        0
+      ],
+      "skipped": [
+        25
+      ]
+    },
+    "angularPassed": [
+      278
+    ],
+    "mongoWrapperAccreditedByCi": false
+  },
   "minimum20": "NO_ACREDITADO",
   "devStopped": true,
-  "metrics": "N/D"
+  "metrics": "N/D",
+  "pullRequest": {
+    "number": 36,
+    "url": "https://github.com/TonyBSosa/Mio/pull/36",
+    "state": "MERGED",
+    "treeMatchesReviewedCandidate": true
+  },
+  "production": {
+    "at": "2026-12-20T13:38:09.765Z",
+    "service": "mio-web",
+    "serviceId": "srv-dbjc29fb9u1s73djso60",
+    "deployId": "dep-dcjtj84s728c739ibhpg",
+    "sha": "e62301eb1c2b96aba0e342bd8dfe353ea02eca16",
+    "renderStatus": "Live",
+    "renderDurationSeconds": 42,
+    "autoDeploy": "Off",
+    "apiDeploymentTriggered": false,
+    "configurationChanged": false,
+    "dataWritten": false,
+    "presentation": {
+      "status": 200,
+      "sha256": "c6877f8b5f7d7f078bbc36a676cfc5de1319b79792721d0e1daa176e3886ffa4",
+      "bytes": 388043,
+      "contentType": "text/html; charset=utf-8",
+      "row": "MongoDB y Mongoose.",
+      "teacherParenthesisRemoved": true,
+      "browserVisuallyConfirmed": true
+    },
+    "pwa": {
+      "hashedResourcesVerified": 62,
+      "allHashesMatch": true,
+      "updatedCardCssAndJsPresent": true,
+      "dataGroups": 0,
+      "presentationCached": false,
+      "physicalInstallAccredited": false
+    },
+    "urls": [
+      {
+        "url": "https://mio-web.onrender.com/bienvenida",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "ms": 135,
+        "scope": "Anonymous HTTP document; not authenticated business flow"
+      },
+      {
+        "url": "https://mio-web.onrender.com/login",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "ms": 143,
+        "scope": "Anonymous HTTP document; not authenticated business flow"
+      },
+      {
+        "url": "https://mio-web.onrender.com/dashboard",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "ms": 136,
+        "scope": "Anonymous HTTP document; not authenticated business flow"
+      },
+      {
+        "url": "https://mio-api-ahq2.onrender.com/api/salud",
+        "status": 200,
+        "healthy": true,
+        "ms": 283
+      }
+    ],
+    "rollback": {
+      "sha": "b00741fdbc5aabd3f139c61b9fe2a784397df0e1",
+      "deployId": "dep-dcjt29k0916s73bvlj00",
+      "buttonAvailableAfterDeployment": true,
+      "executed": false
+    },
+    "businessFlowsRepeated": false
+  }
 }
