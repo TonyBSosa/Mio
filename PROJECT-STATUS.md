@@ -1,63 +1,49 @@
-# Estado compacto de MIO — TK-02 local validado
+# Estado compacto de MIO — TK-02 integración validada, publicación en curso
 
-Implementación local validada: `5d7bc85`. Cierre documental: consultar `git log -1`.
+## Autorización y base
 
-## Alcance aprobado
+El responsable aprobó integrar TK-02 con main vigente, preservar otros avances,
+validar localmente/CI y publicar en Render si no hay bloqueos. No cambiar detector
+ni reparar históricos automáticamente. Worktree independiente tk-02-integracion,
+rama codex/tk-02-integracion. Remotos comprobados: main 980360a, develop 51cabbe;
+árboles iguales y main conserva la historia M10. Merge local e9f7ef2 incorpora
+TK-02 ed0cf63 sin conflictos y conserva ambos ancestros. Código idéntico al aprobado.
+Checkout principal y cambios ajenos, demás worktrees y presentación intactos.
 
-Estabilización TK-02 autorizada: clasificación de reservas LIVE con comercio activo,
-etiqueta neutral sin username, trazas sanitizadas, pruebas y diagnóstico de conteos.
-Rama independiente codex/tk-02, worktree D:/VANGUARDIA/MIO/.worktrees/tk-02, base
-origin/develop 51cabbec97db6206305198183a9213e0ef733bcd verificada en remoto.
-Sin merge, push, despliegue ni captura real. Main/develop, Render, demás worktrees,
-presentación aprobada y cambios ajenos del checkout principal preservados.
+## Validación posterior
 
-## Resultado funcional
+npm run dev:test aprobado: 194 unitarias backend, 94 del grupo Mongo transaccional,
+177 internas de reservas, 28 credenciales y 272 Angular, cero fallos/omisiones.
+No sumar grupos anidados. Build correcto con 11 avisos CSS previos. Smokes
+comercial 8/8 y vitrina 13/13. Mongo local real, proveedores simulados, perfil DEV
+propio y dependencias existentes; sin instalaciones ni actualizaciones.
+DEV detenido, demo temporal retirada y flags por defecto apagados.
 
-Confirmación conserva esPrueba=true y live-beta-v1, incluso con COMMERCE_ENABLED=true.
-Carrito, vencimiento e inventario reutilizan sus alcances; comercio local-v1 conserva
-su comportamiento. La corrección no repara históricos automáticamente.
-Comprador de LIVE es solo etiqueta neutral: username observado permanece vacío,
-sujeto Webcast obligatorio, sin crear cuentas ni inferir titularidad. Recuperación
-por desafío del sujeto correcto y aislamiento entre compradores comprobados.
+Clasificación LIVE se conserva con comercio activo; etiqueta neutral no sustituye
+sujeto estable o acreditación. Trazas live_processing y processingTraceId privados,
+sin datos sensibles. No cambian detector, modelos/índices, arranque, filtros de
+históricos, lockfiles o presentación; no hay migración ni variable nueva.
 
-operationalLog registra live_processing con correlación aleatoria por entrega,
-etapas/resultados cerrados y sin contenido, identidades, IDs de negocio o errores
-crudos. processingTraceId se expone solo en la fila privada de cabina; sin cambios
-visuales. Intentos tentativos no acreditan éxito; commit desconocido se distingue
-de rollback. Detector de códigos intacto hasta evidencia de LIVE real.
+## Históricos y publicación
 
-## Validación
+Número remoto de afectados desconocido; sin nuevas consultas, credenciales,
+permisos o reparaciones. Es un riesgo operativo preexistente, no un bloqueo de
+esta corrección preventiva: sus filtros/datos permanecen iguales y se previenen
+nuevas reclasificaciones. Impide declarar saneados inventario/historial antiguos.
+Resolución futura: conteos con acceso confirmado y reparación concreta aprobada.
+Evaluación: docs/TK-02-PUBLICACION.md.
 
-npm run dev:test final aprobado: 194 unitarias backend, 94 del grupo Mongo
-transaccional, 177 internas de reservas, 28 credenciales y 272 Angular; cero
-fallos/omisiones. No sumar grupos anidados como pruebas independientes. Build
-correcto con los 11 avisos CSS previos. Primera ejecución bloqueó solo build por
-acceso Windows/sandbox al destino de dependencias enlazadas; repetición final pasó.
-Sin instalaciones ni actualizaciones; lockfiles coincidentes y configuración
-privada DEV propia, proveedores simulados. Smoke convencional 8/8 y vitrina 13/13.
+Render comprobado en lectura: API/web sirven 51cabbe, ambos develop, Auto-Deploy
+Off. Conservar configuración y flags. Candidata a publicar para CI mediante PR a
+main; solo tras validación, integrar/avanzar develop sin force y desplegar API y
+web con mismo SHA. Reconfirmar referencias antes de actualizar. Baseline rollback
+51cabbe, sin rollback de datos; esa versión reintroduce el defecto preventivo.
 
-Nuevas pruebas: convivencia comercial/LIVE, username ausente, acreditación,
-configuración persistida, dos instancias por última pieza, rollback/replay,
-vencimiento y diagnóstico sin escritura. Evidencia:
-docs/integracion/tk02-regresion.json. Guía: docs/TK-02.md.
+## Evidencia y siguiente paso
 
-## Históricos y límites
-
-Ejecutor auditarReservasLive.js preparado: agregación nativa de conteos, destino
-explícito mio_staging, sin modelos, índices, vencimientos ni escrituras. Probado
-con registros dañados ficticios y comparación antes/después. Dos intentos remotos
-fallaron antes del conteo: LIVE_AUDIT_CONNECTION_FAILED, fase connection. Número
-de afectados desconocido; no equivale a cero. El responsable indicó no disponer
-de otro perfil y ordenó dejar pendiente el diagnóstico remoto y finalizar TK-02.
-Sin más intentos, cambios de credenciales/permisos ni datos productivos.
-Evidencia: docs/integracion/tk02-reservas-existentes.json.
-
-## Cierre y siguiente paso
-
-DEV propio detenido, demo simulada temporal retirada, flags por defecto apagados.
-Protocolo actualizado: docs/TK-02-LIVE-PROTOCOLO.md, preparado y no ejecutado.
-Siguiente paso: revisar candidata y resultados; merge/push/despliegue y ensayo LIVE
-requieren autorización posterior. No modificar detector ni reparar históricos por
-inferencia. Base M10 conservada; pendientes ajenos no se declaran completados.
-Consumo real de tokens entrada/salida/cache, llamadas, archivos abiertos y tiempo
-exacto de localización: N/D.
+docs/integracion/tk02-integracion.json registra validación local; CI y despliegues
+se completan en el cierre. Protocolo: docs/TK-02-LIVE-PROTOCOLO.md. Durante LIVE,
+filtrar logs API por live_processing y requestId igual al processingTraceId de la
+fila privada. Solo live_commit acredita resultado; commit incierto exige revisar
+estado. No se ha ejecutado el LIVE real. Consumo de tokens/cache/llamadas/archivos
+abiertos/tiempo de localización: N/D. Commit documental: consultar git log -1.

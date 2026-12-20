@@ -117,6 +117,13 @@ Para documentación/exclusiones, verificar diff, enlaces, índice y consultas;
 no arrancar servicios ni modificar fixtures innecesariamente.
 
 ## Git y cierre
+Publicación TK-02 autorizada (20/12/2026): revisar/integrar contra main vigente,
+preservar ancestros de main/develop, validar localmente y en CI y publicar en los
+servicios Render existentes solo sin bloqueos. Usar worktree independiente
+tk-02-integracion; no reescribir referencias ni incorporar cambios ajenos.
+No cambiar detector, flags, credenciales/permisos ni reparar históricos. Diagnóstico
+remoto pendiente se conserva; decisión de riesgo documentada en docs/TK-02-PUBLICACION.md.
+
 TK-02 (20/12/2026): estabilización local autorizada en codex/tk-02, worktree
 D:/VANGUARDIA/MIO/.worktrees/tk-02, desde origin/develop 51cabbe. Conservar la
 clasificación de origen LIVE al confirmar aunque comercio esté habilitado.
