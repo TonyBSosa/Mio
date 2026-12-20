@@ -149,7 +149,8 @@ const confirmarReserva = async (filtro, plazoReservaDias, opciones = {}) => {
       estado: 'confirmada', confirmadoEn, plazoReservaDias,
       venceEn, aceptacionModo: opciones.modo || 'manual', reclamacionHoras,
       reclamableHasta: new Date(Math.min(+venceEn, +confirmadoEn + reclamacionHoras * 3600000)),
-      precioConfirmado: producto.precio, esPrueba: !commerce.enabled(),
+      // La habilitación convencional no reclasifica reservas de origen LIVE.
+      precioConfirmado: producto.precio, esPrueba: liveBeta.managed(solicitud) || !commerce.enabled(),
     }, session);
     if (!actualizada) throw error(409, 'La solicitud ya no está pendiente.');
     if (solicitud.emisorId) await require('../models/auditoriaComercial').create([{ tipo: 'reserva_aceptada',

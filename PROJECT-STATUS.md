@@ -1,70 +1,63 @@
-# Estado compacto de MIO — M10-C9 publicado, pendiente producción
+# Estado compacto de MIO — TK-02 local validado
 
-## Autorización
+Implementación local validada: `5d7bc85`. Cierre documental: consultar `git log -1`.
 
-C8 aprobado. C9 autoriza revisión/commits, push de codex/m10-cierre y verificación CI;
-preparar integración/despliegue/rollback y solicitar aprobación antes de producción.
-No merge, despliegue, cambios de variables o cuentas demo productivas todavía.
-Paso posterior condicionado: tres cuentas ficticias y seis flujos, permisos,
-archivos/reportes/avisos y cuatro URLs con evidencia real del entorno publicado.
-No habilitar funciones o declarar pendientes como cumplidos por inferencia.
+## Alcance aprobado
 
-Worktree D:/VANGUARDIA/MIO/.worktrees/m10-cierre, base develop 1602ee7.
-Checkout principal y cambios ajenos preservados. origin/develop sigue en esa base;
-origin/main fcdcde1 permanece independiente. Rama codex/m10-cierre publicada sin
-force. PR #32 borrador a develop, sin conflictos observados; no integrado.
-Ver docs/M10-C9-PUBLICACION.md y GitHub para HEAD/checks del commit documental final.
+Estabilización TK-02 autorizada: clasificación de reservas LIVE con comercio activo,
+etiqueta neutral sin username, trazas sanitizadas, pruebas y diagnóstico de conteos.
+Rama independiente codex/tk-02, worktree D:/VANGUARDIA/MIO/.worktrees/tk-02, base
+origin/develop 51cabbec97db6206305198183a9213e0ef733bcd verificada en remoto.
+Sin merge, push, despliegue ni captura real. Main/develop, Render, demás worktrees,
+presentación aprobada y cambios ajenos del checkout principal preservados.
 
-## Revisión y commits
+## Resultado funcional
 
-89 archivos aprobados C8 verificados por hash, sin hallazgos en patrones de
-credenciales revisados. HTML conserva SHA256
-115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872.
-No hay funciones nuevas, cambios visuales, dependencias o nuevas colecciones.
+Confirmación conserva esPrueba=true y live-beta-v1, incluso con COMMERCE_ENABLED=true.
+Carrito, vencimiento e inventario reutilizan sus alcances; comercio local-v1 conserva
+su comportamiento. La corrección no repara históricos automáticamente.
+Comprador de LIVE es solo etiqueta neutral: username observado permanece vacío,
+sujeto Webcast obligatorio, sin crear cuentas ni inferir titularidad. Recuperación
+por desafío del sujeto correcto y aislamiento entre compradores comprobados.
 
-Commit 6bd3665 protege tres bitácoras por ODM y conserva CAS administrativo.
-Commit 34a5cb2 consolida exportador, pruebas/QA/simulacro y presentación intacta.
-Ambos creados con asistencia de Codex, sin fabricar actividad. Documentación,
-evidencias C1/C2/C5/C6/C8 y manual se incluyen en el cierre documental.
-Commit 2d2c3bb conserva documentación/evidencias. Ambos CI de ese SHA aprobados:
-push 50564985765 y PR 50565049409. Backend 203 aprobadas/24 omitidas/cero fallos;
-Angular 272 en 39 archivos y build con 11 avisos CSS. Artefacto Linux conserva
-SHA256 del HTML. Las omitidas no acreditan wrappers Mongo. develop no tiene
-protección configurada; no se cambió esa política. Sin etiqueta/release nueva.
+operationalLog registra live_processing con correlación aleatoria por entrega,
+etapas/resultados cerrados y sin contenido, identidades, IDs de negocio o errores
+crudos. processingTraceId se expone solo en la fila privada de cabina; sin cambios
+visuales. Intentos tentativos no acreditan éxito; commit desconocido se distingue
+de rollback. Detector de códigos intacto hasta evidencia de LIVE real.
 
-## Validación y base preservada
+## Validación
 
-C8: regresión completa aprobada, 185 unitarias, 94 wrappers Mongo, 167 internas
-de reservas, 28 credenciales, 272 Angular; cero fallos/omisiones, build con 11 avisos
-CSS. Smoke 8/8; HTML anónimo 200, ocho apartados/1.150 palabras, recursos embebidos.
-PWA: worker vigente, 62 recursos íntegros, API sin caché y recuperación del preview.
-No equivale a instalación física o seis recorridos productivos.
+npm run dev:test final aprobado: 194 unitarias backend, 94 del grupo Mongo
+transaccional, 177 internas de reservas, 28 credenciales y 272 Angular; cero
+fallos/omisiones. No sumar grupos anidados como pruebas independientes. Build
+correcto con los 11 avisos CSS previos. Primera ejecución bloqueó solo build por
+acceso Windows/sandbox al destino de dependencias enlazadas; repetición final pasó.
+Sin instalaciones ni actualizaciones; lockfiles coincidentes y configuración
+privada DEV propia, proveedores simulados. Smoke convencional 8/8 y vitrina 13/13.
 
-MongoDB/Mongoose aceptados. Mantener 14 negocio, tres auxiliares y cinco AUTH;
-C3/C4 cancelados. Mínimo 20 NO ACREDITADO. C5 no protege un operador Mongo.
-C6 formato 2 sintético recuperado en DEV; paquete real, operación y nube pendientes.
-DEV/preview detenidos, banderas previas conservadas.
+Nuevas pruebas: convivencia comercial/LIVE, username ausente, acreditación,
+configuración persistida, dos instancias por última pieza, rollback/replay,
+vencimiento y diagnóstico sin escritura. Evidencia:
+docs/integracion/tk02-regresion.json. Guía: docs/TK-02.md.
 
-## Render y rollback comprobados en lectura
+## Históricos y límites
 
-Panel autenticado existente: mio-api srv-dbjbr1p42hec73cilof0 y mio-web
-srv-dbjc29fb9u1s73djso60, ambos develop, Auto-Deploy Off y PR Previews Off.
-Los dos sirven 35f09815024813f3751e42f029e28e7304692140.
-Deploy Live API dep-dcftqr8m7kps73fjnf1g; web dep-dcftr8nf3r2c73a33qu0.
-Baseline a confirmar antes del despliegue autorizado. Solo tres banderas no secretas
-leídas y ocultadas de nuevo: COMMERCE_ENABLED=true,
-COMMERCIAL_RESERVATION_EMAIL_ENABLED=true, MIO_BETA_PROFILE=render-sandbox.
-Preservarlas; no confundir con banderas apagadas en DEV/C5. Sin leer credenciales/URIs,
-guardar ajustes o disparar despliegues.
+Ejecutor auditarReservasLive.js preparado: agregación nativa de conteos, destino
+explícito mio_staging, sin modelos, índices, vencimientos ni escrituras. Probado
+con registros dañados ficticios y comparación antes/después. Dos intentos remotos
+fallaron antes del conteo: LIVE_AUDIT_CONNECTION_FAILED, fase connection. Número
+de afectados desconocido; no equivale a cero. El responsable indicó no disponer
+de otro perfil y ordenó dejar pendiente el diagnóstico remoto y finalizar TK-02.
+Sin más intentos, cambios de credenciales/permisos ni datos productivos.
+Evidencia: docs/integracion/tk02-reservas-existentes.json.
 
-## Siguiente paso autorizado
+## Cierre y siguiente paso
 
-Solicitar aprobación para integrar PR #32 y desplegar su versión en mio-api y
-después mio-web; exigir checks aprobados del HEAD final en el PR.
-Tras aprobación: verificar árbol/CI de integración, reconfirmar baseline y publicar
-sin cambiar configuración/flags/DB. Rollback al par 35f0981; revertir API retira
-guarda C5, no es rollback de datos. Solo después preparar tres cuentas demo y
-evidencia real de seis flujos/permisos/archivos/reportes/avisos/cuatro URLs.
-Rollback exige artefacto retenido; alternativa reconstruir SHA 35f0981, sin DB.
-Sin aprobación no ejecutar esa etapa. Mínimo 20 y demás pendientes preservados.
-Consumo de entrada/salida/cache, llamadas, archivos y localización: N/D.
+DEV propio detenido, demo simulada temporal retirada, flags por defecto apagados.
+Protocolo actualizado: docs/TK-02-LIVE-PROTOCOLO.md, preparado y no ejecutado.
+Siguiente paso: revisar candidata y resultados; merge/push/despliegue y ensayo LIVE
+requieren autorización posterior. No modificar detector ni reparar históricos por
+inferencia. Base M10 conservada; pendientes ajenos no se declaran completados.
+Consumo real de tokens entrada/salida/cache, llamadas, archivos abiertos y tiempo
+exacto de localización: N/D.

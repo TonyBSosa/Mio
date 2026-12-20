@@ -14,6 +14,7 @@ export interface CabinaProduct {
   disponible?: boolean;
 }
 export interface CabinaComment {
+  processingTraceId?: string;
   id: string;
   content: string;
   username: string;
