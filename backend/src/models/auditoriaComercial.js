@@ -8,4 +8,5 @@ const schema = new mongoose.Schema({
   fecha: { type: Date, required: true },
 }, { collection: 'auditorias_comerciales', versionKey: false });
 schema.index({ vendedorId: 1, fecha: -1 });
+schema.plugin(require('./plugins/appendOnlyAudit'));
 module.exports = mongoose.model('AuditoriaComercial', schema);
