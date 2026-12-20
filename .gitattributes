@@ -1,0 +1,2 @@
+# Conservar exactamente los bytes del HTML aprobado de Antigravity en cada checkout.
+frontend/public/presentacion-mio.html -text

@@ -22,6 +22,8 @@
     "dev:reset": "node scripts/dev/cli.cjs reset",
     "dev:test": "node scripts/dev/test.cjs",
     "dev:smoke": "node scripts/dev/smoke.cjs",
+    "dev:smoke:m10": "node scripts/dev/smoke-m10.cjs",
+    "dev:verify:presentation": "node scripts/dev/verify-presentation.cjs",
     "dev:snapshot": "node scripts/dev/references.cjs",
     "dev:identity-indexes": "node scripts/dev/identity-indexes.cjs",
     "dev:reservation-indexes": "node scripts/dev/reservation-indexes.cjs",
@@ -42,6 +44,7 @@
     "dev:backup:verify": "node scripts/dev/backup.cjs verify",
     "dev:restore": "node scripts/dev/backup.cjs restore",
     "dev:backup:drill": "node scripts/dev/backup-drill.cjs",
+    "dev:backup:drill:v2": "node scripts/dev/backup-v2-drill.cjs",
     "dev:preview:public": "node scripts/dev/public-preview.cjs"
   }
 }
