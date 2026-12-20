@@ -1,0 +1,38 @@
+{
+  "status": "PASSED",
+  "startedAt": "2026-12-19T22:27:43.992Z",
+  "format": 2,
+  "environment": "OWNED_DISPOSABLE_LOOPBACK_REPLICA",
+  "sourceNamespace": "mio_staging",
+  "sourceIsAtlas": false,
+  "productionAccess": false,
+  "storage": "SYNTHETIC_PRIVATE_ADAPTER",
+  "cloud": "LOCAL_COPY_ONLY",
+  "operationalRestoreCommand": false,
+  "checks": [
+    "scheduled_run_and_real_mongodump_completed",
+    "independent_format2_package_verified",
+    "damaged_and_wrong_key_packages_rejected_before_target_write",
+    "real_mongorestore_format2_content",
+    "raw_bson_hashes_and_types_equal",
+    "index_definitions_equal",
+    "unique_index_enforced",
+    "business_references_and_totals_equal",
+    "private_image_bytes_equal",
+    "nonempty_target_rejected"
+  ],
+  "finishedAt": "2026-12-19T22:27:48.204Z",
+  "modelCollections": 22,
+  "technicalProbeCollections": 1,
+  "collections": 23,
+  "documents": 7,
+  "indexes": 70,
+  "restoredFiles": 1,
+  "businessTotals": {
+    "sales": 125,
+    "paid": 125,
+    "delivered": 125
+  },
+  "existingProductionGuardsChanged": false,
+  "applicationFixturesValidatedWithMongoose": true
+}

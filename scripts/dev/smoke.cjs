@@ -29,6 +29,7 @@ const { local, root, load, databaseConnection } = require("./config.cjs");
     } catch {}
     return { status: r.status, data };
   };
+  const openedTokens = [];
   const login = async (key) => {
     const a = access.accounts.find((a) => a.key === key),
       r = await call("/auth/login", {
@@ -37,22 +38,23 @@ const { local, root, load, databaseConnection } = require("./config.cjs");
       });
     assert.equal(r.status, 200);
     assert.ok(r.data.token);
+    openedTokens.push(r.data.token);
     return r.data.token;
   };
-  const seller = await login("sellerA"),
-    otherSeller = await login("sellerB"),
-    buyer = await login("buyerA"),
-    otherBuyer = await login("buyerB");
+  let request, order, seller, buyer;
+  try {
+  seller = await login("sellerA");
+  const otherSeller = await login("sellerB");
+  buyer = await login("buyerA");
+  const otherBuyer = await login("buyerB");
   checks.push("conventional_login_4_accounts");
   const products = (await call("/productos", { token: seller })).data,
     clients = (await call("/clientes", { token: seller })).data,
     live = (await call("/lives/activo/actual", { token: seller })).data;
-  assert.ok(products.length >= 3 && clients.length && live.estado === "activo");
+  assert.ok(products.length >= 3 && clients.length && live?.estado === "activo", 'Prepará los fixtures y un LIVE activo propio antes del smoke');
   checks.push("cabina_products_clients_active_live");
   const piece = products.find((p) => p.codigo === "VT002"),
     manual = products.find((p) => p.codigo === "PN003");
-  let request, order;
-  try {
     const r = await call("/solicitudes-apartado", {
       method: "POST",
       token: buyer,
@@ -139,7 +141,7 @@ const { local, root, load, databaseConnection } = require("./config.cjs");
       });
     if (order)
       await call(`/pedidos/${order}`, { method: "DELETE", token: seller });
-    for (const token of [seller, otherSeller, buyer, otherBuyer])
+    for (const token of openedTokens)
       await call("/auth/logout", { method: "POST", token, body: {} });
   }
   const report = {

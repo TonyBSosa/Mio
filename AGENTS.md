@@ -25,6 +25,12 @@ validaciones del servidor. Codex entrega contratos y pruebas; Antigravity implem
 presentación y ambos verifican los consumidores afectados. No ampliar alcance por inferencia.
 
 ## Arquitectura y reutilización
+Decisión Fase I (19/12/2026): el docente acepta MongoDB/Mongoose sin exigir motor
+relacional. Mantener el modelo actual; no crear colecciones ni separar documentos
+embebidos solo para alcanzar cuotas académicas. Documentar conteos reales,
+clasificación y límites; no declarar acreditado el mínimo de 20 por inferencia.
+Referencia actual: docs/MODELO-DATOS-ACTUAL.md.
+
 Frontend Angular 21/TypeScript: frontend/src/app/pages, shared y servicios HTTP.
 Backend Node/Express: rutas/controladores/middlewares -> servicios de negocio ->
 repositorios/modelos Mongoose. MongoDB conserva datos; Socket.IO actualiza LIVE.
@@ -153,6 +159,23 @@ sesión/rol admin revalidados y auditoría transaccional; proteger cuentas admin
 Las restricciones conservan referencias y no cancelan reservas ni liberan stock.
 Los correos se ejecutan después del commit: aceptación no acredita entrega;
 pendiente/desconocido no autoriza reenvío automático. Ver docs/ADM-01.md.
+
+M10-C5: auditorías comercial, identidad y administrativa usan appendOnlyAudit
+para impedir edición/borrado por ODM. Solo administración admite CAS de resultado
+pendiente a terminal con detalle/fecha; nunca reescribir hechos o fotografías.
+No usar la colección nativa para eludir esa guarda en servicios de aplicación.
+La protección no sustituye privilegios Mongo. C6 ensaya restauración del formato 2
+solo con un paquete sintético y réplica propietaria: backup-v2-drill no admite
+argumentos, paquetes o claves reales. Su namespace local mio_staging no es Atlas.
+No convertir ese harness en un restaurador operativo ni relajar configuration
+del respaldo programado por inferencia. Nube y recuperación de paquetes reales
+siguen requiriendo un alcance concreto autorizado.
+
+M10-C8: la presentación aprobada vive en frontend/public/presentacion-mio.html,
+recurso estático sin sesión independiente de la SPA. Conservar bytes/diseño/contenido
+y atributo -text; no formatear, externalizar imágenes o trasladarla a un componente.
+El verificador dev:verify:presentation compara el hash aprobado. Preview --candidate-only
+es QA loopback con API DEV propia, no un bundle ni autorización de despliegue.
 
 No merge, push, despliegue ni cambios en main sin autorización. Conservar cambios
 ajenos. Commits acotados y explícitos; documentación/metodología separadas de 7.5.

@@ -1,21 +1,70 @@
-# Estado compacto de MIO — Comercio Visual Public
+# Estado compacto de MIO — M10-C9 publicado, pendiente producción
 
-## Entrega y producción
+## Autorización
 
-Código final 04C.5 integrado en integration/ux-ui-04-public: 38432cf y b48a88d, desde 7dad230/base develop 30a8be9. Candidato publicado **35f0981**; develop actualizado por avance rápido, main y ramas originales intactos. Diseño aprobado y privacidad A preservados; tiendas pública y cliente/inicio privada. Sin B, 04D ni funcionalidades nuevas.
+C8 aprobado. C9 autoriza revisión/commits, push de codex/m10-cierre y verificación CI;
+preparar integración/despliegue/rollback y solicitar aprobación antes de producción.
+No merge, despliegue, cambios de variables o cuentas demo productivas todavía.
+Paso posterior condicionado: tres cuentas ficticias y seis flujos, permisos,
+archivos/reportes/avisos y cuatro URLs con evidencia real del entorno publicado.
+No habilitar funciones o declarar pendientes como cumplidos por inferencia.
 
-Actions aprobadas de candidata 49282856262 y develop 49283118631. Frontend y backend Render observados Live en el mismo 35f0981, despliegues manuales: web dep-dcftr8nf3r2c73a33qu0, API dep-dcftqr8m7kps73fjnf1g. Auto-Deploy Off. Sin cambios de variables/secretos/JWT/DB/modelos/índices ni migraciones. Base efectiva mio_staging conservada. Rollback 9045e40 preparado y no aplicado. El cierre documental posterior no cambia el código desplegado; release comercio-visual-public identifica 35f0981.
+Worktree D:/VANGUARDIA/MIO/.worktrees/m10-cierre, base develop 1602ee7.
+Checkout principal y cambios ajenos preservados. origin/develop sigue en esa base;
+origin/main fcdcde1 permanece independiente. Rama codex/m10-cierre publicada sin
+force. PR #32 borrador a develop, sin conflictos observados; no integrado.
+Ver docs/M10-C9-PUBLICACION.md y GitHub para HEAD/checks del commit documental final.
 
-## Validación
+## Revisión y commits
 
-Dev:test: 174 backend unitarias, 89 wrappers Mongo, 167 internas de reservas, 28 credenciales/recuperación/verificación y 272 Angular, sin fallos/omitidas. Build aprobado, 11 avisos CSS aceptados y presupuestos intactos. Smoke general 8/8, vitrina 13/13 con Mongo aislado/proveedores simulados. Navegador: 77 comprobaciones responsive en siete anchos, sin overflow de documento; sesiones sintéticas comprador/vendedor y DM Sans operativa revisadas.
+89 archivos aprobados C8 verificados por hash, sin hallazgos en patrones de
+credenciales revisados. HTML conserva SHA256
+115eb7081c22d99a6e82562c3afb6ac1ba0acf915fdf279efd669617a32a7872.
+No hay funciones nuevas, cambios visuales, dependencias o nuevas colecciones.
 
-Producción: salud 200, rutas protegidas 401, rewrites estáticos, 62 hashes PWA correctos/API sin caché, fuentes externas y hero cargados. Se aplicaron exactamente las 26 reglas ya versionadas en render.yaml para corregir divergencia heredada: CSP, anti-iframe, referrer, HSTS/nosniff, caché del worker y noindex privado. Cabeceras observadas después de guardar; código y servicios sin cambios.
+Commit 6bd3665 protege tres bitácoras por ODM y conserva CAS administrativo.
+Commit 34a5cb2 consolida exportador, pruebas/QA/simulacro y presentación intacta.
+Ambos creados con asistencia de Codex, sin fabricar actividad. Documentación,
+evidencias C1/C2/C5/C6/C8 y manual se incluyen en el cierre documental.
+Commit 2d2c3bb conserva documentación/evidencias. Ambos CI de ese SHA aprobados:
+push 50564985765 y PR 50565049409. Backend 203 aprobadas/24 omitidas/cero fallos;
+Angular 272 en 39 archivos y build con 11 avisos CSS. Artefacto Linux conserva
+SHA256 del HTML. Las omitidas no acreditan wrappers Mongo. develop no tiene
+protección configurada; no se cambió esa política. Sin etiqueta/release nueva.
 
-## Límites y siguiente jornada
+## Validación y base preservada
 
-El responsable autorizó explícitamente los GET públicos y sus expiraciones automáticas existentes, resolviendo el bloqueo inicial de la revisión automática. Smoke API adicional aprobado: 3 tiendas, 2 eventos, 3 catálogos, 15 productos; contratos sanitizados, disponibilidad y una tienda sin nombre comercial que permanece sin nombre, sin fallback personal. Sin POST/PATCH/DELETE ni operaciones comerciales explícitas. Sin login de personas reales; continuidad comercial acreditada en DEV y por compatibilidad de JWT/esquemas. Release publicado y etiqueta verificada en 35f0981.
+C8: regresión completa aprobada, 185 unitarias, 94 wrappers Mongo, 167 internas
+de reservas, 28 credenciales, 272 Angular; cero fallos/omisiones, build con 11 avisos
+CSS. Smoke 8/8; HTML anónimo 200, ocho apartados/1.150 palabras, recursos embebidos.
+PWA: worker vigente, 62 recursos íntegros, API sin caché y recuperación del preview.
+No equivale a instalación física o seis recorridos productivos.
 
-PWA runtime aprobada mediante ngsw/state: NORMAL, una versión instalada/un cliente controlado, cero errores y hash idéntico al manifest servido. Pendientes: lectores de pantalla, dispositivos físicos y CWV de campo. Sin declaración WCAG/CWV completa. Once avisos CSS: catalogo 11.66, dashboard 11.96, usuarios 11.95 kB; error 12 kB. No optimizar esta jornada. Mantener alcance cerrado.
+MongoDB/Mongoose aceptados. Mantener 14 negocio, tres auxiliares y cinco AUTH;
+C3/C4 cancelados. Mínimo 20 NO ACREDITADO. C5 no protege un operador Mongo.
+C6 formato 2 sintético recuperado en DEV; paquete real, operación y nube pendientes.
+DEV/preview detenidos, banderas previas conservadas.
 
-Informe y rollback: [COMERCIO-VISUAL-PUBLIC.md](docs/COMERCIO-VISUAL-PUBLIC.md). Evidencias docs/integracion/comercio-visual-public. DEV propio disponible en 127.0.0.1:4207, demo expirada/flags experimentales Off; worktrees ajenos preservados. Commit documental: obtener con git log -1. Consumo real N/D.
+## Render y rollback comprobados en lectura
+
+Panel autenticado existente: mio-api srv-dbjbr1p42hec73cilof0 y mio-web
+srv-dbjc29fb9u1s73djso60, ambos develop, Auto-Deploy Off y PR Previews Off.
+Los dos sirven 35f09815024813f3751e42f029e28e7304692140.
+Deploy Live API dep-dcftqr8m7kps73fjnf1g; web dep-dcftr8nf3r2c73a33qu0.
+Baseline a confirmar antes del despliegue autorizado. Solo tres banderas no secretas
+leídas y ocultadas de nuevo: COMMERCE_ENABLED=true,
+COMMERCIAL_RESERVATION_EMAIL_ENABLED=true, MIO_BETA_PROFILE=render-sandbox.
+Preservarlas; no confundir con banderas apagadas en DEV/C5. Sin leer credenciales/URIs,
+guardar ajustes o disparar despliegues.
+
+## Siguiente paso autorizado
+
+Solicitar aprobación para integrar PR #32 y desplegar su versión en mio-api y
+después mio-web; exigir checks aprobados del HEAD final en el PR.
+Tras aprobación: verificar árbol/CI de integración, reconfirmar baseline y publicar
+sin cambiar configuración/flags/DB. Rollback al par 35f0981; revertir API retira
+guarda C5, no es rollback de datos. Solo después preparar tres cuentas demo y
+evidencia real de seis flujos/permisos/archivos/reportes/avisos/cuatro URLs.
+Rollback exige artefacto retenido; alternativa reconstruir SHA 35f0981, sin DB.
+Sin aprobación no ejecutar esa etapa. Mínimo 20 y demás pendientes preservados.
+Consumo de entrada/salida/cache, llamadas, archivos y localización: N/D.

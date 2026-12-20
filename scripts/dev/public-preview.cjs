@@ -5,9 +5,12 @@ const fs = require("node:fs"),
   http = require("node:http");
 const { root, local, load } = require("./config.cjs");
 const config = load();
+const args = process.argv.slice(2);
+if (args.length && (args.length !== 1 || args[0] !== '--candidate-only'))
+  throw Error('Usa sin argumentos o --candidate-only');
 const roots = [
   path.join(root, "frontend/dist/mio/browser"),
-  path.join(local, "approved-2a34a99/frontend/dist/mio/browser"),
+  ...(!args.length ? [path.join(local, "approved-2a34a99/frontend/dist/mio/browser")] : []),
 ];
 const directory = path.join(local, "public-qa");
 function observe(run) {
@@ -300,12 +303,13 @@ async function start() {
     JSON.stringify({
       pid: process.pid,
       root,
-      ports: [4307, 4308],
+      ports: roots.map((_, index) => 4307 + index),
       startedAt: new Date().toISOString(),
     }),
   );
   console.log(
-    "QA producción integrada 127.0.0.1:4307; referencia aprobada 127.0.0.1:4308. API solo DEV propio.",
+    args.length ? "QA candidata 127.0.0.1:4307. API solo DEV propio; sin referencia comparativa." :
+      "QA producción integrada 127.0.0.1:4307; referencia aprobada 127.0.0.1:4308. API solo DEV propio.",
   );
 }
 const stop = () =>

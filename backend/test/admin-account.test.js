@@ -658,5 +658,6 @@ test(
         }
       },
     );
+    await require('./helpers/audit-integrity-cases.cjs')(t);
   },
 );

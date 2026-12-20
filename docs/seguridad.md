@@ -1,82 +1,89 @@
-# Módulo 8 — Seguridad aplicable a MIO
+# Seguridad de MIO — cierre Fase I
 
-Revisión: 4 de diciembre de 2026 (America/Tegucigalpa).
-Base HEAD: `773e9715c709a26117ddaa7e38a6a9b7c2059d0d`.
-Worktree: `mio-saneamiento/MIO`, rama `codex/cabina-captura-saneamiento`.
-La revisión incluye código local con modificaciones previas sin confirmar. No acredita su publicación.
+Revisión documental 19/12/2026, M10-C6, candidata local base `1602ee7`.
+Distingue código, pruebas DEV y operación productiva pendiente. No es certificación
+legal ni autorización de despliegue, captura externa o uso de datos privados.
 
-## Alcance acordado
+## Activos y límites de confianza
 
-Se usan las capturas del curso como referencia de evaluación, no como órdenes de despliegue o ampliación del producto. MIO organiza tiendas, compradores, piezas únicas, reservas, pedidos y comprobantes; no ejecuta pagos bancarios.
+Se protegen cuentas/sesiones, identidad externa, inventario único, reservas/precios,
+pedidos, contactos, comprobantes privados y bitácoras. El navegador es entrada no
+confiable: ni un rol, vendedorId, precio, handle o folio enviado por él acredita
+permiso o titularidad. MongoDB y Storage no comparten una transacción; los servicios
+mantienen estados de carga, compensación y limpieza de archivos fallidos.
 
-El titular excluyó expresamente la pantalla administrativa de auditoría de esta entrega. Se conservan las bitácoras internas existentes. Es una excepción de alcance del proyecto: la consigna académica sí pide una pantalla de consulta, por lo que no se declara cumplida esa parte. La utilidad de la trazabilidad no depende de que el producto sea empresarial.
+| Control | Implementación comprobable | Evidencia y límite |
+| --- | --- | --- |
+| Sesión | authMiddleware.js verifica JWT HS256, sid, cv, vencimiento, cuenta/identidad vigentes y sesión persistida | auth-permisos.test.js; F1/C5. JWT de 30 minutos; TTL no sustituye validar expiresAt. |
+| Rol activo | Sesion.activeRole proyecta rol en req.usuario; accountRoles conserva capacidades e identidad permanente | account-policy y admin-account en regresión C5. Multirrol permanece apagado. |
+| Propiedad | Repositorios/servicios filtran tienda o comprador; IDs ajenos no amplían acceso | F2/F4/F5: 403/404, precio adulterado rechazado y stock protegido. |
+| Inventario/pago | Transacciones, índices y condiciones de estado/idempotencia | Reservas, carrito y comprobantes Mongo aprobados; MIO registra cobros, no los ejecuta. |
+| Imagen | validarComprobante.js + Sharp: tipo real, decodificación, límite 5 MB/píxeles y WebP; clave generada por servidor | comprobante-imagen-storage.test.js y F5; no usar nombre original como clave. |
+| Archivo privado | comprobanteStorage.js exige bucket privado; autorización previa a createSignedUrl(..., 60) | F5: acceso ajeno rechazado, no-store, vencimiento real y renovación; adaptador DEV en memoria. No revalida Supabase real. |
+| Administración | Motivo, revalidación admin/sesión, transacción, cuentas protegidas; CRUD anterior 405 | userRoutes.js y adminAccountService.js; admin-account.test.js. Sin permisos generales sobre tiendas o comprobantes. |
+| Bitácora | appendOnlyAudit protege tres modelos; cierre administrativo pendiente→terminal CAS acotado | Cuatro casos reproducidos/corregidos en C5. No protege contra un operador con escritura directa Mongo ni acredita cobertura de todos los hechos financieros. |
+| Salidas | DTO públicos sanitizados, CSV con fórmulas neutralizadas, salas Socket.IO privadas | F3/F6 y regresión C5. Evitar logs de tokens, archivos o documentos. |
+| Proveedores | Adaptadores de correo/Storage/OAuth y manejo de fallos; flag separado por capacidad | C5 simulado. Login OAuth no concede control Webcast ni propiedad por username. |
 
-No se crean tablas, roles, commits ni funciones artificiales para alcanzar cuotas académicas. No se habilitan comercio, multirrol, OAuth, proveedores reales ni producción para demostrar requisitos.
+## Credenciales y recuperación
 
-## Revisión de las cinco amenazas
+Contraseñas con bcrypt, sin exponer hashes. Recuperación almacena solo el resumen
+del token; uso único y revocación de sesiones se comprueban en servidor. El TTL
+configurado por recuperacionConfig.js es 30 minutos por defecto (1–120 configurables),
+con límites adicionales por cuenta. El texto del correo usa la misma configuración.
+No mantener la afirmación histórica de 15 minutos como regla actual fija.
 
-| Amenaza | Qué se revisó y encontró | Corrección en esta revisión / pendiente |
-|---|---|---|
-| Control de acceso roto | `authMiddleware` valida JWT, sesión vigente y rol activo; `roleMiddleware` restringe acciones. `comprobanteService.filtroPropio` filtra por comprador verificado o vendedor titular. `productoRepository.buscarPorIdYVendedor` incorpora `vendedorId`. | No se modificó lógica. Pendiente acreditar el recorrido integral entre compradores distintos en el entorno aislado; revisar código no sustituye esa prueba. |
-| Inyección | La búsqueda usa Mongoose y filtros estructurados, con `q`, `categoria` y `pagina` validados. `patronBusqueda` escapa caracteres de expresiones regulares. La búsqueda acotada de `eval`, `$where`, `$function`, `innerHTML` y `bypassSecurityTrust` en backend/src y frontend/src/app no produjo coincidencias. | No aplica agregar consultas SQL: el equivalente pertinente es evitar operadores/documentos de consulta arbitrarios desde el cliente. No se afirma una auditoría exhaustiva de todas las entradas. |
-| Datos sensibles expuestos | Comprobantes recodificados, claves internas, bucket privado comprobado antes de operar, DTO sin clave privada y enlaces firmados de 60 segundos. En las rutas examinadas de configuración rastreada solo aparecieron `.env.example` y `backend/.env.example`. | No se leyeron secretos ni se realizó un escaneo histórico completo. No se certifica ausencia de secretos en todo el historial ni se rotaron credenciales. HTTPS público y configuración efectiva siguen sin comprobarse aquí. |
-| Configuración insegura | `expressApp.js` usa lista explícita de orígenes CORS y errores generales sin stack. Hay CSP en rutas puntuales y cabeceras específicas en OAuth; no se encontró una política global de cabeceras en Express. | Pendiente configurar y probar cabeceras para API y alojamiento Angular. No se acredita el requisito académico de dos cabeceras públicas por tenerlas en una ruta aislada. |
-| Componentes vulnerables | `npm audit --package-lock-only --json`: backend, 3 hallazgos (2 moderados, 1 alto, 0 críticos); frontend, 46 (2 bajos, 16 moderados, 24 altos, 4 críticos). | El requisito de cero vulnerabilidades críticas no está cumplido. Pendiente clasificar paquetes/cadenas, exposición y solución compatible. No se ejecutó `audit fix`, no se instalaron ni actualizaron dependencias. |
+Las rutas de login/registro tienen límite 20/15 min por IP y proceso; recuperación
+10/15 min, restablecimiento 20/15 min, además de sus políticas propias. No constituyen
+un limitador distribuido. El proxy confiable exige topología explícita; CORS no
+sustituye autenticación. Angular conserva el token en localStorage: una vulnerabilidad
+XSS podría acceder a él; no se ha migrado ese contrato durante C6.
 
-Los conteos corresponden al registro consultado y a los lockfiles locales en esta revisión; no prueban explotación ni clasifican por sí solos el riesgo del despliegue. La identificación detallada de paquetes no quedó completada tras la interrupción de la consulta posterior.
+## Archivos y alcance de acceso
 
-## Entradas y controles pertinentes
+Solo el comprador propietario y el vendedor de la reserva reciben acceso al
+comprobante, tras autorizar estado y pertenencia. Admin no obtiene acceso por su rol.
+La clave privada no se publica en el catálogo o DTO público. Un enlace firmado puede
+ser compartido durante su vigencia; no equivale a revocación instantánea. El acceso
+se renueva volviendo a autorizar en servidor. No incluir enlaces firmados en capturas.
 
-| Entrada | Control o evidencia | Límite de la revisión |
-|---|---|---|
-| Sesión y rutas privadas | `backend/src/middlewares/authMiddleware.js`, `roleMiddleware.js` | Inspección de código; no se ejecutó autenticación contra proveedores reales. |
-| Identificadores de reservas/comprobantes | `backend/src/services/comprobanteService.js`: ID hexadecimal de 24 caracteres y filtro de propiedad | Pendiente recorrido integral autorizado. |
-| Búsqueda y filtros de inventario | `backend/src/services/productoService.js`: `buscarDisponibles`, campos `q`, `categoria`, `pagina`; página entera entre 1 y 100000; texto hasta 100 caracteres | Evidencia local de cabina en curso; no se declara publicada. |
-| Archivo de comprobante | `backend/src/routes/comprobanteRoutes.js`, `validarComprobante.js` | JPG, PNG o WebP, máximo 5242880 bytes; firma y decodificación real. |
-| Integración de Storage | `backend/src/services/comprobanteStorage.js` | Bucket privado y firma temporal verificados con proveedor simulado en esta revisión. |
-| Formularios de artículos | `backend/src/services/productoService.js` | Valida nombre, código, precio, estados y campos de inventario; no certifica todos los formularios de la aplicación. |
-| Eventos externos | Contratos e identidad conservados con sus guardas | No se activa captura externa ni se toma un username como prueba de titularidad. |
+## Entornos, red y secretos
 
-## Evidencias para declarar en la entrega
+DEV utiliza scripts dev:*, perfil propio, loopback, replica/dbPath y marcador de
+instalación. Los proveedores son simulados y las cuentas/archivos ficticios. No
+heredar secretos a subprocesos de pruebas. `.env*`, `.local`, bases, respaldos,
+comprobantes y grafos quedan fuera de Git. El token académico del README es público,
+no una credencial. Las claves de respaldo se conservan separadas de sus copias.
 
-### Búsqueda con filtros
+Render tiene cabeceras declaradas en render.yaml (nosniff, DENY, no-referrer, CSP
+acotada y HSTS); eso es configuración de repositorio, no una observación HTTP nueva.
+La CSP declarada no demuestra prevención completa de XSS. Revisar dominio/headers,
+HTTPS, proxy y rutas privadas sobre el entorno de entrega autorizado.
 
-- Pantalla local: `/live-activo`; implementación: `frontend/src/app/pages/live-activo/live-activo.ts` y buscador compartido en `frontend/src/app/shared/buscador-articulos/`.
-- API: `GET /api/productos/disponibles`, restringida por las guardas de `productoRoutes.js`.
-- Negocio: `backend/src/services/productoService.js`, función `buscarDisponibles`.
-- Consulta: `backend/src/repositories/productoRepository.js`, función `buscarDisponibles`; reutiliza disponibilidad comercial por vendedor, filtra código/nombre/categoría y usa `$skip` y `$limit`.
-- Respuesta: cinco artículos por página y `hayMas`; no se usa un filtro de menú como evidencia.
+## Respaldo, retención y auditoría operativa
 
-### Carga privada de comprobantes
+[Procedimiento](RESPALDOS-RESTAURACION.md): C6 ensayó un paquete formato 2 generado
+por real.run con Mongo desechable y Storage simulado. Coinciden BSON, índices,
+relaciones, totales y archivo. No se procesaron credenciales/paquetes reales ni se
+comprobó sincronización remota. La herramienta operativa de restauración sigue
+pendiente; el simulacro no acepta entradas privadas del usuario.
 
-Pantalla: `/catalogo/:vendedorId`, acción «Consultar mis compras», componente `compras-tienda.html` y `frontend/src/app/shared/comprobantes-reserva/`. Revisión del vendedor: `/pedidos`. Son rutas relativas de la aplicación, no URLs públicas verificadas.
+La retención programada conserva la copia más reciente de siete días distintos,
+solo paquetes propios reconocidos. No elimina la fuente. Los eventos administrativos
+pendientes/desconocidos no justifican reenviar correo automáticamente. La pantalla
+admin muestra historial administrativo por cuenta; no es un explorador global de
+las bitácoras comercial/identidad. Esa pantalla global continúa fuera del alcance.
 
-1. Permiso: `verificarCarga` y `filtroPropio` verifican comprador, reserva, estado y plazo antes de procesar el archivo; se revalida durante la operación.
-2. Tipo/tamaño: Multer limita tamaño; `validarComprobante.js` verifica firma, MIME y decodificación con Sharp, limita píxeles y rechaza contenido inválido. Condición literal: `archivo.size > 5242880 || archivo.buffer.length > 5242880`.
-3. Nombre propio: `comprobanteService.js` genera la clave con IDs internos y extensión `.webp`, sin conservar el nombre original.
-4. Privacidad: `comprobanteStorage.js` rechaza el bucket si `data.public !== false`.
-5. Acceso temporal: `createSignedUrl(clave, 60)` después de verificar el acceso del solicitante en el servicio.
+## Verificaciones realizadas y pendientes
 
-Comprobante significa evidencia presentada para revisión; no acredita por sí solo identidad ni un pago ejecutado por MIO. La disponibilidad depende de la política comercial y configuración autorizada de cada entorno.
+[Pruebas C5](integracion/m10-c5-regresion.json), [flujos](integracion/m10-c5-flujos.json),
+[pruebas de respaldo C6](integracion/m10-c6-pruebas-respaldo.json),
+[restauración formato 2](integracion/m10-c6-restauracion-formato2.json) y
+[capturas ficticias](integracion/m10-c6-capturas.json). Navegación por rol en C6
+no equivale a seis E2E completos ni a revisión de seguridad independiente.
 
-### Datos personales y trazabilidad
-
-- Política existente: `/politica-de-privacidad`; archivo `frontend/src/app/pages/legal/politica-de-privacidad.html`.
-- Sigue identificada como borrador; responsable y contacto están pendientes. También requiere reconciliar la descripción de OAuth con las capacidades del código y las habilitadas en cada entorno. No se declara publicación definitiva ni conformidad legal.
-- Los datos de cuenta, contacto y entrega se justifican por los flujos comerciales. No se eliminan campos ni registros por inferencia; queda pendiente una revisión campo por campo de necesidad y retención.
-- Colecciones reales de trazabilidad: `auditorias_comerciales` y `auditorias_identidad`, declaradas en `backend/src/models/auditoriaComercial.js` y `auditoriaIdentidad.js`.
-- Registro comercial: `Audit.create` en `carritoService.js` y `solicitudOrigenService.js`; otros eventos se registran desde `solicitudApartadoService.js`. Identidad: función `audit` de `externalIdentityService.js`.
-- Los modelos guardan acción, entidad, actor y fecha según el tipo de evento; esto no acredita cobertura completa de todos los cambios sobre dinero y datos sensibles ni inmutabilidad frente al operador de la base.
-- Pantalla administrativa: excluida por decisión del titular; no se inventa una URL ni se presenta `/admin/usuarios` como consulta de auditoría.
-
-## Verificación realizada y pendiente
-
-Ejecutado desde backend: `node --test test/comprobante-imagen-storage.test.js`: 2 aprobadas, 0 fallos, 0 omitidas. Imágenes sintéticas y fetch simulado; sin acceso real a Supabase o MongoDB.
-
-Se revisaron código, rutas, workflow `.github/workflows/pruebas.yml`, token ya presente en README y archivos de configuración rastreados por nombre. El workflow define pruebas backend/Angular y compilación, pero no se consultó un resultado remoto nuevo. No se arrancaron servicios, no se repitió regresión completa y no se validaron cinco flujos en producción.
-
-No había índice Graphify en el worktree. Se utilizó `rg` y verificación directa; no se generó un índice ni se usó extracción semántica.
-
-Antes de presentar como entrega completa: resolver críticos del frontend, cabeceras y contenido pendiente de privacidad; validar los flujos aplicables en el entorno autorizado; comprobar token publicado en la app, dominio HTTPS y rutas privadas. El titular autorizó después el commit, push y la etiqueta/release documental `semana-8`; esa autorización no incluye merge ni despliegue. Las referencias a búsqueda/cabina en cambios locales no confirmados no acreditan que su código forme parte de la etiqueta.
-
-Consumo: tokens entrada/salida/cache N/D; llamadas y archivos abiertos N/D; tiempo de localización N/D.
+Pendientes: prueba integral con proveedor real autorizado, privilegios efectivos
+Mongo/Storage, restauración operativa de paquetes reales, necesidad/retención de
+cada dato, responsable/contacto de privacidad y reconciliación del texto legal con
+las funciones habilitadas. La política publicada se considera borrador; no se
+atribuye conformidad normativa. [Matriz de entrega](M10-MATRIZ-CUMPLIMIENTO.md).

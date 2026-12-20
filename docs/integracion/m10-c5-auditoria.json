@@ -1,0 +1,32 @@
+{
+  "status": "PASSED",
+  "environment": "DISPOSABLE_LOCAL_REPLICA_SET",
+  "before": {
+    "tests": 21,
+    "passed": 15,
+    "failed": 6,
+    "reproducedFailingLeafCases": 4,
+    "includesFailingParents": true
+  },
+  "after": {
+    "tests": 21,
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0
+  },
+  "cases": [
+    "commercial_mutations_and_deletes_rejected",
+    "identity_mutation_and_delete_rejected",
+    "admin_actor_and_snapshots_preserved",
+    "pending_to_terminal_compare_and_set_only_once"
+  ],
+  "models": [
+    "AuditoriaComercial",
+    "AuditoriaIdentidad",
+    "AuditoriaAdministrativa"
+  ],
+  "fieldChanges": false,
+  "indexChanges": false,
+  "applicationCollectionChanges": false,
+  "rawMongoOperatorProtected": false
+}

@@ -1,0 +1,76 @@
+{
+  "at": "2026-12-19T19:26:52.470Z",
+  "result": "PASSED",
+  "environment": "OWN_DEV_ONLY",
+  "mongodb": "REAL_LOCAL_REPLICA_SET",
+  "providers": "SIMULATED",
+  "identityProof": "LOCAL_AUTH_ONLY",
+  "browserJourney": false,
+  "flows": [
+    {
+      "id": "F1",
+      "result": "PASSED",
+      "url": "http://127.0.0.1:4207/login",
+      "screen": "frontend/src/app/pages/login/login.html",
+      "visibleText": "Iniciar sesión",
+      "level": "HTTP_API_REAL_MONGO_SIMULATED_PROVIDERS"
+    },
+    {
+      "id": "F2",
+      "result": "PASSED",
+      "url": "http://127.0.0.1:4207/productos",
+      "screen": "frontend/src/app/pages/productos/productos.html",
+      "visibleText": "Catálogo de productos",
+      "level": "HTTP_API_REAL_MONGO_SIMULATED_PROVIDERS"
+    },
+    {
+      "id": "F3",
+      "result": "PASSED",
+      "url": "http://127.0.0.1:4207/live-activo",
+      "screen": "frontend/src/app/pages/live-activo/live-activo.html",
+      "visibleText": "Operación de Live en vivo",
+      "level": "HTTP_API_REAL_MONGO_SIMULATED_PROVIDERS"
+    },
+    {
+      "id": "F4",
+      "result": "PASSED",
+      "url": "http://127.0.0.1:4207/catalogo/507f1f77bcf86cd799439101",
+      "screen": "frontend/src/app/pages/catalogo-publico/catalogo-publico.html",
+      "visibleText": "Solicitar apartado",
+      "level": "HTTP_API_REAL_MONGO_SIMULATED_PROVIDERS"
+    },
+    {
+      "id": "F5",
+      "result": "PASSED",
+      "url": "http://127.0.0.1:4207/pedidos",
+      "screen": "frontend/src/app/pages/pedidos/pedidos.html",
+      "visibleText": "Pedidos y apartados",
+      "level": "HTTP_API_REAL_MONGO_SIMULATED_PROVIDERS"
+    },
+    {
+      "id": "F6",
+      "result": "PASSED",
+      "url": "http://127.0.0.1:4207/resumen",
+      "screen": "frontend/src/app/pages/resumen/resumen.html",
+      "visibleText": "Resumen de ventas, pagos y entregas",
+      "level": "HTTP_API_REAL_MONGO_SIMULATED_PROVIDERS"
+    }
+  ],
+  "checks": [
+    "server_roles_and_unauthenticated_rejection",
+    "inventory_duplicate_ownership_search_pagination",
+    "live_simulated_connection_and_sanitized_publication",
+    "local_buyer_reservation_ownership_price_and_idempotency",
+    "real_image_validation_private_owner_expiration_renewal_idempotent_approval_delivery",
+    "metrics_and_csv_reconciled_scoped_and_formula_neutralized"
+  ],
+  "notifications": {
+    "result": "PASSED",
+    "producer": "EXISTING_SERVICE_WITH_REAL_DEV_TRANSACTION",
+    "worker": "SIMULATED_SEND_CALLBACK",
+    "sent": 1,
+    "duplicateSuppressed": true,
+    "realDelivery": false
+  },
+  "finishedAt": "2026-12-19T19:27:57.164Z"
+}

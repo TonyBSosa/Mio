@@ -1,0 +1,17 @@
+{
+  "result": "PASSED",
+  "at": "2026-12-19T19:41:40.621Z",
+  "branch": "codex/m10-cierre",
+  "baseCommit": "1602ee77ae40fd3c64ccf0b4e739ecb0ad0e1058",
+  "jsonEvidenceParsed": 17,
+  "localLinksChecked": 82,
+  "modelFiles": 22,
+  "frontendChanges": false,
+  "lockfileChanges": false,
+  "historicalReportsPreserved": true,
+  "devStatus": "stopped",
+  "liveCaptureMode": "off",
+  "experimentalFlagsExplicitlyEnabled": false,
+  "listeningCheckedPorts": [],
+  "statusWords": 472
+}
