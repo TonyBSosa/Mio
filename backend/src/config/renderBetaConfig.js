@@ -51,7 +51,7 @@ function configuration(env = process.env, now = Date.now()) {
     if (env.TIKTOK_SANDBOX_CONFIRMED !== 'true' || env.TIKTOK_TARGET_USER_CONFIRMED !== 'true' ||
         env.TIKTOK_REDIRECT_URI !== API + '/auth/tiktok/callback' ||
         !/^\d{13}$/.test(env.MIO_OAUTH_UNTIL || '') ||
-        +env.MIO_OAUTH_UNTIL > now + 8 * 3600000 + 60000) fail();
+        +env.MIO_OAUTH_UNTIL > now + 24 * 3600000 + 60000) fail();
     for (const key of ['TIKTOK_CLIENT_KEY','TIKTOK_CLIENT_SECRET','TIKTOK_DEVELOPER_NAMESPACE']) {
       if (typeof env[key] !== 'string' || !env[key] || env[key].length > 512 || /[\s\x00-\x1f\x7f]/.test(env[key]) || /PLACEHOLDER|COMPLETAR/.test(env[key])) fail();
     }

@@ -48,8 +48,9 @@ test('Render beta: Sandbox explícito, callback estático, apagado y vencimiento
   for(const patch of [{TIKTOK_SANDBOX_CONFIRMED:'false'},{TIKTOK_TARGET_USER_CONFIRMED:'false'},
     {TIKTOK_CLIENT_SECRET:''},{TIKTOK_REDIRECT_URI:env.TIKTOK_REDIRECT_URI+'?key=private'},
     {TIKTOK_REDIRECT_URI:'https://synthetic.ngrok-free.app/auth/tiktok/callback'},
-    {MIO_OAUTH_UNTIL:String(Date.now()+9*3600000)},{TIKTOK_SANDBOX_LOGIN_ENABLED:'typo'}])
+    {MIO_OAUTH_UNTIL:String(Date.now()+25*3600000)},{TIKTOK_SANDBOX_LOGIN_ENABLED:'typo'}])
     assert.throws(()=>settings.configuration({...env,...patch}));
+  assert.doesNotThrow(()=>settings.configuration({...env,MIO_OAUTH_UNTIL:String(Date.now()+24*3600000)}));
   assert.equal(settings.enabled(config,{...env,TIKTOK_SANDBOX_LOGIN_ENABLED:'false'}),false);
   assert.equal(settings.enabled(config,env,config.oauth.until+1),false);
   assert.doesNotThrow(()=>settings.configuration(env,config.oauth.until+1));
