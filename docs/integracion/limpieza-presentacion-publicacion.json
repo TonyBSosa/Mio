@@ -1,0 +1,83 @@
+{
+  "at": "2026-12-20T12:52:02.671Z",
+  "result": "PASSED",
+  "pullRequest": "https://github.com/TonyBSosa/Mio/pull/34",
+  "integrationCommit": "93e96453ed437fe60d5c037009bc3aa5b20504ae",
+  "repositoryBranches": [
+    "main",
+    "develop"
+  ],
+  "productionCommit": "02d40f0ecc1c7bcdaedaa85c52c3e5439612b2d4",
+  "productionBase": "a667b80e2e3e758170881e61f94a4b0ef7c0384e",
+  "deployment": {
+    "service": "mio-web",
+    "id": "srv-dbjc29fb9u1s73djso60",
+    "deploy": "dep-dcjsu3m1egvs73cpi9dg",
+    "statusObserved": "Deploy succeeded | Live",
+    "url": "https://dashboard.render.com/static/srv-dbjc29fb9u1s73djso60/deploys/dep-dcjsu3m1egvs73cpi9dg",
+    "method": "Manual Deploy > Deploy a specific commit",
+    "autoDeploy": "Off comprobado antes de publicar; método por SHA lo mantiene deshabilitado",
+    "previousDeploy": "dep-dcjls356e07s73devo1g"
+  },
+  "checks": [
+    {
+      "route": "/presentacion-mio.html",
+      "status": 200,
+      "sha256": "c6877f8b5f7d7f078bbc36a676cfc5de1319b79792721d0e1daa176e3886ffa4",
+      "bytes": 388043,
+      "expectedHashMatches": true,
+      "requestedTextConfirmed": true
+    },
+    {
+      "route": "/",
+      "status": 200,
+      "sha256": "943b79d1d55abcd003391b457ffbf7e852a91397f003f595043aa0b8a0e7d87d",
+      "bytes": 18667,
+      "unchanged": true
+    },
+    {
+      "route": "/login",
+      "status": 200,
+      "sha256": "943b79d1d55abcd003391b457ffbf7e852a91397f003f595043aa0b8a0e7d87d",
+      "bytes": 18667,
+      "unchanged": true
+    },
+    {
+      "route": "/ngsw.json",
+      "status": 200,
+      "sha256": "d9667030f55ad2744412963ccfb806fcd641bd19fe4bc983cf707b786b84d474",
+      "bytes": 7752,
+      "resources": 62,
+      "changedResources": [],
+      "applicationResourcesUnchanged": true
+    }
+  ],
+  "apiHealth": {
+    "status": 200,
+    "ok": true,
+    "redeployed": false
+  },
+  "ci": {
+    "candidate": [
+      50626871855,
+      50626925146
+    ],
+    "integrationMain": 50627231757,
+    "integrationDevelop": 50627240234,
+    "production": 50626976295,
+    "conclusion": "success",
+    "productionTests": {
+      "backendPassed": 212,
+      "backendSkipped": 25,
+      "angularPassed": 272
+    },
+    "integrationTests": {
+      "backendPassed": 213,
+      "backendSkipped": 25,
+      "angularPassed": 274
+    },
+    "backendFailures": 0,
+    "build": "PASSED con avisos CSS preexistentes; omisiones de Mongo por entorno no equivalen a cobertura local"
+  },
+  "scope": "Nueve informes de la raíz retirados y aclaración de Base de datos eliminada. Main/develop conservan TK-03; producción web conserva la base Live sin incorporar TK-03. API, configuración, flags y datos sin cambios."
+}

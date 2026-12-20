@@ -1,26 +1,28 @@
-# Estado compacto de MIO — TK-02 integrada y publicada
+# Estado compacto de MIO — limpieza documental publicada
 
-## Limpieza documental local
+## Limpieza documental y presentación
 
-Retirados los nueve informes INCREMENTO-7.*.md de la raíz a petición del responsable;
-sin consumidores de aplicación/pruebas, conservados en Git en la base
-8997f607bff283081f21559ba5eb879e7b25b49e de origin/develop. README y dos referencias
-históricas indican cómo consultarlos. Rama codex/limpieza-incrementos, worktree
-.worktrees/limpieza-incrementos; checkout principal y cambios ajenos intactos.
-Solo documentación: sin servicios, fixtures, dependencias ni cambios funcionales.
-Validación: diff, referencias históricas y hash del HTML original; Graphify sin
-índice disponible, contraste mediante rg. Sin regresión funcional por este alcance.
-Responsable autoriza commit, integración y publicación de ambos cambios. Main y
-develop remotos b00741f incluyen TK-03 aún no publicado en web; se preserva en Git.
-La publicación web se prepara desde Live a667b80, incorporando solo esta limpieza;
-API y configuración existentes no requieren cambios. Integración/despliegue en curso.
+Responsable autorizó commit, integración y producción de los dos cambios. Nueve
+informes INCREMENTO-7.*.md retirados de la raíz; recuperables en Git, con referencias
+históricas ajustadas. Presentación: Base de datos queda «MongoDB y Mongoose.»;
+solo se retiró el paréntesis solicitado, con procedencia/hash actualizados.
+PR #34 integrado en main/develop como 93e9645, preservando TK-03 existente.
+
+Publicación web selectiva desde Live a667b80: commit 02d40f0, deploy
+ dep-dcjsu3m1egvs73cpi9dg, observado Live el 20/12/2026. API sin redespliegue.
+No se incorporó TK-03 a producción ni se cambiaron configuración, flags o datos.
+Auto-Deploy Off; baseline anterior: dep-dcjls356e07s73devo1g / a667b80.
+HTTPS posterior: HTML con SHA256 esperado y texto correcto; inicio/login idénticos,
+62 recursos PWA sin cambios y salud API 200/ok. Evidencia:
+docs/integracion/limpieza-presentacion-publicacion.json.
+
+JSDOM/Sharp, diff y referencias Git aprobados. CI candidata, PR, main, develop y
+producción aprobado: integración 213 Node/274 Angular; producción 212/272;
+25 Node omitidas por entorno en ambos, cero fallos, build correcto con avisos CSS
+previos. No se repitieron wrappers Mongo locales por este alcance documental.
+Checkout principal/cambios ajenos preservados; sin servicios DEV ni instalaciones.
+Este cierre solo añade documentación y no requiere otro despliegue.
 Consumo de tokens/cache/llamadas/archivos/tiempo de localización: N/D.
-
-Corrección textual posterior solicitada: la fila Base de datos de la presentación
-queda «MongoDB y Mongoose.». Se retiró únicamente el paréntesis sobre el docente;
-comparación byte a byte contra HEAD confirma el alcance. Manifiesto de integridad
-actualizado con hash/tamaño nuevos y procedencia anterior conservada. Sin cambios
-visuales; validación estructural con dependencias existentes, sin activar DEV.
 
 ## Autorización y base
 
