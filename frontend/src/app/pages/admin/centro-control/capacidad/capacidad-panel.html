@@ -13,30 +13,55 @@
   @if (infra.capacityError(); as err) {
     <infra-state-view state="error" [message]="err" />
   } @else if (infra.capacityData(); as d) {
-    <div class="cap-warning" role="note">
-      <strong>Capacidad real de producción: {{ d.productionCapacity.status === 'NO_DISPONIBLE' ? 'No disponible' : d.productionCapacity.status }}</strong> — {{ d.productionCapacity.note }}
+    <div class="cap-status-bar" style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-secondary)">
+      <span>Producción: <strong>{{ d.productionCapacity.status === 'NO_DISPONIBLE' ? 'No disponible' : d.productionCapacity.status }}</strong></span>
+      <infra-help-tip title="Capacidad en producción" [text]="d.productionCapacity.note" />
     </div>
 
     <section class="cap-grid-4" aria-label="Comparativa de capacidades">
       <article class="cap-card">
-        <div class="cap-card__top"><span>Capacidad comprobada local</span><infra-provenance-badge [type]="d.locallyProven.sourceType" /></div>
+        <div class="cap-card__top">
+          <span>Capacidad local (ráfaga)</span>
+          <infra-help-tip
+            title="Capacidad local comprobada"
+            [text]="'Ventana ' + d.locallyProven.windowMinutes + ' min · RSS máx ' + d.locallyProven.rssMaxMb + ' MB · CPU ' + d.locallyProven.cpuAvgPercent + '% · p95 ' + d.locallyProven.p95Ms + ' ms'"
+            [sourceType]="d.locallyProven.sourceType"
+          />
+        </div>
         <strong class="mono">{{ d.locallyProven.maxConcurrentSimulatedSellers }} vendedores</strong>
-        <small>Ventana {{ d.locallyProven.windowMinutes }} min · RSS máx {{ d.locallyProven.rssMaxMb }} MB · CPU {{ d.locallyProven.cpuAvgPercent }}% · p95 {{ d.locallyProven.p95Ms }} ms</small>
       </article>
       <article class="cap-card">
-        <div class="cap-card__top"><span>Capacidad sostenida comprobada</span><infra-provenance-badge [type]="d.sustainedProven.sourceType" /></div>
+        <div class="cap-card__top">
+          <span>Capacidad sostenida</span>
+          <infra-help-tip
+            title="Capacidad sostenida comprobada"
+            [text]="d.sustainedProven.commentsProcessed + ' comentarios · ' + d.sustainedProven.reservationsConfirmed + ' reservas · RSS máx ' + d.sustainedProven.rssMaxMb + ' MB'"
+            [sourceType]="d.sustainedProven.sourceType"
+          />
+        </div>
         <strong class="mono">{{ d.sustainedProven.concurrentSimulatedSellers }} vendedores × {{ d.sustainedProven.durationMinutes }}m</strong>
-        <small>{{ d.sustainedProven.commentsProcessed }} comentarios · {{ d.sustainedProven.reservationsConfirmed }} reservas · RSS máx {{ d.sustainedProven.rssMaxMb }} MB</small>
       </article>
       <article class="cap-card">
-        <div class="cap-card__top"><span>Límite configurado (código)</span><infra-provenance-badge type="MANUAL" /></div>
+        <div class="cap-card__top">
+          <span>Límite en código</span>
+          <infra-help-tip
+            title="Límite configurado en código"
+            [text]="'Normal / solo observación por proceso · Sockets máx ' + d.configuredLimits.maxSocketClients"
+            sourceType="MANUAL"
+          />
+        </div>
         <strong class="mono">{{ d.configuredLimits.maxCapturesPerProcessNormal }} / {{ d.configuredLimits.maxCapturesPerProcessObservationOnly }}</strong>
-        <small>Normal / solo observación por proceso · Sockets máx {{ d.configuredLimits.maxSocketClients }}</small>
       </article>
       <article class="cap-card">
-        <div class="cap-card__top"><span>Consumo estimado por vendedor</span><infra-provenance-badge [type]="d.estimatedPerSeller.sourceType" /></div>
+        <div class="cap-card__top">
+          <span>Consumo por vendedor</span>
+          <infra-help-tip
+            title="Consumo estimado por vendedor"
+            [text]="'RAM inc.: ~' + d.estimatedPerSeller.incrementalRamMb + ' MB · ' + d.estimatedPerSeller.snapshotMongoQueries + ' consultas/snapshot'"
+            [sourceType]="d.estimatedPerSeller.sourceType"
+          />
+        </div>
         <strong class="mono">{{ d.estimatedPerSeller.socketTransferMbPerHour }} MB/h</strong>
-        <small>RAM inc.: ~{{ d.estimatedPerSeller.incrementalRamMb }} MB · {{ d.estimatedPerSeller.snapshotMongoQueries }} consultas/snapshot</small>
       </article>
     </section>
 

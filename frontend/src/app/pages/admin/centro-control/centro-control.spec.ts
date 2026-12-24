@@ -294,7 +294,7 @@ describe('INFRA-02 Centro de Control', () => {
 
     fixture.detectChanges();
     const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Servicios activos utilizados por MIO');
+    expect(text).toContain('Servicios activos');
     expect(text).toContain('Alternativas de referencia (no activas en MIO)');
     expect(text).toContain('Render');
     expect(text).toContain('AWS (Referencia)');

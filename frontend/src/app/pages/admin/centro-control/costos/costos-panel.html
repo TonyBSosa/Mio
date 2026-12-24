@@ -30,24 +30,32 @@
     @if (infra.costsData(); as dash) {
       <div class="cost-kpis">
         <article class="cost-kpi">
-          <span>Costo mensual confirmado</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span>Confirmado / mes</span>
+            <infra-help-tip title="Costo mensual confirmado" [text]="dash.header.hasConfirmedContracts ? 'Planes verificados manualmente.' : 'Sin contratos verificados.'" sourceType="MANUAL" />
+          </div>
           <strong>{{ dash.header.confirmedMonthlyUsd !== null ? infra.formatMoney(dash.header.confirmedMonthlyUsd) : 'Sin confirmar' }}</strong>
-          <small><infra-provenance-badge type="MANUAL" /> {{ dash.header.hasConfirmedContracts ? 'Planes verificados' : 'Sin contratos verificados' }}</small>
         </article>
         <article class="cost-kpi">
-          <span>Costo mensual estimado (5 vend.)</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span>Estimado (5 vend.)</span>
+            <infra-help-tip title="Costo mensual estimado" [text]="'Referencia de precios consultada: ' + dash.pricingConsultedAt" sourceType="ESTIMADO" />
+          </div>
           <strong>{{ infra.formatMoney(dash.header.estimatedMonthlyUsd) }}</strong>
-          <small><infra-provenance-badge type="ESTIMADO" /> Ref. {{ dash.pricingConsultedAt }}</small>
         </article>
         <article class="cost-kpi">
-          <span>Presupuesto disponible</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span>Presupuesto libre</span>
+            <infra-help-tip title="Presupuesto disponible" [text]="'Presupuesto configurado: ' + infra.formatMoney(dash.header.monthlyBudgetUsd)" />
+          </div>
           <strong>{{ dash.header.availableBudgetUsd !== null ? infra.formatMoney(dash.header.availableBudgetUsd) : 'Sin definir' }}</strong>
-          <small>Presupuesto: {{ infra.formatMoney(dash.header.monthlyBudgetUsd) }}</small>
         </article>
         <article class="cost-kpi">
-          <span>Proveedores costo desconocido</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span>Costo desconocido</span>
+            <infra-help-tip title="Proveedores sin costo confirmado" [text]="'Próximos a ampliar: ' + dash.header.providersNearUpgrade" />
+          </div>
           <strong>{{ dash.header.providersWithUnknownCosts }}</strong>
-          <small>Próximos a ampliar: {{ dash.header.providersNearUpgrade }}</small>
         </article>
       </div>
 

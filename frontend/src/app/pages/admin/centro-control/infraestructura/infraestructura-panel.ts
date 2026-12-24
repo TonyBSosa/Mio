@@ -2,15 +2,13 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ProviderInventoryItem } from '../../../../models/infra.models';
 import { InfraService } from '../../../../services/infra.service';
-import { CapacityBarComponent } from '../../../../shared/infra/capacity-bar';
 import { HelpTipComponent } from '../../../../shared/infra/help-tip';
-import { ProvenanceBadgeComponent } from '../../../../shared/infra/provenance-badge';
 import { StateViewComponent } from '../../../../shared/infra/state-view';
 
 @Component({
   selector: 'app-infraestructura-panel',
   standalone: true,
-  imports: [FormsModule, CapacityBarComponent, HelpTipComponent, ProvenanceBadgeComponent, StateViewComponent],
+  imports: [FormsModule, HelpTipComponent, StateViewComponent],
   templateUrl: './infraestructura-panel.html',
   styleUrls: ['./infraestructura-panel.css'],
 })

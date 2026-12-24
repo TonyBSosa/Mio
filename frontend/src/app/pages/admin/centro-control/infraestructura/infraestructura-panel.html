@@ -26,52 +26,83 @@
     <!-- DESGLOSE MONGODB Y SERVICIOS TRANSVERSALES -->
     <section class="inf-grid-3" aria-label="Desglose técnico">
       <div class="inf-card">
-        <h4>MongoDB Atlas (desglose por tipo)</h4>
+        <div class="inf-card__head">
+          <h4>MongoDB Atlas</h4>
+          <infra-help-tip title="MongoDB Atlas" text="Desglose por tipo de colección: comercial, administrativa y telemetría interna." />
+        </div>
         @if (d.details.mongoBreakdown; as mb) {
-          <p class="mono">Comercial: {{ mb.commercialMb }} MB · Admin: {{ mb.adminMb }} MB · Telemetría: {{ mb.telemetryMb }} / {{ mb.telemetryBudgetMb }} MB</p>
+          <div class="inf-stat-row mono">
+            <span><strong>{{ mb.commercialMb }}</strong> MB com.</span>
+            <span><strong>{{ mb.adminMb }}</strong> MB adm.</span>
+            <span><strong>{{ mb.telemetryMb }}</strong>/{{ mb.telemetryBudgetMb }} MB tel.</span>
+          </div>
         } @else {
-          <p class="inf-muted">Desglose de colecciones pendiente o sin conexión MongoDB.</p>
+          <span class="inf-muted">Sin conexión MongoDB</span>
         }
       </div>
       <div class="inf-card">
-        <h4>Supabase Storage (comprobantes)</h4>
-        <p class="mono">Subidas: {{ d.details.storageStats.uploads }} · Borrados: {{ d.details.storageStats.deletes }} · URLs firmadas: {{ d.details.storageStats.signedUrlsGenerated }}</p>
-        <small class="inf-muted">{{ d.details.storageStats.signedUrlNote }}</small>
+        <div class="inf-card__head">
+          <h4>Supabase Storage</h4>
+          <infra-help-tip title="Supabase Storage" [text]="d.details.storageStats.signedUrlNote || 'Uso observado de comprobantes.'" />
+        </div>
+        <div class="inf-stat-row mono">
+          <span><strong>{{ d.details.storageStats.uploads }}</strong> subidas</span>
+          <span><strong>{{ d.details.storageStats.deletes }}</strong> borrados</span>
+          <span><strong>{{ d.details.storageStats.signedUrlsGenerated }}</strong> URLs</span>
+        </div>
       </div>
       <div class="inf-card">
-        <h4>Correos (Brevo / SMTP) y TikTok OAuth</h4>
-        <p class="mono">Correos hoy: {{ d.details.emailStats.dailyObserved }} (Aceptados: {{ d.details.emailStats.accepted }}, Fallidos: {{ d.details.emailStats.failed }}) · OAuth OK: {{ d.details.tiktokStats.oauthSuccess }}</p>
-        <small class="inf-muted">{{ d.details.emailStats.deliveryNote }}</small>
+        <div class="inf-card__head">
+          <h4>Correos y TikTok OAuth</h4>
+          <infra-help-tip title="Correos y TikTok OAuth" [text]="d.details.emailStats.deliveryNote || 'Actividad diaria observada.'" />
+        </div>
+        <div class="inf-stat-row mono">
+          <span><strong>{{ d.details.emailStats.dailyObserved }}</strong> correos</span>
+          <span><strong>{{ d.details.emailStats.failed }}</strong> fallidos</span>
+          <span><strong>{{ d.details.tiktokStats.oauthSuccess }}</strong> OAuth</span>
+        </div>
       </div>
     </section>
 
     <!-- PROVEEDORES ACTIVOS -->
     <section aria-label="Servicios activos de MIO">
-      <h4 class="inf-sec-title">Servicios activos utilizados por MIO</h4>
+      <h4 class="inf-sec-title">Servicios activos</h4>
       <div class="inf-cards-grid">
         @for (p of activeProviders(); track p.providerId) {
           <article class="prov-card" [class.is-selected]="selected()?.providerId === p.providerId" (click)="selectProvider(p)">
             <div class="prov-card__top">
-              <div>
+              <div class="prov-title-row">
                 <strong>{{ p.name }}</strong>
-                <small class="prov-cat">{{ p.category }} · {{ p.planName }}</small>
+                <span (click)="$event.stopPropagation()">
+                  <infra-help-tip
+                    [title]="p.name"
+                    [text]="p.roleInMio"
+                    [source]="p.category + ' · ' + p.planName"
+                  />
+                </span>
               </div>
               <span class="prov-price mono">{{ p.monthlyPrice !== null ? infra.formatMoney(p.monthlyPrice) : '—' }}</span>
             </div>
-            <p class="prov-role">{{ p.roleInMio }}</p>
+            <span class="prov-plan-chip">{{ p.planName }}</span>
 
             <div class="prov-res-list">
               @for (r of p.resources.slice(0, 2); track r.resourceId) {
                 <div class="prov-res-item">
-                  <div class="prov-res-head">
-                    <span class="light-pill" [attr.data-light]="r.quota.trafficLight">{{ r.quota.trafficLight }}</span>
-                    <infra-provenance-badge [type]="r.sourceType" />
-                  </div>
                   @if (r.quota.limit !== null) {
-                    <infra-capacity-bar [label]="r.name" [current]="r.quota.consumed" [max]="r.quota.limit" [unit]="r.unit" />
+                    <div class="prov-res-line">
+                      <span class="prov-res-name">
+                        <span class="status-dot" [attr.data-light]="r.quota.trafficLight"></span>
+                        {{ r.name }}
+                      </span>
+                      <span class="mono">{{ r.quota.consumed ?? 0 }} / {{ r.quota.limit }} {{ r.unit }}</span>
+                    </div>
+                    <div class="mini-bar"><span [style.width.%]="r.quota.limit > 0 ? ((r.quota.consumed ?? 0) / r.quota.limit) * 100 : 0"></span></div>
                   } @else {
                     <div class="prov-res-line">
-                      <span>{{ r.name }}</span>
+                      <span class="prov-res-name">
+                        <span class="status-dot" [attr.data-light]="r.quota.trafficLight"></span>
+                        {{ r.name }}
+                      </span>
                       <strong class="mono">{{ r.quota.consumed ?? '—' }} {{ r.unit }}</strong>
                     </div>
                   }
