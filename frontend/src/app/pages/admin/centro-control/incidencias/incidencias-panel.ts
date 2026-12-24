@@ -3,12 +3,13 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IncidentState, InfraIncidentItem } from '../../../../models/infra.models';
 import { InfraService } from '../../../../services/infra.service';
+import { HelpTipComponent } from '../../../../shared/infra/help-tip';
 import { StateViewComponent } from '../../../../shared/infra/state-view';
 
 @Component({
   selector: 'app-incidencias-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, StateViewComponent],
+  imports: [CommonModule, FormsModule, HelpTipComponent, StateViewComponent],
   templateUrl: './incidencias-panel.html',
   styleUrls: ['./incidencias-panel.css'],
 })

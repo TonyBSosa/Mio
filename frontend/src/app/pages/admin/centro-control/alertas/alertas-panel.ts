@@ -4,12 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AlertRuleItem } from '../../../../models/infra.models';
 import { InfraService } from '../../../../services/infra.service';
+import { HelpTipComponent } from '../../../../shared/infra/help-tip';
 import { StateViewComponent } from '../../../../shared/infra/state-view';
 
 @Component({
   selector: 'app-alertas-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, StateViewComponent],
+  imports: [CommonModule, FormsModule, RouterLink, HelpTipComponent, StateViewComponent],
   templateUrl: './alertas-panel.html',
   styleUrls: ['./alertas-panel.css'],
 })

@@ -154,17 +154,17 @@ describe('INFRA-02 Centro de Control', () => {
     const el: HTMLElement = fixture.nativeElement;
 
     expect(el.textContent).toContain('1. Estado operativo general');
-    expect(el.textContent).toContain('2–3. Actividad comercial y transmisiones LIVE');
-    expect(el.textContent).toContain('4–5. Costos y recursos críticos');
+    expect(el.textContent).toContain('2–3. Actividad y transmisiones LIVE');
+    expect(el.textContent).toContain('4–5. Costos y recursos');
     expect(el.textContent).toContain('6. Incidentes y alertas');
-    expect(el.textContent).toContain('7. Próximo paso recomendado');
+    expect(el.textContent).toContain('7. Próximo paso');
     expect(el.textContent).toContain('MODO SIMULADO (DEV)');
 
-    const infoBtn = el.querySelector('.kpi-info-btn') as HTMLButtonElement | null;
-    expect(infoBtn).toBeTruthy();
-    infoBtn?.click();
+    const helpBtn = el.querySelector('.help-btn') as HTMLButtonElement | null;
+    expect(helpBtn).toBeTruthy();
+    helpBtn?.click();
     fixture.detectChanges();
-    expect(el.querySelector('.kpi-tooltip')?.textContent).toContain('Qué significa:');
+    expect(el.querySelector('.help-bubble')).toBeTruthy();
   });
 
   it('MonitoreoVivo consulta endpoints reales, evita superposición y limpia recursos al destruir', () => {
@@ -609,7 +609,7 @@ describe('INFRA-02 Centro de Control', () => {
 
     fixture.detectChanges();
     const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Crecimiento, planificación de capacidad');
+    expect(text).toContain('Crecimiento y expansión');
     expect(text).toContain('No disponible');
     expect(text).toContain('Registro de vendedor');
     httpMock.verify();
@@ -686,7 +686,7 @@ describe('INFRA-02 Centro de Control', () => {
 
     fixture.detectChanges();
     const text = fixture.nativeElement.textContent;
-    expect(text).toContain('Historial, persistencia y retención');
+    expect(text).toContain('Historial y retención');
     expect(text).toContain('35 MB');
     expect(text).toContain('infra_telemetry_buckets');
     httpMock.verify();

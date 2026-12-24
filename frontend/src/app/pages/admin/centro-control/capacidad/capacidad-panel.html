@@ -1,8 +1,11 @@
 <div class="cap-wrap" [attr.aria-busy]="infra.capacityLoading()">
   <header class="cap-head">
-    <div>
-      <h3>Capacidad operativa y límites comprobados</h3>
-      <p class="cap-sub">Separación estricta entre topes configurados, pruebas simuladas locales y capacidad real de producción.</p>
+    <div class="bento-title-group">
+      <h3>Capacidad operativa</h3>
+      <infra-help-tip
+        title="Capacidad operativa y límites comprobados"
+        text="Separación estricta entre topes configurados, pruebas simuladas locales y capacidad real de producción."
+      />
     </div>
     <button type="button" class="cap-btn" (click)="infra.loadCapacity()" [disabled]="infra.capacityLoading()">Actualizar</button>
   </header>

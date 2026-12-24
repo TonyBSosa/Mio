@@ -4,6 +4,7 @@ import { ChartPoint, LiveCaptureItem } from '../../../../models/infra.models';
 import { InfraService } from '../../../../services/infra.service';
 import { BarChartComponent } from '../../../../shared/infra/bar-chart';
 import { CapacityBarComponent } from '../../../../shared/infra/capacity-bar';
+import { HelpTipComponent } from '../../../../shared/infra/help-tip';
 import { LineChartComponent } from '../../../../shared/infra/line-chart';
 import { ProvenanceBadgeComponent } from '../../../../shared/infra/provenance-badge';
 import { StateViewComponent } from '../../../../shared/infra/state-view';
@@ -16,6 +17,7 @@ import { StateViewComponent } from '../../../../shared/infra/state-view';
     LineChartComponent,
     BarChartComponent,
     CapacityBarComponent,
+    HelpTipComponent,
     ProvenanceBadgeComponent,
     StateViewComponent,
   ],

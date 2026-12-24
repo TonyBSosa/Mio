@@ -5,12 +5,13 @@ import { ChartPoint } from '../../../../models/infra.models';
 import { InfraService } from '../../../../services/infra.service';
 import { BarChartComponent } from '../../../../shared/infra/bar-chart';
 import { CapacityBarComponent } from '../../../../shared/infra/capacity-bar';
+import { HelpTipComponent } from '../../../../shared/infra/help-tip';
 import { StateViewComponent } from '../../../../shared/infra/state-view';
 
 @Component({
   selector: 'app-configuracion-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, BarChartComponent, CapacityBarComponent, StateViewComponent],
+  imports: [CommonModule, FormsModule, BarChartComponent, CapacityBarComponent, HelpTipComponent, StateViewComponent],
   templateUrl: './configuracion-panel.html',
   styleUrls: ['./configuracion-panel.css'],
 })

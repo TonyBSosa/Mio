@@ -1,8 +1,11 @@
 <section class="inc-page">
   <header class="inc-head">
-    <div>
-      <h3>Gestión de incidentes y guías de respuesta</h3>
-      <p>Seguimiento operativo con deduplicación, histéresis, recuperación automática y resolución manual.</p>
+    <div class="bento-title-group">
+      <h3>Gestión de incidentes</h3>
+      <infra-help-tip
+        title="Incidentes y guías de respuesta"
+        text="Seguimiento operativo con deduplicación, histéresis, recuperación automática y resolución manual."
+      />
     </div>
     <div class="inc-filters">
       <select [(ngModel)]="filterCategory" (change)="applyFilters()">

@@ -1,8 +1,11 @@
 <div class="tr-wrap" [attr.aria-busy]="infra.streamsLoading()">
   <header class="tr-head">
-    <div>
-      <h3>Observabilidad de transmisiones LIVE</h3>
-      <p class="tr-sub">Monitoreo operativo individual y global de capturas sin exposición de datos privados de compradores.</p>
+    <div class="bento-title-group">
+      <h3>Transmisiones LIVE</h3>
+      <infra-help-tip
+        title="Observabilidad de transmisiones LIVE"
+        text="Monitoreo operativo individual y global de capturas sin exposición de datos privados de compradores."
+      />
     </div>
     <button type="button" class="tr-btn" (click)="refresh()" [disabled]="infra.streamsLoading()">Actualizar</button>
   </header>

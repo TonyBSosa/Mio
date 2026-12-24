@@ -6,6 +6,7 @@ import { BarChartComponent } from '../../../../shared/infra/bar-chart';
 import { CapacityBarComponent } from '../../../../shared/infra/capacity-bar';
 import { DataTableComponent, TableColumn } from '../../../../shared/infra/data-table';
 import { HealthPillComponent } from '../../../../shared/infra/health-pill';
+import { HelpTipComponent } from '../../../../shared/infra/help-tip';
 import { LineChartComponent } from '../../../../shared/infra/line-chart';
 import { ProvenanceBadgeComponent } from '../../../../shared/infra/provenance-badge';
 import { StateViewComponent } from '../../../../shared/infra/state-view';
@@ -19,6 +20,7 @@ import { StateViewComponent } from '../../../../shared/infra/state-view';
     BarChartComponent,
     CapacityBarComponent,
     HealthPillComponent,
+    HelpTipComponent,
     DataTableComponent,
     StateViewComponent,
     ProvenanceBadgeComponent,

@@ -90,12 +90,11 @@
         </button>
         <div>
           <h2 class="cc-title">Centro de control</h2>
-          <p class="cc-subtitle">
-            Supervisión técnica, capacidad y viabilidad financiera · America/Tegucigalpa
-            @if (activeAlertCount() > 0) {
-              · <a routerLink="/admin/centro-control/alertas" class="cc-alert-link">Alertas activas: <strong>{{ activeAlertCount() }}</strong></a>
-            }
-          </p>
+          @if (activeAlertCount() > 0) {
+            <a routerLink="/admin/centro-control/alertas" class="cc-alert-pill">
+              {{ activeAlertCount() }} {{ activeAlertCount() === 1 ? 'alerta activa' : 'alertas activas' }}
+            </a>
+          }
         </div>
       </div>
 

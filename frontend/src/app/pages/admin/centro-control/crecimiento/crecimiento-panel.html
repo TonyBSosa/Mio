@@ -1,11 +1,12 @@
 <section class="grow-page">
   <header class="grow-head">
-    <div>
-      <h3>Crecimiento, planificación de capacidad y expansión sostenible</h3>
-      <p>
-        Distingue métricas reales de MongoDB, proyecciones estimadas y bloqueos pre-beta.
-        Horizonte: <strong>{{ horizon() }} meses</strong> · Escenario: <strong>{{ scenario() }}</strong>.
-      </p>
+    <div class="bento-title-group">
+      <h3>Crecimiento y expansión</h3>
+      <infra-help-tip
+        title="Crecimiento y planificación de capacidad"
+        [text]="'Distingue métricas reales de MongoDB, proyecciones estimadas y bloqueos pre-beta. Horizonte: ' + horizon() + ' meses · Escenario: ' + scenario() + '.'"
+      />
+      <span class="bento-chip">{{ horizon() }}m · {{ scenario() }}</span>
     </div>
     <div class="grow-tabs" role="tablist" aria-label="Vistas de crecimiento">
       <button type="button" [class.active]="activeTab() === 'embudo'" (click)="activeTab.set('embudo')">Métricas y embudo</button>

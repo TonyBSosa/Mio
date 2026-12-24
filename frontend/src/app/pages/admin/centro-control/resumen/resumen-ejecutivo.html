@@ -16,11 +16,19 @@
       <!-- 1. ¿La plataforma funciona correctamente? -->
       <section class="exec-section" aria-labelledby="sec-a-title">
         <div class="sec-head">
-          <h3 id="sec-a-title">1. Estado operativo general</h3>
+          <div class="sec-title-wrap">
+            <h3 id="sec-a-title">1. Estado operativo general</h3>
+            <infra-help-tip
+              title="Estado operativo general"
+              [text]="'Salud en tiempo real de la plataforma, API, MongoDB e integraciones en ambiente ' + data.general.environmentLabel + '.'"
+              source="Health checks y monitoreo interno"
+              [updatedAt]="data.updatedAt"
+            />
+          </div>
           <span class="sec-meta">
-            Ambiente: <strong>{{ data.general.environmentLabel }}</strong> ·
-            Actualizado: <strong>{{ data.updatedAt ? (data.updatedAt.slice(11, 19) + ' UTC') : 'Sin medición' }}</strong> ·
-            <a routerLink="/admin/centro-control/en-vivo" class="sec-link">Ver monitoreo en vivo →</a>
+            <span class="env-chip">{{ data.general.environmentLabel }}</span>
+            <span class="time-chip">{{ data.updatedAt ? (data.updatedAt.slice(11, 19) + ' UTC') : 'Sin medición' }}</span>
+            <a routerLink="/admin/centro-control/en-vivo" class="sec-link">En vivo →</a>
           </span>
         </div>
         <div class="health-strip">
@@ -41,7 +49,7 @@
             <infra-health-pill [status]="data.general.integrationsStatus" />
           </div>
           <a routerLink="/admin/centro-control/incidencias" class="health-item health-item--link">
-            <span>Incidencias activas</span>
+            <span>Incidencias</span>
             <div class="health-item__row">
               <strong class="mono">{{ data.general.activeIncidents.value ?? '—' }}</strong>
               <infra-provenance-badge [type]="data.general.activeIncidents.sourceType" />
@@ -53,9 +61,15 @@
       <!-- 2 y 3. ¿Cuántos vendedores activos y transmisiones en curso? -->
       <section class="exec-section" aria-labelledby="sec-b-title">
         <div class="sec-head">
-          <h3 id="sec-b-title">2–3. Actividad comercial y transmisiones LIVE</h3>
+          <div class="sec-title-wrap">
+            <h3 id="sec-b-title">2–3. Actividad y transmisiones LIVE</h3>
+            <infra-help-tip
+              title="Actividad y transmisiones LIVE"
+              text="Vendedores conectados por Socket.IO, cuentas con actividad comercial en los últimos 30 días, sesiones LIVE activas y ritmo de comentarios."
+            />
+          </div>
           <span class="sec-meta">
-            <a routerLink="/admin/centro-control/transmisiones" class="sec-link">Transmisiones →</a> ·
+            <a routerLink="/admin/centro-control/transmisiones" class="sec-link">Transmisiones →</a>
             <a routerLink="/admin/centro-control/crecimiento" class="sec-link">Crecimiento →</a>
           </span>
         </div>
@@ -70,10 +84,16 @@
       <!-- 4 y 5. ¿Cuánto cuesta mantener MIO y qué recursos se acercan al límite? -->
       <section class="exec-section" aria-labelledby="sec-c-title">
         <div class="sec-head">
-          <h3 id="sec-c-title">4–5. Costos y recursos críticos</h3>
+          <div class="sec-title-wrap">
+            <h3 id="sec-c-title">4–5. Costos y recursos</h3>
+            <infra-help-tip
+              title="Costos y recursos críticos"
+              text="Gasto mensual confirmado, proyección estimada para 5 vendedores, memoria RSS del proceso Node.js y espacio usado en MongoDB."
+            />
+          </div>
           <span class="sec-meta">
-            <a routerLink="/admin/centro-control/costos" class="sec-link">Costos →</a> ·
-            <a routerLink="/admin/centro-control/infraestructura" class="sec-link">Infraestructura →</a> ·
+            <a routerLink="/admin/centro-control/costos" class="sec-link">Costos →</a>
+            <a routerLink="/admin/centro-control/infraestructura" class="sec-link">Infraestructura →</a>
             <a routerLink="/admin/centro-control/capacidad" class="sec-link">Capacidad →</a>
           </span>
         </div>
@@ -85,7 +105,7 @@
             [showUnit]="false"
           />
           <infra-kpi-card
-            label="Proyección mensual (5 vend.)"
+            label="Proyección (5 vend.)"
             [metric]="data.financial.monthlyProjectionUsd"
             [customDisplay]="infra.formatMoney(data.financial.monthlyProjectionUsd.value)"
             [showUnit]="false"
@@ -97,28 +117,39 @@
 
       <!-- 6 y 7. ¿Qué incidentes requieren atención y cuál es el próximo paso? -->
       <section class="exec-section exec-next-grid" aria-labelledby="sec-d-title">
-        <div class="next-card">
+        <div class="bento-card">
           <div class="sec-head">
-            <h3 id="sec-d-title">6. Incidentes y alertas</h3>
-            <a routerLink="/admin/centro-control/alertas" class="sec-link">Configurar alertas →</a>
+            <div class="sec-title-wrap">
+              <h3 id="sec-d-title">6. Incidentes y alertas</h3>
+              <infra-help-tip
+                title="Incidentes y alertas"
+                [text]="data.general.activeIncidents.description || 'Incidentes abiertos detectados por el motor de alertas.'"
+                [source]="data.general.activeIncidents.source"
+                [sourceType]="data.general.activeIncidents.sourceType"
+              />
+            </div>
+            <a routerLink="/admin/centro-control/alertas" class="sec-link">Alertas →</a>
           </div>
-          <p class="next-body">
-            Incidentes activos: <strong class="mono">{{ data.general.activeIncidents.value ?? 'No disponible' }}</strong>.
-            {{ data.general.activeIncidents.description }}
-          </p>
+          <div class="bento-stat-row">
+            <span class="bento-big mono">{{ data.general.activeIncidents.value ?? '—' }}</span>
+            <span class="bento-caption">activos</span>
+          </div>
         </div>
 
-        <div class="next-card">
+        <div class="bento-card">
           <div class="sec-head">
-            <h3>7. Próximo paso recomendado</h3>
-            <a routerLink="/admin/centro-control/crecimiento" class="sec-link">Ver bloqueos pre-beta →</a>
+            <div class="sec-title-wrap">
+              <h3>7. Próximo paso</h3>
+              <infra-help-tip
+                title="Próximo paso recomendado"
+                text="Capacidad en producción pendiente de validación: completar pruebas Linux 512 MB y MongoDB Atlas remoto antes de beta."
+              />
+            </div>
+            <a routerLink="/admin/centro-control/crecimiento" class="sec-link">Bloqueos →</a>
           </div>
-          <p class="next-body">
-            <strong>Próximo gasto previsto:</strong> {{ data.financial.nextPotentialExpense }}
-          </p>
-          <p class="next-note">
-            Capacidad en producción: <strong>Pendiente de validación</strong> (completar pruebas Linux 512 MB y MongoDB Atlas remoto antes de beta).
-          </p>
+          <div class="bento-next-value">
+            {{ data.financial.nextPotentialExpense }}
+          </div>
         </div>
       </section>
     </div>

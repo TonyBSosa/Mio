@@ -1,14 +1,16 @@
 <div class="live-wrap" [attr.aria-busy]="infra.liveLoading()">
   <header class="live-header">
-    <div>
+    <div class="bento-title-group">
       <h3>Monitoreo en vivo del backend</h3>
-      <p class="live-sub">
-        Métricas reales del proceso Node.js, HTTP comercial vs monitoreo, Socket.IO y MongoDB.
-        @if (infra.liveData(); as d) {
-          <span> · Instancia: <code class="mono">{{ d.runtime.instanceId?.slice(0, 8) }}</code></span>
-          <span> · Actualizado: <strong class="mono">{{ d.fetchedAt.slice(11, 19) }} UTC</strong></span>
-        }
-      </p>
+      <infra-help-tip
+        title="Monitoreo en vivo"
+        text="Métricas reales del proceso Node.js, HTTP comercial vs monitoreo, Socket.IO y MongoDB."
+        [source]="infra.liveData()?.runtime?.instanceId ? 'Instancia ' + infra.liveData()?.runtime?.instanceId?.slice(0, 8) : undefined"
+        [updatedAt]="infra.liveData()?.fetchedAt || null"
+      />
+      @if (infra.liveData(); as d) {
+        <span class="bento-chip mono">{{ d.runtime.instanceId?.slice(0, 8) }} · {{ d.fetchedAt.slice(11, 19) }} UTC</span>
+      }
     </div>
 
     <div class="live-actions">

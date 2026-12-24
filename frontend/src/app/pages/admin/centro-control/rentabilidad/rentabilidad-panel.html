@@ -1,11 +1,12 @@
 <section class="rent-page">
   <header class="rent-head">
-    <div>
-      <h3>Simulador de rentabilidad y modelo de negocio SaaS</h3>
-      <p>
-        Evaluación económica simulada en <strong>{{ infra.currency() }}</strong> (tasa 1 USD = {{ infra.exchangeRateHnl() }} HNL).
-        Parámetros hipotéticos sin cobros reales ni activación comercial.
-      </p>
+    <div class="bento-title-group">
+      <h3>Simulador de rentabilidad</h3>
+      <infra-help-tip
+        title="Simulador de rentabilidad y modelo SaaS"
+        [text]="'Evaluación económica simulada en ' + infra.currency() + ' (tasa 1 USD = ' + infra.exchangeRateHnl() + ' HNL). Parámetros hipotéticos sin cobros reales ni activación comercial.'"
+      />
+      <span class="bento-chip">{{ infra.currency() }} · Simulación</span>
     </div>
     <div class="rent-tabs" role="tablist" aria-label="Secciones de rentabilidad">
       <button type="button" [class.active]="activeTab() === 'resumen'" (click)="activeTab.set('resumen')">Resumen y equilibrio</button>

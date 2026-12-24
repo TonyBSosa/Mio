@@ -9,13 +9,14 @@ import {
 } from '../../../../models/infra.models';
 import { InfraService } from '../../../../services/infra.service';
 import { BarChartComponent } from '../../../../shared/infra/bar-chart';
+import { HelpTipComponent } from '../../../../shared/infra/help-tip';
 import { ProvenanceBadgeComponent } from '../../../../shared/infra/provenance-badge';
 import { StateViewComponent } from '../../../../shared/infra/state-view';
 
 @Component({
   selector: 'app-costos-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, BarChartComponent, ProvenanceBadgeComponent, StateViewComponent],
+  imports: [CommonModule, FormsModule, BarChartComponent, HelpTipComponent, ProvenanceBadgeComponent, StateViewComponent],
   templateUrl: './costos-panel.html',
   styleUrls: ['./costos-panel.css'],
 })

@@ -1,8 +1,11 @@
 <section class="ret-page">
   <header class="ret-head">
-    <div>
-      <h3>Historial, persistencia y retención eficiente</h3>
-      <p>Presupuesto configurable de telemetría (35 MB por defecto), agregación minuto/hora/día y limpieza aislada.</p>
+    <div class="bento-title-group">
+      <h3>Historial y retención</h3>
+      <infra-help-tip
+        title="Historial, persistencia y retención eficiente"
+        text="Presupuesto configurable de telemetría (35 MB por defecto), agregación minuto/hora/día y limpieza aislada."
+      />
     </div>
     <div class="ret-pills">
       @for (d of [3, 7, 30, 90, 365]; track d) {

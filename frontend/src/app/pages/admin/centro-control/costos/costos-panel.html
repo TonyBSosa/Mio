@@ -1,11 +1,12 @@
 <section class="cost-page">
   <header class="cost-head">
-    <div>
-      <h3>Centro de costos, proyección y optimización económica</h3>
-      <p>
-        Control financiero en <strong>{{ infra.currency() }}</strong> (tasa 1 USD = {{ infra.exchangeRateHnl() }} HNL).
-        Distingue costos confirmados, referencia pública y estimaciones basadas en INFRA-06.
-      </p>
+    <div class="bento-title-group">
+      <h3>Centro de costos</h3>
+      <infra-help-tip
+        title="Centro de costos y proyección"
+        [text]="'Control financiero en ' + infra.currency() + ' (tasa 1 USD = ' + infra.exchangeRateHnl() + ' HNL). Distingue costos confirmados, referencia pública y estimaciones basadas en INFRA-06.'"
+      />
+      <span class="bento-chip">{{ infra.currency() }} · 1 USD = {{ infra.exchangeRateHnl() }} HNL</span>
     </div>
     <div class="cost-tabs" role="tablist" aria-label="Vistas de costos">
       <button type="button" [class.active]="activeTab() === 'resumen'" (click)="activeTab.set('resumen')">Desglose y escenarios</button>

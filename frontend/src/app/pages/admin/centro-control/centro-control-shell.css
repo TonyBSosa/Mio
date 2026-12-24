@@ -1,12 +1,12 @@
 .cc-shell {
   display: grid;
-  grid-template-columns: 244px minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   gap: 0;
   min-height: calc(100vh - 84px);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 18px;
   overflow: clip;
-  background: var(--canvas);
+  background: #f3f1eb;
   color: var(--ink);
   accent-color: var(--brand);
 }
@@ -67,15 +67,19 @@
   padding: 1px 7px; border-radius: 999px; font-family: var(--font-mono);
 }
 
-.cc-main { display: flex; flex-direction: column; min-width: 0; background: var(--canvas); }
+.cc-main { display: flex; flex-direction: column; min-width: 0; background: #f3f1eb; }
+.cc-shell[data-theme='dark'] .cc-main { background: var(--canvas); }
 .cc-topbar {
   background: var(--surface); border-bottom: 1px solid var(--border);
-  padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  padding: 12px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
 }
 .cc-topbar__left { display: flex; align-items: center; gap: 10px; }
-.cc-title { margin: 0; font-size: 18px; font-weight: 750; color: var(--ink); }
-.cc-subtitle { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
-.cc-alert-link { color: #b91c1c; text-decoration: none; font-weight: 600; }
+.cc-topbar__left > div { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cc-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+.cc-alert-pill {
+  display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+  background: rgba(185, 28, 28, 0.1); color: #b91c1c !important; font-size: 11.5px; font-weight: 600; text-decoration: none;
+}
 .cc-mobile-trigger {
   display: none; font-family: inherit; font-size: 12.5px; font-weight: 600;
   border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
@@ -97,4 +101,24 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Bento shared utilities across sub-panels */
+:host ::ng-deep .bento-title-group {
+  display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+:host ::ng-deep .bento-title-group h3 {
+  margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em;
+}
+:host ::ng-deep .bento-chip {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 500; background: var(--surface); color: var(--ink-secondary);
+  border: 1px solid var(--border);
+}
+:host ::ng-deep .cc-content :is(
+  .live-card, .tr-kpi, .tr-card, .inf-kpi, .inf-card, .cap-card, .cost-kpi, .cost-card,
+  .rent-kpi, .rent-card, .grow-kpi, .grow-card, .al-kpi, .al-card, .inc-card, .ret-kpi, .ret-card
+) {
+  border-radius: 18px !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
 }

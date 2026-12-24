@@ -1,8 +1,11 @@
 <div class="inf-wrap" [attr.aria-busy]="infra.providersLoading()">
   <header class="inf-head">
-    <div>
-      <h3>Inventario de servicios externos y cuotas</h3>
-      <p class="inf-sub">Dependencias reales de MIO, límites configurados, semáforo de consumo y adaptadores de solo lectura.</p>
+    <div class="bento-title-group">
+      <h3>Servicios externos y cuotas</h3>
+      <infra-help-tip
+        title="Inventario de servicios externos"
+        text="Dependencias reales de MIO, límites configurados, semáforo de consumo y adaptadores de solo lectura."
+      />
     </div>
     <button type="button" class="inf-btn" (click)="infra.loadProviders()" [disabled]="infra.providersLoading()">Actualizar</button>
   </header>
