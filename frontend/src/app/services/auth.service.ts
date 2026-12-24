@@ -1,6 +1,7 @@
 import { environment } from '../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Subject } from 'rxjs';
 import { Router } from '@angular/router';
 
 import { ToastService } from './toast.service';
@@ -47,6 +48,8 @@ const PREFIJOS_RUTAS_PUBLICAS = [
 export class AuthService {
   private apiUrl = `${environment.apiUrl}/auth`;
   private readonly toast = inject(ToastService);
+  private readonly renovaciones = new Subject<string>();
+  readonly tokenRenovado = this.renovaciones.asObservable();
   private tokenVerificacion = '';
   private timerExpiracion: ReturnType<typeof setTimeout> | null = null;
   private redirigiendoPorExpiracion = false;
@@ -191,11 +194,43 @@ export class AuthService {
       return;
     }
 
+    // Renovar proactivamente 3 min antes de vencer si está en ruta protegida; si falla o no aplica, expirar.
+    if (restante > 240_000 && this.esRutaProtegida(this.router.url)) {
+      const esperaRenovacion = Math.min(restante - 180_000, 2_147_483_647);
+      this.timerExpiracion = setTimeout(() => {
+        this.timerExpiracion = null;
+        this.renovarSesion();
+      }, esperaRenovacion);
+      return;
+    }
+
     const espera = Math.min(restante + 500, 2_147_483_647);
     this.timerExpiracion = setTimeout(() => {
       this.timerExpiracion = null;
       this.verificarSesionActiva(true);
     }, espera);
+  }
+
+  renovarSesion() {
+    const token = this.getToken();
+    if (!token || this.tokenExpirado(token)) {
+      this.verificarSesionActiva(true);
+      return;
+    }
+    this.http
+      .post<{ token?: string }>(`${this.apiUrl}/refresh`, {}, { headers: { Authorization: `Bearer ${token}` } })
+      .subscribe({
+        next: (res) => {
+          if (res?.token && this.getToken() === token) {
+            localStorage.setItem('token', res.token);
+            this.renovaciones.next(res.token);
+            this.programarExpiracionSesion();
+          }
+        },
+        error: () => {
+          this.verificarSesionActiva(true);
+        },
+      });
   }
 
   cancelarTemporizadorExpiracion() {

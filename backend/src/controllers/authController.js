@@ -33,6 +33,17 @@ const logout = async (req, res) => {
     return res.json({ mensaje: 'Sesion cerrada' });
   } catch { return res.status(503).json({ mensaje: 'No se pudo cerrar la sesion.' }); }
 };
+const refresh = async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const { renovarToken } = require('../services/sessionService');
+    const resultado = await renovarToken(req.usuario, req.sesionId);
+    if (!resultado) return res.status(401).json({ mensaje: 'Sesion invalida o vencida' });
+    return res.json(resultado);
+  } catch {
+    return res.status(503).json({ mensaje: 'No se pudo renovar la sesion.' });
+  }
+};
 const solicitarRecuperacion = async (req, res) => {
   service.solicitarRecuperacion(req.body);
   return res.json({ mensaje: 'Si la cuenta existe, recibiras un enlace de recuperacion.' });
@@ -41,4 +52,4 @@ const restablecerPassword = async (req, res) => {
   try { return res.json(await service.restablecerPassword(req.body)); }
   catch (error) { return errorSeguro(res, error, 'No se pudo restablecer la contraseña. Solicita otro enlace.'); }
 };
-module.exports = { guardarTelefono, registrar, login, obtenerPerfil, logout, solicitarRecuperacion, restablecerPassword };
+module.exports = { guardarTelefono, registrar, login, obtenerPerfil, logout, refresh, solicitarRecuperacion, restablecerPassword };

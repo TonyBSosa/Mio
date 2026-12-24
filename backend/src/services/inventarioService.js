@@ -174,5 +174,5 @@ const listarVitrina = vendedorId => {
   }));
 };
 
-module.exports = { listarVitrina, transaccion, consultar, buscarSolicitable, filtroDisponible, listarDisponibles, tienePedido,
+module.exports = { listarVitrina, transaccion, consultar, disponibilidadDe, buscarSolicitable, filtroDisponible, listarDisponibles, tienePedido,
   reservarSolicitud, liberarSolicitud, asignarPedido, liberarPedido, mantieneReserva, confirmarVenta, editar, crearPieza, eliminar };

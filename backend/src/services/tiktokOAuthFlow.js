@@ -28,8 +28,12 @@ function createOAuthFlow({ adapter, authenticate, completeLogin, publicOrigin, l
       f.auth=await (f.context?.purpose==='live-profile'?profile.authenticate:f.context ? prepareLink : authenticate)({ state:query.state, code:query.code, error:query.error, browser });
       gate();
       const proof=secret(); f.proofHash=hash(proof); f.expires=now()+60000;
+      try { require('../infra/serviceCollectors').serviceCollectors.recordTikTokOAuth({ success: true }); } catch {}
       return { type:'mio-tiktok', id, proof };
-    } catch { flows.delete(id); return { type:'mio-tiktok', id, error:true }; }
+    } catch (err) {
+      try { require('../infra/serviceCollectors').serviceCollectors.recordTikTokOAuth({ success: false, errorCode: err?.code || 'OAUTH_FAILED' }); } catch {}
+      flows.delete(id); return { type:'mio-tiktok', id, error:true };
+    }
   }
   function complete({ id, secret: input, proof } = {}, context) {
     gate(); const f=flows.get(id);

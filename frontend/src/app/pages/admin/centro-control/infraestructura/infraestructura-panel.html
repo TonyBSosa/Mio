@@ -1,0 +1,164 @@
+<div class="inf-wrap" [attr.aria-busy]="infra.providersLoading()">
+  <header class="inf-head">
+    <div>
+      <h3>Inventario de servicios externos y cuotas</h3>
+      <p class="inf-sub">Dependencias reales de MIO, límites configurados, semáforo de consumo y adaptadores de solo lectura.</p>
+    </div>
+    <button type="button" class="inf-btn" (click)="infra.loadProviders()" [disabled]="infra.providersLoading()">Actualizar</button>
+  </header>
+
+  @if (infra.providersError(); as err) {
+    <infra-state-view state="error" [message]="err" />
+  } @else if (infra.providersData(); as d) {
+    <!-- RESUMEN SUPERIOR -->
+    <section class="inf-grid-6" aria-label="Resumen de infraestructura">
+      <article class="inf-kpi"><span>Servicios activos</span><strong class="mono">{{ d.summary.activeServicesCount }}</strong></article>
+      <article class="inf-kpi"><span>Con incidencias</span><strong class="mono">{{ d.summary.withIncidentsCount }}</strong></article>
+      <article class="inf-kpi"><span>Cerca del límite</span><strong class="mono">{{ d.summary.nearLimitCount }}</strong></article>
+      <article class="inf-kpi"><span>Sin medición</span><strong class="mono">{{ d.summary.unmeasuredCount }}</strong></article>
+      <article class="inf-kpi"><span>Costo fijo conocido</span><strong class="mono">{{ infra.formatMoney(d.summary.knownFixedMonthlyUsd) }}</strong></article>
+      <article class="inf-kpi"><span>Próx. renovación</span><strong class="mono" style="font-size:14px">{{ d.summary.nextRenewal ? d.summary.nextRenewal.slice(0, 10) : 'Sin fecha' }}</strong></article>
+    </section>
+
+    <!-- DESGLOSE MONGODB Y SERVICIOS TRANSVERSALES -->
+    <section class="inf-grid-3" aria-label="Desglose técnico">
+      <div class="inf-card">
+        <h4>MongoDB Atlas (desglose por tipo)</h4>
+        @if (d.details.mongoBreakdown; as mb) {
+          <p class="mono">Comercial: {{ mb.commercialMb }} MB · Admin: {{ mb.adminMb }} MB · Telemetría: {{ mb.telemetryMb }} / {{ mb.telemetryBudgetMb }} MB</p>
+        } @else {
+          <p class="inf-muted">Desglose de colecciones pendiente o sin conexión MongoDB.</p>
+        }
+      </div>
+      <div class="inf-card">
+        <h4>Supabase Storage (comprobantes)</h4>
+        <p class="mono">Subidas: {{ d.details.storageStats.uploads }} · Borrados: {{ d.details.storageStats.deletes }} · URLs firmadas: {{ d.details.storageStats.signedUrlsGenerated }}</p>
+        <small class="inf-muted">{{ d.details.storageStats.signedUrlNote }}</small>
+      </div>
+      <div class="inf-card">
+        <h4>Correos (Brevo / SMTP) y TikTok OAuth</h4>
+        <p class="mono">Correos hoy: {{ d.details.emailStats.dailyObserved }} (Aceptados: {{ d.details.emailStats.accepted }}, Fallidos: {{ d.details.emailStats.failed }}) · OAuth OK: {{ d.details.tiktokStats.oauthSuccess }}</p>
+        <small class="inf-muted">{{ d.details.emailStats.deliveryNote }}</small>
+      </div>
+    </section>
+
+    <!-- PROVEEDORES ACTIVOS -->
+    <section aria-label="Servicios activos de MIO">
+      <h4 class="inf-sec-title">Servicios activos utilizados por MIO</h4>
+      <div class="inf-cards-grid">
+        @for (p of activeProviders(); track p.providerId) {
+          <article class="prov-card" [class.is-selected]="selected()?.providerId === p.providerId" (click)="selectProvider(p)">
+            <div class="prov-card__top">
+              <div>
+                <strong>{{ p.name }}</strong>
+                <small class="prov-cat">{{ p.category }} · {{ p.planName }}</small>
+              </div>
+              <span class="prov-price mono">{{ p.monthlyPrice !== null ? infra.formatMoney(p.monthlyPrice) : '—' }}</span>
+            </div>
+            <p class="prov-role">{{ p.roleInMio }}</p>
+
+            <div class="prov-res-list">
+              @for (r of p.resources.slice(0, 2); track r.resourceId) {
+                <div class="prov-res-item">
+                  <div class="prov-res-head">
+                    <span class="light-pill" [attr.data-light]="r.quota.trafficLight">{{ r.quota.trafficLight }}</span>
+                    <infra-provenance-badge [type]="r.sourceType" />
+                  </div>
+                  @if (r.quota.limit !== null) {
+                    <infra-capacity-bar [label]="r.name" [current]="r.quota.consumed" [max]="r.quota.limit" [unit]="r.unit" />
+                  } @else {
+                    <div class="prov-res-line">
+                      <span>{{ r.name }}</span>
+                      <strong class="mono">{{ r.quota.consumed ?? '—' }} {{ r.unit }}</strong>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- ALTERNATIVAS FUTURAS (NO CONTRATADAS) -->
+    @if (alternativeProviders().length > 0) {
+      <section aria-label="Alternativas futuras no contratadas">
+        <h4 class="inf-sec-title">Alternativas de referencia (no activas en MIO)</h4>
+        <div class="inf-cards-grid">
+          @for (p of alternativeProviders(); track p.providerId) {
+            <article class="prov-card prov-card--alt" (click)="selectProvider(p)">
+              <div class="prov-card__top">
+                <div><strong>{{ p.name }}</strong><small class="prov-cat">{{ p.planName }}</small></div>
+              </div>
+              <p class="prov-role">{{ p.roleInMio }}</p>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- PANEL DE DETALLE Y EDICIÓN -->
+    @if (selected(); as sel) {
+      <aside class="inf-detail" aria-label="Detalle del proveedor">
+        <div class="inf-detail__head">
+          <div>
+            <h4>{{ sel.name }} · <small>{{ sel.planName }} ({{ sel.planVerificationStatus }})</small></h4>
+            <p class="inf-muted">Dependencia crítica: <strong>{{ sel.criticalDependency ? 'Sí' : 'No' }}</strong> · Impacto: {{ sel.interruptionImpact }}</p>
+          </div>
+          <button type="button" class="inf-btn" (click)="selected.set(null)">Cerrar</button>
+        </div>
+
+        <div class="inf-detail__links">
+          @if (sel.officialPanelUrl) { <a [href]="sel.officialPanelUrl" target="_blank" rel="noopener noreferrer">Panel oficial ↗</a> }
+          @if (sel.officialPricingUrl) { <a [href]="sel.officialPricingUrl" target="_blank" rel="noopener noreferrer">Precios oficiales ↗</a> }
+          @if (sel.adapter; as ad) {
+            <span>Adaptador: <code class="mono">{{ ad.integrationKind }}</code> · {{ ad.officialApi }}</span>
+          }
+        </div>
+
+        @if (sel.resources.length > 0) {
+          <div class="inf-res-table">
+            <h5>Recursos y cuotas</h5>
+            @for (r of sel.resources; track r.resourceId) {
+              <div class="inf-res-row">
+                <div><strong>{{ r.name }}</strong> <small class="mono">({{ r.quotaType }})</small></div>
+                <div class="mono">
+                  Consumo: {{ r.quota.consumed ?? 'No disponible' }} / {{ r.quota.unlimited ? 'Ilimitado' : (r.quota.limit ?? 'Sin límite config.') }} {{ r.unit }}
+                  · Semáforo: <strong>{{ r.quota.trafficLight }}</strong>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <form class="inf-edit-form" (ngSubmit)="saveMetadata()">
+          <h5>Editar metadatos administrativos (sin credenciales)</h5>
+          <div class="inf-form-grid">
+            <label>Plan actual <input type="text" name="planName" [(ngModel)]="editPlanName" maxlength="100" /></label>
+            <label>Precio mensual <input type="number" name="monthlyPrice" [(ngModel)]="editMonthlyPrice" min="0" step="0.01" /></label>
+            <label>Moneda
+              <select name="currency" [(ngModel)]="editCurrency">
+                <option value="USD">USD</option>
+                <option value="HNL">HNL</option>
+              </select>
+            </label>
+            <label>Verificación
+              <select name="verification" [(ngModel)]="editVerification">
+                <option value="verified">Verificado</option>
+                <option value="reference_only">Solo referencia pública</option>
+                <option value="unverified">Sin verificar</option>
+              </select>
+            </label>
+            <label>Motivo del cambio <input type="text" name="reason" [(ngModel)]="editReason" placeholder="Ej. Confirmación de factura o plan" maxlength="200" /></label>
+            <label>Observaciones <input type="text" name="notes" [(ngModel)]="editNotes" maxlength="300" /></label>
+          </div>
+          @if (saveError(); as se) { <p class="inf-err">{{ se }}</p> }
+          @if (saveSuccess(); as ss) { <p class="inf-ok">{{ ss }}</p> }
+          <button type="submit" class="inf-btn inf-btn--primary" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Guardar metadatos' }}</button>
+        </form>
+      </aside>
+    }
+  } @else if (infra.providersLoading()) {
+    <infra-state-view state="loading" message="Cargando inventario de proveedores..." />
+  }
+</div>

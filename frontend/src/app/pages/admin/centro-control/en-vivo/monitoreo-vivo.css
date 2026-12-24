@@ -1,0 +1,28 @@
+.live-wrap { display: flex; flex-direction: column; gap: 16px; }
+.live-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.live-header h3 { margin: 0; font-size: 17px; color: var(--ink); }
+.live-sub { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+.live-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.live-select, .live-btn {
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+  border-radius: 8px; padding: 6px 10px; min-height: 34px; cursor: pointer;
+}
+.live-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.restart-note {
+  padding: 9px 12px; border-radius: 8px; background: var(--surface-subtle);
+  border: 1px solid var(--border); font-size: 12px; color: var(--ink-secondary);
+}
+.live-grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.live-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+.live-stat, .live-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.live-stat__top, .live-card__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.live-card__head h4 { margin: 0; font-size: 13.5px; color: var(--ink-secondary); }
+.live-stat strong { font-size: 20px; color: var(--ink); }
+.live-stat small, .live-note { font-size: 11.5px; color: var(--muted); margin: 0; }
+.socket-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--ink-secondary); margin-top: 6px; }
+.mono { font-family: var(--font-mono); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }

@@ -331,6 +331,11 @@
                 </button>
               }
             </nav>
+          } @else if (esWorkspaceAdmin()) {
+            <nav class="cliente-nav" aria-label="Navegación administrativa">
+              <a class="topbar-action" routerLink="/admin/usuarios" routerLinkActive="active" ariaCurrentWhenActive="page">Usuarios</a>
+              <a class="topbar-action" routerLink="/admin/centro-control" routerLinkActive="active" ariaCurrentWhenActive="page">Centro de control</a>
+            </nav>
           } @else {
             <a class="topbar-action topbar-action--ghost" routerLink="/bienvenida">Inicio público</a>
           }

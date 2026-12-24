@@ -1,0 +1,126 @@
+@if (infra.overview(); as data) {
+  @if (data.isSynthetic) {
+    <div class="sim-banner" role="note">
+      <strong>MODO SIMULADO (DEV):</strong> Estás visualizando datos sintéticos de demostración. Nunca representan actividad real ni producción.
+    </div>
+  } @else if (infra.backendPending()) {
+    <div class="pending-banner" role="status">
+      <strong>Instrumentación backend pendiente:</strong> Se muestran estados honestos sin datos ficticios.
+    </div>
+  }
+
+  @if (infra.error(); as err) {
+    <infra-state-view state="error" [message]="err" />
+  } @else {
+    <div class="exec-stack" [attr.aria-busy]="infra.loading()">
+      <!-- 1. ¿La plataforma funciona correctamente? -->
+      <section class="exec-section" aria-labelledby="sec-a-title">
+        <div class="sec-head">
+          <h3 id="sec-a-title">1. Estado operativo general</h3>
+          <span class="sec-meta">
+            Ambiente: <strong>{{ data.general.environmentLabel }}</strong> ·
+            Actualizado: <strong>{{ data.updatedAt ? (data.updatedAt.slice(11, 19) + ' UTC') : 'Sin medición' }}</strong> ·
+            <a routerLink="/admin/centro-control/en-vivo" class="sec-link">Ver monitoreo en vivo →</a>
+          </span>
+        </div>
+        <div class="health-strip">
+          <div class="health-item">
+            <span>Plataforma</span>
+            <infra-health-pill [status]="data.general.platformHealth" />
+          </div>
+          <div class="health-item">
+            <span>Backend API</span>
+            <infra-health-pill [status]="data.general.backendStatus" />
+          </div>
+          <div class="health-item">
+            <span>MongoDB</span>
+            <infra-health-pill [status]="data.general.databaseStatus" />
+          </div>
+          <div class="health-item">
+            <span>Integraciones</span>
+            <infra-health-pill [status]="data.general.integrationsStatus" />
+          </div>
+          <a routerLink="/admin/centro-control/incidencias" class="health-item health-item--link">
+            <span>Incidencias activas</span>
+            <div class="health-item__row">
+              <strong class="mono">{{ data.general.activeIncidents.value ?? '—' }}</strong>
+              <infra-provenance-badge [type]="data.general.activeIncidents.sourceType" />
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 2 y 3. ¿Cuántos vendedores activos y transmisiones en curso? -->
+      <section class="exec-section" aria-labelledby="sec-b-title">
+        <div class="sec-head">
+          <h3 id="sec-b-title">2–3. Actividad comercial y transmisiones LIVE</h3>
+          <span class="sec-meta">
+            <a routerLink="/admin/centro-control/transmisiones" class="sec-link">Transmisiones →</a> ·
+            <a routerLink="/admin/centro-control/crecimiento" class="sec-link">Crecimiento →</a>
+          </span>
+        </div>
+        <div class="kpi-grid">
+          <infra-kpi-card label="Vendedores conectados" [metric]="data.realtime.connectedSellers" />
+          <infra-kpi-card label="Vendedores activos (30d)" [metric]="data.growth.activeSellers" />
+          <infra-kpi-card label="LIVE activos" [metric]="data.realtime.activeLives" />
+          <infra-kpi-card label="Comentarios / min" [metric]="data.realtime.commentsPerMinute" />
+        </div>
+      </section>
+
+      <!-- 4 y 5. ¿Cuánto cuesta mantener MIO y qué recursos se acercan al límite? -->
+      <section class="exec-section" aria-labelledby="sec-c-title">
+        <div class="sec-head">
+          <h3 id="sec-c-title">4–5. Costos y recursos críticos</h3>
+          <span class="sec-meta">
+            <a routerLink="/admin/centro-control/costos" class="sec-link">Costos →</a> ·
+            <a routerLink="/admin/centro-control/infraestructura" class="sec-link">Infraestructura →</a> ·
+            <a routerLink="/admin/centro-control/capacidad" class="sec-link">Capacidad →</a>
+          </span>
+        </div>
+        <div class="kpi-grid">
+          <infra-kpi-card
+            label="Gasto mensual confirmado"
+            [metric]="data.financial.monthlySpendUsd"
+            [customDisplay]="infra.formatMoney(data.financial.monthlySpendUsd.value)"
+            [showUnit]="false"
+          />
+          <infra-kpi-card
+            label="Proyección mensual (5 vend.)"
+            [metric]="data.financial.monthlyProjectionUsd"
+            [customDisplay]="infra.formatMoney(data.financial.monthlyProjectionUsd.value)"
+            [showUnit]="false"
+          />
+          <infra-kpi-card label="Memoria RSS proceso" [metric]="data.resources.memoryMb" />
+          <infra-kpi-card label="Almacenamiento MongoDB" [metric]="data.resources.storageMb" />
+        </div>
+      </section>
+
+      <!-- 6 y 7. ¿Qué incidentes requieren atención y cuál es el próximo paso? -->
+      <section class="exec-section exec-next-grid" aria-labelledby="sec-d-title">
+        <div class="next-card">
+          <div class="sec-head">
+            <h3 id="sec-d-title">6. Incidentes y alertas</h3>
+            <a routerLink="/admin/centro-control/alertas" class="sec-link">Configurar alertas →</a>
+          </div>
+          <p class="next-body">
+            Incidentes activos: <strong class="mono">{{ data.general.activeIncidents.value ?? 'No disponible' }}</strong>.
+            {{ data.general.activeIncidents.description }}
+          </p>
+        </div>
+
+        <div class="next-card">
+          <div class="sec-head">
+            <h3>7. Próximo paso recomendado</h3>
+            <a routerLink="/admin/centro-control/crecimiento" class="sec-link">Ver bloqueos pre-beta →</a>
+          </div>
+          <p class="next-body">
+            <strong>Próximo gasto previsto:</strong> {{ data.financial.nextPotentialExpense }}
+          </p>
+          <p class="next-note">
+            Capacidad en producción: <strong>Pendiente de validación</strong> (completar pruebas Linux 512 MB y MongoDB Atlas remoto antes de beta).
+          </p>
+        </div>
+      </section>
+    </div>
+  }
+}

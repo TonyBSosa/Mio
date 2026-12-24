@@ -136,6 +136,13 @@ export const routes: Routes = [
     data: { roles: ['admin'] },
   },
   {
+    path: 'admin/centro-control',
+    loadChildren: () =>
+      import('./pages/admin/centro-control/centro-control.routes').then((m) => m.CENTRO_CONTROL_ROUTES),
+    canActivate: [accesoRol],
+    data: { roles: ['admin'] },
+  },
+  {
     path: 'catalogo/:vendedorId',
     title: 'Vitrina pública | MIO',
     loadComponent: () =>

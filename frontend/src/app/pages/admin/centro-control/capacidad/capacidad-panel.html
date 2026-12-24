@@ -1,0 +1,78 @@
+<div class="cap-wrap" [attr.aria-busy]="infra.capacityLoading()">
+  <header class="cap-head">
+    <div>
+      <h3>Capacidad operativa y límites comprobados</h3>
+      <p class="cap-sub">Separación estricta entre topes configurados, pruebas simuladas locales y capacidad real de producción.</p>
+    </div>
+    <button type="button" class="cap-btn" (click)="infra.loadCapacity()" [disabled]="infra.capacityLoading()">Actualizar</button>
+  </header>
+
+  @if (infra.capacityError(); as err) {
+    <infra-state-view state="error" [message]="err" />
+  } @else if (infra.capacityData(); as d) {
+    <div class="cap-warning" role="note">
+      <strong>Capacidad real de producción: {{ d.productionCapacity.status === 'NO_DISPONIBLE' ? 'No disponible' : d.productionCapacity.status }}</strong> — {{ d.productionCapacity.note }}
+    </div>
+
+    <section class="cap-grid-4" aria-label="Comparativa de capacidades">
+      <article class="cap-card">
+        <div class="cap-card__top"><span>Capacidad comprobada local</span><infra-provenance-badge [type]="d.locallyProven.sourceType" /></div>
+        <strong class="mono">{{ d.locallyProven.maxConcurrentSimulatedSellers }} vendedores</strong>
+        <small>Ventana {{ d.locallyProven.windowMinutes }} min · RSS máx {{ d.locallyProven.rssMaxMb }} MB · CPU {{ d.locallyProven.cpuAvgPercent }}% · p95 {{ d.locallyProven.p95Ms }} ms</small>
+      </article>
+      <article class="cap-card">
+        <div class="cap-card__top"><span>Capacidad sostenida comprobada</span><infra-provenance-badge [type]="d.sustainedProven.sourceType" /></div>
+        <strong class="mono">{{ d.sustainedProven.concurrentSimulatedSellers }} vendedores × {{ d.sustainedProven.durationMinutes }}m</strong>
+        <small>{{ d.sustainedProven.commentsProcessed }} comentarios · {{ d.sustainedProven.reservationsConfirmed }} reservas · RSS máx {{ d.sustainedProven.rssMaxMb }} MB</small>
+      </article>
+      <article class="cap-card">
+        <div class="cap-card__top"><span>Límite configurado (código)</span><infra-provenance-badge type="MANUAL" /></div>
+        <strong class="mono">{{ d.configuredLimits.maxCapturesPerProcessNormal }} / {{ d.configuredLimits.maxCapturesPerProcessObservationOnly }}</strong>
+        <small>Normal / solo observación por proceso · Sockets máx {{ d.configuredLimits.maxSocketClients }}</small>
+      </article>
+      <article class="cap-card">
+        <div class="cap-card__top"><span>Consumo estimado por vendedor</span><infra-provenance-badge [type]="d.estimatedPerSeller.sourceType" /></div>
+        <strong class="mono">{{ d.estimatedPerSeller.socketTransferMbPerHour }} MB/h</strong>
+        <small>RAM inc.: ~{{ d.estimatedPerSeller.incrementalRamMb }} MB · {{ d.estimatedPerSeller.snapshotMongoQueries }} consultas/snapshot</small>
+      </article>
+    </section>
+
+    <section class="cap-card">
+      <h4>Estado actual del proceso vs margen de referencia (512 MB)</h4>
+      <infra-capacity-bar
+        label="Memoria RSS actual del proceso Node.js"
+        [current]="d.currentProcess.rssMb"
+        [max]="d.currentProcess.referenceLimitMb"
+        unit="MB"
+      />
+      <p class="cap-meta">
+        Margen disponible: <strong class="mono">{{ d.currentProcess.memoryMarginMb ?? '—' }} MB</strong> ·
+        CPU proceso: <strong class="mono">{{ d.currentProcess.cpuPercent ?? '—' }}%</strong> (host: <strong class="mono">{{ d.currentProcess.hostCpuPercent ?? '—' }}%</strong>) ·
+        MongoDB: <strong class="mono">{{ d.currentProcess.mongoState }}</strong> ({{ d.currentProcess.mongoOpsObserved }} ops) ·
+        Saturación: <strong>{{ d.currentProcess.saturated ? 'Sí' : 'No' }}</strong>
+      </p>
+    </section>
+
+    <section class="cap-card">
+      <h4>Restricciones de proveedores externos</h4>
+      <div class="cap-table-wrap">
+        <table class="cap-table">
+          <thead>
+            <tr><th>Proveedor</th><th>Límite oficial</th><th>Impacto operativo</th></tr>
+          </thead>
+          <tbody>
+            @for (r of d.providerRestrictions; track r.provider) {
+              <tr>
+                <td><strong>{{ r.provider }}</strong></td>
+                <td class="mono">{{ r.limit }}</td>
+                <td>{{ r.impact }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else if (infra.capacityLoading()) {
+    <infra-state-view state="loading" message="Consultando capacidad operativa..." />
+  }
+</div>

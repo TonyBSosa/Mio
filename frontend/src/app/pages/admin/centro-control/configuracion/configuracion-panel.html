@@ -1,0 +1,134 @@
+<section class="ret-page">
+  <header class="ret-head">
+    <div>
+      <h3>Historial, persistencia y retención eficiente</h3>
+      <p>Presupuesto configurable de telemetría (35 MB por defecto), agregación minuto/hora/día y limpieza aislada.</p>
+    </div>
+    <div class="ret-pills">
+      @for (d of [3, 7, 30, 90, 365]; track d) {
+        <button type="button" [class.active]="rangeDays() === d" (click)="changeRange(d)">{{ d }}d</button>
+      }
+    </div>
+  </header>
+
+  @if (message()) {
+    <div class="ret-banner ret-banner--ok">{{ message() }}</div>
+  }
+  @if (error()) {
+    <div class="ret-banner ret-banner--err">{{ error() }}</div>
+  }
+
+  <infra-state-view
+    [state]="infra.retentionError() ? 'error' : (infra.retentionLoading() && !infra.retentionData() ? 'loading' : 'ready')"
+    [message]="infra.retentionError() || ''"
+  >
+    @if (infra.retentionData(); as r) {
+      <div class="ret-kpis">
+        <article class="ret-kpi">
+          <span>Uso telemetría / Presupuesto</span>
+          <strong>{{ r.storage.totalCombinedMb ?? 0 }} / {{ r.storage.budgetMb }} MB</strong>
+          <small>Estado: {{ r.storage.budgetStatus }} ({{ r.storage.usedPercent ?? 0 }}%)</small>
+        </article>
+        <article class="ret-kpi">
+          <span>Resolución automática</span>
+          <strong>{{ resolutionLabel(r.resolution) }}</strong>
+          <small>Rango {{ r.rangeDays }} días · Muestras: {{ r.series.length }}</small>
+        </article>
+        <article class="ret-kpi">
+          <span>Última persistencia / Limpieza</span>
+          <strong>{{ r.config.lastPersistedAt ? (r.config.lastPersistedAt | date:'short') : 'Sin registros' }}</strong>
+          <small>Eliminados última limpieza: {{ r.config.lastCleanupDeletedCount }}</small>
+        </article>
+        <article class="ret-kpi">
+          <span>Sobrecarga de escritura</span>
+          <strong>{{ r.overhead.lastFlushDurationMs }} ms</strong>
+          <small>Escrituras sesión: {{ r.overhead.totalWritesInSession }} · Buffer: {{ r.overhead.pendingBufferedSamples }}</small>
+        </article>
+      </div>
+
+      <section class="ret-card">
+        <h4>Presupuesto de almacenamiento INFRA ({{ r.storage.budgetMb }} MB)</h4>
+        <infra-capacity-bar
+          label="Telemetría + índices"
+          [current]="r.storage.totalCombinedMb ?? 0"
+          [max]="r.storage.budgetMb"
+          unit="MB"
+        />
+        <div class="ret-table-wrap">
+          <table class="ret-table">
+            <thead>
+              <tr>
+                <th>Colección autorizada</th>
+                <th>Documentos</th>
+                <th>Lógico (MB)</th>
+                <th>Índices (MB)</th>
+                <th>Total + índices (MB)</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of r.storage.collections; track c.collection) {
+                <tr>
+                  <td>{{ c.collection }}</td>
+                  <td>{{ c.documents }}</td>
+                  <td>{{ c.logicalMb }}</td>
+                  <td>{{ c.indexMb }}</td>
+                  <td>{{ c.totalWithIndexMb }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="ret-card">
+        <h4>Serie histórica agregada (RSS promedio MB · resolución {{ resolutionLabel(r.resolution) }})</h4>
+        <infra-bar-chart [points]="rssSeriesPoints()" unit="MB" ariaLabel="Serie histórica de memoria RSS promedio" />
+      </section>
+
+      <div class="ret-grid">
+        <section class="ret-card">
+          <h4>Configuración de retención y limpieza segura</h4>
+          <div class="ret-form-grid">
+            <label>Presupuesto telemetría (MB) <input type="number" [(ngModel)]="budgetMb" min="10" max="200" /></label>
+            <label>Retención por minuto (días) <input type="number" [(ngModel)]="minuteDays" min="1" max="7" /></label>
+            <label>Retención por hora (días) <input type="number" [(ngModel)]="hourDays" min="7" max="90" /></label>
+            <label>Retención diaria (días) <input type="number" [(ngModel)]="dayDays" min="30" max="730" /></label>
+            <label class="ret-check"><input type="checkbox" [(ngModel)]="persistenceEnabled" /> Persistencia habilitada</label>
+          </div>
+          <div class="ret-actions">
+            <button type="button" class="btn-primary" (click)="saveConfig()">Guardar configuración</button>
+            <button type="button" class="btn-secondary" (click)="flushNow()">Persistir snapshot ahora</button>
+            <button type="button" class="btn-secondary" (click)="triggerCleanup(false)">Limpiar expirados</button>
+          </div>
+        </section>
+
+        <section class="ret-card">
+          <h4>Proyección de almacenamiento (7d / 30d / 90d / 365d)</h4>
+          <div class="ret-table-wrap">
+            <table class="ret-table">
+              <thead>
+                <tr>
+                  <th>Vendedores activos</th>
+                  <th>7 días</th>
+                  <th>30 días</th>
+                  <th>90 días</th>
+                  <th>365 días (estable)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of r.projections; track row.activeSellers) {
+                  <tr>
+                    <td>{{ row.activeSellers }} vendedores</td>
+                    @for (p of row.projections; track p.days) {
+                      <td>{{ p.totalMb }} MB</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    }
+  </infra-state-view>
+</section>

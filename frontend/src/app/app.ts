@@ -34,6 +34,7 @@ const TITULOS_RUTA: Record<string, string> = {
   '/resumen': 'Reportes y cierres',
   '/perfil-vendedor': 'Perfil y vitrina pública',
   '/admin/usuarios': 'Gestión de usuarios',
+  '/admin/centro-control': 'Centro de control',
   '/cliente/inicio': 'Explorar tiendas y eventos',
   '/cliente/perfil': 'Mi cuenta',
 };
@@ -96,7 +97,13 @@ export class App implements OnInit, OnDestroy {
   );
 
   protected readonly tituloSeccionActual = computed(
-    () => TITULOS_RUTA[this.rutaActual()] || (this.rutaActual().startsWith('/catalogo/') ? 'Explorar tienda' : 'Espacio de trabajo'),
+    () =>
+      TITULOS_RUTA[this.rutaActual()] ||
+      (this.rutaActual().startsWith('/admin/centro-control')
+        ? 'Centro de control'
+        : this.rutaActual().startsWith('/catalogo/')
+          ? 'Explorar tienda'
+          : 'Espacio de trabajo'),
   );
 
   protected readonly enlaceCatalogoPublico = computed(() => {

@@ -16,6 +16,7 @@ const { SimulatedProvider, normalize } = require('./provider');
 const {TikTokLiveProvider}=require('./tiktokProvider');
 const {ControlledTikTokProvider}=require('./controlledTikTokProvider');
 const {createLiveChallengeBridge}=require('./liveChallengeBridge');
+const { liveCollector } = require('../infra/liveCollector');
 const sourceFor=live=>live.cabina?.providerMode==='controlled'?'TIKTOK_CONTROLLED':live.cabina?.providerMode==='tiktok'?'TIKTOK_LIVE':'SIMULATED';
 const emptyCounts=()=>({comments:0,likes:0,likeEvents:0,gifts:0,followers:0,viewers:0,errors:0});
 const fail = (status, message) => Object.assign(new Error(message), { status, mensaje: message });
@@ -29,6 +30,14 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
   const real = require('../config/liveObservationConfig');
   const purchasing = () => observationOnly && real.reservationsReady();
   const bus = new EventEmitter(), runtimes = new Map(), queues = new Map(), stopping = new Set();
+  let indexesReady = null;
+  const ensureIndexes = () => {
+    if (!indexesReady) {
+      indexesReady = Promise.all([Sender, Observation, Request, require('../models/auditoriaComercial')].map(m => m.createIndexes()))
+        .catch(e => { indexesReady = null; throw e; });
+    }
+    return indexesReady;
+  };
   const key = (user, liveId) => room(String(user._id), liveId);
   async function authorize(user, liveId, active = false, session) {
     if (observationOnly) {
@@ -89,12 +98,23 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
     if (observationOnly && live.estado !== 'activo') await stop(user,liveId);
     await require('../services/expiracionReservasService').procesar({ vendedorId: user._id });
     const enabled = await products(live);
-    const catalog = [];
-    for (const p of enabled) {
-      const s = await inventory.consultar(p._id, user._id);
-      catalog.push({ _id: p._id, nombre: p.nombre, codigo: p.codigo, precio: p.precio, foto: p.foto,
-        disponibilidad: s.disponibilidad, disponible: s.disponible });
-    }
+    const enabledIds = enabled.map(p => p._id);
+    const [pedidosLote, reservasLote] = enabledIds.length
+      ? await Promise.all([
+          require('../models/pedidos').find({ productoId: { $in: enabledIds }, vendedorId: user._id, canceladoEn: null }).select('productoId estadoPago').lean(),
+          Request.find({ productoId: { $in: enabledIds }, vendedorId: user._id, estado: { $in: ['confirmada', 'comprobante_en_revision', 'comprobante_rechazado', 'pagada'] } }).select('productoId').lean(),
+        ])
+      : [[], []];
+    const pedidoPorProd = new Map(pedidosLote.map(x => [String(x.productoId), x]));
+    const reservaPorProd = new Set(reservasLote.map(x => String(x.productoId)));
+    const catalog = enabled.map(p => {
+      const pid = String(p._id);
+      const disp = inventory.disponibilidadDe(p, pedidoPorProd.get(pid), reservaPorProd.has(pid));
+      return {
+        _id: p._id, nombre: p.nombre, codigo: p.codigo, precio: p.precio, foto: p.foto,
+        disponibilidad: disp, disponible: disp === 'disponible',
+      };
+    });
     const availableRaw = await Product.find({ vendedorId: user._id }).select('nombre codigo precio foto categoria estado reservaSolicitudId asignacionPedidoId').limit(201).lean();
     const available = availableRaw.map(p => ({ _id: p._id, nombre: p.nombre, codigo: p.codigo, precio: p.precio, foto: p.foto, categoria: p.categoria || 'General', disponible: p.estado === 'activo' && !p.reservaSolicitudId && !p.asignacionPedidoId }));
     const totalElegibles = await Product.countDocuments({ vendedorId: user._id, estado: 'activo', reservaSolicitudId: null, asignacionPedidoId: null });
@@ -203,6 +223,7 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
           r.provider.on('event',r.listener);
       }
       if (observationOnly) r.actor=user;
+      try { liveCollector.onConnectRequested({ liveId, sellerId: user._id, captureMode: observationOnly ? 'observationOnly' : (live.cabina?.providerMode === 'simulated' ? 'simulated' : 'normal'), providerMode: observationOnly ? 'tiktok' : (live.cabina?.providerMode || 'simulated'), hasSigner: Boolean(process.env.EULER_API_KEY) }); } catch {}
       try{
         await r.provider.start();
         if(r.provider.roomId && (!observationOnly || purchasing())){
@@ -210,12 +231,14 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
           const updated=await Live.updateOne({_id:liveId,vendedorId:user._id,estado:'activo',$or:[{'cabina.roomId':null},{'cabina.roomId':r.provider.roomId}]},{$set:{'cabina.roomId':r.provider.roomId}});
           if(updated.matchedCount!==1)throw fail(409,'Cambió el contexto del LIVE');
         }
-      }catch(e){stop(user,liveId);throw e;}
+        try { liveCollector.onConnected({ liveId, sellerId: user._id, roomId: r.provider.roomId, catalogProductsCount: live.cabina?.productosIds?.length || 0 }); } catch {}
+      }catch(e){try { liveCollector.onConnectFailed({ liveId, sellerId: user._id, errorCode: e?.code || 'CONNECTION_FAILED' }); } catch {}; stop(user,liveId);throw e;}
       publish(user,liveId,'connection',{});return snapshot(user,liveId);
     });
   }
   function stop(user,liveId,reason='disconnected'){
     const r=runtime(user,liveId);if (!observationOnly) runtimes.delete(key(user,liveId));
+    try { liveCollector.onDisconnected({ liveId, sellerId: user._id, reason, ended: reason === 'ended' }); } catch {}
     let closing=Promise.resolve();
     if(r){r.bridge?.close();r.bridge=undefined;if(r.listener && !observationOnly)r.provider.removeListener('event',r.listener);closing=Promise.resolve(r.provider.stop()).catch(()=>{});stopping.add(closing);closing.finally(()=>stopping.delete(closing));}
     publish(user,liveId,'connection',{state:reason});return closing;
@@ -224,7 +247,7 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
   async function comment(user, liveId, event) {
     // La observación y la solicitud nacen juntas. Un retry transaccional no emite
     // eventos ni procesa dos veces el efecto comercial.
-    if (!observationOnly) await Promise.all([Sender, Observation, Request, require('../models/auditoriaComercial')].map(m => m.createIndexes()));
+    if (!observationOnly) await ensureIndexes();
     let outcome = 'observed';
     try {
       const operation = async session => {
@@ -284,7 +307,7 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
         if (['agotado','duplicada'].includes(obs.tipo)) outcome = obs.tipo;
         log.liveStep('live_observation');
         await Observation.create([obs], { session });
-        return { tipo: obs.tipo };
+        return { tipo: obs.tipo, ...(obs.solicitudId ? { reservaEstado: outcome } : {}) };
       };
       const committed = await inventory.transaccion(async session => {
         outcome = 'observed';
@@ -309,27 +332,31 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
   }
   async function ingestEvent(user,liveId,r,event){
     log.liveStep('live_queue');
-    if(r.pending>=20)throw fail(429,'Cola llena');
+    if(r.pending>=20){try{liveCollector.onEventRejectedByLimit({liveId,sellerId:user._id});}catch{}throw fail(429,'Cola llena');}
     if(Date.now()-r.rate.at>1000)r.rate={at:Date.now(),n:0};
-    if(++r.rate.n>20)throw fail(429,'Máximo 20 eventos por segundo');
+    if(++r.rate.n>20){try{liveCollector.onEventRejectedByLimit({liveId,sellerId:user._id});}catch{}throw fail(429,'Máximo 20 eventos por segundo');}
     r.pending++;
+    let evTrack = null;
+    try { evTrack = liveCollector.onEventReceived({ liveId, sellerId: user._id, type: event.type, payloadBytes: Buffer.byteLength(event.content || '') }); } catch {}
     try{return await serialized(user,liveId,async()=>{
+      let procStart;
+      try { procStart = liveCollector.onEventStartProcessing({ liveId, sellerId: user._id, enqueuedAt: evTrack?.enqueuedAt }); } catch {}
       log.liveStep('live_context');
       const live=await authorize(user,liveId,true);
-      if(runtime(user,liveId)!==r)throw fail(409,'La conexión cambió');
-      if(observationOnly && (live.observationIdentity.handle!==r.provider.handle || live.observationIdentity.identityId!==r.identity.identityId || live.observationIdentity.identityRevision!==r.identity.identityRevision)) throw fail(403,'La identidad TikTok cambió');
-      if(observationOnly && !['connected','ended'].includes(r.provider.status().state)) throw fail(409,'Captura desconectada');
-      if(r.source!==event.source)throw fail(403,'Procedencia de evento incorrecta');
-      if(r.source!=='SIMULATED' && (event.context?.vendedorId!==String(user._id)||event.context?.liveId!==liveId||event.context?.roomId!==r.provider.roomId||event.context?.generation!==String(r.provider.generation)||!Object.isFrozen(event)))throw fail(403,'Evento fuera de contexto');
-      if(r.seen.has(event.id)){log.liveStep('live_dropped','duplicate');return {duplicate:true};}
+      if(runtime(user,liveId)!==r){try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'dropped_local',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}throw fail(409,'La conexión cambió');}
+      if(observationOnly && (live.observationIdentity.handle!==r.provider.handle || live.observationIdentity.identityId!==r.identity.identityId || live.observationIdentity.identityRevision!==r.identity.identityRevision)){try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'dropped_local',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}throw fail(403,'La identidad TikTok cambió');}
+      if(observationOnly && !['connected','ended'].includes(r.provider.status().state)){try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'dropped_local',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}throw fail(409,'Captura desconectada');}
+      if(r.source!==event.source){try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'dropped_local',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}throw fail(403,'Procedencia de evento incorrecta');}
+      if(r.source!=='SIMULATED' && (event.context?.vendedorId!==String(user._id)||event.context?.liveId!==liveId||event.context?.roomId!==r.provider.roomId||event.context?.generation!==String(r.provider.generation)||!Object.isFrozen(event))){try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'dropped_local',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}throw fail(403,'Evento fuera de contexto');}
+      if(r.seen.has(event.id)){log.liveStep('live_dropped','duplicate');try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'duplicated',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}return {duplicate:true};}
       let result={};
       if(event.type==='comment'){
         if(r.bridge?.isChallenge(event.content)){
-          await r.bridge.drain();r.seen.add(event.id);log.liveStep('live_challenge','challenge');return {accepted:true,challenge:true};
+          await r.bridge.drain();r.seen.add(event.id);log.liveStep('live_challenge','challenge');try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'dropped_local',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}return {accepted:true,challenge:true};
         }
         try { result=observationOnly && !purchasing()?{tipo:'general'}:await comment(user,liveId,event); }
-        catch(error){if(!observationOnly)throw error;r.counts.errors++;result={tipo:'error',processingFailed:true};}
-        if(result.duplicate)return result;
+        catch(error){if(!observationOnly){try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'failed',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}throw error;}r.counts.errors++;result={tipo:'error',processingFailed:true};}
+        if(result.duplicate){try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:'duplicated',seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}return result;}
         const existing=r.comments.findIndex(c=>c.id===event.id);
         if(observationOnly&&!purchasing())log.liveStep('live_dropped','observation_only');
         const traceId=log.context.getStore()?.liveComment?log.context.getStore().requestId:undefined;
@@ -343,6 +370,7 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
       if(event.type==='viewers')r.counts.viewers=event.value;
       if(event.type==='error')r.counts.errors++;
       if(!result.processingFailed)r.seen.add(event.id);if(r.seen.size>5000)r.seen.delete(r.seen.values().next().value);
+      try{liveCollector.onEventFinished({liveId,sellerId:user._id,startedAt:procStart,type:event.type,terminal:result.processingFailed?'failed':(observationOnly&&!purchasing()&&event.type==='comment'?'dropped_local':'completed'),outcome:result.reservaEstado||result.tipo,seenCount:r.seen.size,commentsBufferCount:r.comments.length,pendingTasks:r.tasks.size});}catch{}
       if(event.type==='end' && !observationOnly){await require('../services/liveService').actualizarEstadoLive(liveId,'finalizado',user._id);stop(user,liveId,'ended');}
       publish(user,liveId,event.type==='comment'?'comment':'activity',{});
       return {accepted:true,...result};
@@ -393,6 +421,7 @@ function createCabinaService({ createProvider, externalAccess = () => false, obs
     if (!['confirmar', 'rechazar'].includes(action)) throw fail(400, 'Acción inválida');
     if (!await Request.exists({ _id: oid(requestId), liveId, vendedorId: user._id, canalOrigen: 'live' })) throw fail(404, 'Solicitud no disponible');
     await requests.resolver(requestId, action, user);
+    try { liveCollector.onReservationDecision({ liveId, sellerId: user._id, action }); } catch {}
     publish(user, liveId, 'request', {}); return snapshot(user, liveId);
   }
   async function traditional(user,liveId,requestId,body){await authorize(user,liveId);if(!await Request.exists({_id:oid(requestId),vendedorId:user._id,liveId}))throw fail(404,'Reserva no disponible');await requests.gestionarTradicional(requestId,body,user);publish(user,liveId,'request',{});return snapshot(user,liveId);}

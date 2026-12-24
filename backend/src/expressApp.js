@@ -17,7 +17,9 @@ expressApp.disable('x-powered-by');
 expressApp.use(require('./middlewares/securityHeaders'));
 const operational = require('./middlewares/operationalMiddleware');
 expressApp.use(operational.requestLog);
+try { expressApp.use(require('./infra/httpCollector').httpCollector.middleware()); } catch { /* No afectar comercio si falla infra */ }
 require('./services/processDiagnostics').observeDatabase(require('mongoose').connection);
+try { require('./infra/mongoCollector').mongoCollector.observe(require('mongoose').connection); } catch { /* No afectar comercio */ }
 require('./services/adminExpirationWorker').start();
 require('./services/notificacionReservaService').start();
 // Render termina TLS en su proxy. Configurar el numero de saltos del despliegue.
@@ -64,6 +66,7 @@ expressApp.use("/api/resumen", resumenRoutes);
 expressApp.use("/api/perfil-vendedor", perfilVendedorRoutes);
 expressApp.use("/api/public/catalogo", catalogoPublicoRoutes);
 expressApp.use("/api/public/explorar", explorarPublicoRoutes);
+expressApp.use("/api/admin/infra", require("./infra/infraRoutes"));
 
 // Errores de parser y rechazos async no deben responder con stack o texto del motor.
 expressApp.use(operational.errorHandler);

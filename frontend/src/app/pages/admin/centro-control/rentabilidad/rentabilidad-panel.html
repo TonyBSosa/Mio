@@ -1,0 +1,316 @@
+<section class="rent-page">
+  <header class="rent-head">
+    <div>
+      <h3>Simulador de rentabilidad y modelo de negocio SaaS</h3>
+      <p>
+        Evaluación económica simulada en <strong>{{ infra.currency() }}</strong> (tasa 1 USD = {{ infra.exchangeRateHnl() }} HNL).
+        Parámetros hipotéticos sin cobros reales ni activación comercial.
+      </p>
+    </div>
+    <div class="rent-tabs" role="tablist" aria-label="Secciones de rentabilidad">
+      <button type="button" [class.active]="activeTab() === 'resumen'" (click)="activeTab.set('resumen')">Resumen y equilibrio</button>
+      <button type="button" [class.active]="activeTab() === 'planes'" (click)="activeTab.set('planes')">Planes y fundadores</button>
+      <button type="button" [class.active]="activeTab() === 'adquisicion'" (click)="activeTab.set('adquisicion')">CAC, LTV y referidos</button>
+      <button type="button" [class.active]="activeTab() === 'proyecciones'" (click)="activeTab.set('proyecciones')">Proyecciones y metas</button>
+    </div>
+  </header>
+
+  @if (actionMessage()) {
+    <div class="rent-banner rent-banner--ok">{{ actionMessage() }}</div>
+  }
+  @if (actionError()) {
+    <div class="rent-banner rent-banner--err">{{ actionError() }}</div>
+  }
+
+  <infra-state-view
+    [state]="infra.profitabilityError() ? 'error' : (infra.profitabilityLoading() && !view() ? 'loading' : 'ready')"
+    [message]="infra.profitabilityError() || ''"
+  >
+    @if (view(); as v) {
+      @if (v.costAudit.hasUnknownProviderCosts) {
+        <div class="rent-banner rent-banner--warn">
+          <strong>Auditoría INFRA-07 (costo parcial):</strong> {{ v.costAudit.note }}
+        </div>
+      }
+      @if (v.profitability.capacityWarning) {
+        <div class="rent-banner rent-banner--warn">{{ v.profitability.capacityWarning }}</div>
+      }
+
+      <div class="rent-kpis">
+        <article class="rent-kpi">
+          <span>MRR simulado</span>
+          <strong>{{ infra.formatMoney(v.saasMetrics.mrrUsd) }}</strong>
+          <small><infra-provenance-badge type="SIMULADO" /> ARR {{ infra.formatMoney(v.saasMetrics.arrUsd) }}</small>
+        </article>
+        <article class="rent-kpi">
+          <span>Costos mensuales en efectivo</span>
+          <strong>{{ infra.formatMoney(v.profitability.cashTotalCostUsd) }}</strong>
+          <small>Tech {{ infra.formatMoney(v.profitability.techMonthlyUsd) }} · Op {{ infra.formatMoney(v.profitability.cashOperatingUsd) }}</small>
+        </article>
+        <article class="rent-kpi">
+          <span>Resultado operativo</span>
+          <strong [class.pos]="v.profitability.operatingResultUsd >= 0" [class.neg]="v.profitability.operatingResultUsd < 0">
+            {{ infra.formatMoney(v.profitability.operatingResultUsd) }}
+          </strong>
+          <small>Margen bruto: {{ v.profitability.grossMarginPercent !== null ? v.profitability.grossMarginPercent + '%' : '—' }}</small>
+        </article>
+        <article class="rent-kpi">
+          <span>Punto de equilibrio</span>
+          <strong>{{ v.profitability.breakEvenPayingSellers !== null ? v.profitability.breakEvenPayingSellers + ' vend. pago' : 'No alcanzable' }}</strong>
+          <small>Gratuitos: {{ v.params.freeSellers }} · Fundadores: {{ v.params.founderSellers }}</small>
+        </article>
+      </div>
+
+      <section class="rent-card">
+        <div class="rent-card__head">
+          <h4>Controles rápidos del simulador</h4>
+          <div class="rent-pills">
+            <button type="button" (click)="applyPricePreset(99)">L 99</button>
+            <button type="button" (click)="applyPricePreset(199)">L 199</button>
+            <button type="button" (click)="applyPricePreset(299)">L 299</button>
+          </div>
+        </div>
+        <div class="rent-form-grid">
+          <label>
+            Modelo de monetización
+            <select [(ngModel)]="params.monetizationModel">
+              <option value="hybrid_sub_commission">Híbrido (Suscripción + Comisión)</option>
+              <option value="subscription_only">Solo suscripción</option>
+              <option value="commission_only">Solo comisión por venta</option>
+            </select>
+          </label>
+          <label>Vendedores gratuitos <input type="number" [(ngModel)]="params.freeSellers" min="0" /></label>
+          <label>Vendedores de pago <input type="number" [(ngModel)]="params.payingSellers" min="0" /></label>
+          <label>Vendedores fundadores <input type="number" [(ngModel)]="params.founderSellers" min="0" /></label>
+          <label>Precio mensual prom. (HNL) <input type="number" [(ngModel)]="params.avgMonthlyPriceHnl" min="0" /></label>
+        </div>
+        <details class="sim-advanced">
+          <summary>Supuestos avanzados (comisión, GMV, churn y Euler Business)</summary>
+          <div class="rent-form-grid">
+            <label>Comisión por venta (%) <input type="number" [(ngModel)]="params.commissionPercent" min="0" step="0.5" /></label>
+            <label>GMV mensual/vendedor (HNL) <input type="number" [(ngModel)]="params.avgMonthlyGmvPerSellerHnl" min="0" /></label>
+            <label>Abandono mensual churn (%) <input type="number" [(ngModel)]="params.monthlyChurnPercent" min="0" max="100" /></label>
+            <label class="rent-check">
+              <input type="checkbox" [(ngModel)]="params.forceEulerPaid" />
+              <span>Forzar Euler Business ($50/mes)</span>
+            </label>
+          </div>
+        </details>
+        <div class="rent-actions">
+          <button type="button" class="btn-primary" (click)="runSimulation()" [disabled]="simLoading()">
+            {{ simLoading() ? 'Simulando...' : 'Recalcular rentabilidad' }}
+          </button>
+          <input type="text" [(ngModel)]="saveName" placeholder="Nombre del escenario" class="rent-input-inline" />
+          <button type="button" class="btn-secondary" (click)="saveScenario()">Guardar escenario</button>
+        </div>
+      </section>
+
+      @if (activeTab() === 'resumen') {
+        <div class="rent-grid">
+          <section class="rent-card">
+            <h4>Comparativa L 99 vs L 199 vs L 299</h4>
+            <div class="rent-table-wrap">
+              <table class="rent-table">
+                <thead>
+                  <tr>
+                    <th>Precio</th>
+                    <th>MRR proyectado</th>
+                    <th>Equilibrio</th>
+                    <th>Para meta L 20,000</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of v.priceComparison; track row.priceHnl) {
+                    <tr>
+                      <td>L {{ row.priceHnl }} ({{ infra.formatMoney(row.priceUsd) }})</td>
+                      <td>{{ infra.formatMoney(row.projectedMrrUsd) }}</td>
+                      <td>{{ row.breakEvenSellers }} vend. pago</td>
+                      <td>{{ row.sellersFor20kOwnerGoal }} vend. pago</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="rent-card">
+            <h4>Separación de gastos en efectivo vs costo de oportunidad</h4>
+            <div class="rent-metrics-mini">
+              <div><span>Subsidio vendedores gratuitos</span><strong>{{ infra.formatMoney(v.profitability.freeSellerSubsidyUsd) }}</strong></div>
+              <div><span>Costo programa fundadores</span><strong>{{ infra.formatMoney(v.founders.monthlyProgramCostUsd) }}</strong></div>
+              <div><span>Tiempo propietario (oportunidad, no caja)</span><strong>{{ infra.formatMoney(v.profitability.ownerOpportunityCostUsd) }}</strong></div>
+              <div><span>Primer cuello de botella</span><strong>{{ v.profitability.firstBottleneckProvider }}</strong></div>
+            </div>
+          </section>
+        </div>
+      }
+
+      @if (activeTab() === 'planes') {
+        <div class="rent-grid">
+          <section class="rent-card">
+            <h4>Planes comerciales simulados (no activos para usuarios reales)</h4>
+            <div class="rent-table-wrap">
+              <table class="rent-table">
+                <thead>
+                  <tr>
+                    <th>Plan</th>
+                    <th>Mensual</th>
+                    <th>Anual</th>
+                    <th>Comisión</th>
+                    <th>Límite LIVE</th>
+                    <th>Productos</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (pl of infra.profitabilityData()?.commercialPlans || []; track pl.planId) {
+                    <tr>
+                      <td>{{ pl.name }}</td>
+                      <td>L {{ pl.monthlyPriceHnl }}</td>
+                      <td>L {{ pl.annualPriceHnl }}</td>
+                      <td>{{ pl.commissionPercent }}%</td>
+                      <td>{{ pl.maxStreamsMonth }}/mes ({{ pl.maxHoursMonth }}h)</td>
+                      <td>{{ pl.maxProducts }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="rent-card">
+            <h4>Programa de vendedores fundadores ({{ v.founders.founderSellers }} fundadores)</h4>
+            <p class="rent-note">
+              Activos tras churn: {{ v.founders.activeFounders }} · Simultáneos asumidos: {{ v.founders.assumedSimultaneousFounders }} ·
+              Vendedores de pago necesarios para financiarlos: <strong>{{ v.founders.payingSellersNeededToFund }}</strong>
+            </p>
+            <div class="rent-table-wrap">
+              <table class="rent-table">
+                <thead>
+                  <tr>
+                    <th>Modalidad</th>
+                    <th>Costo mensual</th>
+                    <th>Acumulado 12m</th>
+                    <th>Vend. pago necesarios</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (m of v.founders.modeComparisons; track m.modeId) {
+                    <tr>
+                      <td>{{ m.label }}</td>
+                      <td>{{ infra.formatMoney(m.monthlyProgramCostUsd) }}</td>
+                      <td>{{ infra.formatMoney(m.cumulative12mCostUsd) }}</td>
+                      <td>{{ m.payingSellersNeededToFund }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      }
+
+      @if (activeTab() === 'adquisicion') {
+        <div class="rent-grid">
+          <section class="rent-card">
+            <h4>Adquisición (CAC) y Retención (LTV)</h4>
+            <div class="rent-form-grid">
+              <label>CAC estimado (USD) <input type="number" [(ngModel)]="params.cacUsd" min="0" /></label>
+              <label>Conversión gratuito a pago (%) <input type="number" [(ngModel)]="params.freeToPaidConversionPercent" min="0" max="100" /></label>
+            </div>
+            <div class="rent-metrics-mini">
+              <div><span>LTV simulado</span><strong>{{ v.acquisition.ltvUsd !== null ? infra.formatMoney(v.acquisition.ltvUsd) : 'No calculable (churn 0%)' }}</strong></div>
+              <div><span>Relación LTV / CAC</span><strong>{{ v.acquisition.ltvCacRatio !== null ? v.acquisition.ltvCacRatio + 'x' : '—' }}</strong></div>
+              <div><span>Recuperación CAC</span><strong>{{ v.acquisition.paybackMonths !== null ? v.acquisition.paybackMonths + ' meses' : '—' }}</strong></div>
+              <div><span>Retención mensual</span><strong>{{ v.acquisition.retentionPercent }}%</strong></div>
+            </div>
+          </section>
+
+          <section class="rent-card">
+            <h4>Programa de referidos (ejemplo L 1 por comprador referido)</h4>
+            <div class="rent-form-grid">
+              <label>Recompensa comprador reg. (HNL) <input type="number" [(ngModel)]="params.referralRewardRegisteredBuyerHnl" min="0" /></label>
+              <label>Compradores referidos/mes <input type="number" [(ngModel)]="params.referralReferredBuyersMonth" min="0" /></label>
+              <label>Presupuesto mensual (HNL) <input type="number" [(ngModel)]="params.referralMonthlyBudgetHnl" min="0" /></label>
+              <label>Publicidad subsidiada (HNL) <input type="number" [(ngModel)]="params.referralSubsidizedAdsHnl" min="0" /></label>
+            </div>
+            <div class="rent-metrics-mini">
+              <div><span>Costo total referidos</span><strong>L {{ v.referrals.totalReferralOutlayHnl }} ({{ infra.formatMoney(v.referrals.totalReferralOutlayUsd) }})</strong></div>
+              <div><span>Compras válidas estimadas</span><strong>{{ v.referrals.validFirstPurchases }} / {{ v.referrals.referredBuyers }}</strong></div>
+              <div><span>Riesgo de registros sin compra</span><strong>{{ v.referrals.fraudRiskLevel | uppercase }}</strong></div>
+            </div>
+            <p class="rent-note">{{ v.referrals.fraudRiskNote }}</p>
+          </section>
+        </div>
+      }
+
+      @if (activeTab() === 'proyecciones') {
+        <div class="rent-grid">
+          <section class="rent-card">
+            <div class="rent-card__head">
+              <h4>Proyección de flujo de caja ({{ params.projectionHorizonMonths }} meses)</h4>
+              <div class="rent-pills">
+                @for (h of [3, 6, 12, 24]; track h) {
+                  <button type="button" [class.active]="params.projectionHorizonMonths === h" (click)="params.projectionHorizonMonths = h; runSimulation()">{{ h }}m</button>
+                }
+              </div>
+            </div>
+            <infra-bar-chart [points]="cashFlowPoints()" [unit]="infra.currency()" ariaLabel="Flujo de caja neto mensual proyectado" />
+          </section>
+
+          <section class="rent-card">
+            <div class="rent-card__head">
+              <h4>Metas económicas del propietario</h4>
+              <div class="rent-pills">
+                @for (g of [5000, 10000, 20000, 30000, 50000]; track g) {
+                  <button type="button" [class.active]="params.ownerTargetMonthlyHnl === g" (click)="applyOwnerGoal(g)">L {{ g | number }}</button>
+                }
+              </div>
+            </div>
+            <div class="rent-table-wrap">
+              <table class="rent-table">
+                <thead>
+                  <tr>
+                    <th>Meta personal</th>
+                    <th>Facturación neta requerida</th>
+                    <th>Vend. pago necesarios</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of v.ownerGoal.table; track row.goalHnl) {
+                    <tr>
+                      <td>L {{ row.goalHnl | number }}</td>
+                      <td>{{ infra.formatMoney(row.requiredNetRevenueUsd) }}</td>
+                      <td>{{ row.payingSellersNeeded ?? '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="rent-note">{{ v.ownerGoal.disclaimer }}</p>
+          </section>
+
+          @if ((infra.profitabilityData()?.savedScenarios || []).length > 0) {
+            <section class="rent-card">
+              <h4>Escenarios guardados</h4>
+              <ul class="rent-saved-list">
+                @for (sc of infra.profitabilityData()?.savedScenarios || []; track sc._id) {
+                  <li>
+                    <span>
+                      <strong>{{ sc.name }}</strong> · MRR {{ infra.formatMoney(sc.resultSummary.mrrUsd) }} ·
+                      Resultado {{ infra.formatMoney(sc.resultSummary.operatingResultUsd) }}
+                    </span>
+                    <div class="rent-pills">
+                      <button type="button" (click)="loadSavedIntoEditor(sc.params)">Cargar</button>
+                      <button type="button" (click)="duplicateScenario(sc._id)">Duplicar</button>
+                      <button type="button" (click)="deleteScenario(sc._id)">Eliminar</button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+    }
+  </infra-state-view>
+</section>

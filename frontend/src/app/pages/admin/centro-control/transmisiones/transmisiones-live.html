@@ -1,0 +1,169 @@
+<div class="tr-wrap" [attr.aria-busy]="infra.streamsLoading()">
+  <header class="tr-head">
+    <div>
+      <h3>Observabilidad de transmisiones LIVE</h3>
+      <p class="tr-sub">Monitoreo operativo individual y global de capturas sin exposición de datos privados de compradores.</p>
+    </div>
+    <button type="button" class="tr-btn" (click)="refresh()" [disabled]="infra.streamsLoading()">Actualizar</button>
+  </header>
+
+  @if (infra.streamsError(); as err) {
+    <infra-state-view state="error" [message]="err" />
+  } @else if (infra.streamsData(); as d) {
+    <!-- BANNER CAPACIDAD Y CAVEAT TIKTOK -->
+    <div class="tr-caveat" role="note">
+      <strong>{{ d.limits?.validatedCapacityStatus }}:</strong> {{ d.limits?.note }} · {{ d.tiktokLossNote }}
+    </div>
+
+    <!-- SECCIÓN SUPERIOR -->
+    <section class="tr-grid-6" aria-label="Indicadores globales LIVE">
+      <article class="tr-kpi"><span>LIVE activos</span><strong class="mono">{{ d.globalStats?.active ?? 0 }}</strong><infra-provenance-badge type="REAL" /></article>
+      <article class="tr-kpi"><span>Comentarios / min</span><strong class="mono">{{ d.globalStats?.commentsPerMin ?? 0 }}</strong><infra-provenance-badge type="REAL" /></article>
+      <article class="tr-kpi"><span>Reservas / min</span><strong class="mono">{{ d.globalStats?.reservationsPerMin ?? 0 }}</strong><infra-provenance-badge type="REAL" /></article>
+      <article class="tr-kpi"><span>Con incidencias</span><strong class="mono">{{ d.globalStats?.withIncidents ?? 0 }}</strong><infra-provenance-badge type="CALCULADO" /></article>
+      <article class="tr-kpi"><span>Pico simultaneidad</span><strong class="mono">{{ d.globalStats?.peakConcurrency ?? 0 }}</strong><infra-provenance-badge type="REAL" /></article>
+      <article class="tr-kpi">
+        <span>Euler (observado MIO)</span>
+        <strong class="mono">{{ d.euler?.potentiallyBillableCalls ?? 0 }}</strong>
+        <small>Cuota oficial: {{ d.euler?.providerConfirmedStatus }}</small>
+      </article>
+    </section>
+
+    <!-- LÍMITES EFECTIVOS DEL CÓDIGO -->
+    @if (d.limits; as lim) {
+      <section class="tr-limits">
+        <span>Límites en código: <strong>{{ lim.maxCapturesPerProcessNormal }}</strong> normal / <strong>{{ lim.maxCapturesPerProcessObservationOnly }}</strong> observationOnly</span>
+        <span>· Sockets: <strong>{{ lim.maxSocketClients }}</strong></span>
+        <span>· Eventos/s: <strong>{{ lim.maxEventsPerSecond }}</strong></span>
+        <span>· Cola: <strong>{{ lim.maxPendingQueue }}</strong></span>
+        <span>· Seen: <strong>{{ lim.maxSeenIds }}</strong></span>
+        <span>· Catálogo: <strong>{{ lim.maxCatalogProductsPerLive }}</strong></span>
+        <span>· Reconexiones máx: <strong>{{ lim.maxReconnectAttempts }}</strong></span>
+      </section>
+    }
+
+    <!-- SECCIÓN DE GRÁFICAS -->
+    <section class="tr-grid-2" aria-label="Gráficas LIVE">
+      <div class="tr-card">
+        <div class="tr-card__head"><h4>Transmisiones activas en el tiempo</h4><infra-provenance-badge type="REAL" /></div>
+        <infra-line-chart [points]="activeSeries()" unit="LIVE" ariaLabel="Transmisiones activas" />
+      </div>
+      <div class="tr-card">
+        <div class="tr-card__head"><h4>Comentarios por minuto</h4><infra-provenance-badge type="REAL" /></div>
+        <infra-line-chart [points]="commentsSeries()" unit="com/m" ariaLabel="Comentarios por minuto" />
+      </div>
+      <div class="tr-card">
+        <div class="tr-card__head"><h4>Reservas por minuto</h4><infra-provenance-badge type="REAL" /></div>
+        <infra-bar-chart [points]="reservationsSeries()" unit="res/m" ariaLabel="Reservas por minuto" />
+      </div>
+      <div class="tr-card">
+        <div class="tr-card__head"><h4>Profundidad máxima de cola por minuto</h4><infra-provenance-badge type="REAL" /></div>
+        <infra-line-chart [points]="queueSeries()" unit="ev" [threshold]="16" ariaLabel="Profundidad máxima de cola" />
+      </div>
+    </section>
+
+    <!-- FILTROS Y TABLA -->
+    <section class="tr-card">
+      <div class="tr-filters">
+        <input type="search" [ngModel]="search()" (ngModelChange)="search.set($event); refresh()" placeholder="Buscar negocio..." aria-label="Buscar por negocio" />
+        <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event); refresh()" aria-label="Filtrar por estado">
+          <option value="">Todos los estados</option>
+          <option value="connected">Conectado</option>
+          <option value="connecting">Conectándose</option>
+          <option value="reconnecting">Reconectando</option>
+          <option value="interrupted">Interrumpido</option>
+          <option value="ended">Finalizado</option>
+        </select>
+        <select [ngModel]="providerFilter()" (ngModelChange)="providerFilter.set($event); refresh()" aria-label="Filtrar por proveedor">
+          <option value="">Todos los proveedores</option>
+          <option value="simulated">Simulado</option>
+          <option value="controlled">Controlado</option>
+          <option value="tiktok">TikTok</option>
+        </select>
+      </div>
+
+      @if (pagedCaptures().length > 0) {
+        <div class="tr-table-wrap">
+          <table class="tr-table">
+            <thead>
+              <tr>
+                <th>Negocio</th>
+                <th>Estado</th>
+                <th><button type="button" class="sort-btn" (click)="sortBy('duration')">Duración</button></th>
+                <th><button type="button" class="sort-btn" (click)="sortBy('comments')">Comentarios</button></th>
+                <th>Com/min</th>
+                <th>Reservas</th>
+                <th>Reconex.</th>
+                <th><button type="button" class="sort-btn" (click)="sortBy('queue')">Cola</button></th>
+                <th>Salud</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of pagedCaptures(); track c.correlationId) {
+                <tr [class.is-selected]="selectedCapture()?.correlationId === c.correlationId" (click)="select(c)">
+                  <td><strong>{{ c.businessName }}</strong><br><small class="mono">{{ c.providerMode }} · {{ c.captureMode }}</small></td>
+                  <td>{{ c.status }}</td>
+                  <td class="mono">{{ c.durationSeconds }} s</td>
+                  <td class="mono">{{ c.events.commentsReceived }}</td>
+                  <td class="mono">{{ c.events.commentsPerMinute }}</td>
+                  <td class="mono">{{ c.commercial.reservationRequests }}</td>
+                  <td class="mono">{{ c.reconnects }}</td>
+                  <td class="mono">{{ c.events.currentQueueDepth }} / 20</td>
+                  <td><span class="health-tag" [attr.data-health]="c.health">{{ c.health }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="tr-pager">
+          <span>Página {{ page() }} de {{ totalPages() }} ({{ sortedCaptures().length }} capturas)</span>
+          <div class="tr-pager__btns">
+            <button type="button" class="tr-btn" (click)="page.set(page() - 1)" [disabled]="page() <= 1">Anterior</button>
+            <button type="button" class="tr-btn" (click)="page.set(page() + 1)" [disabled]="page() >= totalPages()">Siguiente</button>
+          </div>
+        </div>
+      } @else {
+        <infra-state-view state="empty" message="No hay transmisiones LIVE registradas en esta sesión." />
+      }
+    </section>
+
+    <!-- DETALLE INDIVIDUAL DE TRANSMISIÓN -->
+    @if (selectedCapture(); as sel) {
+      <aside class="tr-detail" aria-label="Detalle operativo de transmisión">
+        <div class="tr-detail__head">
+          <div>
+            <h4>{{ sel.businessName }} · <code class="mono">{{ sel.correlationId }}</code></h4>
+            <small>Estado: <strong>{{ sel.status }}</strong> · Salud: <strong>{{ sel.health }}</strong> · Proveedor: {{ sel.providerMode }}</small>
+          </div>
+          <button type="button" class="tr-btn" (click)="selectedCapture.set(null)">Cerrar</button>
+        </div>
+
+        <div class="tr-detail__grid">
+          <div class="tr-box">
+            <h5>Integridad de eventos (reconciliación: {{ sel.events.reconciledOk ? 'OK' : 'DESCUADRE' }})</h5>
+            <p class="mono">Recibidos: {{ sel.events.received }} = Pend: {{ sel.events.pending }} + Proc: {{ sel.events.inProcessing }} + Comp: {{ sel.events.completed }} + Desc: {{ sel.events.droppedLocal }} + Lim: {{ sel.events.rejectedByLimits }} + Dup: {{ sel.events.duplicated }} + Err: {{ sel.events.failed }}</p>
+            <p class="mono">Latencia proc p50/p95/p99: {{ sel.events.processing.p50Ms ?? '—' }} / {{ sel.events.processing.p95Ms ?? '—' }} / {{ sel.events.processing.p99Ms ?? '—' }} ms</p>
+          </div>
+          <div class="tr-box">
+            <h5>Procesamiento comercial y recursos</h5>
+            <p>Códigos reconocidos: <strong>{{ sel.commercial.codesRecognized }}</strong> · Sin código: <strong>{{ sel.commercial.commentsWithoutCode }}</strong> · Inexistentes: <strong>{{ sel.commercial.nonexistentCodes }}</strong> · Agotados: <strong>{{ sel.commercial.outOfStock }}</strong></p>
+            <p>Auto-confirmadas: <strong>{{ sel.commercial.reservationsAutoConfirmed }}</strong> · Pendientes: <strong>{{ sel.commercial.reservationsPendingApproval }}</strong> · Duplicados evitados: <strong>{{ sel.commercial.duplicatesPrevented }}</strong></p>
+            <p>Catálogo: <strong>{{ sel.resources.catalogProductsCount }}</strong> productos · Seen: <strong>{{ sel.resources.seenCount }} / 5000</strong></p>
+            <infra-capacity-bar label="Uso máximo de cola" [current]="sel.events.maxQueueDepth" [max]="20" unit="ev" />
+          </div>
+        </div>
+
+        <div class="tr-timeline">
+          <h5>Línea de tiempo operativa</h5>
+          <ul>
+            @for (ev of sel.timeline; track $index) {
+              <li><span class="mono">{{ ev.at.slice(11, 19) }}</span> <strong>{{ ev.event }}</strong> — {{ ev.detail }}</li>
+            }
+          </ul>
+        </div>
+      </aside>
+    }
+  } @else if (infra.streamsLoading()) {
+    <infra-state-view state="loading" message="Consultando transmisiones LIVE..." />
+  }
+</div>

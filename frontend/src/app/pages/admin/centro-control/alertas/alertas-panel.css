@@ -1,0 +1,31 @@
+.al-page { display: flex; flex-direction: column; gap: 16px; }
+.al-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.al-head h3 { margin: 0 0 4px; font-size: 18px; color: var(--ink); }
+.al-head p { margin: 0; font-size: 13px; color: var(--muted); }
+.al-link { color: var(--brand); font-size: 13px; text-decoration: none; font-weight: 600; }
+.al-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.al-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.al-kpi span { font-size: 12px; color: var(--muted); }
+.al-kpi strong { font-size: 20px; color: var(--ink); font-family: var(--font-mono); }
+.al-kpi small { font-size: 11px; color: var(--muted); }
+.al-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.al-card__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.al-card h4 { margin: 0; font-size: 15px; color: var(--ink); }
+.al-filters, .al-prefs { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.al-actions { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; white-space: nowrap; }
+.al-filters select, .al-prefs input { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; }
+.al-prefs label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.al-table-wrap { overflow-x: auto; }
+.al-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.al-table th, .al-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.al-table th { font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+.al-actions button, .btn-secondary { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--ink); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+.btn-primary { background: var(--brand); color: #fff; border: none; border-radius: 8px; padding: 7px 14px; font-size: 12.5px; cursor: pointer; }
+.sev-badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; background: var(--surface-subtle); }
+.sev-badge[data-sev="critical"] { background: rgba(239, 68, 68, 0.16); color: #b91c1c; }
+.sev-badge[data-sev="high"] { background: rgba(245, 158, 11, 0.18); color: #92400e; }
+.al-banner { padding: 10px 12px; border-radius: 8px; font-size: 12.5px; }
+.al-banner--ok { background: rgba(16, 185, 129, 0.12); color: #047857; }
+.al-banner--warn { background: rgba(245, 158, 11, 0.14); color: #92400e; }
+.al-banner--err { background: rgba(239, 68, 68, 0.12); color: #b91c1c; }
+.al-note { margin: 0; font-size: 12px; color: var(--muted); }

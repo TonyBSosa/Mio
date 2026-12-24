@@ -1,0 +1,99 @@
+<section class="al-page">
+  <header class="al-head">
+    <div>
+      <h3>Alertas configurables y prevención operativa</h3>
+      <p>Umbrales orientativos iniciales, histéresis, deduplicación y adaptador externo Brevo deshabilitado por defecto.</p>
+    </div>
+    <a routerLink="/admin/centro-control/incidencias" class="al-link">Ver detalle de incidencias →</a>
+  </header>
+
+  @if (message()) {
+    <div class="al-banner al-banner--ok">{{ message() }}</div>
+  }
+  @if (error()) {
+    <div class="al-banner al-banner--err">{{ error() }}</div>
+  }
+
+  <infra-state-view
+    [state]="infra.alertsError() ? 'error' : (infra.alertsLoading() && !infra.alertsData() ? 'loading' : 'ready')"
+    [message]="infra.alertsError() || ''"
+  >
+    @if (infra.alertsData(); as al) {
+      <div class="al-kpis">
+        <article class="al-kpi"><span>Alertas activas</span><strong>{{ al.summary.activeCount }}</strong></article>
+        <article class="al-kpi"><span>Críticas / Altas</span><strong>{{ al.summary.criticalCount }} / {{ al.summary.highCount }}</strong></article>
+        <article class="al-kpi"><span>Advertencias / Info</span><strong>{{ al.summary.warningCount }} / {{ al.summary.infoCount }}</strong></article>
+        <article class="al-kpi"><span>Sobrecarga evaluación</span><strong>{{ al.overhead.lastEvalDurationMs }} ms</strong><small>{{ al.overhead.extraMongoQueriesPerEval }} queries extra</small></article>
+      </div>
+
+      <div class="al-banner al-banner--warn">{{ al.selfMonitoringNote }}</div>
+
+      <section class="al-card">
+        <div class="al-card__head">
+          <h4>Reglas configurables ({{ al.rules.length }})</h4>
+          <div class="al-filters">
+            <select [(ngModel)]="filterCategory" (change)="applyFilters()">
+              <option value="">Todas las categorías</option>
+              <option value="infrastructure">Infraestructura</option>
+              <option value="live">Transmisiones</option>
+              <option value="providers">Proveedores</option>
+              <option value="economics">Economía</option>
+            </select>
+            <select [(ngModel)]="filterSeverity" (change)="applyFilters()">
+              <option value="">Todas las severidades</option>
+              <option value="critical">Crítica</option>
+              <option value="high">Alta</option>
+              <option value="warning">Advertencia</option>
+              <option value="info">Informativa</option>
+            </select>
+          </div>
+        </div>
+        <div class="al-table-wrap">
+          <table class="al-table">
+            <thead>
+              <tr>
+                <th>Regla</th>
+                <th>Categoría</th>
+                <th>Severidad</th>
+                <th>Umbral</th>
+                <th>Muestras mín.</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of al.rules; track r.ruleId) {
+                <tr>
+                  <td><strong>{{ r.title }}</strong><br /><small>{{ r.orientativeNote }}</small></td>
+                  <td>{{ categoryLabel(r.category) }}</td>
+                  <td><span class="sev-badge" [attr.data-sev]="r.severity">{{ severityLabel(r.severity) }}</span></td>
+                  <td>{{ formatUnit(r.threshold, r.unit) }}</td>
+                  <td>{{ r.minDurationSamples }}</td>
+                  <td>{{ r.enabled ? (r.silenceUntil ? 'Silenciada' : 'Activa') : 'Pausada' }}</td>
+                  <td class="al-actions">
+                    <button type="button" (click)="toggleRule(r)">{{ r.enabled ? 'Pausar' : 'Activar' }}</button>
+                    <button type="button" (click)="silenceRule(r, 30)">Silenciar 30m</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="al-card">
+        <h4>Preferencias de notificación y adaptador Brevo (deshabilitado por defecto)</h4>
+        <div class="al-prefs">
+          <label>Máximo correos/día <input type="number" [(ngModel)]="maxDailyEmails" min="1" max="20" /></label>
+          <label>Cooldown por regla (min) <input type="number" [(ngModel)]="cooldownMinutes" min="5" max="1440" /></label>
+          <button type="button" class="btn-primary" (click)="savePreferences()">Guardar preferencias</button>
+          <button type="button" class="btn-secondary" (click)="runMockNotification()">Probar notificación mock</button>
+        </div>
+        <p class="al-note">
+          Estado adaptador externo: <strong>{{ al.notifications.preferences.externalEnabled ? 'Habilitado' : 'Deshabilitado por defecto' }}</strong> ·
+          {{ al.notifications.alternativesNote }}
+        </p>
+      </section>
+    }
+  </infra-state-view>
+</section>

@@ -31,12 +31,14 @@ module.exports = {
     const bucket = await privado();
     const { error: fallo } = await bucket.upload(clave, buffer, { contentType: 'image/webp', upsert: false, cacheControl: '0' });
     if (fallo) throw error('No se pudo guardar el comprobante. Intentá de nuevo.');
+    try { require('../infra/serviceCollectors').serviceCollectors.recordStorageUpload({ bytes: buffer?.length || 0 }); } catch {}
   },
   firmar: async clave => {
     validarClave(clave);
     const bucket = await privado();
     const { data, error: fallo } = await bucket.createSignedUrl(clave, 60);
     if (fallo || !data?.signedUrl) throw error('No se pudo abrir el comprobante. Intentá de nuevo.');
+    try { require('../infra/serviceCollectors').serviceCollectors.recordStorageSignedUrl(); } catch {}
     return { url: data.signedUrl, duraSegundos: 60 };
   },
   eliminar: async clave => {
@@ -44,5 +46,6 @@ module.exports = {
     const bucket = await privado();
     const { error: fallo } = await bucket.remove([clave]);
     if (fallo) throw error('No se completó la limpieza del archivo fallido.');
+    try { require('../infra/serviceCollectors').serviceCollectors.recordStorageDelete(); } catch {}
   },
 };

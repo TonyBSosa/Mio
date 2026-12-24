@@ -1,7 +1,8 @@
 const express = require("express");
 
+const { createHash } = require('node:crypto');
 const {
-  logout, solicitarRecuperacion, restablecerPassword,
+  logout, refresh, solicitarRecuperacion, restablecerPassword,
   registrar,
   login,
   obtenerPerfil
@@ -9,9 +10,24 @@ const {
 const protegerRuta = require("../middlewares/authMiddleware");
 
 const router = express.Router();
-const { rateLimit } = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const limite = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false, message: { mensaje: 'Demasiados intentos. Espera 15 minutos.' } });
-router.use(['/login', '/register'], limite);
+const limiteLoginRed = rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: 'draft-8', legacyHeaders: false, message: { mensaje: 'Demasiados intentos desde esta red. Espera 15 minutos.' } });
+const limiteLoginCuenta = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 15,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const hash = createHash('sha256').update(email).digest('hex').slice(0, 16);
+    return `${ipKeyGenerator(req.ip)}:${hash}`;
+  },
+  message: { mensaje: 'Demasiados intentos. Espera 15 minutos.' },
+});
+const limiteRefresh = rateLimit({ windowMs: 15 * 60 * 1000, limit: 60, standardHeaders: 'draft-8', legacyHeaders: false, message: { mensaje: 'Espera antes de renovar la sesion.' } });
+router.use('/register', limite);
+router.use('/login', limiteLoginRed, limiteLoginCuenta);
 const limiteRecuperacion = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10,
   standardHeaders: 'draft-8', legacyHeaders: false,
   message: { mensaje: 'Demasiadas solicitudes. Espera 15 minutos e intenta de nuevo.' } });
@@ -25,6 +41,7 @@ router.use('/forgot-password', limiteRecuperacion);
 router.use('/reset-password', limiteReset);
 
 router.post('/logout', protegerRuta, logout);
+router.post('/refresh', limiteRefresh, protegerRuta, refresh);
 router.post('/forgot-password', solicitarRecuperacion);
 router.post('/reset-password', restablecerPassword);
 router.post("/register", registrar);

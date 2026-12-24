@@ -68,21 +68,35 @@ async function enviarRecuperacion(email, token, { minutos = expiracionMinutos(),
     const mensaje = { from: config.from, to: email, subject: 'Recuperar acceso a MIO',
       messageId: `<${randomUUID()}@${config.from.split('@')[1]}>`,
       text: `Abre este enlace para cambiar tu contraseña. El enlace dura ${minutos} minutos desde su emisión y solo puede usarse una vez: ${url.href}\nSi no solicitaste el cambio, ignora este mensaje.` };
-    return await enviarMensaje(config, mensaje, expiresAt, { createTransport, fetchImpl, sleep, deadlineMs });
+    return await enviarMensaje(config, mensaje, expiresAt, { createTransport, fetchImpl, sleep, deadlineMs, purpose: 'recuperacion' });
   } catch (error) { throw diagnostico.marcar(error, 'preparar_correo'); }
 }
-async function enviarMensaje(config, mensaje, expiresAt, { createTransport, fetchImpl, sleep = esperar, deadlineMs } = {}) {
+async function enviarMensaje(config, mensaje, expiresAt, { createTransport, fetchImpl, sleep = esperar, deadlineMs, purpose = 'otros' } = {}) {
     if (config.provider === 'brevo') {
       if (+expiresAt <= Date.now()) throw falloPublico();
       // Timeout/red ambiguos: no reenviar ni cambiar de proveedor automáticamente.
-      return diagnostico.ejecutar('brevo_envio', () =>
-        require('./brevoService').enviarBrevo(config, mensaje, { fetchImpl, deadlineMs }));
+      try {
+        const res = await diagnostico.ejecutar('brevo_envio', () =>
+          require('./brevoService').enviarBrevo(config, mensaje, { fetchImpl, deadlineMs }));
+        try { require('../infra/serviceCollectors').serviceCollectors.recordEmailAttempt({ purpose, status: 'accepted' }); } catch {}
+        return res;
+      } catch (err) {
+        try { require('../infra/serviceCollectors').serviceCollectors.recordEmailAttempt({ purpose, status: 'failed' }); } catch {}
+        throw err;
+      }
     }
     for (let intento = 0; intento < 3; intento++) {
       if (+expiresAt <= Date.now()) throw falloPublico();
-      try { return await enviarIntento(config, mensaje, { createTransport, deadlineMs }); }
+      try {
+        const res = await enviarIntento(config, mensaje, { createTransport, deadlineMs });
+        try { require('../infra/serviceCollectors').serviceCollectors.recordEmailAttempt({ purpose, status: 'accepted', retries: intento }); } catch {}
+        return res;
+      }
       catch (error) {
-        if (intento === 2 || !reintentable(error)) throw diagnostico.marcar(error, 'smtp_envio');
+        if (intento === 2 || !reintentable(error)) {
+          try { require('../infra/serviceCollectors').serviceCollectors.recordEmailAttempt({ purpose, status: 'failed', retries: intento }); } catch {}
+          throw diagnostico.marcar(error, 'smtp_envio');
+        }
         await sleep(250 * (intento + 1));
       }
     }
@@ -99,7 +113,7 @@ async function enviarVerificacion(email, token, { horas = 24, expiresAt = new Da
       messageId: '<' + randomUUID() + '@' + config.from.split('@')[1] + '>',
       text: 'Bienvenido a MIO. Verifica tu correo: ' + url.href + '\nEl enlace vence en ' + horas + ' horas y solo puede usarse una vez. Si no creaste esta cuenta, ignora este mensaje. No compartas el enlace.',
       html: '<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"><title>Verifica tu correo</title></head><body style="margin:0;background:#f4f6f4;color:#132925;font-family:Arial,sans-serif"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" style="max-width:560px;background:#fff;border:1px solid #d6e0db;border-radius:16px" cellspacing="0" cellpadding="0"><tr><td style="padding:32px"><p style="color:#0d6b55;font-size:28px;font-weight:bold;margin-top:0">MIO</p><h1 style="font-size:26px">Te damos la bienvenida</h1><p style="line-height:1.6">Confirma tu correo para empezar a usar tu cuenta.</p><p style="margin:32px 0"><a href="' + enlace + '" style="display:inline-block;background:#0d6b55;color:#fff;padding:16px 24px;border-radius:8px;text-decoration:none;font-weight:bold">Verificar mi correo</a></p><p style="line-height:1.6">Este enlace vence en ' + horas + ' horas y solo puede usarse una vez.</p><p style="line-height:1.6;color:#52645e">Si no creaste esta cuenta, ignora este mensaje. No compartas el enlace.</p></td></tr></table></td></tr></table></body></html>' };
-    return await enviarMensaje(config, mensaje, expiresAt, opciones);
+    return await enviarMensaje(config, mensaje, expiresAt, { ...opciones, purpose: 'verificacion' });
   } catch (error) { throw diagnostico.marcar(error, 'verificacion_correo'); }
 }
 async function verificarSMTP(opciones = {}) {
@@ -120,10 +134,13 @@ async function enviarReservaAceptada(email, id, opciones = {}) {
     messageId: '<reserva-' + id + '@' + config.from.split('@')[1] + '>',
     ...require('./reservaAceptadaMensaje').mensajeReserva(config.base) };
   try {
-    return config.provider === 'brevo'
+    const res = config.provider === 'brevo'
       ? await require('./brevoService').enviarBrevo(config, mensaje, opciones)
       : await enviarIntento(config, mensaje, opciones);
+    try { require('../infra/serviceCollectors').serviceCollectors.recordEmailAttempt({ purpose: 'notificaciones', status: 'accepted' }); } catch {}
+    return res;
   } catch (error) {
+    try { require('../infra/serviceCollectors').serviceCollectors.recordEmailAttempt({ purpose: 'notificaciones', status: 'failed' }); } catch {}
     const deliveryDisposition = config.provider === 'brevo' ? error.deliveryDisposition :
       reintentable(error) ? 'temporary' :
       error.code === 'EAUTH' || error.responseCode >= 500 && error.responseCode < 600 ? 'permanent' : 'ambiguous';

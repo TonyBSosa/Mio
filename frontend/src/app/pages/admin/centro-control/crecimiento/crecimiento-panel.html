@@ -1,0 +1,240 @@
+<section class="grow-page">
+  <header class="grow-head">
+    <div>
+      <h3>Crecimiento, planificación de capacidad y expansión sostenible</h3>
+      <p>
+        Distingue métricas reales de MongoDB, proyecciones estimadas y bloqueos pre-beta.
+        Horizonte: <strong>{{ horizon() }} meses</strong> · Escenario: <strong>{{ scenario() }}</strong>.
+      </p>
+    </div>
+    <div class="grow-tabs" role="tablist" aria-label="Vistas de crecimiento">
+      <button type="button" [class.active]="activeTab() === 'embudo'" (click)="activeTab.set('embudo')">Métricas y embudo</button>
+      <button type="button" [class.active]="activeTab() === 'etapas'" (click)="activeTab.set('etapas')">Etapas (5–1,000)</button>
+      <button type="button" [class.active]="activeTab() === 'fundadores'" (click)="activeTab.set('fundadores')">Cupos de fundadores</button>
+      <button type="button" [class.active]="activeTab() === 'recomendaciones'" (click)="activeTab.set('recomendaciones')">Saturación y recomendaciones</button>
+    </div>
+  </header>
+
+  <infra-state-view
+    [state]="infra.growthError() ? 'error' : (infra.growthLoading() && !infra.growthData() ? 'loading' : 'ready')"
+    [message]="infra.growthError() || ''"
+  >
+    @if (infra.growthData(); as g) {
+      <div class="grow-kpis">
+        <article class="grow-kpi">
+          <span>Vendedores registrados / MAU</span>
+          <strong>{{ g.realMetrics['registeredSellers']?.value ?? '—' }} / {{ g.realMetrics['mauSellers']?.value ?? '—' }}</strong>
+          <small><infra-provenance-badge [type]="g.realMetrics['registeredSellers']?.sourceType || 'NO_DISPONIBLE'" /> Actividad comercial real</small>
+        </article>
+        <article class="grow-kpi">
+          <span>Compradores reg. / activos 30d</span>
+          <strong>{{ g.realMetrics['registeredBuyers']?.value ?? '—' }} / {{ g.realMetrics['activeBuyers30d']?.value ?? '—' }}</strong>
+          <small><infra-provenance-badge [type]="g.realMetrics['registeredBuyers']?.sourceType || 'NO_DISPONIBLE'" /> MongoDB</small>
+        </article>
+        <article class="grow-kpi">
+          <span>Reservas vs Ventas completadas</span>
+          <strong>{{ g.realMetrics['reservationsGenerated']?.value ?? '—' }} / {{ g.realMetrics['completedSales']?.value ?? '—' }}</strong>
+          <small>No confunde reserva con venta</small>
+        </article>
+        <article class="grow-kpi">
+          <span>Capacidad en producción</span>
+          <strong>{{ g.incorporationCapacity.productionCapacityStatus === 'NO_DISPONIBLE' ? 'No disponible' : g.incorporationCapacity.productionCapacityStatus }}</strong>
+          <small>Lab local: {{ g.incorporationCapacity.sustainedLocalSimSellers }} sost. / {{ g.incorporationCapacity.burstLocalSimSellers }} ráfaga</small>
+        </article>
+      </div>
+
+      <p class="grow-def"><strong>Definición de vendedor activo:</strong> {{ g.activeSellerDefinition }}</p>
+      @if (g.liveOriginNote) {
+        <p class="grow-def">{{ g.liveOriginNote }}</p>
+      }
+
+      @if (activeTab() === 'embudo') {
+        <div class="grow-grid">
+          <section class="grow-card">
+            <h4>Embudo de incorporación de vendedores</h4>
+            <div class="grow-table-wrap">
+              <table class="grow-table">
+                <thead>
+                  <tr>
+                    <th>Etapa</th>
+                    <th>Vendedores</th>
+                    <th>Conversión</th>
+                    <th>Abandono</th>
+                    <th>Procedencia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (f of g.funnel; track f.step) {
+                    <tr>
+                      <td>{{ f.step }}. {{ f.label }}</td>
+                      <td>{{ f.count }}</td>
+                      <td>{{ f.conversionFromPrevPercent !== null ? f.conversionFromPrevPercent + '%' : '—' }}</td>
+                      <td>{{ f.dropOffPercent !== null ? f.dropOffPercent + '%' : '—' }}</td>
+                      <td><infra-provenance-badge [type]="f.sourceType" /></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="grow-card">
+            <h4>Pendientes obligatorios antes de beta ({{ g.preBetaBlockers.length }})</h4>
+            <ul class="grow-list">
+              @for (b of g.preBetaBlockers; track b) {
+                <li>{{ b }}</li>
+              }
+            </ul>
+          </section>
+        </div>
+      }
+
+      @if (activeTab() === 'etapas') {
+        <section class="grow-card">
+          <div class="grow-card__head">
+            <h4>Programa de crecimiento por etapas (5 a 1,000 vendedores)</h4>
+            <div class="grow-pills">
+              <button type="button" [class.active]="scenario() === 'conservative'" (click)="setScenario('conservative')">Conservador</button>
+              <button type="button" [class.active]="scenario() === 'base'" (click)="setScenario('base')">Base</button>
+              <button type="button" [class.active]="scenario() === 'optimistic'" (click)="setScenario('optimistic')">Optimista</button>
+              @for (h of [3, 6, 12, 24]; track h) {
+                <button type="button" [class.active]="horizon() === h" (click)="setHorizon(h)">{{ h }}m</button>
+              }
+            </div>
+          </div>
+          <infra-bar-chart [points]="stageChartPoints()" [unit]="infra.currency()" ariaLabel="MRR proyectado por etapa de crecimiento" />
+          <div class="grow-table-wrap">
+            <table class="grow-table">
+              <thead>
+                <tr>
+                  <th>Reg.</th>
+                  <th>Act.</th>
+                  <th>Simult.</th>
+                  <th>Estado</th>
+                  <th>Infraestructura</th>
+                  <th>Costo adic.</th>
+                  <th>MRR est.</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (s of g.stages; track s.registeredSellers) {
+                  <tr>
+                    <td>{{ s.registeredSellers }}</td>
+                    <td>{{ s.activeExpected }}</td>
+                    <td>{{ s.simultaneousExpected }}</td>
+                    <td>
+                      <span [class.tag-ok]="s.stageStatus === 'validated_local_sim'" [class.tag-warn]="s.stageStatus !== 'validated_local_sim'">
+                        {{ s.stageStatus === 'validated_local_sim' ? 'Validada (lab)' : s.stageStatus === 'blocked_unvalidated' ? 'Bloqueada (>25)' : 'Estimada' }}
+                      </span>
+                    </td>
+                    <td>{{ s.requiredInfrastructure }}</td>
+                    <td>{{ infra.formatMoney(s.additionalMonthlyCostUsd) }}</td>
+                    <td>{{ infra.formatMoney(s.projectedMrrUsd) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (activeTab() === 'fundadores') {
+        <section class="grow-card">
+          <h4>Planificación administrativa de cupos de vendedores fundadores</h4>
+          @if (planError()) {
+            <div class="grow-banner--err">{{ planError() }}</div>
+          }
+          <div class="grow-form-grid">
+            <label>Cupos totales previstos <input type="number" [(ngModel)]="founderForm.totalPlannedSlots" min="1" /></label>
+            <label>Cupos habilitados en esta etapa <input type="number" [(ngModel)]="founderForm.stageEnabledSlots" min="0" /></label>
+            <label>Vendedores ya incorporados <input type="number" [(ngModel)]="founderForm.onboardedFounders" min="0" /></label>
+            <label>Presupuesto máx. programa (USD/mes) <input type="number" [(ngModel)]="founderForm.maxProgramBudgetUsd" min="0" /></label>
+            <label>Duración del beneficio (meses) <input type="number" [(ngModel)]="founderForm.benefitMonths" min="1" /></label>
+            <label>Actividad mínima (LIVE/mes) <input type="number" [(ngModel)]="founderForm.minMonthlyActivity" min="0" /></label>
+          </div>
+          <div>
+            <button type="button" class="btn-primary" (click)="recalculateFounders()">Evaluar sostenibilidad del lote</button>
+          </div>
+          @if (effectiveFoundersPlan(); as fp) {
+            <div class="grow-banner" [class.grow-banner--ok]="fp.sustainableWithinBudget" [class.grow-banner--warn]="!fp.sustainableWithinBudget">
+              {{ fp.recommendationNote }}
+            </div>
+            <div class="grow-mini">
+              <div><span>Cupos restantes</span><strong>{{ fp.remainingSlots }}</strong></div>
+              <div><span>Costo mensual lote</span><strong>{{ infra.formatMoney(fp.estimatedMonthlyCostUsd) }}</strong></div>
+              <div><span>Costo acumulado ({{ fp.benefitMonths }}m)</span><strong>{{ infra.formatMoney(fp.cumulativeCostUsd) }}</strong></div>
+              <div><span>Vend. pago para compensar</span><strong>{{ fp.payingSellersToOffset }}</strong></div>
+            </div>
+          }
+        </section>
+      }
+
+      @if (activeTab() === 'recomendaciones') {
+        <div class="grow-grid">
+          <section class="grow-card">
+            <h4>Recomendaciones basadas en evidencia (sin ejecución automática)</h4>
+            @for (r of g.recommendations; track r.id) {
+              <article class="grow-rec">
+                <strong>{{ r.action }}</strong>
+                <p>{{ r.reason }} · <em>Métrica: {{ r.triggerMetric }}</em></p>
+                <small>Riesgo de no actuar: {{ r.riskIfNoAction }} · Confianza: {{ r.confidence }}</small>
+              </article>
+            }
+          </section>
+
+          <section class="grow-card">
+            <h4>Evaluación económica de ampliaciones</h4>
+            <div class="grow-table-wrap">
+              <table class="grow-table">
+                <thead>
+                  <tr>
+                    <th>Ampliación</th>
+                    <th>Costo adic.</th>
+                    <th>Vend. pago</th>
+                    <th>Optimizar antes de pagar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (u of g.upgradeEvaluations; track u.upgradeName) {
+                    <tr>
+                      <td>{{ u.upgradeName }}</td>
+                      <td>{{ infra.formatMoney(u.additionalMonthlyUsd) }}/mes</td>
+                      <td>{{ u.payingSellersNeeded }}</td>
+                      <td>{{ u.comparison.optimizeFirst }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="grow-card">
+            <h4>Proyección de saturación y contratos preparados para INFRA-10</h4>
+            <div class="grow-table-wrap">
+              <table class="grow-table">
+                <thead>
+                  <tr>
+                    <th>Recurso</th>
+                    <th>Límite ref.</th>
+                    <th>Agotamiento estimado</th>
+                    <th>Confianza</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (sat of g.saturation; track sat.resource) {
+                    <tr>
+                      <td>{{ sat.resource }}</td>
+                      <td>{{ sat.limit }} {{ sat.unit }}</td>
+                      <td>{{ sat.estimatedExhaustionDate }}</td>
+                      <td>{{ sat.confidence }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      }
+    }
+  </infra-state-view>
+</section>

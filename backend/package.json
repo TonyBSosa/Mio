@@ -34,7 +34,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.7.3",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.6.2",
+    "mongoose": "9.13.6",
     "multer": "^2.5.0",
     "nodemailer": "^10.3.1",
     "qrcode": "1.5.4",

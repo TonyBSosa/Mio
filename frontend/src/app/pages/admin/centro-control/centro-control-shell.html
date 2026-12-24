@@ -1,0 +1,119 @@
+<div class="cc-shell" [attr.data-theme]="infra.darkMode() ? 'dark' : 'light'">
+  <aside class="cc-sidebar" [class.is-open]="mobileNavOpen()" aria-label="Navegación del Centro de Control">
+    <div class="cc-sidebar__head">
+      <div>
+        <strong>Centro de control</strong>
+        <small>Operación y FinOps MIO</small>
+      </div>
+      <button type="button" class="cc-close-btn" (click)="closeMobileNav()" aria-label="Cerrar menú">✕</button>
+    </div>
+
+    <nav class="cc-nav" aria-label="Subsecciones del Centro de Control">
+      @if (resumenItem(); as res) {
+        <div class="cc-nav-group">
+          <a
+            [routerLink]="res.route"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMobileNav()"
+          >
+            <span>{{ res.label }}</span>
+          </a>
+        </div>
+      }
+
+      <div class="cc-nav-group">
+        <span class="cc-nav-label">Operaciones</span>
+        @for (item of operacionesItems(); track item.id) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMobileNav()"
+          >
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </div>
+
+      <div class="cc-nav-group">
+        <span class="cc-nav-label">Negocio</span>
+        @for (item of negocioItems(); track item.id) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMobileNav()"
+          >
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </div>
+
+      <div class="cc-nav-group">
+        <span class="cc-nav-label">Administración</span>
+        @for (item of adminItems(); track item.id) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="closeMobileNav()"
+          >
+            <span>{{ item.label }}</span>
+            @if (item.id === 'alertas' && activeAlertCount() > 0) {
+              <span class="cc-nav-badge" [attr.aria-label]="activeAlertCount() + ' alertas activas'">{{ activeAlertCount() }}</span>
+            }
+          </a>
+        }
+      </div>
+
+      <div class="cc-nav-group cc-nav-group--divider">
+        <span class="cc-nav-label">Cuenta admin</span>
+        <a routerLink="/admin/usuarios" (click)="closeMobileNav()">
+          <span>Gestión de usuarios</span>
+        </a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="cc-main">
+    <header class="cc-topbar">
+      <div class="cc-topbar__left">
+        <button
+          type="button"
+          class="cc-mobile-trigger"
+          (click)="mobileNavOpen.set(!mobileNavOpen())"
+          [attr.aria-expanded]="mobileNavOpen()"
+          aria-label="Abrir secciones del Centro de Control"
+        >
+          Secciones
+        </button>
+        <div>
+          <h2 class="cc-title">Centro de control</h2>
+          <p class="cc-subtitle">
+            Supervisión técnica, capacidad y viabilidad financiera · America/Tegucigalpa
+            @if (activeAlertCount() > 0) {
+              · <a routerLink="/admin/centro-control/alertas" class="cc-alert-link">Alertas activas: <strong>{{ activeAlertCount() }}</strong></a>
+            }
+          </p>
+        </div>
+      </div>
+
+      <infra-controls-bar
+        [period]="infra.period()"
+        [currency]="infra.currency()"
+        [darkMode]="infra.darkMode()"
+        [canUseSynthetic]="infra.canUseSynthetic()"
+        [syntheticMode]="infra.syntheticMode()"
+        (periodChange)="infra.setPeriod($event)"
+        (currencyChange)="infra.setCurrency($event)"
+        (toggleDark)="infra.toggleDarkMode()"
+        (syntheticToggle)="infra.setSyntheticMode($event)"
+      />
+    </header>
+
+    <div class="cc-content">
+      <router-outlet />
+    </div>
+  </div>
+</div>

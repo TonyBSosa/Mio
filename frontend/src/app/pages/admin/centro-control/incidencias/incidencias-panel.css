@@ -1,0 +1,18 @@
+.inc-page { display: flex; flex-direction: column; gap: 16px; }
+.inc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.inc-head h3 { margin: 0 0 4px; font-size: 18px; color: var(--ink); }
+.inc-head p { margin: 0; font-size: 13px; color: var(--muted); }
+.inc-filters { display: flex; flex-wrap: nowrap; gap: 8px; }
+.inc-actions { display: flex; flex-wrap: nowrap; gap: 6px; white-space: nowrap; }
+.inc-id { white-space: nowrap; font-family: var(--font-mono); font-weight: 600; }
+.inc-filters select { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; }
+.inc-table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.inc-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.inc-table th, .inc-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+.inc-table th { font-weight: 600; color: var(--muted); font-size: 11.5px; text-transform: uppercase; }
+.inc-actions button { border: 1px solid var(--border); background: var(--surface-subtle); color: var(--ink); border-radius: 6px; padding: 4px 9px; font-size: 12px; cursor: pointer; }
+.inc-empty { padding: 24px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--muted); font-size: 13px; }
+.inc-guide { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.inc-guide h4 { margin: 0 0 4px; font-size: 15px; color: var(--ink); }
+.inc-guide p { margin: 0; color: var(--ink); }
+.inc-banner { padding: 10px 12px; border-radius: 8px; background: rgba(16, 185, 129, 0.12); color: #047857; font-size: 12.5px; }

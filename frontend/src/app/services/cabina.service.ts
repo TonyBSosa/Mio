@@ -135,6 +135,16 @@ export class CabinaService {
       timeout: 8000,
       autoConnect: false,
     });
+    socket.on('connect', () => {
+      const subscription = this.auth.tokenRenovado.subscribe((token) => {
+        socket.timeout(8000).emit('cabina:auth', { token }, (err: Error | null, ack?: { ok: boolean }) => {
+          if ((err || !ack?.ok) && !subscription.closed) {
+            socket.disconnect();
+          }
+        });
+      });
+      socket.once('disconnect', () => subscription.unsubscribe());
+    });
     socket.on('connect', () =>
       socket
         .timeout(8000)

@@ -1,0 +1,150 @@
+<div class="live-wrap" [attr.aria-busy]="infra.liveLoading()">
+  <header class="live-header">
+    <div>
+      <h3>Monitoreo en vivo del backend</h3>
+      <p class="live-sub">
+        Métricas reales del proceso Node.js, HTTP comercial vs monitoreo, Socket.IO y MongoDB.
+        @if (infra.liveData(); as d) {
+          <span> · Instancia: <code class="mono">{{ d.runtime.instanceId?.slice(0, 8) }}</code></span>
+          <span> · Actualizado: <strong class="mono">{{ d.fetchedAt.slice(11, 19) }} UTC</strong></span>
+        }
+      </p>
+    </div>
+
+    <div class="live-actions">
+      <label for="live-interval" class="sr-only">Intervalo de actualización</label>
+      <select
+        id="live-interval"
+        [ngModel]="refreshMs()"
+        (ngModelChange)="setRefreshInterval($event)"
+        class="live-select"
+      >
+        <option [ngValue]="5000">Cada 5 s</option>
+        <option [ngValue]="15000">Cada 15 s</option>
+        <option [ngValue]="30000">Cada 30 s</option>
+        <option [ngValue]="60000">Cada 60 s</option>
+        <option [ngValue]="0">Actualización manual</option>
+      </select>
+      <button type="button" class="live-btn" (click)="manualRefresh()" [disabled]="infra.liveLoading()">
+        Actualizar ahora
+      </button>
+    </div>
+  </header>
+
+  @if (isStale()) {
+    <infra-state-view state="stale" message="Los datos mostrados superaron el intervalo de actualización esperado." />
+  }
+
+  @if (infra.liveError(); as err) {
+    <infra-state-view state="error" [message]="err" />
+  } @else if (infra.liveData(); as d) {
+    @if (!d.runtime.enabled) {
+      <infra-state-view state="unavailable" message="La instrumentación está desactivada (INFRA_METRICS_ENABLED=false)." />
+    } @else {
+      @if (d.runtime.historyLostOnRestart) {
+        <div class="restart-note" role="note">
+          Almacenamiento en buffer circular de memoria: un reinicio del proceso limpia el historial temporal (inicio actual: <span class="mono">{{ d.runtime.startedAt }}</span> · uptime: <strong class="mono">{{ d.runtime.uptimeSeconds }} s</strong>).
+        </div>
+      }
+
+      <!-- BLOQUE 1: PROCESO NODE.JS Y EVENT LOOP -->
+      <section class="live-grid-4" aria-label="Indicadores de proceso">
+        <article class="live-stat">
+          <div class="live-stat__top"><span>CPU proceso Node</span><infra-provenance-badge type="REAL" /></div>
+          <strong class="mono">{{ d.runtime.nodeProcess?.latest?.cpuPercent ?? '—' }}%</strong>
+          <small>Máx: {{ d.runtime.nodeProcess?.maxCpuPercent ?? '—' }}% · ELU: {{ d.runtime.nodeProcess?.latest?.eluPercent ?? '—' }}%</small>
+        </article>
+        <article class="live-stat">
+          <div class="live-stat__top"><span>Memoria RSS / Heap</span><infra-provenance-badge type="REAL" /></div>
+          <strong class="mono">{{ d.runtime.nodeProcess?.latest?.rssMb ?? '—' }} MB</strong>
+          <small>Heap usado: {{ d.runtime.nodeProcess?.latest?.heapUsedMb ?? '—' }} MB · Límite cgroup: {{ d.runtime.containerLimits?.memoryLimitMb ?? 'No expuesto' }}</small>
+        </article>
+        <article class="live-stat">
+          <div class="live-stat__top"><span>Event Loop Delay p95</span><infra-provenance-badge type="REAL" /></div>
+          <strong class="mono">{{ d.runtime.nodeProcess?.latest?.eventLoopDelayP95Ms ?? '—' }} ms</strong>
+          <small>Saturación: {{ d.runtime.nodeProcess?.saturated ? 'Sí' : 'No' }} · p99: {{ d.runtime.nodeProcess?.latest?.eventLoopDelayP99Ms ?? '—' }} ms</small>
+        </article>
+        <article class="live-stat">
+          <div class="live-stat__top"><span>MongoDB</span><infra-health-pill [status]="d.database.state === 'connected' ? 'healthy' : 'critical'" /></div>
+          <strong class="mono">{{ d.database.observedByMio?.totalOps ?? 0 }} ops</strong>
+          <small>Lecturas: {{ d.database.observedByMio?.reads ?? 0 }} · Escrituras: {{ d.database.observedByMio?.writes ?? 0 }} · Errores: {{ d.database.errors ?? 0 }}</small>
+        </article>
+      </section>
+
+      <!-- BLOQUE 2: GRÁFICAS DE RENDIMIENTO -->
+      <section class="live-grid-2" aria-label="Gráficas de rendimiento">
+        <div class="live-card">
+          <div class="live-card__head"><h4>CPU del proceso (%)</h4><infra-provenance-badge type="REAL" /></div>
+          <infra-line-chart [points]="cpuSeries()" unit="%" [threshold]="80" ariaLabel="CPU proceso Node.js" />
+        </div>
+        <div class="live-card">
+          <div class="live-card__head"><h4>Memoria RSS (MB)</h4><infra-provenance-badge type="REAL" /></div>
+          <infra-line-chart [points]="memSeries()" unit="MB" ariaLabel="Memoria RSS Node.js" />
+        </div>
+        <div class="live-card">
+          <div class="live-card__head"><h4>Solicitudes comerciales / min</h4><infra-provenance-badge type="REAL" /></div>
+          <infra-line-chart [points]="reqSeries()" unit="req/m" ariaLabel="Solicitudes HTTP comerciales por minuto" />
+        </div>
+        <div class="live-card">
+          <div class="live-card__head"><h4>Latencia promedio HTTP comercial (ms)</h4><infra-provenance-badge type="REAL" /></div>
+          <infra-line-chart [points]="latSeries()" unit="ms" [threshold]="250" ariaLabel="Latencia promedio HTTP" />
+        </div>
+      </section>
+
+      <!-- BLOQUE 3: CÓDIGOS HTTP Y SOCKET.IO -->
+      <section class="live-grid-2" aria-label="HTTP y Socket.IO">
+        <div class="live-card">
+          <div class="live-card__head">
+            <h4>Distribución de códigos HTTP (comercial)</h4>
+            <span class="mono" style="font-size:11.5px">Monitoreo propio: {{ d.http.infraMonitoring?.total ?? 0 }} req</span>
+          </div>
+          <infra-bar-chart [points]="statusDist()" unit="req" ariaLabel="Distribución de códigos HTTP" />
+          <p class="live-note">
+            p50: <strong class="mono">{{ d.http.commercial?.latency?.p50Ms ?? '—' }} ms</strong> ·
+            p95: <strong class="mono">{{ d.http.commercial?.latency?.p95Ms ?? '—' }} ms</strong> ·
+            p99: <strong class="mono">{{ d.http.commercial?.latency?.p99Ms ?? '—' }} ms</strong>
+          </p>
+        </div>
+
+        <div class="live-card">
+          <div class="live-card__head">
+            <h4>Socket.IO (/cabina-socket)</h4>
+            <infra-provenance-badge type="REAL" />
+          </div>
+          <infra-capacity-bar
+            label="Conexiones activas vs límite configurado"
+            [current]="d.socket.activeConnections ?? 0"
+            [max]="d.socket.configuredLimit ?? 100"
+            unit="sockets"
+          />
+          <div class="socket-meta">
+            <span>Vendedores únicos: <strong class="mono">{{ d.socket.uniqueSellers ?? 0 }}</strong></span>
+            <span>Pestañas adicionales: <strong class="mono">{{ d.socket.extraTabs ?? 0 }}</strong></span>
+            <span>Pico observado: <strong class="mono">{{ d.socket.peakConnections ?? 0 }}</strong></span>
+            <span>Rechazados: <strong class="mono">{{ d.socket.rejectedAttempts ?? 0 }}</strong></span>
+            <span>Snapshots gen/reusados: <strong class="mono">{{ d.socket.snapshotsGenerated ?? 0 }} / {{ d.socket.snapshotsReused ?? 0 }}</strong></span>
+            <span>Caché hit: <strong class="mono">{{ d.socket.cacheHitRatePercent ?? '—' }}%</strong></span>
+            <span>Emisiones: <strong class="mono">{{ d.socket.emissionsCount ?? 0 }}</strong></span>
+            <span>Bytes salientes: <strong class="mono">{{ d.socket.bytesOut ?? 0 }} B</strong></span>
+          </div>
+          <p class="live-note">{{ d.socket.buyersNote }}</p>
+        </div>
+      </section>
+
+      <!-- BLOQUE 4: ENDPOINTS NORMALIZADOS -->
+      <section class="live-card" aria-label="Endpoints más utilizados">
+        <div class="live-card__head">
+          <h4>Endpoints comerciales más utilizados (rutas normalizadas)</h4>
+          <infra-provenance-badge type="REAL" />
+        </div>
+        <infra-data-table
+          [columns]="routeColumns"
+          [rows]="d.http.commercial?.topEndpoints || []"
+          emptyMessage="Aún no se registran solicitudes HTTP comerciales en esta sesión."
+        />
+      </section>
+    }
+  } @else if (infra.liveLoading()) {
+    <infra-state-view state="loading" message="Cargando telemetría en vivo..." />
+  }
+</div>

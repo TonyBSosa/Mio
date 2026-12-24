@@ -1,0 +1,354 @@
+<section class="cost-page">
+  <header class="cost-head">
+    <div>
+      <h3>Centro de costos, proyección y optimización económica</h3>
+      <p>
+        Control financiero en <strong>{{ infra.currency() }}</strong> (tasa 1 USD = {{ infra.exchangeRateHnl() }} HNL).
+        Distingue costos confirmados, referencia pública y estimaciones basadas en INFRA-06.
+      </p>
+    </div>
+    <div class="cost-tabs" role="tablist" aria-label="Vistas de costos">
+      <button type="button" [class.active]="activeTab() === 'resumen'" (click)="activeTab.set('resumen')">Desglose y escenarios</button>
+      <button type="button" [class.active]="activeTab() === 'simulador'" (click)="activeTab.set('simulador')">Simulador interactivo</button>
+      <button type="button" [class.active]="activeTab() === 'escalones'" (click)="activeTab.set('escalones')">Escalones y alternativas</button>
+      <button type="button" [class.active]="activeTab() === 'historial'" (click)="activeTab.set('historial')">Historial y tasa</button>
+    </div>
+  </header>
+
+  @if (actionMessage()) {
+    <div class="cost-banner cost-banner--ok">{{ actionMessage() }}</div>
+  }
+  @if (actionError()) {
+    <div class="cost-banner cost-banner--err">{{ actionError() }}</div>
+  }
+
+  <infra-state-view
+    [state]="infra.costsError() ? 'error' : (infra.costsLoading() && !infra.costsData() ? 'loading' : 'ready')"
+    [message]="infra.costsError() || ''"
+  >
+    @if (infra.costsData(); as dash) {
+      <div class="cost-kpis">
+        <article class="cost-kpi">
+          <span>Costo mensual confirmado</span>
+          <strong>{{ dash.header.confirmedMonthlyUsd !== null ? infra.formatMoney(dash.header.confirmedMonthlyUsd) : 'Sin confirmar' }}</strong>
+          <small><infra-provenance-badge type="MANUAL" /> {{ dash.header.hasConfirmedContracts ? 'Planes verificados' : 'Sin contratos verificados' }}</small>
+        </article>
+        <article class="cost-kpi">
+          <span>Costo mensual estimado (5 vend.)</span>
+          <strong>{{ infra.formatMoney(dash.header.estimatedMonthlyUsd) }}</strong>
+          <small><infra-provenance-badge type="ESTIMADO" /> Ref. {{ dash.pricingConsultedAt }}</small>
+        </article>
+        <article class="cost-kpi">
+          <span>Presupuesto disponible</span>
+          <strong>{{ dash.header.availableBudgetUsd !== null ? infra.formatMoney(dash.header.availableBudgetUsd) : 'Sin definir' }}</strong>
+          <small>Presupuesto: {{ infra.formatMoney(dash.header.monthlyBudgetUsd) }}</small>
+        </article>
+        <article class="cost-kpi">
+          <span>Proveedores costo desconocido</span>
+          <strong>{{ dash.header.providersWithUnknownCosts }}</strong>
+          <small>Próximos a ampliar: {{ dash.header.providersNearUpgrade }}</small>
+        </article>
+      </div>
+
+      <p class="cost-next-expense">
+        <strong>Próximo gasto previsto:</strong> {{ dash.header.nextExpectedExpense }}
+      </p>
+
+      @if (activeTab() === 'resumen') {
+        <div class="cost-grid">
+          <section class="cost-card">
+            <div class="cost-card__head">
+              <h4>Desglose por proveedor</h4>
+              <span class="cost-note">Precios públicos consultados: {{ dash.pricingConsultedAt }}</span>
+            </div>
+            <div class="cost-table-wrap">
+              <table class="cost-table">
+                <thead>
+                  <tr>
+                    <th>Proveedor</th>
+                    <th>Clase</th>
+                    <th>Plan</th>
+                    <th>Confirmado</th>
+                    <th>Ref. pública</th>
+                    <th>Procedencia</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (p of dash.providersBreakdown; track p.providerId) {
+                    <tr>
+                      <td>
+                        <a [href]="p.officialPricingUrl" target="_blank" rel="noopener noreferrer">{{ p.name }}</a>
+                      </td>
+                      <td>{{ p.costClass === 'variable_tech' ? 'Variable' : 'Fijo' }}</td>
+                      <td>{{ p.planName }}</td>
+                      <td>{{ p.confirmedMonthlyUsd !== null ? infra.formatMoney(p.confirmedMonthlyUsd) : '—' }}</td>
+                      <td>{{ p.referenceMonthlyUsd !== null ? infra.formatMoney(p.referenceMonthlyUsd) : '—' }}</td>
+                      <td><infra-provenance-badge [type]="p.sourceType" /></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="cost-card">
+            <div class="cost-card__head">
+              <h4>Escenarios de crecimiento (5 a 1,000 vendedores)</h4>
+              <div class="cost-profile-pills">
+                <button type="button" [class.active]="scenarioProfile() === 'low'" (click)="changeProfile('low')">Baja</button>
+                <button type="button" [class.active]="scenarioProfile() === 'normal'" (click)="changeProfile('normal')">Normal</button>
+                <button type="button" [class.active]="scenarioProfile() === 'high'" (click)="changeProfile('high')">Alta</button>
+              </div>
+            </div>
+            <infra-bar-chart
+              [points]="scenarioChartPoints()"
+              [unit]="infra.currency()"
+              ariaLabel="Proyección de costo tecnológico mensual por cantidad de vendedores"
+            />
+            <div class="cost-table-wrap">
+              <table class="cost-table">
+                <thead>
+                  <tr>
+                    <th>Reg.</th>
+                    <th>Act.</th>
+                    <th>Simult.</th>
+                    <th>Costo est.</th>
+                    <th>/Vendedor</th>
+                    <th>Primer cuello</th>
+                    <th>Validación</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (s of dash.scenarios; track s.registeredSellers) {
+                    <tr>
+                      <td>{{ s.registeredSellers }}</td>
+                      <td>{{ s.activeSellersMonthly }}</td>
+                      <td>{{ s.simultaneousSellers }}</td>
+                      <td>{{ infra.formatMoney(s.netTechMonthlyUsd) }}</td>
+                      <td>{{ infra.formatMoney(s.costPerActiveSellerUsd) }}</td>
+                      <td>{{ s.firstBottleneckProvider }}</td>
+                      <td>
+                        <span [class.tag-ok]="s.validatedProjection" [class.tag-warn]="!s.validatedProjection">
+                          {{ s.validatedProjection ? 'En rango local' : 'No validada' }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      }
+
+      @if (activeTab() === 'simulador') {
+        <div class="cost-grid">
+          <section class="cost-card">
+            <div class="cost-card__head">
+              <h4>Parámetros de actividad comercial</h4>
+              <div class="cost-profile-pills">
+                @for (preset of [5, 25, 100, 250, 500]; track preset) {
+                  <button type="button" (click)="applyScenarioPreset(preset)">{{ preset }}v</button>
+                }
+              </div>
+            </div>
+            <div class="cost-form-grid">
+              <label>Vendedores registrados <input type="number" [(ngModel)]="simParams.registeredSellers" min="0" /></label>
+              <label>Vendedores activos/mes <input type="number" [(ngModel)]="simParams.activeSellersMonthly" min="0" /></label>
+              <label>Vendedores simultáneos <input type="number" [(ngModel)]="simParams.simultaneousSellers" min="0" /></label>
+              <label>LIVE / vendedor / mes <input type="number" [(ngModel)]="simParams.streamsPerSellerMonth" min="0" /></label>
+            </div>
+            <details class="sim-advanced">
+              <summary>Parámetros avanzados (compradores, duración, catálogo, comprobantes y correos)</summary>
+              <div class="cost-form-grid">
+                <label>Compradores activos/mes <input type="number" [(ngModel)]="simParams.activeBuyersMonthly" min="0" /></label>
+                <label>Horas / transmisión <input type="number" [(ngModel)]="simParams.hoursPerStream" min="0" step="0.5" /></label>
+                <label>Comentarios / min <input type="number" [(ngModel)]="simParams.commentsPerMinute" min="0" /></label>
+                <label>Productos / vendedor <input type="number" [(ngModel)]="simParams.productsPerSeller" min="0" /></label>
+                <label>Imágenes / producto <input type="number" [(ngModel)]="simParams.imagesPerProduct" min="0" /></label>
+                <label>Comprobantes / mes <input type="number" [(ngModel)]="simParams.receiptsPerMonth" min="0" /></label>
+                <label>Correos / mes <input type="number" [(ngModel)]="simParams.emailsPerMonth" min="0" /></label>
+                <label>Pestañas / vendedor <input type="number" [(ngModel)]="simParams.simultaneousTabsPerSeller" min="1" /></label>
+              </div>
+            </details>
+            <div class="cost-actions">
+              <button type="button" class="btn-primary" (click)="runSimulation()" [disabled]="simLoading()">
+                {{ simLoading() ? 'Calculando...' : 'Recalcular proyección' }}
+              </button>
+              <input type="text" [(ngModel)]="saveScenarioName" placeholder="Nombre del escenario" class="cost-input-inline" />
+              <button type="button" class="btn-secondary" (click)="saveCurrentScenario()">Guardar escenario</button>
+            </div>
+          </section>
+
+          @if (simResult(); as sim) {
+            <section class="cost-card">
+              <h4>Resultado de simulación</h4>
+              @if (sim.validationWarning) {
+                <div class="cost-banner cost-banner--warn">{{ sim.validationWarning }}</div>
+              }
+              <div class="cost-sim-metrics">
+                <div><span>Costo tech mensual</span><strong>{{ infra.formatMoney(sim.costs.netTechMonthlyUsd) }}</strong></div>
+                <div><span>Fijo / Variable</span><strong>{{ infra.formatMoney(sim.costs.fixedTechUsd) }} / {{ infra.formatMoney(sim.costs.variableTechUsd) }}</strong></div>
+                <div><span>Costo por vendedor activo</span><strong>{{ infra.formatMoney(sim.costs.costPerActiveSellerUsd) }}</strong></div>
+                <div><span>Costo marginal (+1 vendedor)</span><strong>{{ infra.formatMoney(sim.costs.marginalCostNextSellerUsd) }}</strong></div>
+                <div><span>RAM pico (c/ incertidumbre)</span><strong>{{ sim.consumption.estimatedPeakRamWithUncertaintyMb }} MB</strong></div>
+                <div><span>Transferencia mensual est.</span><strong>{{ sim.consumption.estimatedSocketTransferGbMonth + sim.consumption.estimatedHttpTransferGbMonth | number:'1.2-2' }} GB</strong></div>
+                <div><span>MongoDB almacenamiento est.</span><strong>{{ sim.consumption.estimatedMongoStorageMb }} MB</strong></div>
+                <div><span>Primer cuello de botella</span><strong>{{ sim.firstBottleneckProvider }}</strong></div>
+              </div>
+              @if (dash.savedScenarios.length > 0) {
+                <h5 class="cost-subhead">Escenarios guardados</h5>
+                <ul class="cost-saved-list">
+                  @for (sc of dash.savedScenarios; track sc._id) {
+                    <li>
+                      <span><strong>{{ sc.name }}</strong> ({{ sc.params.registeredSellers }} reg / {{ sc.params.simultaneousSellers }} simult.) · {{ infra.formatMoney(sc.resultSnapshot.estimatedMonthlyTotalUsd) }}</span>
+                      <button type="button" class="btn-link" (click)="removeScenario(sc._id)">Eliminar</button>
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          }
+        </div>
+      }
+
+      @if (activeTab() === 'escalones') {
+        <div class="cost-grid">
+          <section class="cost-card">
+            <h4>Evaluación de escalones (simulación actual)</h4>
+            @if (simResult(); as sim) {
+              <div class="cost-table-wrap">
+                <table class="cost-table">
+                  <thead>
+                    <tr>
+                      <th>Proveedor</th>
+                      <th>Escalón recomendado</th>
+                      <th>Costo</th>
+                      <th>Siguiente escalón</th>
+                      <th>Motivo / Optimización previa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (t of sim.tierEvaluations; track t.providerId) {
+                      <tr>
+                        <td>{{ t.providerName }}</td>
+                        <td>{{ t.recommendedTier }}</td>
+                        <td>{{ infra.formatMoney(t.estimatedMonthlyUsd) }}</td>
+                        <td>{{ t.nextTierName ? t.nextTierName + ' (' + infra.formatMoney(t.nextTierMonthlyUsd) + ')' : '—' }}</td>
+                        <td>{{ t.triggerReason }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+
+          <section class="cost-card">
+            <h4>Estrategia de mínimo costo y alternativas (AWS solo comparación)</h4>
+            @for (cat of dash.catalogAlternatives; track cat.providerId) {
+              <div class="cost-alt-block">
+                <h5>{{ cat.name }}</h5>
+                <p class="cost-note">Antes de subir plan: {{ cat.optimizationsBeforeUpgrade.join(' · ') }}</p>
+                <div class="cost-table-wrap">
+                  <table class="cost-table">
+                    <thead>
+                      <tr>
+                        <th>Alternativa</th>
+                        <th>Costo/mes</th>
+                        <th>Complejidad</th>
+                        <th>Ahorro potencial</th>
+                        <th>Condiciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (alt of cat.alternatives; track alt.name) {
+                        <tr>
+                          <td>{{ alt.name }}</td>
+                          <td>{{ infra.formatMoney(alt.recurringMonthlyUsd) }}</td>
+                          <td>{{ alt.complexity }}</td>
+                          <td>{{ alt.potentialSavings }}</td>
+                          <td>{{ alt.conditions }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            }
+          </section>
+        </div>
+      }
+
+      @if (activeTab() === 'historial') {
+        <div class="cost-grid">
+          <section class="cost-card">
+            <h4>Configuración económica y tasa USD/HNL</h4>
+            <div class="cost-form-grid">
+              <label>Tasa 1 USD en HNL <input type="number" [(ngModel)]="cfgRateHnl" min="1" step="0.1" /></label>
+              <label>Presupuesto mensual (USD) <input type="number" [(ngModel)]="cfgMonthlyBudgetUsd" min="0" /></label>
+              <label>Presupuesto máx. autorizado <input type="number" [(ngModel)]="cfgMaxAuthorizedUsd" min="0" /></label>
+              <label>Reserva imprevistos (USD) <input type="number" [(ngModel)]="cfgReserveUsd" min="0" /></label>
+              <label>Impuestos aplicables (%) <input type="number" [(ngModel)]="cfgTaxesPct" min="0" max="100" /></label>
+              <label>Comisiones pago (%) <input type="number" [(ngModel)]="cfgPaymentFeesPct" min="0" max="100" /></label>
+              <label>Factor incertidumbre (%) <input type="number" [(ngModel)]="cfgUncertaintyPct" min="0" max="200" /></label>
+            </div>
+            <div class="cost-actions">
+              <button type="button" class="btn-primary" (click)="saveEconomicConfig()">Guardar configuración</button>
+            </div>
+          </section>
+
+          <section class="cost-card">
+            <h4>Historial económico inmutable (facturas, créditos, extraordinarios)</h4>
+            <div class="cost-form-grid">
+              <label>
+                Tipo
+                <select [(ngModel)]="ledgerEntryType">
+                  <option value="manual_invoice">Factura manual</option>
+                  <option value="credit_grant">Crédito promocional</option>
+                  <option value="extraordinary_expense">Gasto extraordinario</option>
+                </select>
+              </label>
+              <label>Descripción <input type="text" [(ngModel)]="ledgerLabel" placeholder="Ej. Dominio .com anual" /></label>
+              <label>Monto <input type="number" [(ngModel)]="ledgerAmount" min="0" step="0.01" /></label>
+              <label>
+                Moneda
+                <select [(ngModel)]="ledgerCurrency">
+                  <option value="USD">USD</option>
+                  <option value="HNL">HNL</option>
+                </select>
+              </label>
+            </div>
+            <div class="cost-actions">
+              <button type="button" class="btn-secondary" (click)="recordLedgerEntry()">Registrar movimiento</button>
+            </div>
+            <div class="cost-table-wrap">
+              <table class="cost-table">
+                <thead>
+                  <tr>
+                    <th>Periodo</th>
+                    <th>Descripción</th>
+                    <th>USD fijo</th>
+                    <th>HNL fijo</th>
+                    <th>Tasa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of dash.ledger; track row._id) {
+                    <tr>
+                      <td>{{ row.periodKey }}</td>
+                      <td>{{ row.label }}</td>
+                      <td>${{ row.amountUsdLocked | number:'1.2-2' }}</td>
+                      <td>L {{ row.amountHnlLocked | number:'1.2-2' }}</td>
+                      <td>{{ row.exchangeRateAtRecord }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      }
+    }
+  </infra-state-view>
+</section>

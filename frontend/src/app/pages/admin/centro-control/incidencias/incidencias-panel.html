@@ -1,0 +1,87 @@
+<section class="inc-page">
+  <header class="inc-head">
+    <div>
+      <h3>Gestión de incidentes y guías de respuesta</h3>
+      <p>Seguimiento operativo con deduplicación, histéresis, recuperación automática y resolución manual.</p>
+    </div>
+    <div class="inc-filters">
+      <select [(ngModel)]="filterCategory" (change)="applyFilters()">
+        <option value="">Todas las categorías</option>
+        <option value="infrastructure">Infraestructura</option>
+        <option value="live">Transmisiones</option>
+        <option value="providers">Proveedores</option>
+        <option value="economics">Economía</option>
+      </select>
+      <select [(ngModel)]="filterState" (change)="applyFilters()">
+        <option value="">Todos los estados</option>
+        <option value="open">Abierto</option>
+        <option value="acknowledged">Reconocido</option>
+        <option value="investigating">En investigación</option>
+        <option value="resolved">Resuelto</option>
+      </select>
+    </div>
+  </header>
+
+  @if (message()) {
+    <div class="inc-banner">{{ message() }}</div>
+  }
+
+  <infra-state-view
+    [state]="infra.alertsError() ? 'error' : (infra.alertsLoading() && !infra.alertsData() ? 'loading' : 'ready')"
+    [message]="infra.alertsError() || ''"
+  >
+    @if (infra.alertsData(); as al) {
+      @if (al.incidents.length === 0) {
+        <div class="inc-empty">Sin incidentes registrados bajo los filtros actuales.</div>
+      } @else {
+        <div class="inc-table-wrap">
+          <table class="inc-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Severidad</th>
+                <th>Observado / Umbral</th>
+                <th>Repeticiones</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (inc of al.incidents; track inc.id) {
+                <tr>
+                  <td class="inc-id">{{ inc.id }}</td>
+                  <td>{{ inc.title }}<br /><small>{{ inc.triggerMetric }}</small></td>
+                  <td>{{ severityLabel(inc.severity) }}</td>
+                  <td>{{ inc.observedValue }} / {{ inc.threshold }} {{ inc.unit }}</td>
+                  <td>{{ inc.repeatCount }}</td>
+                  <td>{{ stateLabel(inc.state) }} @if (inc.resolutionType) { <small>({{ inc.resolutionType === 'auto_recovered' ? 'Auto' : 'Manual' }})</small> }</td>
+                  <td class="inc-actions">
+                    <button type="button" (click)="selected.set(inc)">Guía</button>
+                    @if (inc.state === 'open') {
+                      <button type="button" (click)="changeState(inc, 'acknowledged')">Reconocer</button>
+                    }
+                    @if (inc.state !== 'resolved') {
+                      <button type="button" (click)="changeState(inc, 'resolved')">Resolver</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (selected(); as sel) {
+        <section class="inc-guide">
+          <h4>Guía de respuesta · {{ sel.id }} — {{ sel.title }}</h4>
+          <p><strong>1. Qué ocurrió:</strong> {{ sel.guide.whatHappened }}</p>
+          <p><strong>2. Qué revisar:</strong> {{ sel.guide.whatToInspect.join(' · ') }}</p>
+          <p><strong>3. Acción del administrador:</strong> {{ sel.guide.adminActions.join(' · ') }}</p>
+          <p><strong>4. Intervención técnica:</strong> {{ sel.guide.technicalActions.join(' · ') }}</p>
+          <p><strong>5. Riesgos si no se actúa:</strong> {{ sel.guide.risksIfNoAction }}</p>
+        </section>
+      }
+    }
+  </infra-state-view>
+</section>

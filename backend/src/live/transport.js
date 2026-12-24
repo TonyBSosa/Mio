@@ -38,6 +38,7 @@ function installCabina(server, app, service, { origins, observationOnly = false 
     cors: { origin: origins }, allowRequest: (req, cb) => cb(null, permitted(req)),
     // Revalidamos sesión y propiedad en cada reconexión; no recuperar salas sin autorización.
     connectionStateRecovery: undefined });
+  try { require('../infra/socketCollector').socketCollector.observe(io, { limit: 100, updateIntervalMs: 2000 }); } catch { /* No afectar cabina */ }
   async function authenticate(socket) {
     const req = { headers: { authorization: `Bearer ${socket.handshake.auth?.token || ''}` } };
     await new Promise((resolve, reject) => {
@@ -64,37 +65,108 @@ function installCabina(server, app, service, { origins, observationOnly = false 
         const state = await service.snapshot(user, liveId);
         // Un socket solo observa un LIVE; nunca se acepta sellerId ni nombre de sala.
         for (const r of socket.rooms) if (r !== socket.id) await socket.leave(r);
-        await socket.join(room(String(user._id), liveId));
+        const targetRoom = room(String(user._id), liveId);
+        await socket.join(targetRoom);
         socket.data.liveId = liveId; socket.data.user = user;
+        socket.data.lastEmittedVersion = state?.config?.revision ?? Date.now();
+        roomCache.set(targetRoom, { state, version: socket.data.lastEmittedVersion, builtAt: Date.now() });
         ack({ ok: true, state });
       } catch { ack({ ok: false, mensaje: 'Transmisión no disponible' }); }
       finally { busy = false; }
     });
+    socket.on('cabina:auth', async (body, ack) => {
+      if (typeof body?.token !== 'string' || !body.token) {
+        if (typeof ack === 'function') ack({ ok: false });
+        return;
+      }
+      const prevToken = socket.handshake.auth?.token;
+      socket.handshake.auth = { ...(socket.handshake.auth || {}), token: body.token };
+      try {
+        socket.data.user = await authenticate(socket);
+        if (typeof ack === 'function') ack({ ok: true });
+      } catch {
+        socket.handshake.auth = { ...(socket.handshake.auth || {}), token: prevToken };
+        if (typeof ack === 'function') ack({ ok: false });
+      }
+    });
   });
-  let ticking = false;
-  // Snapshot autorizado cada 2 s: reconcilia manuales, vencimientos y decisiones
-  // realizadas por rutas existentes. No hay dependencia de entrega exact-once.
+  let ticking = false, flushTimer = null;
+  const dirtyRooms = new Set();
+  const roomCache = new Map(); // room -> { state, version, builtAt }
+  const inFlightRooms = new Map();
+  const RECONCILE_INTERVAL_MS = 10000;
+  const socketCollector = require('../infra/socketCollector').socketCollector;
+
+  async function resolveRoomState(k, user, liveId, forceReconcile) {
+    const cached = roomCache.get(k);
+    const isDirty = dirtyRooms.has(k);
+    if (!isDirty && cached && !forceReconcile) {
+      try { socketCollector.recordSnapshot({ reused: true }); } catch {}
+      return cached;
+    }
+    if (inFlightRooms.has(k)) {
+      return inFlightRooms.get(k);
+    }
+    const task = (async () => {
+      dirtyRooms.delete(k);
+      const state = await service.snapshot(user, liveId);
+      const version = `${state?.config?.revision ?? 0}:${state?.stats?.comments ?? 0}:${state?.stats?.solicitudes ?? 0}:${state?.stats?.reservas ?? 0}:${state?.connection?.state ?? ''}`;
+      const entry = { state, version, builtAt: Date.now() };
+      if (roomCache.size > 200) roomCache.delete(roomCache.keys().next().value);
+      roomCache.set(k, entry);
+      try { socketCollector.recordSnapshot({ reused: false, invalidated: isDirty }); } catch {}
+      return entry;
+    })().finally(() => inFlightRooms.delete(k));
+    inFlightRooms.set(k, task);
+    return task;
+  }
+
+  // Revalidación de autorización continua por socket; reconstrucción solo ante dirty flag o reconciliación 10s.
   async function refresh() {
     if (ticking) return; ticking = true;
     try {
       if (observationOnly) await service.enforceAccess();
-      const states = new Map();
+      const activeRooms = new Set();
+      const now = Date.now();
       for (const socket of io.sockets.sockets.values()) {
         try {
           const user = await authenticate(socket);
           if (!socket.data.liveId) continue;
           const k = room(String(user._id), socket.data.liveId);
           if (!socket.rooms.has(k)) throw new Error('Sala no autorizada');
-          if (!states.has(k)) states.set(k, await service.snapshot(user, socket.data.liveId));
-          socket.emit('cabina:state', states.get(k));
+          activeRooms.add(k);
+          const cached = roomCache.get(k);
+          const needsReconcile = !cached || (now - cached.builtAt >= RECONCILE_INTERVAL_MS);
+          const entry = await resolveRoomState(k, user, socket.data.liveId, needsReconcile);
+          if (socket.data.lastEmittedVersion !== entry.version || dirtyRooms.has(k)) {
+            socket.data.lastEmittedVersion = entry.version;
+            socket.emit('cabina:state', entry.state);
+            try { socketCollector.recordSnapshot({ reused: true, emitted: true }); } catch {}
+          }
         } catch { socket.disconnect(true); }
+      }
+      for (const k of roomCache.keys()) {
+        if (!activeRooms.has(k)) {
+          roomCache.delete(k);
+          dirtyRooms.delete(k);
+        }
       }
     } finally { ticking = false; }
   }
   const interval = setInterval(() => { void refresh(); }, 2000); interval.unref();
-  // Invalidación posterior al commit; el snapshot autorizado lleva datos comerciales.
-  const changed = () => { void refresh(); };
+  // Invalidación posterior al commit con coalescencia de ráfagas (150 ms) y ámbito por sala.
+  const changed = (ev) => {
+    if (ev?.room) dirtyRooms.add(ev.room);
+    else for (const k of roomCache.keys()) dirtyRooms.add(k);
+    if (!flushTimer) {
+      flushTimer = setTimeout(() => {
+        flushTimer = null;
+        void refresh();
+      }, 150);
+      flushTimer.unref();
+    }
+  };
   service.bus.on('event', changed);
-  return { io, close: async () => { clearInterval(interval); service.bus.off('event', changed); await service.close(); await new Promise(r => io.close(r)); } };
+  return { io, close: async () => { clearInterval(interval); if (flushTimer) clearTimeout(flushTimer); service.bus.off('event', changed); roomCache.clear(); dirtyRooms.clear(); await service.close(); await new Promise(r => io.close(r)); } };
 }
 module.exports = { installCabina };

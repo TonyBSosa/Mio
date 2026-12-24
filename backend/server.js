@@ -12,6 +12,7 @@ const beta = process.env.MIO_BETA_PROFILE ? require('./src/config/renderBetaConf
 const betaConfig = beta?.configuration(); // Validar destino antes de cargar aplicación o DB.
 const diagnostics = require('./src/services/processDiagnostics');
 diagnostics.install();
+try { require('./src/infra/processCollector').processCollector.start(); } catch { /* No afectar arranque */ }
 const log = require('./src/services/operationalLog');
 diagnostics.observeDatabase(require('mongoose').connection);
 const connectDatabase = require('./src/config/db');
@@ -24,9 +25,16 @@ connectDatabase(betaConfig ? { autoIndex: false, autoCreate: false } : {}).then(
   phase = 'http_listen';
   const server = require('node:http').createServer(expressApp);
   const capture = require('./src/live/observationRuntime').install(server, expressApp);
-  if (capture) process.once('SIGTERM', async () => {
-    await capture.close(); await require('mongoose').disconnect();
-  });
+  const persistence = require('./src/infra/telemetryPersistenceService');
+  try { persistence.startPeriodicPersistence(60000); } catch { /* No afectar arranque */ }
+  const shutdown = async () => {
+    try { persistence.stopPeriodicPersistence(); } catch {}
+    try { require('./src/infra/processCollector').processCollector.stop(); } catch {}
+    if (capture) await capture.close();
+    await require('mongoose').disconnect();
+  };
+  process.once('SIGTERM', shutdown);
+  process.once('SIGINT', shutdown);
   server.listen(PORT, '0.0.0.0', () => {
     log.write('info', 'process', 'listening', { category: 'success' });
   });

@@ -47,6 +47,23 @@ describe('authSessionInterceptor y expiración de sesión', () => {
     toastService = TestBed.inject(ToastService);
   });
 
+  it('notifica el token nuevo y descarta una respuesta tardía después de salir', () => {
+    const actual = crearJwt(Math.floor(Date.now() / 1000) + 1800);
+    const nuevo = crearJwt(Math.floor(Date.now() / 1000) + 3000);
+    localStorage.setItem('token', actual);
+    const recibidos: string[] = [];
+    const sub = authService.tokenRenovado.subscribe((token) => recibidos.push(token));
+    authService.renovarSesion();
+    httpMock.expectOne(r => r.url.endsWith('/auth/refresh')).flush({ token: nuevo });
+    expect(authService.getToken()).toBe(nuevo);
+    authService.renovarSesion();
+    localStorage.removeItem('token');
+    httpMock.expectOne(r => r.url.endsWith('/auth/refresh')).flush({ token: actual });
+    expect(authService.getToken()).toBeNull();
+    expect(recibidos).toEqual([nuevo]);
+    sub.unsubscribe();
+  });
+
   afterEach(() => {
     authService.cancelarTemporizadorExpiracion();
     httpMock.verify();
