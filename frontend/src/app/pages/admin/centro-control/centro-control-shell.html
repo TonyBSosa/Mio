@@ -12,21 +12,6 @@
           </span>
         }
       </a>
-      <button
-        type="button"
-        class="cc-collapse-btn"
-        (click)="toggleSidebarCollapse()"
-        [attr.aria-label]="sidebarCollapsed() ? 'Expandir barra lateral' : 'Contraer barra lateral'"
-        [title]="sidebarCollapsed() ? 'Expandir' : 'Contraer'"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          @if (sidebarCollapsed()) {
-            <path d="m9 18 6-6-6-6" />
-          } @else {
-            <path d="m15 18-6-6 6-6" />
-          }
-        </svg>
-      </button>
       <button type="button" class="cc-close-btn" (click)="closeMobileNav()" aria-label="Cerrar menú">✕</button>
     </div>
 
@@ -147,7 +132,7 @@
             </svg>
             <span class="cc-nav-text">{{ item.label }}</span>
             @if (item.id === 'alertas' && activeAlertCount() > 0) {
-              <span class="cc-nav-badge" [attr.aria-label]="activeAlertCount() + ' alertas activas'">{{ activeAlertCount() }}</span>
+              <span class="cc-nav-badge" [attr.aria-label]="activeAlertCount() + ' alertas activas'">{{ sidebarCollapsed() && activeAlertCount() > 99 ? '99+' : activeAlertCount() }}</span>
             }
           </a>
         }
@@ -167,6 +152,29 @@
         </a>
       </div>
     </nav>
+
+    <div class="cc-sidebar__foot">
+      <button
+        type="button"
+        class="cc-collapse-btn"
+        (click)="toggleSidebarCollapse()"
+        [attr.aria-label]="sidebarCollapsed() ? 'Expandir barra lateral' : 'Contraer barra lateral'"
+        [title]="sidebarCollapsed() ? 'Expandir menú' : 'Contraer menú'"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3" />
+          <path d="M9 4v16" />
+          @if (sidebarCollapsed()) {
+            <path d="m13 9 3 3-3 3" />
+          } @else {
+            <path d="m16 9-3 3 3 3" />
+          }
+        </svg>
+        @if (!sidebarCollapsed()) {
+          <span>Contraer</span>
+        }
+      </button>
+    </div>
   </aside>
 
   <div class="cc-main">

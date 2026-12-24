@@ -16,7 +16,7 @@
 }
 
 .cc-shell.is-collapsed {
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
 }
 
 /* Sidebar Crystal Navy */
@@ -52,8 +52,8 @@
 }
 
 .cc-shell.is-collapsed .cc-sidebar__head {
-  flex-direction: column;
-  padding: 2px 0 14px;
+  justify-content: center;
+  padding: 2px 0 16px;
 }
 
 .cc-brand {
@@ -97,8 +97,51 @@
   color: rgba(226, 232, 240, 0.72);
 }
 
-.cc-collapse-btn,
+.cc-sidebar__foot {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cc-collapse-btn {
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  gap: 10px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 232, 240, 0.85);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.cc-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.cc-collapse-btn:focus-visible {
+  outline: 2px solid var(--cb-pastel-blue);
+  outline-offset: 2px;
+}
+
+.cc-shell.is-collapsed .cc-collapse-btn {
+  justify-content: center;
+  padding: 0;
+}
+
 .cc-close-btn {
+  min-block-size: 28px;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -115,10 +158,11 @@
 }
 
 .cc-collapse-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   display: block;
   stroke: currentColor;
+  flex-shrink: 0;
 }
 
 .cc-close-btn {
@@ -170,6 +214,7 @@
 }
 
 .cc-shell.is-collapsed .cc-nav a {
+  position: relative;
   justify-content: center;
   padding: 10px;
 }
@@ -210,6 +255,18 @@
   font-weight: 700;
   display: inline-grid;
   place-items: center;
+}
+
+.cc-shell.is-collapsed .cc-nav-badge {
+  position: absolute;
+  top: 1px;
+  right: 8px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: none;
 }
 
 /* Main Area & Ambient Background */
@@ -552,7 +609,7 @@
     display: inline-grid;
   }
 
-  .cc-collapse-btn {
+  .cc-sidebar__head .cc-collapse-btn {
     display: none;
   }
 
