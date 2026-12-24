@@ -1,7 +1,7 @@
-.exec-stack { display: flex; flex-direction: column; gap: 22px; }
+.exec-stack { display: flex; flex-direction: column; gap: 22px; min-width: 0; max-width: 100%; }
 .sim-banner, .pending-banner {
   padding: 10px 16px; border-radius: 14px; font-size: 12.5px; margin-bottom: 14px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border); box-sizing: border-box; max-width: 100%;
 }
 .sim-banner { background: var(--warning-soft); border-color: var(--warning); color: var(--ink); }
 .pending-banner { background: var(--surface-subtle); color: var(--ink-secondary); }

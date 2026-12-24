@@ -3,8 +3,8 @@
     <div class="bento-title-group">
       <h3>Alertas configurables</h3>
       <infra-help-tip
-        title="Alertas y prevención operativa"
-        text="Umbrales orientativos iniciales, histéresis, deduplicación y adaptador externo Brevo deshabilitado por defecto."
+        title="Alertas y monitoreo independiente"
+        [text]="(infra.alertsData()?.selfMonitoringNote || 'Umbrales orientativos iniciales, histéresis, deduplicación y adaptador externo Brevo deshabilitado por defecto.')"
       />
     </div>
     <a routerLink="/admin/centro-control/incidencias" class="al-link">Ver detalle de incidencias →</a>
@@ -28,8 +28,6 @@
         <article class="al-kpi"><span>Advertencias / Info</span><strong>{{ al.summary.warningCount }} / {{ al.summary.infoCount }}</strong></article>
         <article class="al-kpi"><span>Sobrecarga evaluación</span><strong>{{ al.overhead.lastEvalDurationMs }} ms</strong><small>{{ al.overhead.extraMongoQueriesPerEval }} queries extra</small></article>
       </div>
-
-      <div class="al-banner al-banner--warn">{{ al.selfMonitoringNote }}</div>
 
       <section class="al-card">
         <div class="al-card__head">
@@ -67,7 +65,7 @@
             <tbody>
               @for (r of al.rules; track r.ruleId) {
                 <tr>
-                  <td><strong>{{ r.title }}</strong><br /><small>{{ r.orientativeNote }}</small></td>
+                  <td><strong>{{ r.title }}</strong></td>
                   <td>{{ categoryLabel(r.category) }}</td>
                   <td><span class="sev-badge" [attr.data-sev]="r.severity">{{ severityLabel(r.severity) }}</span></td>
                   <td>{{ formatUnit(r.threshold, r.unit) }}</td>
