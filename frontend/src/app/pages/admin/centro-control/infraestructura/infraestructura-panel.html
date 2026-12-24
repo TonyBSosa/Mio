@@ -1,198 +1,389 @@
-<div class="inf-wrap" [attr.aria-busy]="infra.providersLoading()">
-  <header class="inf-head">
-    <div class="bento-title-group">
-      <h3>Servicios externos y cuotas</h3>
-      <infra-help-tip
-        title="Inventario de servicios externos"
-        text="Dependencias reales de MIO, límites configurados, semáforo de consumo y adaptadores de solo lectura."
-      />
-    </div>
-    <button type="button" class="inf-btn" (click)="infra.loadProviders()" [disabled]="infra.providersLoading()">Actualizar</button>
-  </header>
-
+<div class="bento-infra" [attr.aria-busy]="infra.providersLoading()">
   @if (infra.providersError(); as err) {
     <infra-state-view state="error" [message]="err" />
+  } @else if (infra.providersLoading() && !infra.providersData()) {
+    <div class="bento-kpi-row">
+      <infra-skeleton-widget [height]="124" />
+      <infra-skeleton-widget [height]="124" />
+      <infra-skeleton-widget [height]="124" />
+      <infra-skeleton-widget [height]="124" />
+    </div>
+    <div class="bento-mid-row">
+      <infra-skeleton-widget [height]="240" />
+      <infra-skeleton-widget [height]="240" />
+    </div>
   } @else if (infra.providersData(); as d) {
-    <!-- RESUMEN SUPERIOR -->
-    <section class="inf-grid-6" aria-label="Resumen de infraestructura">
-      <article class="inf-kpi"><span>Servicios activos</span><strong class="mono">{{ d.summary.activeServicesCount }}</strong></article>
-      <article class="inf-kpi"><span>Con incidencias</span><strong class="mono">{{ d.summary.withIncidentsCount }}</strong></article>
-      <article class="inf-kpi"><span>Cerca del límite</span><strong class="mono">{{ d.summary.nearLimitCount }}</strong></article>
-      <article class="inf-kpi"><span>Sin medición</span><strong class="mono">{{ d.summary.unmeasuredCount }}</strong></article>
-      <article class="inf-kpi"><span>Costo fijo conocido</span><strong class="mono">{{ infra.formatMoney(d.summary.knownFixedMonthlyUsd) }}</strong></article>
-      <article class="inf-kpi"><span>Próx. renovación</span><strong class="mono" style="font-size:14px">{{ d.summary.nextRenewal ? d.summary.nextRenewal.slice(0, 10) : 'Sin fecha' }}</strong></article>
+    <!-- FILA 1: 4 INDICADORES PROTAGONISTAS -->
+    <section class="bento-kpi-row" aria-label="Indicadores principales">
+      <infra-crystal-kpi
+        tone="blue"
+        label="Servicios activos"
+        [value]="'' + d.summary.activeServicesCount"
+        [statusLabel]="d.summary.withIncidentsCount > 0 ? 'Con alertas' : 'Operando'"
+        [statusKind]="d.summary.withIncidentsCount > 0 ? 'warn' : 'ok'"
+        helpText="Proveedores activos integrados en la operación de MIO."
+        source="Inventario INFRA-05"
+      >
+        <svg icon viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+          <path d="m3 12 9 4.5 9-4.5" />
+          <path d="m3 16.5 9 4.5 9-4.5" />
+        </svg>
+      </infra-crystal-kpi>
+
+      <infra-crystal-kpi
+        tone="coral"
+        label="Incidencias"
+        [value]="'' + d.summary.withIncidentsCount"
+        [statusLabel]="d.summary.nearLimitCount > 0 ? d.summary.nearLimitCount + ' cerca límite' : 'Sin alertas'"
+        [statusKind]="d.summary.withIncidentsCount > 0 ? 'alert' : (d.summary.nearLimitCount > 0 ? 'warn' : 'ok')"
+        helpText="Proveedores con errores o cuotas críticas. Cerca del límite: "
+        [source]="d.summary.nearLimitCount + ' cerca del límite'"
+      >
+        <svg icon viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3l-8-14a2 2 0 0 0-3.4 0Z" />
+          <path d="M12 9v4M12 17h.01" />
+        </svg>
+      </infra-crystal-kpi>
+
+      <infra-crystal-kpi
+        tone="lavender"
+        label="Sin medición"
+        [value]="'' + d.summary.unmeasuredCount"
+        [statusLabel]="d.summary.unmeasuredCount > 0 ? 'En observación' : 'Todo medido'"
+        [statusKind]="d.summary.unmeasuredCount > 0 ? 'violet' : 'ok'"
+        helpText="Servicios cuya cuota oficial no tiene API de lectura directa desde MIO."
+        source="Adaptadores INFRA-05"
+      >
+        <svg icon viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h4l2.5-6 4 12 2.5-6H22" />
+        </svg>
+      </infra-crystal-kpi>
+
+      <infra-crystal-kpi
+        tone="ice"
+        label="Costo fijo conocido"
+        [value]="infra.formatMoney(d.summary.knownFixedMonthlyUsd)"
+        statusLabel="Este periodo"
+        statusKind="neutral"
+        helpText="Suma mensual de planes fijos confirmados o con referencia pública activa."
+        source="Catálogo de planes"
+      >
+        <svg icon viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="12" cy="7" rx="7" ry="3" />
+          <path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7" />
+          <path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" />
+        </svg>
+      </infra-crystal-kpi>
     </section>
 
-    <!-- DESGLOSE MONGODB Y SERVICIOS TRANSVERSALES -->
-    <section class="inf-grid-3" aria-label="Desglose técnico">
-      <div class="inf-card">
-        <div class="inf-card__head">
-          <h4>MongoDB Atlas</h4>
-          <infra-help-tip title="MongoDB Atlas" text="Desglose por tipo de colección: comercial, administrativa y telemetría interna." />
-        </div>
-        @if (d.details.mongoBreakdown; as mb) {
-          <div class="inf-stat-row mono">
-            <span><strong>{{ mb.commercialMb }}</strong> MB com.</span>
-            <span><strong>{{ mb.adminMb }}</strong> MB adm.</span>
-            <span><strong>{{ mb.telemetryMb }}</strong>/{{ mb.telemetryBudgetMb }} MB tel.</span>
+    <!-- FILA 2: 60 / 40 VISUALIZACIÓN DE RECURSOS -->
+    <section class="bento-mid-row" aria-label="Visualización de recursos">
+      <article class="crystal-card bento-chart-card">
+        <div class="bento-card-head">
+          <div class="bento-card-title">
+            <h3>Consumo de recursos</h3>
+            <infra-help-tip
+              title="Consumo de recursos"
+              text="Serie real observada en la sesión actual del proceso Node.js. Nunca se inventan datos históricos."
+              source="Colector INFRA-03"
+            />
           </div>
-        } @else {
-          <span class="inf-muted">Sin conexión MongoDB</span>
+          <div class="bento-seg" role="group" aria-label="Métrica del gráfico">
+            <button type="button" [class.active]="chartMetric() === 'ram'" (click)="chartMetric.set('ram')">Memoria</button>
+            <button type="button" [class.active]="chartMetric() === 'cpu'" (click)="chartMetric.set('cpu')">CPU</button>
+          </div>
+        </div>
+
+        @if (chartData(); as cd) {
+          @if (cd.hasSeries) {
+            <div class="chart-stage">
+              <svg viewBox="0 0 520 150" class="area-svg" role="img" aria-label="Gráfico de consumo de recursos">
+                <defs>
+                  <linearGradient id="cbVioletArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8174ef" stop-opacity="0.38" />
+                    <stop offset="100%" stop-color="#c5bdf5" stop-opacity="0.02" />
+                  </linearGradient>
+                </defs>
+                <line x1="18" y1="22" x2="502" y2="22" class="grid-line" />
+                <line x1="18" y1="58" x2="502" y2="58" class="grid-line" />
+                <line x1="18" y1="94" x2="502" y2="94" class="grid-line" />
+                <line x1="18" y1="132" x2="502" y2="132" class="grid-line" />
+
+                <path [attr.d]="cd.areaPath" fill="url(#cbVioletArea)" />
+                <path [attr.d]="cd.linePath" fill="none" stroke="#8174ef" stroke-width="2.5" stroke-linecap="round" />
+
+                @for (pt of cd.points; track $index) {
+                  <circle
+                    [attr.cx]="pt.x"
+                    [attr.cy]="pt.y"
+                    r="4"
+                    class="chart-dot"
+                    [class.is-active]="hoveredPoint()?.label === pt.label"
+                    (mouseenter)="hoveredPoint.set(pt)"
+                    (mouseleave)="hoveredPoint.set(null)"
+                  />
+                }
+              </svg>
+
+              @if (hoveredPoint() || cd.points[cd.points.length - 1]; as activePt) {
+                <div class="chart-tooltip">
+                  <strong>{{ activePt.display }}</strong>
+                  <span>{{ activePt.label || 'Actual' }}</span>
+                </div>
+              }
+
+              <div class="chart-x-axis mono">
+                <span>{{ cd.points[0].label || 'Inicio' }}</span>
+                <span>{{ cd.points[cd.points.length - 1].label || 'Ahora' }}</span>
+              </div>
+            </div>
+          } @else {
+            <div class="chart-empty">
+              <strong>{{ ramUsage().used !== null ? (chartMetric() === 'ram' ? ramUsage().used + ' MB' : (cpuPercent() ?? '—') + '%') : 'Sin muestras' }}</strong>
+              <span>Serie en tiempo real recopilándose en esta sesión.</span>
+            </div>
+          }
         }
-      </div>
-      <div class="inf-card">
-        <div class="inf-card__head">
-          <h4>Supabase Storage</h4>
-          <infra-help-tip title="Supabase Storage" [text]="d.details.storageStats.signedUrlNote || 'Uso observado de comprobantes.'" />
+      </article>
+
+      <article class="crystal-card bento-rings-card">
+        <div class="bento-card-head">
+          <div class="bento-card-title">
+            <h3>Uso de infraestructura</h3>
+            <infra-help-tip
+              title="Uso de infraestructura"
+              text="Indicadores independientes por recurso: CPU de Node.js, Memoria RSS contra referencia de 512 MB y almacenamiento MongoDB M0."
+            />
+          </div>
         </div>
-        <div class="inf-stat-row mono">
-          <span><strong>{{ d.details.storageStats.uploads }}</strong> subidas</span>
-          <span><strong>{{ d.details.storageStats.deletes }}</strong> borrados</span>
-          <span><strong>{{ d.details.storageStats.signedUrlsGenerated }}</strong> URLs</span>
+
+        <div class="rings-stack">
+          <infra-ring-gauge
+            label="CPU"
+            subLabel="Proceso Node.js"
+            [percent]="cpuPercent()"
+            [displayValue]="cpuPercent() !== null ? cpuPercent() + '%' : '—'"
+            accent="#ff9a94"
+          >
+            <svg icon viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="6" y="6" width="12" height="12" rx="2" />
+              <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+            </svg>
+          </infra-ring-gauge>
+
+          <infra-ring-gauge
+            label="Memoria"
+            [subLabel]="ramUsage().used !== null ? ramUsage().used + ' / ' + ramUsage().limit + ' MB' : 'Sin medición'"
+            [percent]="ramUsage().pct"
+            [displayValue]="ramUsage().pct !== null ? ramUsage().pct + '%' : '—'"
+            accent="#8174ef"
+          >
+            <svg icon viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="4" y="6" width="16" height="12" rx="2" />
+              <path d="M8 10v4M12 10v4M16 10v4" />
+            </svg>
+          </infra-ring-gauge>
+
+          <infra-ring-gauge
+            label="Almacenamiento"
+            [subLabel]="storageUsage().used !== null ? storageUsage().used + ' / ' + storageUsage().limit + ' MB' : 'Sin medición'"
+            [percent]="storageUsage().pct"
+            [displayValue]="storageUsage().pct !== null ? storageUsage().pct + '%' : '—'"
+            accent="#5369b2"
+          >
+            <svg icon viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <ellipse cx="12" cy="6" rx="7" ry="2.5" />
+              <path d="M5 6v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" />
+              <path d="M5 12v6c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-6" />
+            </svg>
+          </infra-ring-gauge>
         </div>
-      </div>
-      <div class="inf-card">
-        <div class="inf-card__head">
-          <h4>Correos y TikTok OAuth</h4>
-          <infra-help-tip title="Correos y TikTok OAuth" [text]="d.details.emailStats.deliveryNote || 'Actividad diaria observada.'" />
-        </div>
-        <div class="inf-stat-row mono">
-          <span><strong>{{ d.details.emailStats.dailyObserved }}</strong> correos</span>
-          <span><strong>{{ d.details.emailStats.failed }}</strong> fallidos</span>
-          <span><strong>{{ d.details.tiktokStats.oauthSuccess }}</strong> OAuth</span>
-        </div>
-      </div>
+      </article>
     </section>
 
-    <!-- PROVEEDORES ACTIVOS -->
-    <section aria-label="Servicios activos de MIO">
-      <h4 class="inf-sec-title">Servicios activos</h4>
-      <div class="inf-cards-grid">
-        @for (p of activeProviders(); track p.providerId) {
-          <article class="prov-card" [class.is-selected]="selected()?.providerId === p.providerId" (click)="selectProvider(p)">
-            <div class="prov-card__top">
-              <div class="prov-title-row">
-                <strong>{{ p.name }}</strong>
-                <span (click)="$event.stopPropagation()">
-                  <infra-help-tip
-                    [title]="p.name"
-                    [text]="p.roleInMio"
-                    [source]="p.category + ' · ' + p.planName"
-                  />
-                </span>
-              </div>
-              <span class="prov-price mono">{{ p.monthlyPrice !== null ? infra.formatMoney(p.monthlyPrice) : '—' }}</span>
-            </div>
-            <span class="prov-plan-chip">{{ p.planName }}</span>
+    <!-- FILA 3: 50 / 25 / 25 SERVICIOS, RENOVACIÓN Y ALERTAS -->
+    <section class="bento-bot-row" aria-label="Servicios, renovación y alertas">
+      <article class="crystal-card bento-services-card">
+        <div class="bento-card-head">
+          <div class="bento-card-title">
+            <h3>Servicios principales</h3>
+            <infra-help-tip
+              title="Servicios externos"
+              text="Haz clic en cualquier servicio para abrir su ficha técnica completa, límites, costos y edición."
+            />
+          </div>
+          <button type="button" class="bento-refresh-btn" (click)="refreshAll()" [disabled]="infra.providersLoading()" title="Actualizar">
+            ↻
+          </button>
+        </div>
 
-            <div class="prov-res-list">
-              @for (r of p.resources.slice(0, 2); track r.resourceId) {
-                <div class="prov-res-item">
-                  @if (r.quota.limit !== null) {
-                    <div class="prov-res-line">
-                      <span class="prov-res-name">
-                        <span class="status-dot" [attr.data-light]="r.quota.trafficLight"></span>
-                        {{ r.name }}
-                      </span>
-                      <span class="mono">{{ r.quota.consumed ?? 0 }} / {{ r.quota.limit }} {{ r.unit }}</span>
-                    </div>
-                    <div class="mini-bar"><span [style.width.%]="r.quota.limit > 0 ? ((r.quota.consumed ?? 0) / r.quota.limit) * 100 : 0"></span></div>
-                  } @else {
-                    <div class="prov-res-line">
-                      <span class="prov-res-name">
-                        <span class="status-dot" [attr.data-light]="r.quota.trafficLight"></span>
-                        {{ r.name }}
-                      </span>
-                      <strong class="mono">{{ r.quota.consumed ?? '—' }} {{ r.unit }}</strong>
-                    </div>
-                  }
+        <div class="svc-strip">
+          @for (p of primaryProviders(); track p.providerId) {
+            <button
+              type="button"
+              class="prov-card svc-tile"
+              [class.is-selected]="selected()?.providerId === p.providerId"
+              (click)="selectProvider(p)"
+            >
+              <infra-provider-logo [providerId]="p.providerId" />
+              <strong class="svc-name">{{ shortName(p) }}</strong>
+              <span class="svc-val mono">{{ primaryMetric(p).display }}</span>
+              <span class="svc-bar">
+                <span [style.width.%]="primaryMetric(p).pct" [attr.data-light]="primaryMetric(p).light"></span>
+              </span>
+            </button>
+          }
+
+          @if (remainingProvidersCount() > 0) {
+            <button
+              type="button"
+              class="svc-tile svc-tile--more"
+              (click)="showAllServices.set(!showAllServices())"
+              [attr.aria-expanded]="showAllServices()"
+            >
+              <strong class="mono">{{ showAllServices() ? '−' : '+' + remainingProvidersCount() }}</strong>
+              <small>{{ showAllServices() ? 'Menos' : 'Ver más' }}</small>
+            </button>
+          }
+        </div>
+      </article>
+
+      <article class="crystal-card bento-mini-card">
+        <div class="bento-card-head">
+          <div class="bento-card-title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <h3>Próx. renovación</h3>
+          </div>
+        </div>
+        <div class="mini-card-body">
+          <strong class="mini-big mono">{{ d.summary.nextRenewal ? d.summary.nextRenewal.slice(0, 10) : 'Sin fecha' }}</strong>
+        </div>
+      </article>
+
+      <article class="crystal-card bento-mini-card">
+        <div class="bento-card-head">
+          <div class="bento-card-title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8.5 3 8.5H3S6 15 6 8Z" />
+              <path d="M10.3 20a1.8 1.8 0 0 0 3.4 0" />
+            </svg>
+            <h3>Alertas recientes</h3>
+          </div>
+          <a routerLink="/admin/centro-control/alertas" class="mini-link">Ver →</a>
+        </div>
+        <div class="mini-card-body">
+          @if (activeAlertsCount() === 0) {
+            <div class="alert-ok-box">
+              <span class="alert-ok-check" aria-hidden="true">✓</span>
+              <div>
+                <strong>Sin alertas activas</strong>
+                <small>Operación normal</small>
+              </div>
+            </div>
+          } @else {
+            <div class="alert-list-mini">
+              @for (a of activeAlerts().slice(0, 2); track a.id) {
+                <div class="alert-mini-row">
+                  <span class="alert-mini-dot"></span>
+                  <span>{{ a.title }}</span>
+                </div>
+              }
+              @if (activeAlerts().length === 0) {
+                <div class="alert-mini-row">
+                  <span class="alert-mini-dot"></span>
+                  <span>{{ activeAlertsCount() }} alerta(s) activa(s)</span>
                 </div>
               }
             </div>
-          </article>
-        }
-      </div>
+          }
+        </div>
+      </article>
     </section>
 
-    <!-- ALTERNATIVAS FUTURAS (NO CONTRATADAS) -->
+    <!-- ALTERNATIVAS DE REFERENCIA (COMPACTAS) -->
     @if (alternativeProviders().length > 0) {
-      <section aria-label="Alternativas futuras no contratadas">
-        <h4 class="inf-sec-title">Alternativas de referencia (no activas en MIO)</h4>
-        <div class="inf-cards-grid">
-          @for (p of alternativeProviders(); track p.providerId) {
-            <article class="prov-card prov-card--alt" (click)="selectProvider(p)">
-              <div class="prov-card__top">
-                <div><strong>{{ p.name }}</strong><small class="prov-cat">{{ p.planName }}</small></div>
-              </div>
-              <p class="prov-role">{{ p.roleInMio }}</p>
-            </article>
-          }
-        </div>
+      <section class="bento-alt-strip" aria-label="Alternativas futuras no contratadas">
+        <span class="alt-label">Alternativas de referencia (no activas en MIO):</span>
+        @for (p of alternativeProviders(); track p.providerId) {
+          <button type="button" class="alt-chip" (click)="selectProvider(p)">
+            {{ p.name }}
+          </button>
+        }
       </section>
     }
-
-    <!-- PANEL DE DETALLE Y EDICIÓN -->
-    @if (selected(); as sel) {
-      <aside class="inf-detail" aria-label="Detalle del proveedor">
-        <div class="inf-detail__head">
-          <div>
-            <h4>{{ sel.name }} · <small>{{ sel.planName }} ({{ sel.planVerificationStatus }})</small></h4>
-            <p class="inf-muted">Dependencia crítica: <strong>{{ sel.criticalDependency ? 'Sí' : 'No' }}</strong> · Impacto: {{ sel.interruptionImpact }}</p>
-          </div>
-          <button type="button" class="inf-btn" (click)="selected.set(null)">Cerrar</button>
-        </div>
-
-        <div class="inf-detail__links">
-          @if (sel.officialPanelUrl) { <a [href]="sel.officialPanelUrl" target="_blank" rel="noopener noreferrer">Panel oficial ↗</a> }
-          @if (sel.officialPricingUrl) { <a [href]="sel.officialPricingUrl" target="_blank" rel="noopener noreferrer">Precios oficiales ↗</a> }
-          @if (sel.adapter; as ad) {
-            <span>Adaptador: <code class="mono">{{ ad.integrationKind }}</code> · {{ ad.officialApi }}</span>
-          }
-        </div>
-
-        @if (sel.resources.length > 0) {
-          <div class="inf-res-table">
-            <h5>Recursos y cuotas</h5>
-            @for (r of sel.resources; track r.resourceId) {
-              <div class="inf-res-row">
-                <div><strong>{{ r.name }}</strong> <small class="mono">({{ r.quotaType }})</small></div>
-                <div class="mono">
-                  Consumo: {{ r.quota.consumed ?? 'No disponible' }} / {{ r.quota.unlimited ? 'Ilimitado' : (r.quota.limit ?? 'Sin límite config.') }} {{ r.unit }}
-                  · Semáforo: <strong>{{ r.quota.trafficLight }}</strong>
-                </div>
-              </div>
-            }
-          </div>
-        }
-
-        <form class="inf-edit-form" (ngSubmit)="saveMetadata()">
-          <h5>Editar metadatos administrativos (sin credenciales)</h5>
-          <div class="inf-form-grid">
-            <label>Plan actual <input type="text" name="planName" [(ngModel)]="editPlanName" maxlength="100" /></label>
-            <label>Precio mensual <input type="number" name="monthlyPrice" [(ngModel)]="editMonthlyPrice" min="0" step="0.01" /></label>
-            <label>Moneda
-              <select name="currency" [(ngModel)]="editCurrency">
-                <option value="USD">USD</option>
-                <option value="HNL">HNL</option>
-              </select>
-            </label>
-            <label>Verificación
-              <select name="verification" [(ngModel)]="editVerification">
-                <option value="verified">Verificado</option>
-                <option value="reference_only">Solo referencia pública</option>
-                <option value="unverified">Sin verificar</option>
-              </select>
-            </label>
-            <label>Motivo del cambio <input type="text" name="reason" [(ngModel)]="editReason" placeholder="Ej. Confirmación de factura o plan" maxlength="200" /></label>
-            <label>Observaciones <input type="text" name="notes" [(ngModel)]="editNotes" maxlength="300" /></label>
-          </div>
-          @if (saveError(); as se) { <p class="inf-err">{{ se }}</p> }
-          @if (saveSuccess(); as ss) { <p class="inf-ok">{{ ss }}</p> }
-          <button type="submit" class="inf-btn inf-btn--primary" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Guardar metadatos' }}</button>
-        </form>
-      </aside>
-    }
-  } @else if (infra.providersLoading()) {
-    <infra-state-view state="loading" message="Cargando inventario de proveedores..." />
   }
 </div>
+
+<!-- DRAWER LATERAL DE DETALLE Y EDICIÓN -->
+<infra-detail-drawer
+  [open]="!!selected()"
+  [title]="selected()?.name || ''"
+  [subtitle]="selected() ? (selected()!.category + ' · ' + selected()!.planName) : ''"
+  (closed)="selected.set(null)"
+>
+  @if (selected(); as sel) {
+    <div class="drawer-meta-pills">
+      <span class="d-pill">{{ sel.planVerificationStatus }}</span>
+      <span class="d-pill" [class.is-crit]="sel.criticalDependency">
+        {{ sel.criticalDependency ? 'Dependencia crítica' : 'No crítica' }}
+      </span>
+      <span class="d-pill mono">{{ sel.monthlyPrice !== null ? infra.formatMoney(sel.monthlyPrice) : 'Sin precio' }}</span>
+    </div>
+
+    <p class="drawer-desc">{{ sel.roleInMio }}</p>
+    <p class="drawer-impact"><strong>Impacto si falla:</strong> {{ sel.interruptionImpact }}</p>
+
+    <div class="drawer-links">
+      @if (sel.officialPanelUrl) { <a [href]="sel.officialPanelUrl" target="_blank" rel="noopener noreferrer">Panel oficial ↗</a> }
+      @if (sel.officialPricingUrl) { <a [href]="sel.officialPricingUrl" target="_blank" rel="noopener noreferrer">Precios oficiales ↗</a> }
+    </div>
+
+    @if (sel.resources.length > 0) {
+      <div class="drawer-section">
+        <h4>Recursos y cuotas</h4>
+        @for (r of sel.resources; track r.resourceId) {
+          <div class="drawer-res-row">
+            <div>
+              <strong>{{ r.name }}</strong>
+              <small>{{ r.sourceType }} · {{ r.quota.trafficLight }}</small>
+            </div>
+            <span class="mono">{{ r.quota.consumed ?? '—' }} / {{ r.quota.limit ?? '∞' }} {{ r.unit }}</span>
+          </div>
+        }
+      </div>
+    }
+
+    <form class="drawer-section drawer-form" (ngSubmit)="saveMetadata()">
+      <h4>Editar metadatos administrativos</h4>
+      @if (saveError()) { <p class="d-err">{{ saveError() }}</p> }
+      @if (saveSuccess()) { <p class="d-ok">{{ saveSuccess() }}</p> }
+
+      <label>Plan actual <input type="text" [(ngModel)]="editPlanName" name="planName" /></label>
+      <div class="drawer-form-2">
+        <label>Precio mensual <input type="number" step="0.01" [(ngModel)]="editMonthlyPrice" name="monthlyPrice" /></label>
+        <label>Moneda
+          <select [(ngModel)]="editCurrency" name="currency">
+            <option value="USD">USD</option>
+            <option value="HNL">HNL</option>
+          </select>
+        </label>
+      </div>
+      <label>Verificación
+        <select [(ngModel)]="editVerification" name="verification">
+          <option value="verified">Confirmado</option>
+          <option value="reference_only">Referencia pública</option>
+          <option value="unverified">Sin verificar</option>
+        </select>
+      </label>
+      <label>Notas <input type="text" [(ngModel)]="editNotes" name="notes" /></label>
+      <label>Motivo del cambio <input type="text" [(ngModel)]="editReason" name="reason" placeholder="Ej: Confirmado en factura" /></label>
+      <button type="submit" class="d-save-btn" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : 'Guardar metadatos' }}
+      </button>
+    </form>
+  }
+</infra-detail-drawer>

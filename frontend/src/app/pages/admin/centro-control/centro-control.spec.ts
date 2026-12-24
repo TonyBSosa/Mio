@@ -55,6 +55,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -83,6 +84,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -173,6 +175,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -218,6 +221,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -261,6 +265,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -270,6 +275,7 @@ describe('INFRA-02 Centro de Control', () => {
     fixture.detectChanges();
 
     const req = httpMock.expectOne((r) => r.url.endsWith('/admin/infra/providers'));
+    httpMock.match((r) => r.url.includes('/admin/infra/')).forEach((r) => r.flush({ enabled: true, series: [], summary: { activeCount: 0 }, incidents: [] }));
     req.flush({
       enabled: true,
       updatedAt: '2026-12-22T20:45:00Z',
@@ -312,6 +318,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -346,6 +353,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -502,6 +510,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -567,6 +576,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
@@ -656,6 +666,7 @@ describe('INFRA-02 Centro de Control', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: AuthService, useValue: { getToken: () => 'admin-token' } },
       ],
     });
