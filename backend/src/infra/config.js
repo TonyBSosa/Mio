@@ -5,7 +5,13 @@ const INSTANCE_ID = randomUUID();
 const STARTED_AT = new Date().toISOString();
 
 function isEnabled(env = process.env) {
-  return env.INFRA_ENABLED !== 'false' && (env.INFRA_METRICS_ENABLED ?? 'true') !== 'false';
+  const fallback = env.NODE_ENV === 'production' ? 'false' : 'true';
+  return (env.INFRA_ENABLED ?? fallback) === 'true' && (env.INFRA_METRICS_ENABLED ?? 'true') === 'true';
+}
+
+function persistenceEnabled(env = process.env) {
+  const fallback = env.NODE_ENV === 'production' ? 'false' : 'true';
+  return isEnabled(env) && (env.INFRA_PERSISTENCE_ENABLED ?? fallback) === 'true';
 }
 
 function environmentName(env = process.env) {
@@ -62,6 +68,7 @@ module.exports = {
   INSTANCE_ID,
   STARTED_AT,
   isEnabled,
+  persistenceEnabled,
   environmentName,
   readCgroupLimitBytes,
   readCgroupCpuCores,

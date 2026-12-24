@@ -17,7 +17,10 @@ const log = require('./src/services/operationalLog');
 diagnostics.observeDatabase(require('mongoose').connection);
 const connectDatabase = require('./src/config/db');
 let phase = 'database_connection';
-connectDatabase(betaConfig ? { autoIndex: false, autoCreate: false } : {}).then(async () => {
+connectDatabase({
+  ...(betaConfig ? { autoIndex: false, autoCreate: false } : {}),
+  monitorCommands: require('./src/infra/config').isEnabled(),
+}).then(async () => {
   phase = 'beta_database_verification';
   if (beta) await beta.verifyDatabase(require('mongoose').connection, betaConfig);
   phase = 'application_load';

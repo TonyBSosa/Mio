@@ -79,9 +79,9 @@ async function upsertBucket(granularity, bucketStart, expiresAt, sample, instanc
   totalWritesCount += 1;
 }
 
-let lastDiscarded = 0;
+let previousTotals = {};
 async function flushCurrentSnapshot() {
-  if (!config.isEnabled() || process.env.INFRA_PERSISTENCE_ENABLED === 'false') {
+  if (!config.persistenceEnabled()) {
     return { persisted: false, reason: 'env_disabled' };
   }
   if (inFlightFlush) {
@@ -98,24 +98,30 @@ async function flushCurrentSnapshot() {
   const db = await mongoCollector.snapshot();
   const live = liveCollector.snapshot();
 
-  const discarded = liveCollector.discardedTotal;
+  // Los buckets suman incrementos, nunca el acumulado completo del proceso.
+  const totals = {
+    httpRequests: http.commercial?.total || 0,
+    httpErrors: http.commercial?.status?.s5xx || 0,
+    httpLatencySumMs: httpCollector.commercial.histogram.sum,
+    mongoOps: db.observedByMio?.totalOps || 0,
+    liveComments: liveCollector.commentsTotal,
+    liveDiscarded: liveCollector.discardedTotal,
+    liveReservations: liveCollector.reservationsTotal,
+    transferBytesOut: http.commercial?.bytesOut || 0,
+  };
+  const increments = Object.fromEntries(Object.entries(totals).map(([key, value]) =>
+    [key, value >= (previousTotals[key] || 0) ? value - (previousTotals[key] || 0) : value]));
+
   const sample = {
     capturedAt: new Date(),
     cpuPercent: proc.nodeProcess?.latest?.cpuPercent ?? null,
     rssMb: proc.nodeProcess?.latest?.rssMb ?? null,
     heapMb: proc.nodeProcess?.latest?.heapUsedMb ?? null,
     elDelayMs: proc.nodeProcess?.latest?.eventLoopDelayP95Ms ?? null,
-    httpRequests: http.commercial?.total || 0,
-    httpErrors: http.commercial?.status5xx || 0,
-    httpLatencySumMs: (http.commercial?.latency?.avgMs || 0) * (http.commercial?.total || 0),
+    ...increments,
     httpLatencyMaxMs: http.commercial?.latency?.maxMs || 0,
     socketActiveMax: sock.activeConnections || 0,
-    mongoOps: db.observedByMio?.totalOps || 0,
     liveActiveMax: live.globalStats?.active || 0,
-    liveComments: live.globalStats?.commentsTotal || 0,
-    liveDiscarded: Math.max(0, discarded - lastDiscarded),
-    liveReservations: live.globalStats?.reservationsTotal || 0,
-    transferBytesOut: http.commercial?.bytesOut || 0,
   };
 
   if (mongoose.connection.readyState !== 1) {
@@ -123,7 +129,7 @@ async function flushCurrentSnapshot() {
       pendingBuffer.shift();
     }
     pendingBuffer.push(sample);
-    lastDiscarded = discarded;
+    previousTotals = totals;
     return { persisted: false, buffered: pendingBuffer.length, reason: 'db_disconnected' };
   }
 
@@ -140,7 +146,7 @@ async function flushCurrentSnapshot() {
     ]);
   }
 
-  lastDiscarded = discarded;
+  previousTotals = totals;
   await InfraRetentionConfig.findOneAndUpdate(
     { configKey: 'default' },
     { $set: { lastPersistedAt: new Date(), configKey: 'default' } },
@@ -161,7 +167,7 @@ async function flushCurrentSnapshot() {
 }
 
 async function persistIncidentTransition(incident) {
-  if (!config.isEnabled() || process.env.INFRA_PERSISTENCE_ENABLED === 'false') return false;
+  if (!config.persistenceEnabled()) return false;
   if (mongoose.connection.readyState !== 1 || !incident) return false;
   try {
     await InfraIncidentRecord.findOneAndUpdate(
@@ -206,7 +212,7 @@ async function recoverOpenIncidents() {
 }
 
 async function persistLiveSummary(summary = {}) {
-  if (!config.isEnabled() || process.env.INFRA_PERSISTENCE_ENABLED === 'false') return false;
+  if (!config.persistenceEnabled()) return false;
   if (mongoose.connection.readyState !== 1 || !summary.correlationId) return false;
   try {
     await InfraLiveSummary.findOneAndUpdate(
@@ -301,7 +307,7 @@ async function getRetentionDashboard(rangeDaysRaw = 7) {
 let periodicTimer = null;
 
 function startPeriodicPersistence(intervalMs = 60000) {
-  if (!config.isEnabled() || periodicTimer || process.env.NODE_ENV === 'test' || process.env.NODE_TEST_CONTEXT || process.env.INFRA_PERSISTENCE_ENABLED === 'false') return false;
+  if (!config.persistenceEnabled() || periodicTimer || process.env.NODE_ENV === 'test' || process.env.NODE_TEST_CONTEXT) return false;
   const safeMs = Math.max(15000, Number(intervalMs) || 60000);
   periodicTimer = setInterval(() => {
     flushCurrentSnapshot().catch(() => {});

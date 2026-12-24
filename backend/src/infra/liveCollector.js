@@ -180,6 +180,8 @@ class LiveCollector {
     this.recentCaptures = new RingBuffer(MAX_RECENT_CAPTURES);
     this.peakConcurrency = 0;
     this.discardedTotal = 0;
+    this.commentsTotal = 0;
+    this.reservationsTotal = 0;
     this.globalSeries = new RingBuffer(MAX_GLOBAL_SERIES);
     this.currentMinute = null;
   }
@@ -210,6 +212,8 @@ class LiveCollector {
     this.currentMinute.reconnects += reconnects;
     this.currentMinute.dropped += dropped;
     this.discardedTotal += dropped;
+    this.commentsTotal += comments;
+    this.reservationsTotal += reservations;
     if (maxQueue > this.currentMinute.maxQueueDepth) this.currentMinute.maxQueueDepth = maxQueue;
   }
 
@@ -521,6 +525,8 @@ class LiveCollector {
     this.recentCaptures.clear();
     this.peakConcurrency = 0;
     this.discardedTotal = 0;
+    this.commentsTotal = 0;
+    this.reservationsTotal = 0;
     this.globalSeries.clear();
     this.currentMinute = null;
     eulerCollector.reset();

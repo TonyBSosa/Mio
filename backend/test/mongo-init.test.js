@@ -144,6 +144,64 @@ test('MongoDB local desechable: modelos/índices reales, commit, abort y repetic
     for(let i=0;i<100;i++) { if((await c.db.admin().command({hello:1})).isWritablePrimary){primary=true;break;} await new Promise(r=>setTimeout(r,100)); }
     assert.ok(primary);
   } finally { await c.close(); }
+  // Migración aditiva sobre la réplica sintética cuya propiedad se comprobó arriba.
+  const uri = 'mongodb://127.0.0.1:27184/mio_staging?replicaSet=mioInitTest';
+  const options = { autoIndex:false, autoCreate:false, monitorCommands:true };
+  const { prepare } = require('../src/scripts/prepararInfra');
+  const open = () => mongoose.createConnection(uri, options).asPromise();
+  async function inspect(apply) {
+    const conn = await open();
+    try { return await prepare(conn, apply); } finally { await conn.close(); }
+  }
+  await mongoose.connect(uri, options);
+  try {
+    const db = mongoose.connection.db;
+    const temp = await open();
+    try {
+      const baseline = require('../src/scripts/inicializarMongo').models(temp)
+        .filter(m => !m.collection.name.startsWith('infra_'));
+      assert.equal(baseline.length, 22);
+      for (const m of baseline) { await m.createCollection(); await m.createIndexes(); }
+    } finally { await temp.close(); }
+    const synthetic = { _id:'release-check', nombre:'fixture' };
+    await db.collection('productos').insertOne(synthetic);
+    assert.equal((await inspect(false)).pending.length, 10);
+    assert.equal((await db.listCollections().toArray()).length, 22);
+    assert.equal((await inspect(true)).prepared.length, 10);
+    assert.deepEqual((await inspect(true)).prepared, []);
+    assert.equal((await inspect(false)).status, 'READY');
+    assert.deepEqual(await db.collection('productos').findOne({_id:synthetic._id}), synthetic);
+    await db.collection('productos').deleteOne({_id:synthetic._id});
+    const { mongoCollector } = require('../src/infra/mongoCollector');
+    const { httpCollector } = require('../src/infra/httpCollector');
+    const { flushCurrentSnapshot } = require('../src/infra/telemetryPersistenceService');
+    mongoCollector.observe(mongoose.connection);
+    await db.command({ping:1});
+    assert.ok((await mongoCollector.snapshot()).observedByMio.totalOps > 0);
+    httpCollector.recordScope(httpCollector.commercial, {
+      route:'/fixture', method:'GET', status:503, durationMs:42, bytesIn:1, bytesOut:80,
+    });
+    const saved = process.env.INFRA_PERSISTENCE_ENABLED;
+    try {
+      process.env.INFRA_PERSISTENCE_ENABLED = 'false';
+      assert.equal((await flushCurrentSnapshot()).persisted, false);
+      const buckets = db.collection('infra_telemetry_buckets');
+      assert.equal(await buckets.countDocuments(), 0);
+      process.env.INFRA_PERSISTENCE_ENABLED = 'true';
+      for (let j=0;j<2;j++) assert.equal((await flushCurrentSnapshot()).persisted, true);
+      const minutes = await buckets.find({granularity:'minute'}).toArray();
+      const sum = key => minutes.reduce((acc,m) => acc + m[key],0);
+      assert.equal(sum('sampleCount'),2);
+      assert.equal(sum('httpRequests'),1);
+      assert.equal(sum('httpErrors'),1);
+      assert.equal(sum('transferBytesOut'),80);
+      await buckets.deleteMany({});
+      await db.collection('infra_retention_configs').deleteMany({});
+    } finally {
+      if(saved===undefined) delete process.env.INFRA_PERSISTENCE_ENABLED;
+      else process.env.INFRA_PERSISTENCE_ENABLED=saved;
+    }
+  } finally { await mongoose.disconnect(); }
   for(let i=0;i<2;i++) {
     const result = await run({ args:['--initialize','mio_staging'], open: () => mongoose.createConnection(
       'mongodb://127.0.0.1:27184/mio_staging?replicaSet=mioInitTest',

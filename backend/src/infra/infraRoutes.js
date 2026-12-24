@@ -19,6 +19,13 @@ router.use((_req, res, next) => {
   next();
 });
 router.use(auth, role('admin'), readLimit);
+router.use((req, res, next) => {
+  if (process.env.NODE_ENV === 'production' && !require('./config').persistenceEnabled() &&
+      !['GET', 'HEAD'].includes(req.method)) {
+    return res.status(403).json({ mensaje: 'Centro de Control en modo de solo lectura' });
+  }
+  next();
+});
 
 router.get('/overview', ctrl.overview);
 router.get('/runtime', ctrl.runtime);
