@@ -36,8 +36,8 @@
 [data-theme='dark'] .cc-blob{opacity:.24}
 .cc-topbar{position:relative;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:18px 24px 10px}
 .cc-topbar__left{display:flex;align-items:center;gap:12px;min-width:0}
-.cc-mobile-trigger{display:none;width:36px;height:36px;border-radius:12px;border:1px solid var(--cb-crystal-border);background:var(--cb-crystal-strong);color:var(--cb-ink);place-items:center;cursor:pointer}
-.cc-mobile-trigger svg{width:18px;height:18px}
+.cc-mobile-trigger{display:none;width:36px;height:36px;padding:0;line-height:1;border-radius:12px;border:1px solid var(--cb-crystal-border);background:var(--cb-crystal-strong);color:var(--cb-ink);place-items:center;cursor:pointer;flex-shrink:0}
+.cc-mobile-trigger svg{width:18px;height:18px;display:block;stroke:currentColor}
 .cc-topbar__titles{display:flex;flex-direction:column;gap:2px}
 .cc-title-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .cc-title{margin:0;font-size:23px;font-weight:700;color:var(--cb-ink);letter-spacing:-.02em}

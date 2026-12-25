@@ -49,6 +49,10 @@ export type CrystalTone = 'blue' | 'coral' | 'lavender' | 'ice';
       transform: translateY(-2px);
       box-shadow: var(--cb-crystal-shadow-hover, 0 14px 32px rgba(27,37,72,0.11));
     }
+    .ckpi:focus-within,
+    .ckpi:has(.help-bubble) {
+      z-index: 40;
+    }
     .ckpi[data-tone='blue'] {
       background: linear-gradient(145deg, rgba(255,255,255,0.88) 0%, rgba(182,201,240,0.48) 100%);
     }

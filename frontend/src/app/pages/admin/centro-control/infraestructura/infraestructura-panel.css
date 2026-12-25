@@ -62,7 +62,7 @@
   border: 1px solid var(--cb-crystal-border);
 }
 
-[data-theme='dark'] .bento-seg {
+:host-context([data-theme='dark']) .bento-seg {
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -83,7 +83,7 @@
   color: #fff;
 }
 
-[data-theme='dark'] .bento-seg button.active {
+:host-context([data-theme='dark']) .bento-seg button.active {
   background: var(--cb-active);
 }
 
@@ -167,7 +167,7 @@
   padding: 16px;
 }
 
-[data-theme='dark'] .chart-empty {
+:host-context([data-theme='dark']) .chart-empty {
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -192,6 +192,7 @@
 .bento-refresh-btn {
   width: 28px;
   height: 28px;
+  padding: 0;
   border-radius: 9px;
   border: 1px solid var(--cb-crystal-border);
   background: rgba(255, 255, 255, 0.7);
@@ -199,6 +200,10 @@
   cursor: pointer;
   display: grid;
   place-items: center;
+}
+
+:host-context([data-theme='dark']) .bento-refresh-btn {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .svc-strip {
@@ -223,7 +228,7 @@
   transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
 }
 
-[data-theme='dark'] .svc-tile {
+:host-context([data-theme='dark']) .svc-tile {
   background: rgba(255, 255, 255, 0.05);
 }
 
@@ -321,7 +326,7 @@
   border: 1px solid var(--cb-crystal-border);
 }
 
-[data-theme='dark'] .alert-ok-box {
+:host-context([data-theme='dark']) .alert-ok-box {
   background: rgba(255, 255, 255, 0.05);
 }
 
@@ -387,7 +392,7 @@
   font-size: 12px;
 }
 
-[data-theme='dark'] .bento-alt-strip {
+:host-context([data-theme='dark']) .bento-alt-strip {
   background: rgba(255, 255, 255, 0.04);
 }
 
