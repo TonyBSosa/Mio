@@ -12,6 +12,9 @@ import { ResumenService } from '../../services/resumen.service';
 import { ToastService } from '../../services/toast.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
+import { CcExpandableComponent } from '../../shared/crystal-corporate/cc-expandable';
+import { CcIconComponent } from '../../shared/crystal-corporate/cc-icon';
+import { CcInfoTipComponent } from '../../shared/crystal-corporate/cc-info-tip';
 
 export type PeriodoBalance = 'hoy' | 'semana' | 'mes' | 'todo';
 export type VistaPendientes = 'cobro' | 'entrega';
@@ -34,9 +37,18 @@ const OBJECT_ID_REGEX = /^[a-f0-9]{24}$/i;
 
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, RouterModule, TitleCasePipe, PageHeaderComponent, StatusBadgeComponent],
+  imports: [
+    FormsModule,
+    RouterModule,
+    TitleCasePipe,
+    PageHeaderComponent,
+    StatusBadgeComponent,
+    CcIconComponent,
+    CcInfoTipComponent,
+    CcExpandableComponent,
+  ],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css',
+  styleUrls: ['./dashboard.css', '../../shared/crystal-corporate/crystal-corporate-tokens.css'],
 })
 export class Dashboard implements OnInit {
   clientes: any[] = [];

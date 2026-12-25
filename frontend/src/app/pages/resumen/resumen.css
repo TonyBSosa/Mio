@@ -16,6 +16,8 @@
 .scope-pill:hover { color: var(--ink) !important; background: var(--surface-subtle) !important; }
 .scope-pill.active { background: var(--surface) !important; color: var(--brand) !important; border-color: var(--border) !important; box-shadow: var(--shadow-xs); font-weight: 700 !important; }
 .filter-controls-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: end; }
+.filter-controls-compact { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.cc-title-with-icon { display: inline-flex; align-items: center; gap: 8px; }
 .filter-select-group { margin: 0 !important; min-inline-size: 0; }
 .filter-actions-group { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
@@ -27,12 +29,12 @@
 .corte-badge-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-block-end: 4px; }
 .corte-title { margin: 0; font-size: var(--text-lg); font-weight: 800; color: var(--ink); }
 .corte-kpis-inline { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.corte-kpi-stat { display: flex; flex-direction: column; gap: 2px; padding: 0.5rem 0.9rem; border-radius: var(--radius-sm); background: var(--canvas); border: 1px solid var(--border); min-inline-size: 122px; }
-.corte-kpi-stat span { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-.corte-kpi-stat strong { font-family: var(--font-mono); font-size: var(--text-base); font-weight: 800; color: var(--ink); }
-.corte-kpi-stat--dark { background: var(--surface-inverse); border-color: var(--surface-inverse); }
-.corte-kpi-stat--dark span { color: var(--muted-on-inverse); }
-.corte-kpi-stat--dark strong { color: var(--ink-on-inverse); }
+.corte-kpi-stat { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 10px; background: var(--cc-surface-subtle); border: 1px solid var(--cc-border); min-inline-size: 124px; }
+.corte-kpi-stat span { font-size: 12px; font-weight: 500; color: var(--cc-muted); }
+.corte-kpi-stat strong { font-family: var(--cc-font-sans); font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; color: var(--cc-ink); }
+.corte-kpi-stat--dark { background: var(--cc-brand-soft); border-color: var(--cc-brand); }
+.corte-kpi-stat--dark span { color: var(--cc-brand); }
+.corte-kpi-stat--dark strong { color: var(--cc-ink); }
 
 /* Estudio de gráficos y radiografía operativa */
 .analytics-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }

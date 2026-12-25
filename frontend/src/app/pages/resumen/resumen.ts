@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -10,6 +11,9 @@ import { ToastService } from '../../services/toast.service';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { PaginationComponent, paginarLista } from '../../shared/ui/pagination/pagination';
 import { BadgeTone, StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
+import { CcExpandableComponent } from '../../shared/crystal-corporate/cc-expandable';
+import { CcIconComponent } from '../../shared/crystal-corporate/cc-icon';
+import { CcInfoTipComponent } from '../../shared/crystal-corporate/cc-info-tip';
 
 export type OrdenComparativaLives = 'recientes' | 'ventas' | 'pedidos' | 'pendiente';
 
@@ -55,14 +59,18 @@ const DONUT_CIRC = 2 * Math.PI * DONUT_RADIO;
 @Component({
   selector: 'app-resumen',
   imports: [
+    DecimalPipe,
     FormsModule,
     RouterModule,
     PageHeaderComponent,
     PaginationComponent,
     StatusBadgeComponent,
+    CcIconComponent,
+    CcInfoTipComponent,
+    CcExpandableComponent,
   ],
   templateUrl: './resumen.html',
-  styleUrl: './resumen.css',
+  styleUrls: ['./resumen.css', '../../shared/crystal-corporate/crystal-corporate-tokens.css'],
 })
 export class Resumen implements OnInit, OnDestroy {
   lives: any[] = [];

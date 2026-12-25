@@ -1,9 +1,13 @@
-<div class="pedidos-page">
+<div class="pedidos-page cc-pilot">
   <mio-page-header
-    kicker="Operación comercial"
     title="Pedidos y apartados"
-    subtitle="Centraliza reservas activas, cobros pendientes y entregas por artículo, comprador o jornada sin duplicar importes."
+    subtitle=""
   >
+    <cc-info-tip
+      label="Criterio de pedidos y apartados"
+      title="Gestión sin duplicar importes"
+      text="Centraliza reservas activas, cobros pendientes y entregas por artículo, comprador o jornada sin duplicar importes."
+    />
     @if (configuracionReserva; as cfg) {
       <label class="plazo-inline-control" title="Plazo comercial para nuevos apartados de vitrina">
         <span>Plazo vitrina:</span>
@@ -27,6 +31,24 @@
       + Nuevo pedido
     </button>
   </mio-page-header>
+
+  <cc-drawer
+    [open]="!!pedidoDetalle"
+    [title]="pedidoDetalle?.producto || 'Detalle del pedido'"
+    [subtitle]="pedidoDetalle ? (obtenerNombreCliente(pedidoDetalle.clienteId) | titlecase) : ''"
+    (close)="cerrarDetallePedido()"
+  >
+    @if (pedidoDetalle; as d) {
+      <dl class="cc-drawer-dl">
+        <div><dt>Código</dt><dd class="tabular-nums">{{ d.codigo || '—' }}</dd></div>
+        <div><dt>Cantidad</dt><dd class="tabular-nums">{{ d.cantidad || 1 }}</dd></div>
+        <div><dt>Total</dt><dd class="tabular-nums">L {{ formatearMonto(calcularTotal(d)) }}</dd></div>
+        <div><dt>Estado de pago</dt><dd>{{ d.pagado ? 'Pagado' : 'Pendiente' }}</dd></div>
+        <div><dt>Entrega</dt><dd>{{ d.entregado ? 'Entregado' : 'Pendiente de entrega' }}</dd></div>
+        @if (d.notas) { <div><dt>Notas</dt><dd>{{ d.notas }}</dd></div> }
+      </dl>
+    }
+  </cc-drawer>
 
   @if (liveActivo) {
     <div class="live-context-bar" role="region" aria-label="Transmisión activa vinculada">
@@ -715,6 +737,15 @@
                           @if (item.planEntrega) {
                             <span class="delivery-done-inline__sub">· {{ etiquetaTipoEntrega(item.planEntrega.tipo) }}</span>
                           }
+                          <button
+                            type="button"
+                            class="icon-action-btn"
+                            (click)="abrirDetallePedido(item)"
+                            aria-label="Ver detalle del pedido"
+                            title="Ver detalle"
+                          >
+                            ···
+                          </button>
                         </div>
                       } @else {
                         <button
@@ -784,6 +815,15 @@
                               No
                             </button>
                           </div>
+                          <button
+                            type="button"
+                            class="icon-action-btn"
+                            (click)="abrirDetallePedido(item)"
+                            aria-label="Ver detalle del pedido"
+                            title="Ver detalle"
+                          >
+                            ···
+                          </button>
                         </div>
                       } @else {
                         <div class="row-actions-bar">
@@ -928,6 +968,15 @@
                               Eliminar pedido
                             </button>
                           </div>
+                          <button
+                            type="button"
+                            class="icon-action-btn"
+                            (click)="abrirDetallePedido(item)"
+                            aria-label="Ver detalle del pedido"
+                            title="Ver detalle"
+                          >
+                            ···
+                          </button>
                         </div>
                       }
                     </td>

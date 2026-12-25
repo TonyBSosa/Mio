@@ -24,6 +24,8 @@ import { ModalComponent } from '../../shared/ui/modal/modal';
 import { PageHeaderComponent } from '../../shared/ui/page-header/page-header';
 import { PaginationComponent, paginarLista } from '../../shared/ui/pagination/pagination';
 import { BadgeTone, StatusBadgeComponent } from '../../shared/ui/status-badge/status-badge';
+import { CcDrawerComponent } from '../../shared/crystal-corporate/cc-drawer';
+import { CcInfoTipComponent } from '../../shared/crystal-corporate/cc-info-tip';
 
 import {
   ConfirmarEntregaPayload,
@@ -107,11 +109,16 @@ export interface JornadaEntregaGrupo {
     PaginationComponent,
     ComprobantesReserva,
     EntregaDialog,
+    CcInfoTipComponent,
+    CcDrawerComponent,
   ],
   templateUrl: './pedidos.html',
-  styleUrl: './pedidos.css',
+  styleUrls: ['./pedidos.css', '../../shared/crystal-corporate/crystal-corporate-tokens.css'],
 })
 export class Pedidos implements OnInit {
+  pedidoDetalle: any = null;
+  abrirDetallePedido(p: any): void { this.pedidoDetalle = p; }
+  cerrarDetallePedido(): void { this.pedidoDetalle = null; }
   private readonly destroyRef = inject(DestroyRef);
   @HostListener('window:focus') actualizarAlVolver() {
     this.listarSolicitudesApartado(false); this.listarPedidos();

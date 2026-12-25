@@ -1,8 +1,7 @@
-<div class="dashboard-page">
+<div class="dashboard-page cc-pilot">
   <mio-page-header
-    kicker="Centro de operaciones"
     [title]="saludoTitulo"
-    subtitle="Revisa tus pendientes de hoy, controla tu transmisión y gestiona pedidos al instante."
+    subtitle=""
   >
     <div class="periodo-switcher" role="group" aria-label="Periodo del balance">
       @for (p of periodos; track p.clave) {
@@ -167,12 +166,14 @@
         <div>
           @if (!hayLivesParaActivar) {
             <h3>Aún no tienes eventos Live listos</h3>
-            <p>Primero programa un evento Live; cuando esté creado podrás seleccionarlo aquí para abrir la cabina de ventas.</p>
           } @else {
-            <h3>¿Listo para transmitir en vivo?</h3>
-            <p>Selecciona un evento programado o pausado para habilitar «GO LIVE» y abrir la cabina de ventas.</p>
+            <h3>Listo para transmitir</h3>
           }
         </div>
+        <cc-info-tip
+          label="Cómo iniciar una transmisión"
+          text="Programa un evento Live y selecciónalo aquí para habilitar GO LIVE y abrir la cabina de ventas."
+        />
       </div>
 
       <div class="go-live-strip__controls">
@@ -219,12 +220,12 @@
 
   <!-- Bloques principales: 1. Pendientes accionables + 2. Balance comercial -->
   <div class="ops-primary-grid">
-    <!-- 1. ¿Qué tengo pendiente? -->
+    <!-- 1. Pendientes de atención -->
     <section class="ops-panel ops-panel--urgent" aria-labelledby="heading-pendientes">
       <div class="ops-panel__header">
-        <div>
-          <span class="ops-panel__eyebrow">Prioridad inmediata</span>
-          <h3 id="heading-pendientes">¿Qué tengo pendiente?</h3>
+        <div class="cc-title-with-icon">
+          <cc-icon name="clock" [size]="18" />
+          <h3 id="heading-pendientes">Pendientes de atención</h3>
         </div>
         <a
           class="ops-panel__link"
@@ -342,17 +343,22 @@
       }
     </section>
 
-    <!-- 2. Balance comercial -->
+    <!-- 2. Balance de ventas -->
     <section class="ops-panel ops-panel--finance" aria-labelledby="heading-finanzas">
       <div class="ops-panel__header">
-        <div>
-          <span class="ops-panel__eyebrow">Balance comercial</span>
-          <h3 id="heading-finanzas">¿Cuánto he vendido y cobrado?</h3>
+        <div class="cc-title-with-icon">
+          <cc-icon name="wallet" [size]="18" />
+          <h3 id="heading-finanzas">Balance de ventas</h3>
+          <cc-info-tip
+            label="Criterio del balance"
+            title="Cómo se calcula"
+            align="end"
+            text="Pedidos creados en el periodo (hora de Honduras). El pago refleja su estado actual, no la fecha del cobro."
+          />
         </div>
         <a class="ops-panel__link" routerLink="/resumen">Ver cierre por Live →</a>
       </div>
 
-      <p>Pedidos creados en el periodo, según la hora de Honduras. El pago refleja su estado actual, no la fecha del cobro.</p>
       <div class="finance-summary">
         <div class="finance-hero">
           <span class="finance-hero__label">{{ etiquetaPeriodo }}</span>
@@ -386,71 +392,58 @@
     </section>
   </div>
 
-  <!-- 3. Operación directa -->
+  <!-- 3. Accesos rápidos y catálogo (divulgación progresiva) -->
+  <cc-expandable showLabel="Ver accesos y resumen del catálogo" hideLabel="Ocultar accesos y resumen">
   <section class="ops-actions-section" aria-labelledby="heading-acciones">
     <div class="ops-section-head">
-      <span class="ops-panel__eyebrow">Operación directa</span>
-      <h3 id="heading-acciones">¿Qué necesito hacer ahora?</h3>
+      <h3 id="heading-acciones">Accesos rápidos</h3>
     </div>
 
     <div class="quick-actions-grid">
       <a class="quick-action-card quick-action-card--primary" routerLink="/pedidos" [queryParams]="{ nuevo: '1' }">
         <span class="quick-action-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 4h12v16l-3-2-3 2-3-2-3 2V4z" />
-            <path d="M9 9h6M9 13h4" />
-          </svg>
+          <cc-icon name="wallet" [size]="18" />
         </span>
         <span class="quick-action-card__body">
           <span class="quick-action-card__title">Registrar o cobrar pedido</span>
-          <span class="quick-action-card__desc">Apartar producto, actualizar pago o marcar entrega</span>
+          <span class="quick-action-card__desc">Apartado, pago o entrega</span>
         </span>
       </a>
 
       <a class="quick-action-card" routerLink="/productos">
         <span class="quick-action-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 8l9-5 9 5v8l-9 5-9-5V8z" />
-            <path d="M3 8l9 5 9-5M12 13v8" />
-          </svg>
+          <cc-icon name="package" [size]="18" />
         </span>
         <span class="quick-action-card__body">
-          <span class="quick-action-card__title">Cargar producto al catálogo</span>
-          <span class="quick-action-card__desc">{{ totalProductos }} {{ plural(totalProductos, 'artículo registrado', 'artículos registrados') }} en inventario</span>
+          <span class="quick-action-card__title">Catálogo de productos</span>
+          <span class="quick-action-card__desc">{{ totalProductos }} {{ plural(totalProductos, 'artículo', 'artículos') }}</span>
         </span>
       </a>
 
       <a class="quick-action-card" routerLink="/clientes">
         <span class="quick-action-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="8" r="3.5" />
-            <path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5" />
-            <path d="M16 5.5a3 3 0 0 1 0 5.5M18 14.8c1.7.7 2.7 2.3 3 4.2" />
-          </svg>
+          <cc-icon name="chart" [size]="18" />
         </span>
         <span class="quick-action-card__body">
-          <span class="quick-action-card__title">Consultar o agregar cliente</span>
-          <span class="quick-action-card__desc">{{ totalClientes }} {{ plural(totalClientes, 'cliente', 'clientes') }} en tu directorio</span>
+          <span class="quick-action-card__title">Directorio de clientes</span>
+          <span class="quick-action-card__desc">{{ totalClientes }} {{ plural(totalClientes, 'cliente', 'clientes') }}</span>
         </span>
       </a>
 
       <a class="quick-action-card" routerLink="/lives">
         <span class="quick-action-card__icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="2" />
-            <path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2" />
-          </svg>
+          <cc-icon name="live" [size]="18" />
         </span>
         <span class="quick-action-card__body">
-          <span class="quick-action-card__title">Programar evento Live</span>
-          <span class="quick-action-card__desc">{{ totalLives }} {{ plural(totalLives, 'transmisión', 'transmisiones') }} en tu historial</span>
+          <span class="quick-action-card__title">Eventos Live</span>
+          <span class="quick-action-card__desc">{{ totalLives }} {{ plural(totalLives, 'transmisión', 'transmisiones') }}</span>
         </span>
       </a>
     </div>
   </section>
 
-  <!-- 4. Métricas secundarias, destacados y ventas por transmisión -->
-  <section class="secondary-insights" aria-label="Resumen de catálogo y destacados">
+  <!-- 4. Métricas secundarias y gráfica -->
+    <section class="secondary-insights" aria-label="Resumen de catálogo y destacados">
     <div class="secondary-counts">
       <div class="mini-stat">
         <span>Pedidos totales</span>
@@ -566,4 +559,5 @@
       </div>
     }
   </section>
+  </cc-expandable>
 </div>

@@ -1,14 +1,21 @@
-<div class="resumen-page">
+<div class="resumen-page cc-pilot">
   <mio-page-header
-    kicker="Resultados comerciales"
-    title="Resumen de ventas, pagos y entregas"
-    subtitle="Analiza la cobranza, el avance logístico por modalidad y el estado real de tus pedidos."
+    title="Resumen de ventas"
+    subtitle="Ventas, pedidos y reservas de tu tienda."
   >
+    <select
+      aria-label="Periodo del resumen"
+      class="cc-header-select"
+      name="periodoHeader"
+      [(ngModel)]="periodo"
+      (change)="aplicarPeriodo(); consultarResumen()"
+    >
+      <option value="todo">Todo el historial</option>
+      <option value="primera">Primera quincena: 1–15</option>
+      <option value="segunda">Segunda quincena: 16–fin</option>
+    </select>
     <a headerActions routerLink="/pedidos" class="btn-secondary btn-small">
-      Gestionar pedidos
-    </a>
-    <a headerActions routerLink="/lives" class="btn-ghost btn-small">
-      Eventos Live
+      Ver pedidos
     </a>
   </mio-page-header>
 
@@ -19,6 +26,82 @@
     </div>
   }
 
+  @if (cargando) {
+    <div class="empty-state-box" role="status" aria-live="polite">
+      <strong>Consultando métricas comerciales…</strong>
+    </div>
+  }
+
+  @if (!cargando && resumen) {
+    <!-- VISTA EJECUTIVA LIMPIA: 4 KPIs + 2 TARJETAS DE ESTADO -->
+    <div class="cc-kpi-4" role="region" aria-label="Indicadores principales">
+      <div class="cc-kpi-h">
+        <span class="cc-kpi-h__icon"><cc-icon name="wallet" [size]="20" /></span>
+        <div class="cc-kpi-h__body">
+          <span class="cc-kpi-h__label">Ventas</span>
+          <strong class="cc-kpi-h__val">L {{ formatearMonto(resumen.totalVendido) }}</strong>
+        </div>
+      </div>
+
+      <div class="cc-kpi-h">
+        <span class="cc-kpi-h__icon"><cc-icon name="check" [size]="20" /></span>
+        <div class="cc-kpi-h__body">
+          <span class="cc-kpi-h__label">Cobrado</span>
+          <strong class="cc-kpi-h__val">L {{ formatearMonto(resumen.totalPagado) }}</strong>
+        </div>
+      </div>
+
+      <div class="cc-kpi-h">
+        <span class="cc-kpi-h__icon"><cc-icon name="clock" [size]="20" /></span>
+        <div class="cc-kpi-h__body">
+          <span class="cc-kpi-h__label">Por cobrar</span>
+          <strong class="cc-kpi-h__val">L {{ formatearMonto(resumen.totalPendientePago) }}</strong>
+        </div>
+      </div>
+
+      <div class="cc-kpi-h">
+        <span class="cc-kpi-h__icon"><cc-icon name="package" [size]="20" /></span>
+        <div class="cc-kpi-h__body">
+          <span class="cc-kpi-h__label">Pedidos</span>
+          <strong class="cc-kpi-h__val">{{ resumen.totalPedidos }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="cc-status-2">
+      <div class="cc-status-card">
+        <div class="cc-section-head">
+          <span class="cc-section-title">Estado de cobro</span>
+          <span class="tabular-nums" style="font-weight: 600; color: var(--cc-brand);">
+            {{ resumen.totalVendido > 0 ? ((resumen.totalPagado / resumen.totalVendido) * 100 | number:'1.0-0') : 0 }}%
+          </span>
+        </div>
+        <div class="cc-progress-track">
+          <div
+            class="cc-progress-fill"
+            [style.width.%]="resumen.totalVendido > 0 ? (resumen.totalPagado / resumen.totalVendido) * 100 : 0"
+          ></div>
+        </div>
+      </div>
+
+      <div class="cc-status-card" style="flex-direction: row; align-items: center; justify-content: space-between;">
+        <div class="cc-title-with-icon">
+          <span class="cc-kpi-h__icon"><cc-icon name="package" [size]="20" /></span>
+          <div>
+            <div class="cc-section-title">Entregas</div>
+            <div style="font-size: 13px; color: var(--cc-muted);">
+              {{ resumen.totalPendienteEntrega > 0 ? resumen.totalPendienteEntrega + ' por entregar' : 'Todo entregado' }}
+            </div>
+          </div>
+        </div>
+        <a routerLink="/pedidos" [queryParams]="{ filtro: 'por-entregar' }" class="cc-link-quiet">
+          Ver pedidos →
+        </a>
+      </div>
+    </div>
+  }
+
+  <cc-expandable showLabel="Desplegar análisis detallado y filtros" hideLabel="Ocultar análisis detallado">
   <!-- SELECTOR DE ALCANCE COMPACTO -->
   <search class="filtros-box resumen-filter-panel" aria-label="Filtrar alcance del resumen comercial">
     <form class="resumen-filter-form" (ngSubmit)="consultarResumen()">
@@ -48,24 +131,20 @@
         </div>
       </div>
 
-      <div class="filter-controls-row">
+      <div class="filter-controls-compact">
         <div class="form-group filter-select-group">
-          <label for="periodo-resumen">Periodo de creación</label>
+          <label for="periodo-resumen">Periodo</label>
           <select id="periodo-resumen" name="periodo" [(ngModel)]="periodo" (change)="aplicarPeriodo()">
             <option value="todo">Todo el historial</option><option value="primera">Primera quincena: 1–15</option><option value="segunda">Segunda quincena: 16–fin</option><option value="personalizado">Fechas personalizadas</option>
           </select>
         </div>
         @if (periodo === 'primera' || periodo === 'segunda') {
-          <div class="form-group filter-select-group"><label for="mes-resumen">Mes de la quincena</label><input id="mes-resumen" name="mes" type="month" [(ngModel)]="mes" (change)="aplicarPeriodo()" /></div>
+          <div class="form-group filter-select-group"><label for="mes-resumen">Mes</label><input id="mes-resumen" name="mes" type="month" [(ngModel)]="mes" (change)="aplicarPeriodo()" /></div>
         }
-      </div>
-      <div class="filter-controls-row">
-        <div class="form-group filter-select-group"><label for="desde-resumen">Desde (Honduras)</label><input id="desde-resumen" name="desde" type="date" [(ngModel)]="desde" (change)="periodo = 'personalizado'" /></div>
-        <div class="form-group filter-select-group"><label for="hasta-resumen">Hasta, inclusive (Honduras)</label><input id="hasta-resumen" name="hasta" type="date" [(ngModel)]="hasta" (change)="periodo = 'personalizado'" /></div>
-      </div>
-      <div class="filter-controls-row">
+        <div class="form-group filter-select-group"><label for="desde-resumen">Desde</label><input id="desde-resumen" name="desde" type="date" [(ngModel)]="desde" (change)="periodo = 'personalizado'" /></div>
+        <div class="form-group filter-select-group"><label for="hasta-resumen">Hasta</label><input id="hasta-resumen" name="hasta" type="date" [(ngModel)]="hasta" (change)="periodo = 'personalizado'" /></div>
         <div class="form-group filter-select-group">
-          <label for="liveId">Origen / Evento Live</label>
+          <label for="liveId">Origen / Live</label>
           <select id="liveId" name="liveId" [(ngModel)]="liveId" (change)="consultarResumen()">
             <option value="todos">Resumen general de la tienda</option>
             <option value="directa">Ventas directas (sin Live)</option>
@@ -79,7 +158,7 @@
           <button type="submit" class="btn-primary" [disabled]="cargando">
             {{ cargando ? 'Consultando…' : 'Actualizar' }}
           </button>
-          <button type="button" class="btn-secondary" [disabled]="cargando || exportando || !resumen || filtrosPendientes" (click)="exportarPedidos()">{{ exportando ? 'Exportando…' : 'Exportar pedidos (CSV)' }}</button>
+          <button type="button" class="btn-secondary" [disabled]="cargando || exportando || !resumen || filtrosPendientes" (click)="exportarPedidos()">{{ exportando ? 'Exportando…' : 'Exportar CSV' }}</button>
           @if (liveId !== 'todos' || desde || hasta) {
             <button type="button" class="btn-secondary" (click)="limpiarResumen()">
               Ver general
@@ -112,7 +191,15 @@
               {{ liveId === 'todos' ? 'Toda la tienda' : liveId === 'directa' ? 'Venta directa' : 'Evento Live' }}
             </mio-status-badge>
           </div>
-          <h2 class="corte-title">{{ resumen.nombreLive }}</h2>
+          <div class="cc-title-with-icon">
+            <h2 class="corte-title">{{ resumen.nombreLive }}</h2>
+            <cc-info-tip
+              label="Definiciones del corte"
+              title="Criterio del reporte"
+              [wide]="true"
+              [text]="'Periodo: ' + (filtrosAplicados?.desde ? filtrosAplicados?.desde + ' a ' + filtrosAplicados?.hasta : 'Todo el historial') + ' (hora Honduras). Pedidos completos = pagados y entregados. Ventas registradas incluye saldos pendientes de cobro. Cancelados excluidos: ' + (indicadores?.canceladosExcluidos || 0) + '; sin reserva asociada: ' + (indicadores?.pedidosSinReserva || 0) + '.'"
+            />
+          </div>
         </div>
 
         <div class="corte-kpis-inline">
@@ -133,10 +220,6 @@
           </div>
         </div>
       </header>
-
-      <p>Periodo: {{ filtrosAplicados?.desde ? filtrosAplicados?.desde + ' a ' + filtrosAplicados?.hasta : 'Todo el historial' }} · Fecha de creación · Honduras. Los pagos y entregas reflejan el estado actual, no la fecha en que ocurrieron.</p>
-      <p>Lean Canvas provisional: porcentaje de pedidos completos. Definición operativa propuesta: pagados y entregados. Las ventas registradas incluyen importes pendientes de pago.</p>
-      <p>Pedidos cancelados excluidos: {{ indicadores?.canceladosExcluidos || 0 }}. Pedidos sin reserva asociada incluidos: {{ indicadores?.pedidosSinReserva || 0 }}.</p>
       @if (resumen.totalPedidos === 0) { <div class="empty-state-box" role="status"><strong>Sin pedidos vigentes en este alcance</strong><p>Puedes cambiar el periodo o descargar un CSV con los encabezados.</p></div> }
       <!-- FILA 1: GRÁFICOS DE ANILLO INTERACTIVOS (COBRANZA VS. MODALIDADES DE ENTREGA) -->
       <div class="analytics-grid">
@@ -301,16 +384,23 @@
         </article>
       </div>
 
-      <article class="ops-xray-card" aria-labelledby="reservas-resumen-title">
-        <h3 id="reservas-resumen-title" class="section-title">Reservas: distribución actual</h3>
-        <p>{{ indicadores?.reservas?.total || 0 }} solicitudes creadas en el periodo y origen seleccionados. Cada reserva se cuenta una vez; esta base es independiente de los pedidos y no se suma a ellos.</p>
-        <dl class="corte-kpis-inline">@for (estado of distribucionReservas; track estado.estado) { <div class="corte-kpi-stat"><dt>{{ estado.etiqueta }}</dt><dd>{{ estado.cantidad }} · {{ estado.porcentaje }}%</dd></div> }</dl>
-      </article>
-      <!-- FILA 2: RADIOGRAFÍA OPERATIVA (EMBUDO ACUMULATIVO DE 3 CONDICIONES + MATRIZ ACCIONABLE 2X2) -->
+      <cc-expandable showLabel="Ver distribución de reservas" hideLabel="Ocultar reservas">
+        <article class="ops-xray-card" aria-labelledby="reservas-resumen-title">
+          <div class="cc-title-with-icon">
+            <h3 id="reservas-resumen-title" class="section-title">Reservas ({{ indicadores?.reservas?.total || 0 }})</h3>
+            <cc-info-tip
+              label="Base independiente de reservas"
+              text="Solicitudes creadas en el periodo y origen seleccionados. Cada reserva se cuenta una vez y no se suma a los pedidos."
+            />
+          </div>
+          <dl class="corte-kpis-inline">@for (estado of distribucionReservas; track estado.estado) { <div class="corte-kpi-stat"><dt>{{ estado.etiqueta }}</dt><dd class="tabular-nums">{{ estado.cantidad }} · {{ estado.porcentaje }}%</dd></div> }</dl>
+        </article>
+      </cc-expandable>
+      <!-- FILA 2: ESTADO DE PEDIDOS -->
       <article class="ops-xray-card">
         <header class="ops-xray-card__head">
           <div>
-            <span class="section-kicker">Radiografía operativa</span>
+            <span class="section-kicker">Estado de pedidos</span>
             <h3 class="section-title">Estado actual de {{ resumen.nombreLive }}</h3>
           </div>
           <a routerLink="/pedidos" class="btn-secondary btn-small">
@@ -321,8 +411,13 @@
         <div class="ops-xray-grid">
           <!-- MITAD IZQUIERDA: EMBUDO PROGRESIVO DE CIERRE -->
           <div class="funnel-col">
-            <span class="xray-subhead">Embudo acumulativo del estado actual</span>
-            <p>Cada etapa es un subconjunto de la anterior y utiliza los mismos pedidos, periodo y origen. Son condiciones acumulativas del estado actual; no representan el orden cronológico de los acontecimientos ni una conversión histórica.</p>
+            <div class="cc-title-with-icon">
+              <span class="xray-subhead">Embudo de cumplimiento</span>
+              <cc-info-tip
+                label="Criterio del embudo"
+                text="Cada etapa es un subconjunto de la anterior sobre los mismos pedidos del periodo. Refleja condiciones actuales, no orden cronológico."
+              />
+            </div>
             <div class="funnel-list">
               @for (etapa of etapasEmbudo; track etapa.paso) {
                 <div class="funnel-step">
@@ -354,7 +449,7 @@
 
           <!-- MITAD DERECHA: MATRIZ 2X2 ACCIONABLE (PAGO × ENTREGA) -->
           <div class="matrix-col">
-            <span class="xray-subhead">¿Dónde están tus pedidos ahora mismo?</span>
+            <span class="xray-subhead">Estado de entregas</span>
             <div class="matrix-grid">
               <a
                 class="matrix-tile matrix-tile--ok"
@@ -433,16 +528,21 @@
     <section id="comparativa-lives" class="ops-xray-card comparativa-card" aria-labelledby="comparativa-lives-titulo">
       <div class="ops-xray-card__head comparativa-head">
         <div>
-          <span class="section-kicker">Histórico de eventos Live</span>
+          <span class="section-kicker">Historial de Lives</span>
           <h3 id="comparativa-lives-titulo" class="section-title">Comparativa por transmisión</h3>
         </div>
-        <span class="comparativa-count tabular-nums">
-          {{ comparativaLivesFiltrada.length }} de {{ lives.length }}
-          {{ lives.length === 1 ? 'transmisión' : 'transmisiones' }}
-        </span>
+        <div class="cc-title-with-icon">
+          <span class="comparativa-count tabular-nums">
+            {{ comparativaLivesFiltrada.length }} de {{ lives.length }}
+            {{ lives.length === 1 ? 'transmisión' : 'transmisiones' }}
+          </span>
+          <cc-info-tip
+            label="Criterio de comparativa"
+            text="Importes por Live con el mismo periodo y origen. Las ventas directas están incluidas en el total de la tienda."
+          />
+        </div>
       </div>
 
-      <p>Importes por LIVE con el mismo periodo y origen. Las ventas directas están incluidas en el total de la tienda. Los controles siguientes filtran solo esta tabla.</p>
       <div class="comparativa-toolbar" role="search" aria-label="Filtrar y ordenar transmisiones">
         <div class="form-group comparativa-search">
           <label for="comparativa-busqueda">Buscar transmisión</label>
@@ -600,4 +700,5 @@
       }
     </section>
   }
+  </cc-expandable>
 </div>
