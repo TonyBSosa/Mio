@@ -11,7 +11,7 @@ import { InfraService } from '../../../services/infra.service';
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule],
   templateUrl: './centro-control-shell.html',
-  styleUrls: ['./centro-control-shell.css'],
+  styleUrls: ['./centro-control-shell.css', '../../../shared/infra/crystal-tokens.css'],
 })
 export class CentroControlShell {
   readonly infra = inject(InfraService);
