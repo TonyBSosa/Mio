@@ -1,6 +1,6 @@
 :host {
   display: block;
-  background: var(--canvas-public);
+  background: transparent;
   color: var(--ink);
   font-family: var(--font-sans);
 }
@@ -19,7 +19,14 @@
 
 .login-container {
   inline-size: 100%;
-  max-inline-size: 420px;
+  max-inline-size: 440px;
+  padding: clamp(24px, 4vw, 34px);
+  border-radius: 24px;
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
   display: flex;
   flex-direction: column;
   gap: 22px;

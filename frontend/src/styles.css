@@ -5,57 +5,57 @@
    ========================================================================== */
 @layer tokens {
   :root {
-    /* Paleta base (Papel hueso público + Bosque profundo + Operativo limpio) */
-    --canvas: #f4f5f3;
-    --canvas-public: #f5f2eb;
-    --paper: #fcfaf5;
-    --surface: #ffffff;
-    --surface-subtle: #eff2f0;
-    --surface-elevated: #ffffff;
-    --surface-inverse: #07281e;
-    --surface-inverse-soft: #0f3629;
+    /* Paleta base — Crystal Bento Verde MIO */
+    --canvas: #e5efe9;
+    --canvas-public: #e9f2ed;
+    --paper: #f7fbf9;
+    --surface: rgba(255, 255, 255, 0.76);
+    --surface-subtle: rgba(230, 242, 235, 0.68);
+    --surface-elevated: rgba(255, 255, 255, 0.9);
+    --surface-inverse: #07241b;
+    --surface-inverse-soft: #0e382b;
 
     /* Texto y jerarquía de lectura (WCAG AA/AAA) */
-    --ink: #141816;
-    --ink-secondary: #36453f;
-    --muted: #434a46;
+    --ink: #0f1f1a;
+    --ink-secondary: #2d463e;
+    --muted: #526b62;
     --ink-on-brand: #ffffff;
-    --ink-on-inverse: #f5f2eb;
-    --muted-on-inverse: #b4c6be;
+    --ink-on-inverse: #f2f9f5;
+    --muted-on-inverse: #9fc0b2;
 
-    /* Acento primario comercial (Bosque MIO + Terracota) */
-    --brand: #0a3d2e;
-    --brand-hover: #07281e;
-    --brand-active: #051e16;
-    --brand-soft: #e4efe9;
-    --brand-border: #a3c6b6;
+    /* Acento primario comercial (Bosque MIO + Esmeralda Crystal) */
+    --brand: #0c4b37;
+    --brand-hover: #083527;
+    --brand-active: #052219;
+    --brand-soft: rgba(16, 122, 87, 0.12);
+    --brand-border: rgba(16, 122, 87, 0.28);
     --terracotta: #b8532f;
-    --rule: #ded8cc;
+    --rule: rgba(15, 31, 26, 0.09);
 
     /* Señal de transmisión en vivo (Carmesí Broadcast exclusivo para LIVE) */
     --live: #d12d24;
     --live-hover: #ad231b;
-    --live-soft: #fdf2f1;
-    --live-border: #f0c2bf;
+    --live-soft: rgba(253, 242, 241, 0.85);
+    --live-border: rgba(240, 194, 191, 0.85);
 
     /* Estados semánticos */
-    --success: #157347;
-    --success-soft: #e6f4ed;
-    --success-border: #a9dfc2;
+    --success: #16875c;
+    --success-soft: rgba(22, 135, 92, 0.13);
+    --success-border: rgba(22, 135, 92, 0.28);
 
-    --warning: #9a4d09;
-    --warning-soft: #faf1e2;
-    --warning-border: #e2c79d;
+    --warning: #b45309;
+    --warning-soft: rgba(245, 158, 11, 0.14);
+    --warning-border: rgba(217, 119, 6, 0.28);
 
-    --danger: #b42318;
-    --danger-soft: #f9f0ef;
-    --danger-border: #e2c5c2;
+    --danger: #be123c;
+    --danger-soft: rgba(225, 29, 72, 0.12);
+    --danger-border: rgba(225, 29, 72, 0.26);
 
-    /* Bordes y divisores */
-    --border: #d5ddd9;
-    --border-subtle: #e5ebe8;
-    --border-strong: #aebcb5;
-    --border-inverse: #1b4335;
+    /* Bordes y divisores Crystal */
+    --border: rgba(255, 255, 255, 0.82);
+    --border-subtle: rgba(15, 31, 26, 0.07);
+    --border-strong: rgba(12, 75, 55, 0.22);
+    --border-inverse: rgba(159, 192, 178, 0.18);
 
     /* Tipografía */
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -82,19 +82,19 @@
     --space-10: 2.5rem;  /* 40px */
     --space-12: 3rem;    /* 48px */
 
-    /* Escala bloqueada de radios */
-    --radius-xs: 6px;
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 22px;
+    /* Escala bloqueada de radios (Crystal Bento) */
+    --radius-xs: 8px;
+    --radius-sm: 11px;
+    --radius-md: 16px;
+    --radius-lg: 20px;
+    --radius-xl: 24px;
     --radius-pill: 9999px;
 
-    /* Elevación sutil y realista */
-    --shadow-xs: 0 1px 2px rgba(18, 28, 25, 0.04);
-    --shadow-sm: 0 2px 6px rgba(18, 28, 25, 0.05), 0 1px 2px rgba(18, 28, 25, 0.03);
-    --shadow-md: 0 8px 24px -4px rgba(18, 28, 25, 0.07), 0 2px 6px -1px rgba(18, 28, 25, 0.04);
-    --shadow-lg: 0 16px 36px -6px rgba(18, 28, 25, 0.12), 0 4px 12px -2px rgba(18, 28, 25, 0.06);
+    /* Elevación Crystal ambiental con reflejo superior */
+    --shadow-xs: 0 6px 18px rgba(7, 36, 27, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    --shadow-sm: 0 10px 28px rgba(7, 36, 27, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    --shadow-md: 0 14px 36px -4px rgba(7, 36, 27, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --shadow-lg: 0 22px 48px -6px rgba(7, 36, 27, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
 
     /* Layout tokens */
     --sidebar-width: 264px;
@@ -151,7 +151,12 @@
     font-size: var(--text-base);
     line-height: 1.55;
     color: var(--ink);
-    background-color: var(--canvas);
+    background:
+      radial-gradient(760px 420px at 12% 6%, rgba(167, 224, 198, 0.52), transparent 65%),
+      radial-gradient(640px 420px at 88% 10%, rgba(186, 230, 219, 0.45), transparent 65%),
+      radial-gradient(560px 360px at 80% 92%, rgba(209, 238, 224, 0.4), transparent 65%),
+      var(--canvas);
+    background-attachment: fixed;
   }
 
   ::selection {
@@ -299,9 +304,11 @@
   ) {
     padding: var(--space-6);
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background-color: var(--surface);
-    box-shadow: var(--shadow-xs);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-sm);
     margin-block-end: var(--space-6);
   }
 
@@ -545,9 +552,11 @@
   /* Tablas operativas */
   .app-content :is(.table-wrapper, .tabla-contenedor, .table-container) {
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background-color: var(--surface);
-    box-shadow: var(--shadow-xs);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-sm);
     overflow: auto;
   }
 
